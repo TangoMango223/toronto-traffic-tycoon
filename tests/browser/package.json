@@ -1,0 +1,10 @@
+{
+  "name": "tycoon-browser-tests",
+  "private": true,
+  "scripts": {
+    "test": "node build.cjs && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
