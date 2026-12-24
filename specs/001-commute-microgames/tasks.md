@@ -35,6 +35,7 @@
 - [x] T012 [US1] Check dates, timeouts and repeatable results in `tests/commute.test.cjs`.
 - [x] T013 [US3] Check both modes, transition timing, score card and replay in Chrome.
 - [x] T014 [US4] Inspect a phone viewport, touch presses and pause.
+- [ ] T021 (codex, in progress) [US2] Shorten How to Play, round previews and live prompts. Check keyboard and touch cues.
 - [ ] T015 [US2] Collect first-player feedback about cue clarity and pace in `quickstart.md`.
 
 ## Documentation
