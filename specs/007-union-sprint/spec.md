@@ -1,29 +1,31 @@
 # 007 · Union Sprint
 
-**Draft for player review · December 24, 2026**  
+**Playable in Random Day · Tuning open · December 24, 2026**
 [Tracker](tasks.md) · [Play the current build](../../toronto-traffic-tycoon.html)
 
-Your GO train leaves in twenty seconds. The platform number appears at the last possible moment, because that is how Union Station works. Sprint through the concourse, dodge the suitcases, and get through the right door before it closes. Approved by Christine, Dec 24, 2026.
+Your GO train is about to leave. The platform number appears at the last possible moment, because that is how Union Station works. Sprint through the concourse, dodge the suitcases, and get through the right door before it closes. Approved by Christine, Dec 24, 2026.
 
 **Union Station Panic · Approved expansion, December 24.** Give me enough time to think *I can definitely grab a sandwich*. Then flip the board while I'm waiting for the hash brown.
 
-This is a design draft. The clock, prices, probabilities and rewards are playtest values. The station layouts, fares, inspection rules and delays are fictional. Start with the departure board, a moving crowd, one food counter and a reader. Keep the longer event list and Union Rush as follow-up work.
+This includes the approved design and follow-up work. The clock, prices, probabilities and rewards are playtest values. The station layouts, fares, inspection rules and delays are fictional. Start with the departure board, a moving crowd, one food counter and a reader. Keep the longer event list and Union Rush as follow-up work.
 
-**First playable build.** Try US1–US6 in Random Day with one transit stop, a 20-second clock, hold-to-run grid controls and one 47-minute delay on a miss. Daily Commute stays unchanged pending review. The layout and event deck, Union Rush and persistent achievements follow separately.
+**First playable build.** Try `500017` for Barrie or `500644` for a sandwich with a hash-brown delay. Random Day deals either Union or Sardines as one of five stops. Try hold-to-run grid controls and one 47-minute delay on a miss. Daily Commute stays unchanged pending review. York Concourse has the core crowd, a fan and a sprinter. The rest of the commuter list, station layouts and events, Union Rush and persistent achievements follow separately.
+
+**Clock trial.** The original 20-second design appears in the example below. This build tries 15 seconds with the announcement at 12–8 seconds remaining. Across 126 Union days in codes 500000–500249, the longest idle runs at 60 Hz took 89.5, 94.5 and 99.5 seconds with 15, 20 and 25 seconds respectively. A miss shows its result for 1.15 seconds. Across 1,000 deals the solver waited half a second to read the board, then used one input per quarter second. The tightest successful route had 2.75 seconds left. First-time player feedback is still needed.
 
 ## US1 · The platform reveal · P1
 
 I want the panic of the board flipping to my platform with everyone moving at once.
 
-- The round opens in the concourse under the departure board. My train shows "BOARDING SOON" and a 20-second countdown. The platform is blank.
+- The round opens in the concourse under the departure board. My train shows "BOARDING SOON" and a 15-second trial countdown. The platform is blank.
 - Before the reveal I can scout a shortcut, gamble on a staircase, tap my card or buy food. I can always leave a queue. Boarding stays closed until the announcement.
-- With 14 to 8 seconds left on the 20-second clock, the board flips and the crowd surges. The code determines the timing. Flash **PLATFORM 12. RUN.** A chime is optional. Keep the destination, departure time, current platform and tap status pinned above the crowd, even while ordering.
+- With 12 to 8 seconds left in the trial, the board flips and the crowd surges. The code determines the timing. Flash **PLATFORM 12. RUN.** A chime is optional. Keep the destination, departure time, current platform and tap status pinned above the crowd, even while ordering.
 - Four doors sit across the top. Match the platform **and** destination. Mark the correct one with a number, arrow and glow. The others can include a train going the wrong way, **NOT IN SERVICE** and Greg holding a handwritten sign upside down.
 - The board can show near-identical departures. A crowd can obscure the big board. The PA can cut out at **ATTENTION PASSENGERS... KSHHHHH**. The pinned ticket always tells the truth.
 - Reaching the correct door at or before zero wins. Early arrivals earn seat points. A photo finish earns a special animation and achievement, so waiting at the door never improves the score.
 - If the countdown ends first, the doors close in my face. "NEXT TRAIN: 47 MINUTES." The delay lands on the receipt.
 
-### One possible run
+### One possible run with the original 20-second clock and follow-up events
 
 | Left | What happens | My choice |
 | --- | --- | --- |
@@ -198,9 +200,9 @@ Show earned badges on the result or receipt without delaying the next round. Cou
 - [ ] Replay the same code and choices. Reproduce the board flips, layout, crowd paths, food complication, reader and inspection. Skipping food cannot reroll a platform.
 - [ ] Across 1,000 codes, prove a route using only revealed information, with a quarter second per input and time to read each update. Cover the latest reveal and the densest crowd separately. Include a no-purchase route and recovery from each previously correct entrance.
 - [ ] Test every disaster, including a double change and a delay withdrawn during pickup. Check that the clock, ticket and arrows agree on a 320 px phone, without audio or colour.
-- [ ] Verify that leaving a paid order costs exactly its price and gives no benefit. Picking it up once grants exactly its listed effect. An announcement stays visible during both actions.
-- [ ] Exercise tap, skip, failed reader, autoload, manual reload, duplicate input, valid transfer and inspection timeout. Check the wallet for one charge per transaction and no accidental fine.
-- [ ] Enter a wrong door, recover and win. Deliberately board a wrong train and check the single detour delay. Test correct boarding at zero and immediately before and on 0.5, 2 and 5 seconds.
+- [x] Verify that leaving a paid order costs exactly its price and gives no benefit. Picking it up once grants exactly its listed effect. An announcement stays visible during both actions.
+- [x] Exercise tap, skip, failed reader, autoload, manual reload, duplicate input, valid transfer and inspection timeout. Check the wallet for one charge per transaction and no accidental fine.
+- [x] Enter a wrong door, recover and win. Deliberately board a wrong train and check the single detour delay. Test correct boarding at zero and immediately before and on 0.5, 2 and 5 seconds.
 - [ ] Pause or lose focus while ordering, running, climbing and searching pockets. Freeze every clock and resume without a stale press. Verify keyboard and one-thumb play offline.
 - [ ] Check the receipt against actual purchases, spills, platform changes and final outcome. Confirm no duplicate penalty or lost round after an inspection.
 - [ ] Compare 15, 20 and 25 seconds with first-time players. Measure the full idle run against [001's under-90-second target](../001-commute-microgames/spec.md), including a gate, inspection and parking recall. Keep existing featured codes playable.
@@ -211,3 +213,4 @@ Show earned badges on the result or receipt without delaying the next round. Cou
 1. **Schedule.** Rotate Union Sprint with Sardines by date, add a sixth round on transit days, or keep it in Random Day only? The proposed rotation keeps five stops.
 2. **Movement.** Use a grid with hold-to-run or free movement with a sprint button?
 3. **Miss.** Continue with a single 47-minute delay or end the commute? Continuing preserves the five-stop guarantee in 001.
+4. **Clock.** Does the 15-second trial leave enough time to try food and learn the stairs?
