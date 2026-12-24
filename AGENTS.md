@@ -19,7 +19,7 @@ Christine can ask either agent to take the other role. The same rules apply to b
 | [004 · Coffee Run and Coffee Rush](specs/004-coffee-run/spec.md) | Playable, tuning open | [Tasks](specs/004-coffee-run/tasks.md) |
 | [005 · Commute themes](specs/005-commute-themes/spec.md) | Playable | [Tasks](specs/005-commute-themes/tasks.md) |
 | [006 · TTC Sardines](specs/006-ttc-sardines/spec.md) | Playable, replaces High Park | [Tasks](specs/006-ttc-sardines/tasks.md) |
-| [007 · Union Sprint](specs/007-union-sprint/spec.md) | Draft, approved Dec 24, 2026 | [Tasks](specs/007-union-sprint/tasks.md) |
+| [007 · Union Sprint](specs/007-union-sprint/spec.md) | Playable in Random Day, tuning open | [Tasks](specs/007-union-sprint/tasks.md) |
 
 Update this index in the same PR that adds a spec or changes its status. Use the next number for new specs. Never renumber existing ones.
 
