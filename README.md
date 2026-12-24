@@ -29,7 +29,7 @@ Each round advances even if you miss. Build a streak for extra points and finish
 | Stop | How to pass |
 | --- | --- |
 | [401 Express](specs/002-driving/spec.md) | Cover 350 m in 16 seconds with at least one heart left. Follow your passenger’s exit number. Use Left/Right to change lanes, Up/Down for gas and brake, and Space to honk. |
-| [Parking](specs/003-parking/spec.md) | Park in two of three lots. Line up with a **P**, wait for a gap, then hold Up or Down and release inside the stripes. Remember your pillar. |
+| [Parking](specs/003-parking/spec.md) | Park in two of three lots. Follow the arrow on your red car. Tap Left or Right to line up with a **P** and wait at crossings. Hold Up or Down toward the space, then release in the stripes. Tap once for a gold **P**. Remember your pillar. |
 | [Coffee Run](specs/004-coffee-run/spec.md) | Follow the raccoon’s cue. Copy an order, count change or find the lowest tip. |
 | Speed Camera Hell | Use Up and Down to hit the green band for three of four flashes. Check the new target after each photo. |
 | [TTC Sardines](specs/006-ttc-sardines/spec.md) | Fit yourself and your backpack on the striped squares. Rotate the bag with Space or Shift+Space, or tap **Turn**. |
