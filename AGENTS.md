@@ -18,7 +18,7 @@ Christine can ask either agent to take the other role. The same rules apply to b
 | [003 · Parking, Sign Hell and finding your car](specs/003-parking/spec.md) | Playable, tuning open | [Tasks](specs/003-parking/tasks.md) |
 | [004 · Coffee Run and Coffee Rush](specs/004-coffee-run/spec.md) | Playable, tuning open | [Tasks](specs/004-coffee-run/tasks.md) |
 | [005 · Commute themes](specs/005-commute-themes/spec.md) | Playable | [Tasks](specs/005-commute-themes/tasks.md) |
-| [006 · TTC Sardines](specs/006-ttc-sardines/spec.md) | Playable, replaces High Park | [Tasks](specs/006-ttc-sardines/tasks.md) |
+| [006 · TTC Sardines](specs/006-ttc-sardines/spec.md) | Playable in Daily Commute and Random Day | [Tasks](specs/006-ttc-sardines/tasks.md) |
 | [007 · Union Sprint](specs/007-union-sprint/spec.md) | Playable in Random Day, tuning open | [Tasks](specs/007-union-sprint/tasks.md) |
 | [008 · Mobile availability](specs/008-mobile-availability/spec.md) | Mobile play paused | [Tasks](specs/008-mobile-availability/tasks.md) |
 
@@ -40,7 +40,8 @@ Christine authorizes agents to use the existing `TangoMango223` GitHub CLI login
 - Keep unapproved ideas in `spec.md` as proposals. Put open questions under **Decisions for review** at the end and record Christine’s answers there. Leave decisions to her.
 - After approval, update `spec.md` and `tasks.md` first. Include both in the same PR as the implementation.
 - Do not create or update HTML previews, walkthroughs or lineups. Existing `review.html` files are frozen unless Christine explicitly requests an edit or deletion. Link to specs and trackers in the README and spec headers.
-- The playable game lives in `toronto-traffic-tycoon.html`, `game.css` and `js/`. These files are exempt from the preview restriction.
+- The playable game lives in `toronto-traffic-tycoon.html`, `game.css` and `js/`. These files are exempt from the preview restriction. The [Vercel build](vercel.json) copies them to `dist/` and serves the HTML as `index.html`. Edit the source files and keep them playable offline.
+- Follow [spec 008](specs/008-mobile-availability/spec.md) for current device support. Phones and tablets show the pause notice before gameplay starts. Keep touch controls working on touchscreen laptops. A narrow desktop window should still run the game.
 
 ## Working together
 
@@ -56,6 +57,8 @@ Christine authorizes agents to use the existing `TangoMango223` GitHub CLI login
 4. Once checks pass, mark completed tasks `- [x]` and remove the claim.
 5. Push your `feature/` branch and open a PR against `main`, or update its existing PR. Use at most three lines for the change, relevant spec or workflow and test result.
 6. Verify the PR head matches your local commit. Report the link, test result and any blockers. If access fails, keep your local commits and explain the error.
+
+The [Game checks workflow](.github/workflows/game.yml) runs on PRs to `main` and pushes to `main`. It checks syntax, runs the full Node.js suite, validates the built homepage and assets, and uses Chromium to test keyboard controls, an emulated touchscreen laptop and the mobile notice. See [local test commands](CONTRIBUTING.md#game-checks). Vercel reports deployment status separately.
 
 ## Merge and cleanup
 

@@ -2,7 +2,9 @@
 
 Three hearts on the 401, one shot at the drive-thru and a backpack that takes up half the subway. I made this five-round pixel-art game for fun. It’s my personal hobby project about commuting in the Greater Toronto Area.
 
-Play on a laptop or desktop. [Mobile play](specs/008-mobile-availability/spec.md) is paused for now. See the [availability tracker](specs/008-mobile-availability/tasks.md).
+**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** on a laptop or desktop. Press **Enter** for today’s commute, or choose **Cheat Codes → Union** to start at Union Station.
+
+[Mobile play](specs/008-mobile-availability/spec.md) is paused on phones and tablets, both online and offline. Touchscreen laptops still work.
 
 ## Play offline
 
@@ -28,37 +30,44 @@ Start **Daily Commute** directly or open **Game Modes** to see all five options.
 
 ## The five stops
 
-Each round advances even if you miss. Build a streak for extra points and finish with time and coffee to spare.
+Daily Commute follows this order. Random Day shuffles the stops and gives you one transit round. Each round advances even if you miss. Build a streak for extra points and finish with time and coffee to spare.
 
 | Stop | How to pass |
 | --- | --- |
-| [401 Express](specs/002-driving/spec.md) | Cover 350 m in 16 seconds with at least one heart left. Follow your passenger’s exit number. Use Left/Right to change lanes, Up/Down for gas and brake, and Space to honk. |
-| [Parking](specs/003-parking/spec.md) | Park in two of three lots. Follow the arrow on your red car. Tap Left or Right to line up with a **P** and wait at crossings. Hold Up or Down toward the space, then release in the stripes. Tap once for a gold **P**. Remember your pillar. |
-| [Coffee Run](specs/004-coffee-run/spec.md) | Follow the raccoon’s cue. Copy an order, count change or find the lowest tip. |
+| [401 Express](specs/002-driving/spec.md) | Cover 350 m in 16 seconds with at least one heart left. Follow your passenger’s exit number. Use Left/Right to change lanes and Up/Down for gas and brake. Watch for blinkers. Dodge a cut-in or honk with Space when prompted. |
+| [Parking](specs/003-parking/spec.md) | Park in two of three lots. Follow the arrow on your red car. Tap Left or Right to line up with a **P** and wait at crossings. Hold Up or Down toward the space, then release in the stripes. Tap once for a gold **P**. If the rival beats you, follow the arrow to the other space. Remember your pillar. |
+| [Coffee Run](specs/004-coffee-run/spec.md) | Follow the drive-thru cue to copy an order, count change or find the lowest tip. If you see **Watch**, wait for **Pick Now** before choosing. |
 | Speed Camera Hell | Use Up and Down to hit the green band for three of four flashes. Check the new target after each photo. |
 | [TTC Sardines](specs/006-ttc-sardines/spec.md) | Fit yourself and your backpack on the striped squares. Rotate the bag with Space or Shift+Space, or tap **Turn**. |
 
-In Random Day, **[Union Sprint](specs/007-union-sprint/spec.md)** can take the transit spot. You're the yellow hat. Hold a direction to run. Go left for food or right to tap PRESTO with **Space**. When the departure board flips, head for the matching platform, press **Up** at the arrow, then alternate **Left** and **Right** on the stairs. Five seconds to spare gets you a window seat. A miss adds 47 minutes and the day continues.
+### [Union Sprint](specs/007-union-sprint/spec.md) in Random Day
+
+Look for your yellow hat. You have 15 seconds to catch the train.
+
+1. Hold a direction to run. Go left for food or right for PRESTO. Press **Space** to order or tap. If you walk away before pickup, you still pay.
+2. When the board flips, match the platform and destination. Press **Up** at the arrow, then alternate **Left** and **Right** on the stairs.
+3. Board with five seconds to spare for a window seat. A missed train adds 47 minutes and the day continues.
 
 ## Share or replay a commute
 
-Choose **Copy Card** on the results screen to share your score and code. Open **Cheat Codes** on the title screen to see today's code. Choose a featured challenge to start it immediately, or enter a code and choose **Play Code**.
+Choose **Copy Card** on the results screen to share your score and code. On the title screen, **Cheat Codes** shows today’s code and five featured challenges. Select **Declined** for a single Coffee Run. The other four buttons start a full Random Day with your choice first.
 
-| Code | First challenge |
-| --- | --- |
-| `500000` | Park at Downtown Green P on Boxing Day |
-| `500005` | Board at Bloor–Yonge with your backpack |
-| `500006` | Time a Presto tap with Space before boarding |
-| `500017` | Catch the Barrie train in Union Sprint |
-| `500644` | Risk waiting for a hash brown before the train to Kitchener |
-| `900000` | Your card was declined. Tap Space five times to pay |
+| Featured button | Code | First challenge |
+| --- | --- | --- |
+| Parking | `500000` | Park at Downtown Green P on Boxing Day |
+| Bloor | `500005` | Board at Bloor–Yonge with your backpack |
+| Presto | `500006` | Time a PRESTO tap with Space at St George |
+| Union | `500017` | Catch the Barrie train in Union Sprint |
+| Declined | `900000` | Tap Space five times to pay |
+
+For other runs, enter up to six digits in **Cheat Codes** and choose **Play Code**. Try `500014` for a reversing SUV at IKEA North York or `500644` to risk waiting for a hash brown before the train to Kitchener.
 
 Press **Enter** on the results screen or choose **Replay** to keep the same mode. Entering a 401 practice code on the title screen starts a full Random Day. A Coffee Rush code starts a single Coffee Run.
 
 ## Wallet and scenery
 
 - **Wallet** · Use Left or Right for gas and insurance decisions. Space skips the gas stop. Check **Receipt** at the finish. Net earnings fund **Garage** upgrades in Random Day. Daily Commute always uses a stock car.
-- **Scenery** · Press **T** or tap **Look** to preview [Retro Sunset, Night Shift and Lake Effect](specs/005-commute-themes/spec.md). Choose with Left/Right, then Enter to apply or Esc to cancel. **Auto** follows the Toronto date or run code.
+- **Scenery** · The **Look** button shows the current skyline. Press **T** or select **Look** to preview [Retro Sunset, Night Shift and Lake Effect](specs/005-commute-themes/spec.md). Choose with Left/Right, then Enter to apply or Esc to cancel. **Auto** follows the Toronto date or run code.
 
 ## About this project
 
@@ -68,4 +77,4 @@ The fares, fines, traffic rules and raccoon running the drive-thru are fictional
 
 ## Contributing
 
-Start with the [commute spec](specs/001-commute-microgames/spec.md) and [task tracker](specs/001-commute-microgames/tasks.md). See the [Union Sprint tracker](specs/007-union-sprint/tasks.md), [spec index](AGENTS.md#spec-index) for each round and the [contributing guide](CONTRIBUTING.md) for the code map, tests and PR workflow. Use a separate `feature/` branch for every task, including docs.
+Start with the [commute spec](specs/001-commute-microgames/spec.md) and [task tracker](specs/001-commute-microgames/tasks.md). The [spec index](AGENTS.md#spec-index) links every design and tracker, including [Union Sprint](specs/007-union-sprint/tasks.md) and [mobile availability](specs/008-mobile-availability/tasks.md). The [contributing guide](CONTRIBUTING.md) covers the code map, [game checks](CONTRIBUTING.md#game-checks) and PR workflow. Use a separate `feature/` branch for every task, including docs.
