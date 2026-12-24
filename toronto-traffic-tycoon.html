@@ -48,20 +48,35 @@
       </div>
     </dialog>
     <dialog id="account" aria-labelledby="accountTitle"></dialog>
-    <form id="codeForm" hidden>
-      <label for="code">COMMUTE CODE</label>
-      <input
-        id="code"
-        type="text"
-        inputmode="numeric"
-        pattern="[0-9]{1,6}"
-        required
-        maxlength="6"
-        autocomplete="off"
-      />
-      <button type="submit">PLAY CODE</button>
-      <button id="random" type="button">RANDOM</button>
-      <button type="button" id="cancel">BACK</button>
-    </form>
+    <dialog id="modes" class="titleMenu" aria-labelledby="modeTitle">
+      <form method="dialog">
+        <h2 id="modeTitle">GAME MODES</h2>
+        <button>BACK</button>
+      </form>
+      <div class="choices" id="modeChoices"></div>
+    </dialog>
+    <dialog id="codes" class="titleMenu" aria-labelledby="codeTitle">
+      <form method="dialog">
+        <h2 id="codeTitle">CHEAT CODES</h2>
+        <button>BACK</button>
+      </form>
+      <form id="codeForm">
+        <label for="code">Commute code</label>
+        <span>Today <strong id="todayCode"></strong></span>
+        <input
+          id="code"
+          type="text"
+          inputmode="numeric"
+          placeholder="1–6 digits"
+          pattern="[0-9]{1,6}"
+          required
+          maxlength="6"
+          autocomplete="off"
+        />
+        <button type="submit">PLAY CODE</button>
+      </form>
+      <h3>FEATURED CODES</h3>
+      <div class="choices" id="codeChoices"></div>
+    </dialog>
   </body>
 </html>

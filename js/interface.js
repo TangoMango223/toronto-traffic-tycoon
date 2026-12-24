@@ -1,12 +1,11 @@
 'use strict';
 
-function createInterface(graphics, game, input, codeForm, looks) {
+function createInterface(graphics, game, input, menus, looks) {
   const { box, letters, panel } = graphics;
   const { ink, white, gold, red, mint } = graphics.palette;
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const { state } = game;
-  const { openCode } = codeForm;
   const controls = document.getElementById('controls');
   const buttons = {};
   let hover = '',
@@ -117,8 +116,9 @@ function createInterface(graphics, game, input, codeForm, looks) {
         input.bindPad(el, key, game.press, game.release);
       } else {
         el.onclick = () => {
-          el.blur();
+          // Let a modal remember its trigger so Back and Escape restore focus.
           action();
+          if (document.activeElement === el) el.blur();
         };
       }
     }
@@ -178,34 +178,13 @@ function createInterface(graphics, game, input, codeForm, looks) {
       b = 17,
       a = width - b - 9;
     if (state.mode === 'title') {
-      const compact = width < 280;
-      const codeWidth = compact ? 60 : 73;
-      panel(9, y, codeWidth, b, hover === 'seed' ? '#564576' : '#251f43dd', ink, 1);
-      box(14, y + 4, 9, 9, white);
-      for (const [i, j] of [
-        [0, 0],
-        [4, 0],
-        [2, 2],
-        [0, 4],
-        [4, 4],
-      ]) {
-        box(15.3 + i * 1.25, y + 5.3 + j * 1.25, 1.35, 1.35, ink);
-      }
-      letters((compact ? '' : 'CODE ') + String(looks.today).padStart(6, '0'), 28, y + 5, compact ? 1 : 0.755, white, -1);
-      region('seed', 'Set commute code', 9, y, codeWidth, b, openCode);
-      const left = 13 + codeWidth, span = Math.min(113, width - left - (compact ? 99 : 113));
       const look = graphics.look;
-      const tileHeight = span < 98 ? 24 : b;
-      panel(left, y, span, tileHeight, hover === 'look' ? '#484062' : ink, look.accent, 1);
       const caption = 'LOOK ' + look.name;
+      const span = 113;
       const size = Math.min(1, (span - 7) / (caption.length * 6));
-      if (tileHeight > b) {
-        letters('LOOK', left + span / 2, y + 3, 0.9, white);
-        letters(look.name, left + span / 2, y + 13, 0.95, look.accent);
-      } else {
-        letters(caption, left + span / 2, y + (b - 7 * size) / 2, size, look.accent, 0, size * 0.12);
-      }
-      region('look', 'LOOK (T)', left, y, span, tileHeight, looks.open);
+      panel(9, y, span, b, hover === 'look' ? '#484062' : ink, look.accent, 1);
+      letters(caption, 9 + span / 2, y + (b - 7 * size) / 2, size, look.accent, 0, size * 0.12);
+      region('look', 'LOOK (T)', 9, y, span, b, looks.open);
       if (buttons.look.title !== caption) {
         buttons.look.id = 'lookButton';
         buttons.look.title = caption;
@@ -241,68 +220,17 @@ function createInterface(graphics, game, input, codeForm, looks) {
       }
     }
   }
-  function featuredCodes(top, height) {
-    const span = Math.min(width - 12, 470);
-    const left = center - span / 2;
-    const stacked = height > 19;
-    const heading = stacked ? 0 : 64;
-    const w = (span - heading) / Course.featured.length;
-    panel(left, top, span, height, '#17152bf2', ink, 1);
-    if (heading) letters('PLAY CODE', left + 7, top + height / 2 - 3.5, 1, mint, -1);
-    Course.featured.forEach(({ code, label, title }, i) => {
-      const id = 'code-' + code;
-      const x = left + heading + i * w;
-      const mid = top + height / 2;
-      if (hover === id) box(x + 1, top + 1, w - 2, height - 2, '#413960');
-      if (heading || i) box(x, top + 4, 1, height - 8, '#685980');
-      if (stacked) {
-        letters(label, x + w / 2, mid - 10, 1.05, white);
-        letters(code, x + w / 2, mid + 1, 1.28, gold, 0, 0.16);
-      } else {
-        letters(label, x + 5, mid - 3.2, 0.89, white, -1);
-        letters(code, x + w - 5, mid - 3.5, 1, gold, 1, 0.13);
-      }
-      region(id, 'Play code ' + code + ' - ' + title, x, top, w, height, () => game.start(code));
-    });
-  }
   function drawTitle() {
     logo();
+    const u = Math.min(width / 248, height / 270, 1.32);
+    const primary = (wide ? 31 : 38) * u;
+    const secondary = (wide ? 25 : 34) * u;
+    const row = height - 10 * u - secondary;
+    actionButton('daily', 'DAILY COMMUTE', center, row - primary - 5 * u, 224 * u, primary, game.start, true);
+    actionButton('modes', 'GAME MODES', center - 58 * u, row, 108 * u, secondary, menus.openModes);
+    actionButton('codes', 'CHEAT CODES', center + 58 * u, row, 108 * u, secondary, menus.openCode);
     cornerButtons();
-    const u = Math.min(width / 304, clamp(height / 270, 1, 1.32));
-    const strip = width < 452 ? 32 : 19;
-    const y = Math.min(height * 0.786, height - strip - 11 - 52 * u);
-    actionButton('daily', 'DAILY COMMUTE', center - 64 * u, y, 160 * u, 26 * u, game.start, true);
-    actionButton('random', 'RANDOM DAY', center + 84 * u, y, 120 * u, 26 * u, game.randomDay);
-    actionButton(
-      'coffee',
-      'COFFEE RUN',
-      center - 10 * u,
-      y + 32 * u,
-      96 * u,
-      20 * u,
-      game.coffeeRun,
-    );
-    actionButton(
-      'rush',
-      'COFFEE RUSH',
-      center + 95 * u,
-      y + 32 * u,
-      98 * u,
-      20 * u,
-      game.coffeeRush,
-    );
-    actionButton(
-      'practice',
-      '401 ONLY',
-      center - 104 * u,
-      y + 32 * u,
-      80 * u,
-      20 * u,
-      game.practice,
-    );
-    featuredCodes(y + 52 * u + 7, strip);
-    const garageWidth = width < 280 ? 44 : 58;
-    actionButton('garage', 'GARAGE', width - 51 - garageWidth / 2, 8, garageWidth, 17, () => account(true));
+    actionButton('garage', 'GARAGE', width - 80, 8, 58, 17, () => account(true));
   }
   function banner(text, y, maxSize, color = white) {
     const size = Math.min(maxSize, (width - 24) / (6 * text.length));

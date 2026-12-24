@@ -33,47 +33,68 @@ function createInput() {
   }
   function bind(game) {
     const { state } = game;
-    const form = $('codeForm');
+    const modes = $('modes');
+    const codes = $('codes');
 
-    function openCode() {
-      form.hidden = false;
-      $('controls').inert = true;
-      $('code').value = Course.dailyCode();
-      $('code').focus();
-      $('code').select();
-    }
-    function closeCode() {
-      if (form.contains(document.activeElement)) {
-        document.activeElement.blur();
+    function choice(list, name, detail, badge, launch) {
+      const button = document.createElement('button');
+      const description = document.createElement('small');
+      description.textContent = detail;
+      button.append(name, description);
+      if (badge) {
+        const tag = document.createElement('strong');
+        tag.textContent = badge;
+        button.append(tag);
       }
-      form.hidden = true;
-      $('controls').inert = false;
+      button.onclick = () => {
+        list.closest('dialog').close();
+        launch();
+      };
+      list.append(button);
     }
-    form.onsubmit = (e) => {
+
+    const shortcuts = { KeyR: game.randomDay, KeyC: game.coffeeRun, KeyH: game.coffeeRush };
+    const modeList = $('modeChoices');
+    choice(modeList, 'DAILY COMMUTE', "Today's five stops in order", 'Enter', game.start);
+    choice(modeList, 'RANDOM DAY', 'Five stops in a new order', 'R', shortcuts.KeyR);
+    choice(modeList, '401 ONLY', 'Practise one highway drive', '', game.practice);
+    choice(modeList, 'COFFEE RUN', 'One drive-thru challenge', 'C', shortcuts.KeyC);
+    choice(modeList, 'COFFEE RUSH', 'Three lives to build a streak', 'H', shortcuts.KeyH);
+    modeList.firstElementChild.autofocus = true;
+
+    for (const { code, label, title } of Course.featured) {
+      choice($('codeChoices'), label, title, code, () => game.start(code));
+    }
+    function openCode() {
+      $('todayCode').textContent = String(Course.dailyCode()).padStart(6, '0');
+      $('codeForm').reset();
+      codes.showModal();
+      // Keep the featured codes visible until a touch player requests the keyboard.
+      if (!touch) $('code').focus();
+    }
+    $('codeForm').onsubmit = (e) => {
       e.preventDefault();
+      codes.close();
       game.start(Number($('code').value) || 1);
-      closeCode();
-    };
-    $('cancel').onclick = closeCode;
-    $('random').onclick = () => {
-      game.randomDay();
-      closeCode();
     };
     const mapping = { KeyA: 'ArrowLeft', KeyD: 'ArrowRight', KeyW: 'ArrowUp', KeyS: 'ArrowDown' };
     addEventListener('keydown', (e) => {
-      if ($('account').open || $('lookPicker').open) {
-        return;
-      }
-      if (!form.hidden) {
-        if (e.code === 'Escape') {
-          closeCode();
-        }
+      if ($('account').open || $('lookPicker').open || codes.open) {
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey) {
         return;
       }
       const k = mapping[e.code] || e.code;
+      const launch = shortcuts[k];
+      if (launch && (state.mode === 'title' || state.mode === 'finish')) {
+        e.preventDefault();
+        if (e.repeat) return;
+        if (modes.open) modes.close();
+        launch();
+        return;
+      }
+      if (modes.open) return;
       if (k === 'KeyT' && state.mode === 'title' && !e.repeat) {
         $('lookButton')?.click();
         return;
@@ -85,9 +106,6 @@ function createInput() {
           'ArrowUp',
           'ArrowDown',
           'Space',
-          'KeyC',
-          'KeyH',
-          'KeyR',
           'KeyP',
           'Escape',
           'Enter',
@@ -101,18 +119,6 @@ function createInput() {
       }
       e.preventDefault();
       if (e.repeat) {
-        return;
-      }
-      if (k === 'KeyR' || k === 'KeyC' || k === 'KeyH') {
-        if (state.mode === 'title' || state.mode === 'finish') {
-          if (k === 'KeyH') {
-            game.coffeeRush();
-          } else if (k === 'KeyC') {
-            game.coffeeRun();
-          } else {
-            game.randomDay();
-          }
-        }
         return;
       }
       if (k === 'Escape' || k === 'KeyP') {
@@ -158,7 +164,7 @@ function createInput() {
       }
     });
 
-    return { openCode };
+    return { openCode, openModes: () => modes.showModal() };
   }
   return {
     reset,

@@ -4,7 +4,7 @@
 (() => {
   const input = createInput();
   const game = createGame(input);
-  const codeForm = input.bind(game);
+  const menus = input.bind(game);
   const graphics = createGraphics(
     document.getElementById('world'),
     document.getElementById('display'),
@@ -13,7 +13,7 @@
   const looks = createLooks(graphics, sprites, game.state);
   looks.sync();
   const scene = createScene(graphics, sprites, game.state);
-  const hud = createInterface(graphics, game, input, codeForm, looks);
+  const hud = createInterface(graphics, game, input, menus, looks);
 
   function resize() {
     const view = graphics.resize();

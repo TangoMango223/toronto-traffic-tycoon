@@ -43,43 +43,6 @@ button:focus-visible {
 [hidden] {
   display: none !important;
 }
-#codeForm {
-  position: absolute;
-  left: 50%;
-  top: 48%;
-  transform: translate(-50%, -50%);
-  background: #201c39;
-  padding: 24px;
-  border: 4px solid #fff1cc;
-  box-shadow:
-    0 0 0 5px #1c1732,
-    0 0 0 100vmax #100c29a8;
-  min-width: min(310px, 87vw);
-  text-align: center;
-}
-input,
-#codeForm button {
-  font: inherit;
-  text-align: center;
-  padding: 10px;
-  border: none;
-  position: static;
-  color: #1c1830;
-  background: #ffe066;
-}
-input {
-  display: block;
-  width: 100%;
-  background: #fff6e5;
-  margin: 18px 0;
-  user-select: text;
-  -webkit-user-select: text;
-  touch-action: auto;
-}
-#codeForm button:last-child {
-  background: #ddceed;
-}
-
 #account {
   width: min(92vw, 490px);
   max-height: 84vh;
@@ -123,9 +86,9 @@ input {
   display: block;
 }
 
-#account, #codeForm { border-color: var(--look-accent, #ffcf32) }
-#account h2, #codeForm label { color: var(--look-accent, #ffcf32) }
-#lookPicker {
+#account { border-color: var(--look-accent, #ffcf32) }
+#account h2 { color: var(--look-accent, #ffcf32) }
+.titleMenu, #lookPicker {
   width: min(94vw, 460px);
   max-height: 94dvh;
   border: 3px solid var(--look-accent);
@@ -136,20 +99,91 @@ input {
   font: bold clamp(13px, 3.6vw, 16px)/1.25 monospace;
   text-align: center;
 }
-#lookPicker::backdrop { background: #0b09237d }
-#lookPicker, #lookPicker * { touch-action: pan-y }
+.titleMenu::backdrop, #lookPicker::backdrop { background: #0b09237d }
+.titleMenu, .titleMenu *, #lookPicker, #lookPicker * { touch-action: pan-y }
 #lookPicker h2 { margin: 0 0 12px; color: var(--look-accent); font-size: 1.25em }
 #lookChoices, .lookActions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px }
-#lookPicker button {
+.titleMenu button, #lookPicker button {
   min-width: 0;
   min-height: 42px;
   position: static;
-  padding: 4px;
   border: 2px solid #665781;
   font: inherit;
   color: inherit;
   background: #332d50;
 }
+
+.titleMenu form[method="dialog"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.titleMenu h2 {
+  margin: 0;
+  color: var(--look-accent);
+  font-size: 1.4em;
+}
+.titleMenu h3 {
+  text-align: left;
+  font-size: 0.9em;
+  letter-spacing: 0.08em;
+  color: var(--look-accent);
+  margin: 18px 0 8px;
+}
+.titleMenu button { padding: 6px 12px }
+.titleMenu button:hover, .titleMenu button:focus-visible {
+  background: #484062;
+  border-color: #fff4dc;
+  outline-offset: 1px;
+}
+.choices {
+  display: grid;
+  gap: 8px;
+}
+.choices button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  text-align: left;
+  min-height: 58px;
+}
+.choices small {
+  grid-area: 2 / 1 / 3 / -1;
+  color: #dfd8f4;
+  margin-top: 3px;
+  font-size: max(12px, 0.85em);
+  font-weight: normal;
+}
+.titleMenu strong { color: #ffdc47 }
+#codeForm {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 10px;
+  text-align: left;
+}
+#codeForm span { text-align: right }
+#codeForm input {
+  min-width: 0;
+  height: 100%;
+  font: bold 16px monospace;
+  text-align: center;
+  color: #1c1830;
+  background: #fff6e5;
+  border: 0;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: auto;
+}
+#codeForm button {
+  background: #ffdc47;
+  border-color: #ffdc47;
+  color: #19152e;
+}
+#codeForm button:hover { background: #fff19a }
+
+#lookPicker button { padding: 4px }
 #lookPicker canvas {
   position: static;
   display: block;
@@ -166,6 +200,13 @@ input {
 #lookPicker [aria-pressed=true]::after { content: ' ✓' }
 #lookPicker button:focus-visible { outline-offset: 1px; outline-width: 2px }
 #lookStatus { margin: 12px 0 }
+@media (max-height: 500px) and (min-width: 480px) {
+  .titleMenu { width: min(96vw, 740px); font-size: 13px; padding: 10px }
+  .titleMenu .choices { grid-template-columns: repeat(2, 1fr) }
+  .titleMenu .choices button { min-height: 50px; padding: 4px 8px }
+  .titleMenu form[method="dialog"] { margin-bottom: 6px }
+  .titleMenu h3 { margin: 8px 0 4px }
+}
 @media (max-height: 440px) and (min-width: 540px) {
   #lookPicker { width: min(96vw, 740px); font-size: 13px; padding: 10px }
   #lookChoices { grid-template-columns: repeat(4, 1fr) }
