@@ -14,13 +14,15 @@ Once downloaded, the game runs without a server, build step or internet connecti
 
 ## Choose a mode
 
+Start **Daily Commute** directly or open **Game Modes** to see all five options. Keyboard shortcuts also work from the title screen.
+
 | Mode | Shortcut | What you get |
 | --- | --- | --- |
 | Daily Commute | Enter | Five stops in order, with a new challenge at Toronto midnight |
 | Random Day | R | Five shuffled stops with either TTC Sardines or Union Sprint |
 | Coffee Run | C | One surprise at the raccoon’s drive-thru |
 | Coffee Rush | H | Back-to-back challenges until you lose all three lives |
-| 401 Only | Select **401 ONLY** | One random stretch of highway to practise |
+| 401 Only | **Game Modes** → **401 Only** | One random stretch of highway to practise |
 
 ## The five stops
 
@@ -38,7 +40,7 @@ In Random Day, **[Union Sprint](specs/007-union-sprint/spec.md)** can take the t
 
 ## Share or replay a commute
 
-Choose **Copy Card** on the results screen to share your score and code. To try a code, select the number at the top left of the title screen, enter the code and choose **Play Code**.
+Choose **Copy Card** on the results screen to share your score and code. Open **Cheat Codes** on the title screen to see today's code. Choose a featured challenge to start it immediately, or enter a code and choose **Play Code**.
 
 | Code | First challenge |
 | --- | --- |

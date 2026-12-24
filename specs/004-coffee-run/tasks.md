@@ -12,6 +12,7 @@
 - [x] T05 [US6] Apply Highway Miracle before and after the toll and expire unused credit.
 - [x] T06 [US9] Check Rush shifts, life loss, special visits, no consecutive repeats, replay and isolation from garage finances.
 - [x] T07 [US1, US10] Inspect Greg and the challenge layouts in Chrome on desktop and at 320 and 390 px. Exercise No Tip via keyboard and emulated touch.
+- [x] T13 [US1, US9] Reduce repeated cues and show one coffee outcome at a time.
 
 ## Open playtests
 

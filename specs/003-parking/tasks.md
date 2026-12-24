@@ -20,7 +20,8 @@
 - [x] T07 · US5 · Venue rotation (Yorkdale, Pacific Mall, Costco, IKEA North York, Vaughan Mills, Pearson garage, downtown Green P) with one previewed modifier each, pull-through golden spot, rival personalities and snow-covered lines under winter themes.
 - [x] T08 · US6 · Sign Hell lot, find-your-car callback, validation and lost-ticket receipt lines through the wallet rules.
 - [x] T09 · Publish final controls and measured results in the README and this tracker.
-- [ ] T11 (codex, in progress) · US1–3 · Make available spaces and the approach easier to read, vary the lots and verify replay and reachability.
+- [x] T11 · US1, US6 · Trim parking cards and simplify the pillar choices.
+- [ ] T12 (codex, in progress) · US1–3 · Make available spaces and the approach easier to read, vary the lots and verify replay and reachability.
 
 ## Playtest log
 

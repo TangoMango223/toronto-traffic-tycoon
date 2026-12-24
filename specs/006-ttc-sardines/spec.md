@@ -11,16 +11,17 @@ TTC Sardines takes the [High Park crossing](../001-commute-microgames/spec.md#us
 
 ## Special commute codes on the title screen
 
-I want to replay a favourite first stop without looking up the number. Show all four [featured codes](../../README.md#replay-a-commute) and short labels on the opening screen. A tap, click or keyboard activation starts the same run as typing that number. Keep the manual code entry, daily code and five mode buttons available.
+I want to replay a favourite first stop without looking up the number. Open **Cheat Codes** on the title screen to find the [featured codes](../../README.md#share-or-replay-a-commute) beside manual entry and today's code. A tap, click or keyboard activation starts the same run as typing that number. **Game Modes** lists all five modes.
 
 | Code | Opening challenge | Run |
 | --- | --- | --- |
 | 500000 | Parking at Downtown Green P on Boxing Day | Five stops |
 | 500005 | Bloor–Yonge with the backpack | Five stops |
 | 500006 | Presto tap at St George | Five stops |
+| 500017 | Catch the Barrie train in [Union Sprint](../007-union-sprint/spec.md) | Five stops |
 | 900000 | Card declined at the drive-thru | Coffee only |
 
-Check that all four fit without scrolling in portrait and landscape. If a change to the shuffle or challenge deck moves a featured stop, update the code, its label and the replay guide together.
+Check that all five fit without scrolling in portrait and landscape. If a change to the shuffle or challenge deck moves a featured stop, update the code, its label and the replay guide together.
 
 ## US1 · Get on the train
 

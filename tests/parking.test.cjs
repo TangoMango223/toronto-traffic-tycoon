@@ -346,3 +346,30 @@ test('two parks pass, one fails, recall scores once and idle goes straight to th
     assert.equal(s.parkingMemory,null);
   }
 });
+
+test('tap a location directly to answer the parking reminder once', () => {
+  const noop = () => {};
+  const graphics = { palette: {}, box: noop, panel: noop, letters: noop };
+  const view = { width: 246, height: 523, center: 123 };
+  for (const answer of [0, 1, 2]) {
+    const { game, s, t } = run();
+    s.phase = 'recall';
+    s.phaseTime = 3;
+    s.parkingMemory = { choices: t.places, answer };
+    const choices = new Map();
+    function render() {
+      choices.clear();
+      ParkingArt.hud(graphics, game, { touch: true }, view, noop, assert.fail,
+        (id, name, x, y, w, h, select) => choices.set(name, select));
+    }
+    render();
+    assert.deepEqual([...choices.keys()], [...t.places]);
+    const select = choices.get(t.places[answer]);
+    const score = s.score;
+    select();
+    select();
+    assert.equal(s.score, score + 50);
+    render();
+    assert.equal(choices.size, 0);
+  }
+});

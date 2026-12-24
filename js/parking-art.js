@@ -267,7 +267,7 @@ const ParkingArt = (() => {
     }
   }
 
-  function hud(g, game, input, view, corners, pads) {
+  function hud(g, game, input, view, corners, pads, actionButton) {
     const { width:w, height:h, center:x } = view;
     const { panel, box, letters } = g;
     const { ink, white, gold, mint } = g.palette;
@@ -307,47 +307,54 @@ const ParkingArt = (() => {
     }
     if (s.phase === 'recall') {
       const m = s.parkingMemory;
-      card(144);
-      label('WHERE DID YOU PARK?',y-48,1.85,gold);
-      const controls = [['ArrowLeft','LEFT'],['ArrowUp','UP'],['ArrowRight','RIGHT']];
-      m.choices.forEach((place,i)=>{
-        const color = m.done && m.answer===i ? mint : white;
-        label(controls[i][1]+' / '+place,y-21+i*20,1.45,color);
-      });
-      label(m.done ? m.correct ? 'YOU TOOK A PHOTO! +50' : 'LEVEL 4 FOREVER! +4 MIN'
-        : 'PICK ONE   '+s.phaseTime.toFixed(1)+'S', y+48,1.26,m.done&&!m.correct?orange:gold);
-      if(input.touch && !m.done) pads(controls);
+      if (m.done) {
+        card(74);
+        label(m.choices[m.answer],y-13,1.85,gold);
+        label(m.correct ? 'YOU TOOK A PHOTO! +50' : 'LEVEL 4 FOREVER! +4 MIN',
+          y+12,1.35,m.correct?mint:orange);
+      } else {
+        card(166);
+        label('WHERE DID YOU PARK?',y-61,1.8,gold);
+        const controls = [['ArrowLeft','LEFT'],['ArrowUp','UP'],['ArrowRight','RIGHT']];
+        m.choices.forEach((place,i)=>{
+          const [key, direction] = controls[i];
+          const caption = input.touch ? place : direction+' / '+place;
+          actionButton('recall-'+caption,caption,x,y-43+i*36,Math.min(216,span-22),31,()=>game.press(key));
+        });
+        label(s.phaseTime.toFixed(1)+'S',y+68,1.2,mint);
+      }
       corners();
       return;
     }
     const l=t.current;
-    const fare = t.venue==='PEARSON GARAGE' ? '  $'+(s.wallet.parking/100+Math.floor(t.seconds+1e-6)) : '';
-    panel(6,6,w-60,21,ink);
-    label(t.venue+fare,15,1.25,white,(w-116)/2+4,w-134);
-    label(s.hits>=2?'PASS '+s.hits+'/3':'GOAL '+s.hits+'/2',15,1.1,s.hits>=2?mint:gold,w-85,56);
-    box(9,22,(w-66)*s.remaining/13,2,mint);
     if (s.phase==='ready') {
-      card(178);
-      label(t.crowd+' / '+t.venue,y-72,1.48,gold);
-      label(t.rule,y-55,1.2,mint);
-      label('PARK TWICE',y-32,2.2);
-      label('1  MOVE LEFT OR RIGHT TO P',y-9,1.4);
-      label('2  HOLD UP OR DOWN TOWARD P',y+9,1.4);
-      label('3  RELEASE IN THE STRIPES',y+27,1.4,gold);
-      meter(y+48,t.standard,.8);
-      label(t.lots[1].time ? 'LOT 2 / '+t.lots[1].time+' / NO PERMIT' : 'LET GO TO WAIT FOR TRAFFIC',y+71,1.14);
+      const time = t.lots[1].time;
+      card(time ? 150 : 132);
+      label(t.crowd+' / '+t.venue,y-53,1.45,gold);
+      label(t.rule,y-39,1.15,mint);
+      label('PARK TWICE',y-20,2);
+      label('1  MOVE LEFT OR RIGHT TO P',y-2,1.35);
+      label('2  HOLD UP OR DOWN TOWARD P',y+13,1.35);
+      label('3  RELEASE IN THE STRIPES',y+28,1.35,gold);
+      meter(y+47,t.standard,.8);
+      if (time) label('LOT 2 / '+time+' / NO PERMIT',y+64,1.1);
     } else if (s.phase==='result') {
-      card(132);
       const result=s.results.at(-1);
-      label(t.venue+'   '+s.hits+'/3',y-46,1.5,gold);
-      label(result.passed?'PARKED!':'STILL CIRCLING!',y-24,2,result.passed?mint:orange);
+      const offset = s.parkingMemory ? -17 : 0;
+      card(s.parkingMemory ? 102 : 70);
+      label((result.passed?'PARKED!':'STILL CIRCLING!')+'  '+s.hits+'/3',
+        y+offset-12,1.8,result.passed?mint:orange);
       label(snow?'LINES ARE A SUGGESTION IN FEBRUARY.':s.hits===3?'FOUND PARKING BEFORE THE MALL OPENED.':
-        '+'+result.points+' BONUS',y-3,1.1);
+        '+'+result.points+' BONUS',y+offset+10,1.1);
       if(s.parkingMemory && s.phaseTime>game.resultSeconds-1) {
-        label('REMEMBER YOUR CAR',y+20,1.1,mint);
-        label(t.places[s.parkingMemory.answer],y+42,1.9,gold);
+        label('REMEMBER '+t.places[s.parkingMemory.answer],y+26,1.6,gold);
       }
     } else {
+      const fare = t.venue==='PEARSON GARAGE' ? '  $'+(s.wallet.parking/100+Math.floor(t.seconds+1e-6)) : '';
+      panel(6,6,w-60,21,ink);
+      label(t.venue+fare,15,1.25,white,(w-116)/2+4,w-134);
+      label(s.hits>=2?'PASS '+s.hits+'/3':'GOAL '+s.hits+'/2',15,1.1,s.hits>=2?mint:gold,w-85,56);
+      box(9,22,(w-66)*s.remaining/13,2,mint);
       const route = !t.key && !t.wait ? guide(t) : {};
       const focus = t.target || route.focus;
       const rival = l.bays[0];

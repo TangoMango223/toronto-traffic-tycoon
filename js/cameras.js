@@ -3,7 +3,7 @@
 const SpeedTrap = {
   name: 'SPEED CAMERA HELL',
   command: 'BEAT THE FLASH!',
-  tip: 'KEEP THE NEEDLE IN THE GREEN BAND',
+  tip: 'STAY IN GREEN FOR 3 FLASHES',
   duration: 12,
   goal: 3,
   total: 4,
@@ -18,7 +18,7 @@ const SpeedTrap = {
     Object.assign(t, { speed: 72, photo: 0, countdown: 3, travel: 0 });
   },
   hint() {
-    return 'DOWN BRAKES - UP GIVES GAS';
+    return 'DOWN TO BRAKE / UP FOR GAS';
   },
   update(state, dt, actions) {
     const t = state.task;
@@ -83,11 +83,14 @@ const SpeedTrap = {
     oval(0, 43, 5, 5, gold);
     panel(-30, 49, 60, 18, ink);
     letters(speed + ' KM/H', 0, 54, 1.18, safe ? mint : '#ff9579');
-    panel(-117, -24, 46, 62, white, ink);
+    const finished = t.photo === this.total;
+    panel(-117, -24, 46, finished ? 31 : 62, white, ink);
     letters('TARGET', -94, -17, 1, ink);
     letters(limit - 20 + '-' + limit, -94, -3, 1.05, ink);
-    panel(-115, 10, 42, 25, safe ? mint : gold);
-    letters(safe ? 'OK' : speed > limit ? 'BRAKE' : 'GAS', -94, 18, 1.13, ink);
+    if (!finished) {
+      panel(-115, 10, 42, 25, safe ? mint : gold);
+      letters(safe ? 'OK' : speed > limit ? 'BRAKE' : 'GAS', -94, 18, 1.13, ink);
+    }
     box(92, -13, 6, 55, ink);
     panel(71, -37, 47, 46, gold);
     oval(94, -14, 16, 16, ink);
@@ -95,6 +98,7 @@ const SpeedTrap = {
     oval(94, -14, 7, 7, ink);
     oval(90, -18, 3, 3, white);
     box(107, -33, 6, 4, t.countdown < 0.6 && Math.sin(clock * 30) > 0 ? white : red);
+    if (finished) return;
     panel(70, 13, 49, 32, ink);
     letters('FLASH', 94, 17, 1, white);
     letters(
