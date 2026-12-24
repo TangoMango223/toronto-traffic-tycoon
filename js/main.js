@@ -1,0 +1,45 @@
+'use strict';
+
+// Classic deferred scripts let the game run directly from a local file.
+(() => {
+  const input = createInput();
+  const game = createGame(input);
+  const codeForm = input.bind(game);
+  const graphics = createGraphics(
+    document.getElementById('world'),
+    document.getElementById('display'),
+  );
+  const sprites = createSprites(graphics);
+  const looks = createLooks(graphics, sprites, game.state);
+  looks.sync();
+  const scene = createScene(graphics, sprites, game.state);
+  const hud = createInterface(graphics, game, input, codeForm, looks);
+
+  function resize() {
+    const view = graphics.resize();
+    scene.resize(view);
+    hud.resize(view);
+  }
+  let last = performance.now();
+  let animationTime = 0;
+  const physicsSteps = 6;
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (game.state.mode !== 'pause') {
+      animationTime += dt;
+    }
+    if (game.state.mode === 'play') {
+      for (let i = 0; i < physicsSteps; i++) {
+        game.advance(dt / physicsSteps);
+      }
+    }
+    looks.sync();
+    scene.render(animationTime);
+    hud.render();
+    requestAnimationFrame(loop);
+  }
+  addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(loop);
+})();

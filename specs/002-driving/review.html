@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Driving • 401 Express design review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#15132a;color:#fff4dc;font:16px/1.55 system-ui,sans-serif}
+main,header{width:min(94%,1210px);margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid #514561}
+small,header b{font: bold 13px monospace;letter-spacing:1px;color:#7ef0c2}
+h1{font:italic bold clamp(34px,5vw,64px)/1 Impact,system-ui;margin:24px 0 10px;color:#ffda47;text-shadow:3px 3px #ad3846}
+h2{color:#ffda47;margin-top:32px;font-size:23px}p{margin:8px 0 16px}a{color:#ffda47;text-underline-offset:4px}
+article{display:grid;grid-template-columns:2.2fr 1fr;gap:25px;align-items:center;margin:23px 0}
+figure{margin:0;position:relative;aspect-ratio:16/9;outline:3px solid #090919;box-shadow:5px 5px #ff7251}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+button{border:2px solid #665978;color:#fff5df;background:#292540;font:700 15px monospace;cursor:pointer;padding:12px;text-align:left}
+button:hover{border-color:#fff4dc}button[aria-pressed=true]{background:#ffda47;border-color:#ffc350;color:#181229}
+aside div{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0 14px}aside div+small{display:block;margin-top:22px}button span{display:block;font-size:13px;font-weight:500}
+#roads{grid-template-columns:repeat(3,1fr)}#roads button{text-align:center;padding:10px 3px}
+#summary{font-size:15px;min-height:49px;color:#ffdebd}
+section{max-width:970px;padding:24px 0;border-top:1px solid #594966;margin:35px auto}
+.table{overflow:auto}table{border-collapse:collapse;min-width:580px;width:100%}th,td{padding:10px;text-align:left;border-bottom:1px solid #494261}
+th{color:#82ebca;background:#282440}li{margin-bottom:10px}code{color:#8feec8}
+@media(max-width:820px){article{grid-template-columns:1fr}header{flex-wrap:wrap;gap:8px}#summary{min-height:0}}
+</style></head><body id="top"><header><b>GTA TRAFFIC HELL &nbsp; / &nbsp; 02</b><small>DRIVING · DESIGN REVIEW</small></header>
+<main><h1>Three hits on the 401</h1>
+<p>One life. Get through 350 metres in 16 seconds. The third hit costs you this round. Limp on at up to 60 km/h.</p>
+<article><figure aria-label="Static driving concept showing damage, joke and speed"><canvas id="world" width="480" height="270"></canvas><canvas id="hud" width="1440" height="810"></canvas></figure>
+<aside><small>IMPACT AT 100 KM/H</small><div id="impacts"></div><small>TRAFFIC EXAMPLES</small><div id="roads"></div><p id="summary" aria-live="polite"></p><a href="#spec">Read the rules ↓</a></aside></article>
+<p>The original sketch is above. Try <a href="../../gta-traffic-hell.html">401 ONLY in the playable build</a> to test the new road.</p>
+<nav aria-label="New ideas">New ideas &nbsp; <a href="#us5">Sign wall</a> · <a href="#us6">GTA jokes</a> · <a href="#us7">Honking and rivals</a> · <a href="#us8">Lane changes</a> · <a href="#us9">Seasons</a> · <a href="#us10">Gas prices</a> · <a href="#us11">Wallet</a></nav><section id="spec"><p>Playtest build · <a href="#top">Visual sketch</a> · <a href="#plan">Plan</a> · <a href="#tasks">Tasks</a></p>
+<h2 id="us1">US1 · One life, three hits</h2>
+<p>Reach the 350 m finish in 16 seconds with at least one heart left. Three full hearts represent a single life. Each obstacle collision empties one heart. The third immediately fails Driving, even if earlier gaps were cleared. Show “You’re taking the GO train.” The car limps on with hazard lights at up to 60 km/h until the finish or the deadline. Then continue to the next minigame. Timing out also fails Driving. A clean finish, coffee pickup or toll decision never restores a heart. Restarting the run restores all three.</p>
+<p>A double obstacle at the same distance is one impact. Flash the lost heart, shake the car briefly, apply the existing spill and repair fees once and keep steering responsive. Give 0.55 s of protection from duplicate damage. Only count genuinely avoided rows as clean passes.</p>
+<h2 id="us2">US2 · Hit something, feel it</h2>
+<p>The proposed penalties scale with the car’s current speed. The example below starts at 100 km/h. During recovery the accelerator adds at most 12 km/h per second. Then the existing acceleration resumes. Braking and steering always work.</p>
+<table>
+<thead>
+<tr>
+<th>Impact</th>
+<th>Speed lost</th>
+<th>Speed after</th>
+<th>Recovery</th>
+<th>Sample reaction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cone</td>
+<td>20%</td>
+<td>80 km/h</td>
+<td>0.25 s</td>
+<td>That cone had seniority.</td>
+</tr>
+<tr>
+<td>Pothole</td>
+<td>35%</td>
+<td>65 km/h</td>
+<td>0.45 s</td>
+<td>Front wheel’s in Etobicoke.</td>
+</tr>
+<tr>
+<td>Car</td>
+<td>45%</td>
+<td>55 km/h</td>
+<td>0.60 s</td>
+<td>Congrats. You’re the delay.</td>
+</tr>
+<tr>
+<td>Truck</td>
+<td>60%</td>
+<td>40 km/h</td>
+<td>0.80 s</td>
+<td>Now shipping to Brampton.</td>
+</tr>
+</tbody></table>
+<p>At low speed a collision must still slow the car. The old 40 km/h floor could accelerate a car braking at 38 km/h. Show the actual speed delta next to the speedometer. A full second of readable text should stay above the horizon, away from the next obstacle. Prioritize a crash over routine points. Rotate the lines without repeating one in a run.</p>
+<h2 id="us3">US3 · Unpredictable traffic, beatable runs</h2>
+<p>Replace five evenly spaced rows with 8–10 uneven rows on the same road. Each row blocks one or two lanes. A row of two cones in one lane counts as one blocked lane. Each code chooses a traffic pattern, obstacle mix, spacing and gaps. Include clusters and breathing room within each drive. Replays reproduce the road. Random Day draws a fresh code.</p>
+<table>
+<thead>
+<tr>
+<th>Example traffic reports</th>
+<th>Rows</th>
+<th>Blocked lanes across the run</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Moving, allegedly</td>
+<td>8</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Leafs just got out</td>
+<td>9</td>
+<td>16</td>
+</tr>
+<tr>
+<td>One lane open. Probably.</td>
+<td>10</td>
+<td>19</td>
+</tr>
+</tbody></table>
+<p>Place the first hazard at 48 m or later, and the last by 305 m. Keep at least 25 m between rows. Preserve a reachable route at full speed. A forced move crosses at most one lane per row. No more than two consecutive rows can share a safe lane. Block the centre lane at least three times. Keep the right-hand 407 choice clear at 339 m. Avoiding the toll or taking it never counts as an impact.</p>
+<h2 id="us4">US4 · Commentary on the whole commute</h2>
+<p>Use a quick reaction on each distinct event. Examples include “Someone let you merge?!” on a narrow escape, “The 401 is moving. Call the news.” after three clean passes, “Double-double. Single lid.” for coffee, “Your bill beat you home.” on the 407, and “You saved $179 and lost Tuesday.” when skipping it. The third-hit gag overrides the ordinary impact line. Use a pool per event so another run brings different jokes.</p>
+<h2 id="us5">US5 · Read the signs (you can&#39;t)</h2>
+<p>The 401 sign wall is a boss fight. Overhead gantries stack destinations faster than anyone can read them at speed: EXPRESS / COLLECTOR, EXIT 359 YONGE ST, 400 NORTH BARRIE, 427 SOUTH AIRPORT, DVP SOUTH DOWNTOWN, 407 ETR TOLL, TORONTO ZOO, NEXT EXIT 12 KM. Player feedback (Dec 24): the confusion of so many signs for where to turn is a core GTA joke and should be playable, not just decoration.</p>
+<ul>
+<li>At the start of the round, the passenger names the target: “We need the 400 North.” Or: “Airport. 427 South. Don&#39;t miss it.”</li>
+<li>Two or three gantries pass during the run. Each shows three destination panels, one per lane. Only one lane leads to the target. Commit to a lane before the gore point (the painted split) or you have chosen a scenic tour.</li>
+<li>Escalate the confusion fairly: the first gantry is readable, the second adds look-alike destinations (DOWNTOWN via DVP vs DOWNTOWN via Gardiner; 401 EAST and 401 WEST on the same sign), and a truck may briefly block one panel. Keep icons, arrows and the first word large so it is a reaction test, not a reading exam.</li>
+<li>Countdown markers sell the panic: 800 m, 400 m, EXIT ONLY, then the split. Crossing the gore point late (the last-second swerve across the painted triangle) counts as a near miss, not an impact, but adds a “Gore point. Bold.” reaction and a small delay.</li>
+<li>Wrong exit never costs a heart. It costs time and dignity: +3 minutes, GPS says “Recalculating… recalculating… giving up,” and the receipt gains a line such as “Scenic tour of Scarborough” or “Etobicoke, unexpectedly.”</li>
+<li>Sign destinations rotate by code so replays teach the map: Yonge, Kennedy, Warden, Dufferin, Keele, Jane, Islington, Kipling, Don Mills, Morningside, Markham Rd, plus 400 Barrie, 427 Airport, DVP Downtown, QEW Hamilton and the Toronto Zoo.</li>
+</ul>
+<h2 id="us6">US6 · GTA mentions everywhere</h2>
+<p>Place-name and landmark jokes should rotate through signs, commentary, intro cards and the receipt, so a second run name-drops a different corner of the GTA.</p>
+<ul>
+<li>Variable message signs: “COLLISION AT YONGE. EXPECT DELAYS.” (you are the delay), “SLOW DOWN. MOVE OVER.”, “DRIVE SAFE. TEXT LATER.”, and an HOV gag: “HOV 2+ — MANNEQUINS DON&#39;T COUNT.”</li>
+<li>Round intro traffic report, radio style: “401 eastbound collectors slow through Yonge, express moving, DVP southbound crawling from Eglinton, Gardiner… good luck.” Rotate the routes named: 401, DVP, Gardiner, QEW, 400, 427, 404 and Highway 7.</li>
+<li>Roadside landmarks in the background art rotation: CN Tower on the horizon, a plane climbing over the 427 near Pearson, the Yorkdale sign, the Humber River and Don Valley bridges, and exit signs for the Toronto Zoo and Canada&#39;s Wonderland.</li>
+<li>Commentary name-drops by neighbourhood: Vaughan, Markham, Scarborough, Etobicoke, Mississauga, Brampton, North York and Rexdale. Example: “Front wheel&#39;s in Etobicoke” already does this; extend the pool (e.g. “That merge was pure Kennedy Road.”, “Vaughan is judging you.”).</li>
+<li>Receipt line items stay GTA-flavoured: 407 bill, Green P ticket, Presto tap, “scenic tour” wrong-exit charge.</li>
+</ul>
+<h2 id="us7">US7 · Fun layer (player feedback, Dec 24)</h2>
+<ul>
+<li>Honk must do something: honking moves a left-lane camper or startles a merging car back, on a cooldown. Over-honking fills a road-rage meter; full meter means everyone brake-checks you.</li>
+<li>Traffic personalities, telegraphed and learnable: left-lane camper at 90, no-signal lane changer (indicator blinks exactly once), mattress-on-roof car, student driver, delivery van with hazards on in a live lane.</li>
+<li>Reward bravery: near-miss bonus for threading between two cars, streak multiplier, and drafting behind a truck for speed with debris risk.</li>
+<li>Damage shows on the car (hubcap, dragging bumper, dangling mirror). Third hit: hazards on, capped at 60 km/h, limp to the finish instead of an instant fail screen. The third impact forfeits the driving clear.</li>
+</ul>
+<h2 id="us8">US8 · Lane count is not fixed at three (player feedback, Dec 24)</h2>
+<p>The 401 is never just three lanes. Lane count varies by code and can change mid-run, so the road itself is part of the challenge.</p>
+<ul>
+<li>Each run draws a starting width of 2–5 lanes. Daily Commute fixes it for the day; Random Day draws fresh; replays reproduce it from the code.</li>
+<li>Mid-run width changes are announced like real life: “LANE ENDS. MERGE LEFT.” with construction barrels squeezing 4 lanes to 2, an EXPRESS transfer opening a new left lane, an HOV lane appearing on the left (fast, but mannequins don&#39;t count), or the right lane becoming EXIT ONLY under the sign gantry (see US5).</li>
+<li>Narrow roads (2 lanes) mean fewer escape routes but lighter traffic; wide roads (5 lanes) mean more traffic personalities and longer exit-panic crossings. Difficulty comes from the combination, not lane count alone.</li>
+<li>Fairness rules carry over from US3 at every width: a reachable route always exists, a forced move crosses at most one lane per row, sign gantries show one panel per available lane group, and the road stays readable on phone-width screens (lanes narrow, cars do not shrink below legibility).</li>
+<li>Commentary acknowledges the squeeze: “Four lanes to two. Bold strategy.”, “The collector giveth, construction taketh away.”</li>
+</ul>
+<h2 id="us9">US9 · Themes and seasons (future step)</h2>
+<p>Themes change the palette, obstacle mix, handling and jokes together, not just the colours. The code carries the theme so Daily Commute can match the real Toronto season and Random Day can draw any of them.</p>
+<ul>
+<li><strong>Winter storm:</strong> reduced visibility, slippery steering (longer slide, earlier braking), snowplow echelon blocking lanes in formation, frozen washer fluid, “first snowfall” drivers. Hazards: black ice patches, snowbank-narrowed lanes.</li>
+<li><strong>Spring:</strong> pothole season peaks, rain and truck spray, construction season officially begins (more cones, more lane ends), geese return with goslings. Commentary: “Pothole or portal to Etobicoke?”</li>
+<li><strong>Concert / event season (summer):</strong> Jays and concert crowds, road-closure detours, cottage traffic heading for the 400, surge-priced everything, patio-season pedestrians near exits. Density names like “Leafs just got out” live here year-round as a joke.</li>
+<li><strong>Night drive:</strong> headlight cone limits how far ahead hazards resolve, raccoon eyes glow at the shoulder, overnight construction closes lanes with arrow boards, empty-road temptation to speed meets the camera round next door. Calmer music energy, sharper surprises.</li>
+<li>Later candidates: fall school-zone season, holiday lights traffic, heat-wave AC failure. Each theme ships with its own commentary pool and at least one unique hazard, or it is just a filter.</li>
+</ul>
+<h2 id="us10">US10 · Gas prices: the other GTA sport (player feedback, Dec 24)</h2>
+<p>A lot of GTA drivers watch gas prices like a stock ticker and will cross town to save a few cents a litre. That is a decision system, not just a meter.</p>
+<ul>
+<li><strong>Gas as a resource:</strong> alongside coffee, cost and minutes, the car burns gas across the commute. The range estimate lies like the ETA does (“62 km to empty” for a suspiciously long time, then 9). Low-fuel light is a warning, not an instant fail.</li>
+<li><strong>The cheap-gas fork:</strong> a price sign appears mid-route or between rounds: station A at 141.9 with a three-car queue, station B at 156.9 and empty. Cheap costs minutes, expensive costs dollars, skipping both risks running dry. The receipt does the honest math: “Saved $1.80. Spent 22 minutes.”</li>
+<li><strong>Costco gas queue</strong> as the boss version: cheapest price in the GTA, longest line, hose-reach puzzle (your tank is on the wrong side), and one driver who leaves to get a hot dog. Vaughan and Markham locations name-dropped in commentary.</li>
+<li><strong>Pump micro-prompts</strong> (reuse Coffee Run inputs): stop the pump at exactly $20.00, decline the car-wash upsell three times, pick regular when the car clearly does not need premium, squeegee the windshield before the light changes.</li>
+<li><strong>Price-hike timing gag:</strong> “Prices jump at midnight” warning turns the last stretch into a fill-up-or-wait gamble. Filling up the night before a hike earns the achievement “Beat the hike. Smug.”</li>
+<li>Running dry never ends the day: hazards on, push the car, CAA jokes on the receipt, big minute penalty. Gas station detours never cost a heart.</li>
+</ul>
+<h2 id="us11">US11 · Money matters: wallet, earnings and prices (player feedback, Dec 24)</h2>
+<p>Prices and purchases only bite if money is finite. The commute runs on a wallet: what you start with, what you earn, and what everything costs are one economy across all five rounds, not per-round points.</p>
+<ul>
+<li><strong>Starting money is a difficulty choice:</strong> Broke ($40), Employed ($120) or Bay Street ($400). It changes which options you can afford, never your driving skill. Daily Commute fixes the starting wallet for the day so friends compare fairly; Random Day can draw it.</li>
+<li><strong>Earning:</strong> finishing the commute earns the day&#39;s pay, scaled by arriving on time and clean streaks. Side income during rounds: a carpool passenger who pays cash, returning a shopping cart for the loonie, a winning rim roll, delivering someone&#39;s coffee order on the way. Friday is payday; the 1st of the month is rent, the final boss of every GTA budget.</li>
+<li><strong>Spending:</strong> the 407 toll, gas (US10), coffee and the tip screen, Green P parking, Presto fare, repairs, camera fines and every upsell. Prices move: toll surge, gas hikes at midnight, event-night parking. Yesterday&#39;s cheap choice is not guaranteed today.</li>
+<li><strong>Can&#39;t afford it is gameplay:</strong> unaffordable options grey out with “INSUFFICIENT FUNDS” (the 407 literally locks). Fallbacks always exist and always cost something else: the slow free route, the queue at the cheap station, or the credit card, which adds interest and a minimum-payment line to the receipt. Debt never soft-locks the day; there is always a free, slow, dignity-costing way through.</li>
+<li><strong>Insurance, the GTA tax:</strong> hits raise your premium at renewal. After a crash, choose: claim it (repair covered, premium up for future days) or pay out of pocket under the deductible. This makes the three hearts an economic decision, not just a health bar.</li>
+<li><strong>Between-day upgrades (meta progression):</strong> spend earnings on winter tires (winter theme handling), a 407 transponder (toll discount), Presto autoload (no insufficient-balance gag), a Costco membership (unlocks the cheap gas queue), or a better car. Each upgrade is a joke about paying to suffer slightly less.</li>
+<li><strong>The receipt is a bank statement:</strong> starting balance, pay earned, every purchase and fine itemized, interest, ending balance, and one honest line (“Net worth change today: -$63.40 and 22 minutes”). Score blends money left, minutes lost and coffee remaining, so rich-and-late and broke-and-early are both valid strategies.</li>
+<li>No real-money anything. The only microtransaction joke allowed is the tip screen.</li>
+</ul>
+<h2>Acceptance checks</h2>
+<ol>
+<li>With one heart left, miss the final hazard. Confirm a failed round, no clear bonus, and a transition to the next game.</li>
+<li>At both 38 and 100 km/h, compare every impact against the table. Verify one charge per row and uninterrupted steering.</li>
+<li>Try 1,000 codes. Confirm all density options occur, the same code produces the same layout and a simulated driver can find a collision-free route through every one. A driver holding the centre lane should not pass.</li>
+<li>Confirm that timing out before the line fails, even with hearts remaining. Compare the HUD and receipt with the actual impact count.</li>
+<li>Check desktop and phone controls. Read the punchline without losing sight of traffic. Pause during recovery and confirm the timers freeze.</li>
+<li>Sign confusion: for 1,000 codes, confirm the target destination is always reachable from the starting lane, look-alike panels never make two lanes correct, and a wrong exit adds minutes and a receipt line but never a heart. A player who reads only icons and arrows should still be able to choose correctly.</li>
+<li>Lane widths: for 1,000 codes, confirm every width from 2–5 lanes occurs, mid-run squeezes and openings always leave a reachable route, and the road stays legible at phone width.</li>
+<li>Themes: confirm each theme changes palette, obstacle mix, handling and commentary together, and the same code always reproduces the same theme.</li>
+<li>Gas: confirm cheap-vs-fast station choices trade minutes against dollars on the receipt, the range estimate never strands the player without warning, and running dry costs minutes but never a heart or the whole day.</li>
+<li>Money: for each starting wallet, confirm a full commute is always completable (free slow options never lock), unaffordable purchases grey out instead of silently failing, debt and interest appear on the receipt, and earnings, prices and upgrades persist correctly between days.</li>
+</ol>
+<h2>Playtest decision</h2>
+<p>The third hit costs only Driving. The other four games stay playable. The plan records the first implementation and remaining ideas. Timing, costs and difficulty are open for playtesting.</p>
+</section><section id="plan"><h2>Playtest implementation</h2><p><a href="#spec">Spec</a> · <a href="#tasks">Tasks</a></p>
+<h2>Driving</h2>
+<ul>
+<li><code>js/highway.js</code> generates 8–10 rows, two splits and one width change. It searches for adjacent reachable gaps while rejecting any three consecutive rows with a common safe lane. The correct gantry lane matches a reachable gap seven metres before the split. The 800 and 400 m markers exaggerate the short course for the joke.</li>
+<li><code>js/drive.js</code> handles steering, braking, speed loss, recovery, horn, drafting, exit choices and commentary. One tap moves one lane. Hold to repeat. At zero hearts the round is lost immediately. The car keeps moving at up to 60 km/h until the line or the original 16-second deadline. The other four games continue.</li>
+<li><code>js/scene.js</code> projects the road and cars. <code>js/dashboard.js</code> shows damage, rage, lane occupancy, passenger directions and timed decisions. The gold underline marks the current lane. An X marks a blocker. Follow the exact route number as well as the name.</li>
+<li><strong>401 Only</strong> uses the same traffic as the displayed Random Day code. It skips insurance and gas stops and leaves garage savings alone.</li>
+</ul>
+<h2>Full-day economy</h2>
+<ul>
+<li><code>js/wallet.js</code> records cents, time costs, credit, earnings and upgrades. The code draws the wallet and prices. Daily Commute uses a stock car and a fixed starting balance. A claim raises the next Random Day premium by $6 per hit, capped at $30 total. Random Day renewals discount previous premiums by 25% after the drive. Only positive net earnings go to garage savings. Upgrades and premiums persist in this browser when local storage is available. Debt settles on the day&#39;s statement.</li>
+<li><code>js/pitstop.js</code> runs the insurance choice, gas fork and one randomized pump task after the 401. Timeouts pay out of pocket and skip gas. Skipping consumes another 10 km of range. An empty tank costs 25 minutes. Four quick pushes save ten. The pump&#39;s $20 stop is a timing challenge. The receipt charges the displayed 12 L price.</li>
+<li><code>js/game.js</code> handles the end of each round, the push prompt, pay and results. A successful drive needs 350 m and a remaining heart. A missed split adds three minutes independently of collisions.</li>
+<li><code>js/interface.js</code> exposes the receipt and garage. The account uses fictional money only.</li>
+</ul>
+<h2>Verification and remaining tuning</h2>
+<p>Run <code>node --test tests/commute.test.cjs</code>. The full-throttle test steers using the planned gaps for 1,000 codes. It establishes reachability. Player testing is still needed for reaction time and joke pacing. Chrome smoke checks cover keyboard and emulated touch, claim and fuel choices, results, pause, menus and the review page.</p>
+<p>Seasonal handling, winter tires, more elaborate landmark art, truck-obscured panels and multi-lane closures remain future work. The first build uses one-lane width changes, roadside names and numbered signs. The midnight hike is a receipt gag for now.</p>
+</section><section id="tasks"><h2>Review tracker</h2><ul>
+<li><input checked="" disabled="" type="checkbox"> D01 Record feedback and check existing rules in <code>js/drive.js</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> D02 Prepare <a href="#top">visual examples</a> and the <a href="#spec">driving specification</a>.</li>
+<li><input disabled="" type="checkbox"> D03 Confirm failure scope, traffic difficulty and joke style with the player.</li>
+<li><input checked="" disabled="" type="checkbox"> T01 [US1] Track three impacts and implement finish rules.</li>
+<li><input checked="" disabled="" type="checkbox"> T02 [US2] Tune speed loss and acceleration recovery by obstacle.</li>
+<li><input checked="" disabled="" type="checkbox"> T03 [US3] Generate varied routes and verify each is traversable.</li>
+<li><input checked="" disabled="" type="checkbox"> T04 [US4] Write reaction pools and prioritize feedback.</li>
+<li><input checked="" disabled="" type="checkbox"> T05 Verify the driving HUD, touch layout, receipts and replay.</li>
+<li><input disabled="" type="checkbox"> T06 Playtest the 401 before moving on to Parking.</li>
+<li><input checked="" disabled="" type="checkbox"> T07 [US5] Overhead sign-confusion gantries: target exit, look-alike panels, gore-point split, wrong-exit scenic tour.</li>
+<li><input disabled="" type="checkbox"> T08 [US6] Finish landmark art. Message signs, location names, radio intros, neighbourhood commentary and receipt lines are playable.</li>
+<li><input checked="" disabled="" type="checkbox"> T09 [US7] Honk mechanic, traffic personalities, near-miss/drafting rewards, visible damage and limp mode.</li>
+<li><input checked="" disabled="" type="checkbox"> T10 [US8] Variable lane count (2–5) with single-lane squeezes, HOV and exit-only signs.</li>
+<li><input disabled="" type="checkbox"> T11 [US9] Theme system: winter storm, spring, concert/event season, night drive (palette + hazards + handling + jokes).</li>
+<li><input checked="" disabled="" type="checkbox"> T12 [US10] Gas system: price-watch fork, Costco queue, pump micro-prompts, lying range estimate.</li>
+<li><input checked="" disabled="" type="checkbox"> T13 [US11] First playable economy with starting wallet tiers, earnings/payday/rent, dynamic prices, insufficient-funds lockouts, credit-card debt, insurance premiums, between-day upgrades, bank-statement receipt.</li>
+</ul>
+</section></main>
+<script src="../../js/graphics.js"></script><script src="../../js/drive.js"></script><script src="../../js/parking.js"></script><script src="../../js/coffee.js"></script><script src="../../js/cameras.js"></script><script src="../../js/crossing.js"></script><script src="../../js/course.js"></script><script src="../../js/sprites.js"></script><script src="../../js/streets.js"></script><script src="../../js/scene.js"></script>
+<script>
+const g=createGraphics(document.querySelector('#world'),document.querySelector('#hud'));
+const state={mode:'play',event:Drive,speed:100,distance:92,position:0,steeringVelocity:0,shake:0};
+const scene=createScene(g,createSprites(g),state);
+scene.resize({width:480,height:270,center:240,horizon:125,laneWidth:92,depth:79,wide:true});
+const cases=[
+ ['Clean pass','100 km/h',3,'SOMEONE LET YOU MERGE?!','No damage. A clean pass keeps the streak going.'],
+ ['Cone','80 km/h',2,'THAT CONE HAD SENIORITY.','One heart lost. Acceleration recovers in 0.25 seconds.'],
+ ['Pothole','65 km/h',2,"FRONT WHEEL'S IN ETOBICOKE.",'One heart lost. Acceleration recovers in 0.45 seconds.'],
+ ['Car','55 km/h',2,"CONGRATS. YOU'RE THE DELAY.",'One heart lost. Acceleration recovers in 0.60 seconds.'],
+ ['Truck','40 km/h',2,'NOW SHIPPING TO BRAMPTON.','One heart lost. Acceleration recovers in 0.80 seconds.'],
+ ['Third hit','60 km/h max',0,"YOU'RE TAKING THE GO TRAIN.",'Driving fails. Limp to the line or the deadline. The rest of the day continues.']
+];
+const roads=[['8 rows','Moving, allegedly',[20,64,103,129,174]],['9 rows','Leafs just got out',[14,43,81,106,149,183]],['10 rows','One lane open. Probably.',[8,35,61,97,124,150,177]]];
+let chosen=2,density=1;
+function paint(){
+ const [name,speed,hearts,joke,caption]=cases[chosen];
+ const [rows,report,spacing]=roads[density];
+ state.traffic=spacing.map((distance,i)=>[-1,0,1].filter(l=>l!==[0,1,0,-1,0,1,0][i]&&!(density===0&&i%2===0&&l===1)).map((lane,j)=>({lane,at:state.distance+distance,type:['car','cone','truck','hole','car','truck','cone'][(i+j)%7],id:i===2?4:j+1}))).flat();
+ g.beginScene();scene.render(1);
+ g.beginInterface();
+ const {box,letters,panel}=g,{ink,white,gold,mint}=g.palette;
+ panel(8,8,464,24,ink);
+ letters('401 EXPRESS',17,15,1.3,white,-1);
+ letters('LIFE',311,16,1,gold);
+ for(let i=0;i<3;i++)['0110110','1111111','1111111','0111110','0011100','0001000'].forEach((line,y)=>[...line].forEach((bit,x)=>{if(bit==='1')box(344+21*i+x*2,14+y*2,2,2,i<hearts?'#ff5057':'#716486')}));
+ letters('12 S',455,15,1.3,white,1);
+ panel(80,46,320,30,ink);letters(joke,240,55,1.72,chosen===0?mint:gold,0,.25);
+ panel(8,234,464,27,ink);
+ letters(speed,17,242,1.45,gold,-1,.2);
+ letters(hearts===0?'HAZARDS ON':chosen?'HIT!  -'+(100-parseInt(speed))+' KM/H':'CLEAN PASS!',240,243,1.18,hearts===3?mint:'#ffa379');
+ letters(rows,460,243,1.12,white,1);
+ document.querySelector('#summary').textContent=report.replace(/[.]$/,'')+'. '+caption;
+ for(const [id,index] of [['impacts',chosen],['roads',density]])[...document.getElementById(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+}
+for(const [id,options] of [['impacts',cases],['roads',roads]])options.forEach(([name,detail],i)=>{
+ const b=document.createElement('button');b.textContent=name;
+ if(id==='impacts'){const span=document.createElement('span');span.textContent=detail;b.append(span)}
+ b.onclick=()=>{if(id==='impacts')chosen=i;else density=i;paint()};
+ document.getElementById(id).append(b);
+});
+paint();
+</script></body></html>

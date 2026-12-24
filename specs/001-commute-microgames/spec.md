@@ -1,0 +1,76 @@
+# 001 · Five ways to be late
+
+**Playable** · [Plan](plan.md) · [Tasks](tasks.md) · [Playtest](quickstart.md) · [Play offline](../../gta-traffic-hell.html)
+
+Start with **Enter** for the daily route or **R** for a shuffle. Both modes have five stops. A bad round adds consequences to the receipt and the day continues.
+
+![Original commute storyboard](storyboard.png)
+
+The [storyboard](storyboard.png) and [art prompt](storyboard-prompt.md) document the original camera angles and High Park ending. [TTC Sardines](../006-ttc-sardines/spec.md) now fills the fifth slot. The original HTML review is a historical snapshot.
+
+## Player stories and acceptance scenarios
+
+### US1 · Daily Commute · P1
+
+I want to race a friend through the same ridiculous day. This gives us a fair comparison.
+
+- Start with Enter or Daily Commute. On the same Toronto calendar day, two new runs have identical lane gaps, parking spaces, orders, camera targets and boarding layouts.
+- The next Toronto midnight changes the next daily code. An existing run and its replay keep the original code.
+- Finish all five scenes in the order below. Even a player who misses every prompt gets all five and an honest result.
+
+### US2 · Five different reflexes · P1
+
+I want each cut to make me react differently. Test each challenge by trying the correct move and deliberately missing once.
+
+| Round | Player action | Clock | Pass | What goes wrong |
+| --- | --- | --- | --- | --- |
+| [401 Express](../002-driving/spec.md) | Steer, brake, honk and follow the passenger’s exit number. | 16 s | Reach 350 m with at least one of three hearts | Speed loss, repairs or a scenic detour |
+| [Parking](../003-parking/spec.md) | Line up with a P, hold Up or Down, then release inside the stripes. | 13 s overall | 2 of 3 lots | A reversing SUV, a rival or a ticket |
+| [Coffee Run](../004-coffee-run/spec.md) | React to one of 20 challenges or five special events. | Varies by card | Clear the one prompt | A lap latte, accidental gravy or a 900% tip |
+| Speed Camera Hell | Use gas and brake to keep the dial in the marked band at each flash. | 12 s | 3 of 4 photos | A speeding fine or an angry queue for crawling |
+| [TTC Sardines](../006-ttc-sardines/spec.md) | Move with the arrows. Rotate the bag with Space or Shift+Space. | 12 s on the door clock | Cover both striped squares at once | The train leaves without you |
+
+The two-second preview, active clock and result card advance automatically. Gas, insurance and an empty tank can add timed decisions. After the five rounds, a parking reminder can ask for the pillar code. These prompts do not count as extra rounds.
+
+### US2a · Double Double Trouble
+
+Each commute gets one surprise. Press **C** for a single practice visit or **H** for Coffee Rush, a three-life streak challenge. The [Coffee Run spec](../004-coffee-run/spec.md) covers the deck, exact tips, penalties, prizes and Rush timing.
+
+### US3 · Random Day and replay · P1
+
+I want to be surprised on a second run. A fresh Random Day generates a shuffled order containing each game once. Replay and Restart preserve the mode and seed. Entering a code from the title screen restores the base schedule. A practice road code opens Random Day, and a Rush code opens one Quick Coffee visit. The disaster card shows the score and outcomes. The receipt itemizes costs and delays.
+
+The [featured codes](../006-ttc-sardines/spec.md#special-commute-codes-on-the-title-screen) start the same runs as manual entry. Try `500000` for Parking, `500005` for Bloor–Yonge, `500006` for a Presto tap or `900000` for Card Declined. Only the last one is a single visit.
+
+Press **T** or choose **LOOK** to [change the scenery](../005-commute-themes/spec.md). A pin stays local. When comparing Random Day receipts, use the same upgrades, premium and Toronto date. The code fixes the challenges while Friday pay and first-of-month rent follow the day of play.
+
+### US4 · One-handed and interrupted play · P2
+
+I want to play without a physical keyboard. On a touch display, only controls relevant to the current challenge appear. Releasing a pad or switching rounds clears any hold. P, Escape or the pause button freezes all clocks. Losing focus pauses play. Resuming preserves the current task.
+
+## Requirements and success measures
+
+- FR-01 / US1, US3. Generate a repeatable daily run and a shuffled alternative offline. Never read a new seed midway through a run.
+- FR-02 / US2. Give each round a distinct scene, input rule, readable goal, timer, visual reaction and end condition. A held key cannot enter repeated coffee arrows.
+- FR-03 / US1, US2. Carry score, streak, coffee, costs and delays across rounds. Reaching zero coffee costs the remaining coffee bonus. It never skips a scene.
+- FR-04 / US3. Count each round once, including a timeout. Show a final card with a replay path and a fresh shuffle.
+- FR-05 / US4. Keep cues visible on desktop and portrait touch layouts. Reset input on pause, transition, or replay.
+- SC-01. A run with no inputs reaches the card in under 90 seconds without any Continue prompts.
+- SC-02. A scripted player can clear every round. Identical codes reproduce content in the same version.
+- SC-03. A first-time player can identify what to do before the first scored action. Validate this with the next human playtest.
+
+## Future design decisions
+
+Tray balancing and parking signs now appear inside existing rounds. Streetcar timing, clearing a snowy windshield and dodging a garage gate remain possible additions.
+
+## Decisions for review
+
+| Topic | Current build | Earlier or proposed alternative |
+| --- | --- | --- |
+| Daily Commute | Same order, new details each Toronto day | A fixed daily route with identical challenges |
+| Random Day | Shuffle all five once | A marathon with repeats and rising speed |
+| Drive-thru | One surprise per commute, with a separate Rush mode | Inch through a queue without spilling coffee |
+| Fifth game | TTC Sardines | High Park crossing or balancing a tray over potholes |
+| Failure | Keep all five rounds and record the consequences | End the day when the cup empties |
+
+If the roster grows to ten, should a commute include every round or sample five?

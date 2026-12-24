@@ -1,0 +1,556 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const scripts = [
+  'highway',
+  'wallet',
+  'pitstop',
+  'drive',
+  'parking',
+  'coffee-deck',
+  'coffee-till',
+  'coffee',
+  'cameras',
+  'sardines',
+  'course',
+  'game',
+];
+const {
+  Highway,
+  Wallet,
+  PitStop,
+  Course,
+  createGame,
+  Drive,
+  Parking,
+  CoffeeShop,
+  CoffeeDeck,
+  SpeedTrap,
+  Sardines,
+} = vm.runInNewContext(
+  scripts
+    .map((name) => readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8'))
+    .join('\n') +
+    '\n;({Highway,Wallet,PitStop,Course,createGame,Drive,Parking,CoffeeShop,CoffeeDeck,SpeedTrap,Sardines})',
+);
+function run(seed) {
+  const keys = new Set();
+  const game = createGame({ reset: () => keys.clear(), down: (key) => keys.has(key) });
+  game.start(seed);
+  return { game, state: game.state, keys };
+}
+test('every title code starts its advertised challenge and run length', () => {
+  const featured = Course.featured.map(({ code, label }) => {
+    const { state: s } = run(code);
+    const t = s.task;
+    const first = s.event === Parking ? [t.venue, t.crowd] :
+      s.event === Sardines ? [t.station, t.reader] : [t.card?.kind];
+    return [code, label, s.playlist.length, s.event.name, ...first];
+  });
+  assert.deepEqual(Array.from(featured), [
+    [500000, 'PARKING', 5, 'PARKING', 'DOWNTOWN GREEN P', 'BOXING DAY'],
+    [500005, 'BLOOR', 5, 'TTC SARDINES', 'BLOOR-YONGE', null],
+    [500006, 'PRESTO', 5, 'TTC SARDINES', 'ST GEORGE', 'TAP'],
+    [900000, 'DECLINED', 1, 'COFFEE RUN', 'pay'],
+  ]);
+});
+test('Toronto midnight changes the next daily challenge', () => {
+  assert.equal(Course.dailyCode(new Date('2026-12-25T04:59:59Z')), 261224);
+  assert.equal(Course.dailyCode(new Date('2026-12-25T05:00:00Z')), 261225);
+  assert.equal(Course.dailyCode(new Date('2026-07-01T04:00:00Z')), 260701);
+});
+test('a shuffle includes every scene once and replay keeps its order and seeds', () => {
+  const daily = Course.build(261224).map((r) => r.event);
+  const { game, state } = run(586451);
+  const first = state.playlist;
+  assert.notDeepEqual(
+    first.map((r) => r.event),
+    daily,
+  );
+  assert.deepEqual(new Set(first.map((r) => r.event)), new Set(daily));
+  game.retry();
+  assert.deepEqual(state.playlist, first);
+});
+test('idle play reaches the card in under 90s and a pause freezes the simulation', () => {
+  const { game, state } = run(261224);
+  for (let i = 0; i < 355; i++) game.advance(1 / 60);
+  game.pause();
+  const paused = JSON.stringify(state);
+  for (let i = 0; i < 150; i++) game.advance(1 / 60);
+  assert.equal(JSON.stringify(state), paused);
+  game.pause();
+  for (let i = 355; i < 5400 && state.mode === 'play'; i++) game.advance(1 / 60);
+  assert.equal(state.mode, 'finish');
+  assert.equal(state.results.length, 5);
+});
+
+function respond({ keys, game, state }) {
+  keys.clear();
+  const t = state.task;
+  if (state.phase !== 'active') return;
+  switch (state.event) {
+    case Drive: {
+      if (t.stop) break;
+      const row = t.road.rows.find((r) => !r.done);
+      const next = t.gate && (!row || t.gate.at < row.at) ? t.gate.lane : row?.gap;
+      if (next !== undefined && next !== t.lane)
+        keys.add(t.lane < next ? 'ArrowRight' : 'ArrowLeft');
+      break;
+    }
+    case Parking: {
+      if (t.wait || t.age < 0.35) break;
+      const space = t.current.bays.find((b) => !b.illegal);
+      if (t.key) {
+        if (t.depth < (space.tight ? 0.59 : 0.75)) keys.add(t.key);
+      } else if (t.column !== space.column) {
+        const dx = Math.sign(space.column - t.column);
+        const c = t.current.crossing;
+        if (c && t.column + dx / 2 === c.edge && t.age < c.end) break;
+        game.press(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+      } else if (t.age >= space.opens) {
+        const key = space.row === 1 ? 'ArrowDown' : 'ArrowUp';
+        keys.add(key);
+        game.press(key);
+      }
+      break;
+    }
+    case SpeedTrap: {
+      const diff = t.limits[t.photo] - 10 - t.speed;
+      if (Math.abs(diff) > 2) keys.add(diff > 0 ? 'ArrowUp' : 'ArrowDown');
+      break;
+    }
+    case Sardines: {
+      const key = require('./sardines-driver.cjs')(Sardines, t)[0];
+      if (key) game.press(key);
+      break;
+    }
+    case CoffeeShop:
+      playCoffee(game, state, keys);
+      break;
+  }
+}
+function playCoffee(game, s, keys) {
+  const t = s.task,
+    c = t.card,
+    press = game.press;
+  if (t.outcome !== null || t.watch > 0 || t.age < 0.12) return;
+  const u = CoffeeShop.marker(t),
+    goal = CoffeeShop.target(t);
+  const grip = () => {
+    if (!t.holding) press('Space');
+    keys.add('Space');
+  };
+  const steer = (n) => {
+    if (Math.abs(n) > 0.075) keys.add(n > 0 ? 'ArrowRight' : 'ArrowLeft');
+  };
+  switch (c.kind) {
+    case 'order':
+    case 'upsell':
+      press(c.keys[t.count]);
+      break;
+    case 'coins':
+      press(
+        c.controls[
+          c.coins.findIndex((value, i) => value !== 325 - c.total && !t.coins.includes(i))
+        ][0],
+      );
+      break;
+    case 'swap':
+    case 'match':
+    case 'donut':
+    case 'heist':
+      press(c.answer);
+      break;
+    case 'tip':
+      if (!c.custom) press(c.answer);
+      else if (u >= goal - 0.012) press('Space');
+      break;
+    case 'lid':
+    case 'brake':
+    case 'goose':
+    case 'rim':
+      if (u >= goal - 0.012) press('Space');
+      break;
+    case 'catch':
+      steer(c.landings[t.caught] - t.tray);
+      break;
+    case 'reverse':
+      if (CoffeeShop.reverseSignal(t) === 'BACK!') keys.add('ArrowDown');
+      break;
+    case 'balance':
+    case 'office':
+      steer(-t.tilt);
+      break;
+    case 'pay':
+      press('Space');
+      break;
+    case 'stir':
+      press(t.count % 2 ? 'ArrowLeft' : 'ArrowRight');
+      break;
+    case 'sugar':
+    case 'wallet':
+    case 'pass':
+      if (u < goal - 0.01) grip();
+      break;
+    case 'brace':
+      if (CoffeeShop.progress(t) > 0.2) grip();
+      break;
+    case 'dodge':
+      if (t.lane !== c.gaps[t.strip]) press(t.lane < c.gaps[t.strip] ? 'ArrowRight' : 'ArrowLeft');
+      break;
+    case 'mobile':
+      press('ArrowRight');
+      break;
+    case 'machine':
+      if (t.pressure < 0.65) grip();
+      break;
+  }
+}
+test('all five games can be cleared with player inputs in either order', () => {
+  for (const code of [261224, 261225, 610213, 753624]) {
+    const sim = run(code);
+    for (let frame = 0; frame < 5400 && sim.state.mode === 'play'; frame++) {
+      if (frame % 6 === 0) respond(sim);
+      sim.game.advance(1 / 60);
+    }
+    assert.equal(sim.state.results.length, 5);
+    for (const r of sim.state.results) assert.equal(r.hits, r.total, r.name);
+  }
+});
+test('1,000 Quick Coffee visits replay identically and have a winning input path', () => {
+  const seen = new Set(),
+    prizes = new Set(),
+    totals = new Set(),
+    variants = new Set();
+  for (let seed = 900000; seed < 901000; seed++) {
+    const sim = run(seed),
+      { game, state: s } = sim,
+      c = s.task.card;
+    seen.add(c.kind);
+    if (c.prize) prizes.add(c.prize);
+    if (c.variant) variants.add(c.variant);
+    if (c.total) {
+      totals.add(c.total);
+      assert.equal(c.coins.filter((n) => 325 - n === c.total).length, 1);
+    }
+    game.advance(2);
+    const steps = [1 / 60, 1 / 30, 1 / 75, 0.043];
+    for (let i = 0; i < 700 && s.mode === 'play'; i++) {
+      respond(sim);
+      game.advance(steps[(seed + i) % 4]);
+    }
+    assert.equal(s.results.length, 1);
+    assert.equal(s.hits, 1, c.kind + ' ' + seed);
+    assert.equal(s.misses, 0);
+    assert.equal(s.cost >= 2, true);
+    game.retry();
+    assert.deepEqual(s.task.card, c);
+  }
+  assert.equal(seen.size, 25);
+  assert.equal(prizes.size, 7);
+  assert.equal(totals.size, 3);
+  assert.equal(variants.size, 6);
+});
+test('inactivity only applies the listed penalty once, with free wait for Mobile Order', () => {
+  const seen = new Set();
+  for (let seed = 900000; seed < 901000 && seen.size < 25; seed++) {
+    const { game, state: s } = run(seed),
+      c = s.task.card;
+    if (seen.has(c.kind)) continue;
+    seen.add(c.kind);
+    s.coffee = 55;
+    for (let i = 0; i < 800 && s.mode === 'play'; i++) game.advance(1 / 60);
+    const type = c.kind === 'tip' ? 'cold' : c.kind === 'mobile' ? 'mobile' : c.miss;
+    const [coffee, delay, cost] = {
+      cold: [50, 2, 2],
+      mobile: [65, 3, 2],
+      spill: [40, 2, 6],
+      disaster: [30, 4, 10],
+      wrong: [50, 2, 2],
+      delay: [55, 2, 2],
+      theft: [55, 2, 4],
+      prize: [55, 0, 2],
+    }[type];
+    assert.deepEqual([s.coffee, s.minutes - 25, s.cost], [coffee, delay, cost], c.kind);
+    assert.equal(s.hits + s.misses, 1);
+    assert.equal(s.mode, 'finish');
+    game.retry();
+    assert.deepEqual(s.task.card, c);
+  }
+  assert.equal(seen.size, 25);
+});
+
+test('1,000 seeded highways are repeatable, varied and beatable at full throttle', () => {
+  const widths = new Set(),
+    counts = new Set(),
+    changes = new Set();
+  for (let code = 261001; code <= 262000; code++) {
+    const { game, state: s, keys } = run(code);
+    const t = s.task,
+      r = t.road,
+      rows = r.rows;
+    widths.add(r.width);
+    counts.add(rows.length);
+    changes.add(r.opening);
+    assert.deepEqual(Highway.build(Course.randomSource(s.playlist[0].seed)), r);
+    assert.ok(rows[0].at >= 48 && rows.at(-1).at <= 305);
+    assert.ok(rows.filter((row) => row.block.includes(0)).length >= 3);
+    let prev = 0;
+    for (const [i, row] of rows.entries()) {
+      assert.ok(row.block.length >= 1 && row.block.length <= 2 && row.free.includes(row.gap));
+      assert.ok(Math.abs(row.gap - prev) <= 1);
+      if (i) assert.ok(row.at - rows[i - 1].at >= 25);
+      if (i > 1)
+        assert.ok(
+          !row.free.some((l) => rows[i - 1].free.includes(l) && rows[i - 2].free.includes(l)),
+        );
+      prev = row.gap;
+    }
+    for (const g of r.gates) {
+      assert.equal(g.signs.filter((sign) => String(sign) === String(r.target)).length, 1);
+      assert.equal(g.signs[g.lanes.indexOf(g.lane)], r.target);
+      assert.equal(new Set(g.signs.map((sign) => sign[1])).size, g.signs.length);
+    }
+    game.advance(2.1);
+    keys.add('ArrowUp');
+    for (let frame = 0; !t.stop && frame < 1000; frame++) {
+      const row = rows.find((row) => !row.done);
+      const lane = t.gate && (!row || t.gate.at < row.at) ? t.gate.lane : row?.gap;
+      if (lane !== undefined && lane !== t.lane)
+        game.press(lane > t.lane ? 'ArrowRight' : 'ArrowLeft');
+      game.advance(1 / 60);
+    }
+    assert.equal(s.hits, rows.length, 'code ' + code);
+    assert.equal(t.wrong, 0, 'code ' + code);
+    assert.ok(t.passed);
+  }
+  assert.deepEqual([...widths].sort(), [2, 3, 4, 5]);
+  assert.deepEqual([...counts].sort(), [10, 8, 9]);
+  assert.equal(changes.size, 2);
+});
+test('impacts scale from braking and cruising, with one fee and frozen recovery on pause', () => {
+  for (const [type, loss, recovery, fee] of [
+    ['cone', 0.2, 0.25, 15],
+    ['hole', 0.35, 0.45, 35],
+    ['car', 0.45, 0.6, 75],
+    ['truck', 0.6, 0.8, 75],
+  ]) {
+    for (const speed of [38, 100]) {
+      const { game, state: s, keys } = run(261224);
+      game.advance(2.1);
+      const row = s.task.road.rows[0];
+      row.items = [
+        { type, lane: 0 },
+        { type, lane: 0 },
+      ];
+      s.distance = row.at;
+      s.speed = speed;
+      game.advance(1e-9);
+      assert.ok(Math.abs(s.speed - speed * (1 - loss)) < 1e-5);
+      assert.equal(s.task.hearts, 2);
+      assert.equal(s.cost, fee);
+      assert.equal(s.bump, recovery);
+      game.pause();
+      game.advance(1);
+      game.pause();
+      assert.equal(s.bump, recovery);
+      const after = s.speed;
+      keys.add('ArrowUp');
+      keys.add(row.lanes.includes(-1) ? 'ArrowLeft' : 'ArrowRight');
+      game.advance(0.1);
+      assert.ok(s.speed - after <= 1.20001);
+      assert.notEqual(s.position, 0);
+    }
+  }
+});
+test('third hit fails only the 401 and timeout also earns zero bonus', () => {
+  for (const timeout of [false, true]) {
+    const { game, state: s, keys } = run(261224);
+    game.advance(2.1);
+    if (timeout) keys.add('ArrowDown');
+    else {
+      const row = s.task.road.rows.at(-1);
+      s.task.hearts = 1;
+      s.misses = 2;
+      s.distance = row.at - 0.01;
+      for (const other of s.task.road.rows) if (other !== row) other.done = true;
+      row.items = [{ type: 'car', lane: 0 }];
+      s.hits = 5;
+      game.advance(0.02);
+      assert.equal(s.task.hearts, 0);
+      assert.ok(s.speed <= 60);
+      assert.match(s.toast.text, /GO TRAIN/);
+    }
+    for (let i = 0; i < 1800 && !s.stage; i++) game.advance(1 / 60);
+    assert.equal(s.stage, 1);
+    assert.equal(s.results[0].passed, false);
+    assert.equal(s.results[0].points, 0);
+    game.retry();
+    assert.equal(s.task.hearts, 3);
+  }
+});
+
+test('wrong exit delays the player without damaging the car and honking has a cooldown', () => {
+  const { game, state: s } = run(261224);
+  game.advance(2.1);
+  const t = s.task,
+    g = t.gate;
+  t.road.rows.forEach((r) => (r.done = r.at < g.at));
+  s.distance = g.at - 0.05;
+  s.position = t.lane = g.lanes.find((l) => l !== g.lane);
+  game.advance(0.01);
+  assert.equal(t.wrong, 1);
+  assert.equal(s.minutes, 28);
+  assert.equal(t.hearts, 3);
+  assert.ok(s.wallet.lines.some((l) => l.includes('SCENIC TOUR')));
+  const car = { at: s.distance + 18, role: 'MERGE' };
+  s.traffic = [car];
+  game.press('Space');
+  game.press('Space');
+  assert.ok(car.yielded);
+  assert.equal(t.rage, 39);
+  for (let i = 0; i < 2; i++) {
+    for (let n = 0; n < 36; n++) game.advance(1 / 60);
+    game.press('Space');
+  }
+  assert.ok(t.check > 0);
+});
+test('gas, credit, pump prompts and memberships affect the statement', () => {
+  const { state: s } = run(261224),
+    w = s.wallet;
+  const [cheap, fast] = PitStop.prices(w);
+  assert.equal(fast.cost - cheap.cost, 180);
+  w.owned.push('costco');
+  assert.ok(PitStop.prices(w)[0].cost < cheap.cost);
+  s.task.stop = { kind: 'gas' };
+  PitStop.press(s, 'ArrowLeft');
+  assert.equal(s.minutes, 59);
+  assert.equal(s.task.stop.kind, 'hose');
+  for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight']) PitStop.press(s, key);
+  assert.ok(s.task.stop.ok);
+  Wallet.post(s, 'TEST FINE', -50000);
+  s.task.stop = { kind: 'gas' };
+  PitStop.press(s, 'ArrowRight');
+  assert.equal(s.task.stop.kind, 'gas');
+  w.range = 5;
+  PitStop.press(s, 'Space');
+  assert.equal(s.task.hearts, 3);
+  assert.equal(s.minutes, 84);
+  Wallet.close(s, 84);
+  assert.ok(w.lines.some((l) => l.includes('INTEREST')));
+  assert.ok(w.lines.some((l) => l.includes('MINIMUM PAYMENT')));
+  assert.equal(w.net, w.cash - w.credit);
+});
+test('all wallet tiers reach the receipt, even without any inputs', () => {
+  const tiers = new Set();
+  for (let seed = 261201; seed <= 261231; seed++) {
+    const { game, state: s } = run(seed);
+    tiers.add(s.wallet.start);
+    for (let i = 0; i < 6000 && s.mode === 'play'; i++) game.advance(1 / 60);
+    assert.equal(s.mode, 'finish');
+    assert.equal(s.results.length, 5);
+    assert.ok(s.wallet.lines.some((l) => l.includes('ENDING CASH')));
+    if (seed === 261201) assert.ok(s.wallet.lines.some((l) => l.includes('RENT DAY')));
+    if (seed === 261225) assert.ok(s.wallet.lines.some((l) => l.includes('FRIDAY')));
+  }
+  assert.equal(tiers.size, 3);
+});
+
+test('Rush cadence, replay, shift floors, strikes and isolated finances', () => {
+  const before = JSON.stringify(Wallet.profile),
+    sim = run(900222);
+  const { game, state: s } = sim;
+  game.start(900222, false, true);
+  const first = s.task.card;
+  for (let i = 0; i < 24; i++) {
+    const c = s.task.card;
+    assert.equal(c.special, (i + 1) % 10 === 0);
+    assert.notEqual(s.rush.last, c.kind);
+    const [opening, floor] = CoffeeDeck.budgets[c.kind];
+    const expected = opening - ((opening - floor) * Math.min(4, Math.floor(i / 3))) / 4;
+    assert.ok(Math.abs(c.seconds - expected) < 1e-6 && c.seconds >= floor - 1e-6);
+    for (let j = 0; j < 900 && s.task.card === c; j++) {
+      respond(sim);
+      game.advance(1 / 60);
+    }
+    assert.equal(s.rush.wins, i + 1, c.kind);
+  }
+  for (let i = 0; i < 3300 && s.mode === 'play'; i++) game.advance(1 / 60);
+  assert.equal(s.mode, 'finish');
+  assert.equal(s.rush.lives, 0);
+  assert.ok(s.rush.record >= 24);
+  assert.equal(JSON.stringify(Wallet.profile), before);
+  game.retry();
+  assert.deepEqual(s.task.card, first);
+  assert.equal(s.rush.lives, 3);
+});
+test('terminal charges exactly the chosen tip and ignores extra presses during the payoff', () => {
+  for (const percent of [18, 900, 0]) {
+    let sim;
+    for (let i = 900000; i < 903000; i++) {
+      sim = run(i);
+      if (sim.state.task.card.tips?.includes(percent)) break;
+    }
+    const { game, state: s } = sim,
+      c = s.task.card;
+    game.advance(2);
+    game.press(c.controls[c.tips.indexOf(percent)][0]);
+    game.press('ArrowRight');
+    game.advance(0.7);
+    assert.equal(s.task.wait > 0, true);
+    assert.equal(s.cost, (200 + 2 * percent) / 100);
+    assert.equal(s.hits + s.misses, 1);
+    assert.equal(
+      s.wallet.lines.filter((l) => l.startsWith('TIP ') && !l.startsWith('TIP THE')).length,
+      1,
+    );
+    game.pause();
+    const frozen = JSON.stringify(s);
+    game.advance(5);
+    assert.equal(JSON.stringify(s), frozen);
+  }
+});
+test('Highway Miracle offsets one toll in either order or expires', () => {
+  for (const when of ['before', 'after', 'unused']) {
+    const { state: s } = run(261224);
+    s.wallet.cash = 40000;
+    s.wallet.toll = 7900;
+    if (when === 'before') Wallet.payToll(s);
+    Wallet.miracle(s);
+    if (when === 'after') Wallet.payToll(s);
+    assert.equal(s.wallet.cash, when === 'unused' ? 40000 : 34600);
+    s.wallet.solo = true;
+    Wallet.close(s, 25);
+    assert.equal(
+      s.wallet.lines.some((l) => l.includes('CREDIT EXPIRED')),
+      when === 'unused',
+    );
+  }
+});
+
+test('a parked tray, one sidestep or holding reverse all the way now fails', () => {
+  const checked = new Set();
+  for (let seed = 900000; seed < 901000 && checked.size < 3; seed++) {
+    const sim = run(seed),
+      { state: s, game, keys } = sim,
+      t = s.task,
+      c = t.card;
+    if (!['catch', 'reverse', 'dodge'].includes(c.kind) || checked.has(c.kind)) continue;
+    game.advance(2);
+    for (let i = 0; i < 400 && t.outcome === null; i++) {
+      if (c.kind === 'reverse') keys.add('ArrowDown');
+      else if (t.caught || t.strip) keys.clear();
+      else respond(sim);
+      game.advance(1 / 60);
+    }
+    if (c.kind === 'catch') assert.equal(t.caught, 1);
+    if (c.kind === 'dodge') assert.equal(t.strip, 1);
+    assert.equal(t.outcome, false, c.kind);
+    assert.equal(s.misses, 1);
+    checked.add(c.kind);
+  }
+  assert.equal(checked.size, 3);
+});

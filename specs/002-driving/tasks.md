@@ -1,0 +1,27 @@
+# Tasks · 002
+
+[Spec](spec.md) · [Plan](plan.md) · [Play offline](../../gta-traffic-hell.html)
+
+## Driving and full-day economy
+
+- [x] D01 Record feedback and check existing rules in `js/drive.js`.
+- [x] D02 Record the original driving sketches and [driving specification](spec.md).
+- [ ] D03 Review the round-only failure rule, traffic difficulty and joke pacing with the player.
+- [x] T01 [US1] Track three impacts and implement finish rules.
+- [x] T02 [US2] Tune speed loss and acceleration recovery by obstacle.
+- [x] T03 [US3] Generate varied routes and verify each is traversable.
+- [x] T04 [US4] Write reaction pools and prioritize feedback.
+- [x] T05 Verify the driving HUD, touch layout, receipts and replay.
+- [ ] T06 Record a focused 401 playtest covering sign readability, reaction times and recovery.
+- [x] T07 [US5] Overhead sign-confusion gantries: target exit, look-alike panels, gore-point split, wrong-exit scenic tour.
+- [ ] T08 [US6] Finish landmark art. Message signs, location names, radio intros, neighbourhood commentary and receipt lines are playable.
+- [x] T09 [US7] Honk mechanic, traffic personalities, near-miss/drafting rewards, visible damage and limp mode.
+- [x] T10 [US8] Variable lane count (2–5) with single-lane squeezes, HOV and exit-only signs.
+- [ ] T11 [US9] Proposed handling and hazards beyond the [current looks](../005-commute-themes/spec.md) for winter storm, spring, concert/event season, night drive (palette + hazards + handling + jokes).
+- [x] T12 [US10] Gas system: price-watch fork, Costco queue, pump micro-prompts, lying range estimate.
+- [x] T13 [US11] First playable economy with starting wallet tiers, earnings/payday/rent, dynamic prices, insufficient-funds lockouts, credit-card debt, insurance premiums, between-day upgrades, bank-statement receipt.
+
+## Documentation
+
+- [x] T14 Distinguish current driving rules from planned features.
+- [x] T15 Document the separate GO transfer and TTC reader charges, and the date used for pay and rent.

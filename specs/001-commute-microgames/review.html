@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GTA Traffic Hell • Design review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff5dc;background:#171429;font:17px/1.6 system-ui,sans-serif}
+header,nav{background:#211d35;border-bottom:1px solid #49405c}
+header div,nav div,main{width:min(94%,1330px);margin:auto}
+header div,nav div{display:flex;align-items:center;gap:24px;padding:14px 0}
+header div{justify-content:space-between}
+header strong{font:italic 24px Impact,sans-serif;letter-spacing:1px;color:#ffdc47;text-shadow:2px 2px #b83956}
+small,b{font:700 13px monospace;text-transform:uppercase;letter-spacing:1px;color:#69e5c5}
+nav{position:sticky;top:0;z-index:1}nav div{overflow:auto;white-space:nowrap;padding:11px 0;font-size:15px}
+a{color:#ffdc47;text-underline-offset:4px}nav a{color:#fff5dc;text-decoration:none;font-weight:600}
+a:hover,nav a.active{color:#6af2bd}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,28%);align-items:center;gap:4%;padding:30px 0}
+img{width:100%;display:block;border:3px solid #09081b;box-shadow:5px 5px #f56542;cursor:zoom-in}
+h1,h2,h3{line-height:1.15}h1{color:#ffdc47;font-size:clamp(36px,4vw,60px);letter-spacing:-.04em;margin:10px 0 20px}
+h2{margin-top:34px;font-size:26px}h3{color:#ffab80;margin-top:32px}aside h3{margin:18px 0 5px;font-size:20px}p{margin:6px 0 15px}aside p{color:#e4dbeb}
+section{max-width:1050px;margin:0 auto;border-top:2px solid #514564;padding:44px 0;scroll-margin-top:45px}
+section h1{font-size:39px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:16px;min-width:620px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #514564;vertical-align:top}th{color:#ffdc47;background:#332b4b}td:first-child{font-weight:bold;color:#81e8cf}
+tr:nth-child(even){background:#211c34}li{margin-bottom:9px}code{color:#9aebda}#tasks ul{list-style:none;padding:0}
+@media(max-width:900px){article{display:block}aside{margin-top:28px}header strong{font-size:18px}small{font-size:11px}nav div{gap:18px}}
+</style></head><body id="top">
+<header><div><strong>GTA TRAFFIC HELL</strong><small>Playable 02 • Playtest</small></div></header>
+<nav><div><a href="#top">Storyboard</a><a href="#spec">Game design</a><a href="#plan">Build plan</a><a href="#tasks">Task tracker</a><a href="#quickstart">Playtest</a><a href="#storyboard-prompt">Art prompt</a></div></nav>
+<main><article>
+<a href="storyboard.png" title="Open full-size storyboard"><img src="storyboard.png" alt="Six concepts showing the menu, highway, parking lot, coffee order, speed camera and goose crossing"></a>
+<aside><b>Toronto • Five microgames</b><h1>Five ways to be late</h1>
+<p>Dodge a truck, hunt for parking, order coffee, beat the flash and stop traffic for a family of geese.</p>
+<h3>Daily Commute</h3><p>Same five stops in order. Everyone gets the same challenges until midnight in Toronto.</p>
+<h3>Random Day</h3><p>Shuffle all five. Share your code to challenge a friend to the same run.</p>
+<h3>Coffee Run</h3><p>Press C for one surprise at the drive-thru. You have 3.7 seconds.</p><a href="../../gta-traffic-hell.html">Play the game →</a><br><a href="#spec">Review the five design choices ↓</a></aside></article>
+<section id="spec"><h1>Game design</h1>
+<h2>Decisions for review</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Current build</th>
+<th>Alternative</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Daily Commute</td>
+<td>Same five stops in order, new details each Toronto day</td>
+<td>A familiar routine with the same route every day</td>
+</tr>
+<tr>
+<td>Random Day</td>
+<td>Shuffle all five once per run</td>
+<td>Surprise marathon with repeats and rising speed</td>
+</tr>
+<tr>
+<td>Drive-thru</td>
+<td>One surprise from six possible prompts</td>
+<td>Inch forward in stop-and-go traffic without spilling coffee</td>
+</tr>
+<tr>
+<td>Fifth game</td>
+<td>Act as crossing guard for a flock of geese</td>
+<td>Balance a tray of coffees over potholes</td>
+</tr>
+<tr>
+<td>Failure</td>
+<td>Every player sees all five rounds, with costs on the receipt</td>
+<td>Run out of coffee and end the day early</td>
+</tr>
+</tbody></table></div>
+<p>The commute starts on the 401. By the end you&#39;re working the crosswalk for a goose. Five short challenges share a clock style, score, coffee supply and itemized disaster card.</p>
+<h2>Player stories and acceptance scenarios</h2>
+<h3>US1 · Daily Commute · P1</h3>
+<p>I want to race a friend through the same ridiculous day. This gives us a fair comparison.</p>
+<ul>
+<li>Start with Enter or Daily Commute. On the same Toronto calendar day, two new runs have identical lane gaps, parking spaces, orders, camera targets and crossing cues.</li>
+<li>The next Toronto midnight changes the next daily code. An existing run and its replay keep the original code.</li>
+<li>Finish all five scenes in the order below. Even a player who misses every prompt gets all five and an honest result.</li>
+</ul>
+<h3>US2 · Five different reflexes · P1</h3>
+<p>I want each cut to make me react differently. Test each challenge by trying the correct move and deliberately missing once.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Round</th>
+<th>Player action</th>
+<th>Clock</th>
+<th>Pass</th>
+<th>What goes wrong</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>401 Express</td>
+<td>Steer through gaps. Decide whether the 407 is worth $179.</td>
+<td>16 s</td>
+<td>4 of 5 rows</td>
+<td>Bumper tax, lost hubcap or promoted cone</td>
+</tr>
+<tr>
+<td>Yorkdale</td>
+<td>Move sideways, then pull up or down into the green P.</td>
+<td>13 s</td>
+<td>2 of 3 spaces</td>
+<td>Someone already parked a minivan there</td>
+</tr>
+<tr>
+<td>Coffee Run</td>
+<td>React to one random gag at the raccoon’s drive-thru.</td>
+<td>3.7 s</td>
+<td>One success</td>
+<td>A lap latte, accidental gravy or a 900% tip</td>
+</tr>
+<tr>
+<td>Speed Camera Hell</td>
+<td>Use gas and brake to keep the dial in the marked band at each flash.</td>
+<td>12 s</td>
+<td>3 of 4 photos</td>
+<td>A speeding fine or an angry queue for crawling</td>
+</tr>
+<tr>
+<td>High Park</td>
+<td>Hold traffic for geese, release for cars.</td>
+<td>Up to 14 s</td>
+<td>6 of 8 calls</td>
+<td>Geese file a grievance or drivers start honking</td>
+</tr>
+</tbody></table></div>
+<p>Each round previews the command and controls for two seconds. Its clock runs during play. A short result shows how many attempts counted, then the next round starts automatically. The times and thresholds are initial tuning choices.</p>
+<h3>US2a · Double Double Trouble</h3>
+<p>The player requested an unpredictable Coffee Run. Each visit draws exactly one of six cues and gives the player 3.7 seconds to react. A 0.62-second reaction ends the visit. Correct responses restore up to 10 coffee. Missing a cue spills 10, adds two minutes and a fictional charge, then the next car rolls up.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Prompt</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Order up</td>
+<td>Copy the three or four arrows from left to right.</td>
+</tr>
+<tr>
+<td>Tip the least</td>
+<td>Press the arrow under 30% before the raccoon gets ideas.</td>
+</tr>
+<tr>
+<td>Catch it</td>
+<td>Steer the tray under the falling cup until it lands.</td>
+</tr>
+<tr>
+<td>Brake</td>
+<td>Press Space as the car enters the green stop zone.</td>
+</tr>
+<tr>
+<td>Card declined</td>
+<td>Tap Space five times to persuade the terminal.</td>
+</tr>
+<tr>
+<td>Back it up</td>
+<td>Hold Down for just over a second to escape the reversing minivan.</td>
+</tr>
+</tbody></table></div>
+<p>Press C or choose Coffee Run for a quick visit. New Run draws again. Replay repeats the same cue. Daily Commute fixes the cue for the day.</p>
+<h3>US3 · Random Day and replay · P1</h3>
+<p>I want to be surprised on a second run. A fresh Random Day generates a shuffled order containing each game once. Replay, Restart and entering the same code restore the exact order and content. The disaster card names the mode, code, score, costs, coffee and each round&#39;s outcome.</p>
+<h3>US4 · One-handed and interrupted play · P2</h3>
+<p>I want to play without a physical keyboard. On a touch display, only controls relevant to the current challenge appear. Releasing a pad or switching rounds clears any hold. P, Escape or the pause button freezes all clocks. Losing focus pauses play. Resuming preserves the current task.</p>
+<h2>Requirements and success measures</h2>
+<ul>
+<li>FR-01 / US1, US3. Generate a repeatable daily run and a shuffled alternative offline. Never read a new seed midway through a run.</li>
+<li>FR-02 / US2. Give each round a distinct scene, input rule, readable goal, timer, visual reaction and end condition. A held key cannot enter repeated coffee arrows.</li>
+<li>FR-03 / US1, US2. Carry score, streak, coffee, costs and delays across rounds. Reaching zero coffee costs the remaining coffee bonus. It never skips a scene.</li>
+<li>FR-04 / US3. Count each round once, including a timeout. Show a final card with a replay path and a fresh shuffle.</li>
+<li>FR-05 / US4. Keep cues visible on desktop and portrait touch layouts. Reset input on pause, transition, or replay.</li>
+<li>SC-01. A run with no inputs reaches the card in under 90 seconds without any Continue prompts.</li>
+<li>SC-02. A scripted player can clear every round. Identical codes reproduce content in the same version.</li>
+<li>SC-03. A first-time player can identify what to do before the first scored action. Validate this with the next human playtest.</li>
+</ul>
+<h2>Future design decisions</h2>
+<p>The goose crossing ends the daily route. A later expansion to ten could include balancing a takeaway tray, catching a streetcar, clearing a snowy windshield, decoding parking signs and dodging a parking garage gate. These ideas are outside the current five. Decide after playtesting whether longer runs should include all ten or sample five.</p>
+<a href="#top">↑ Back to storyboard</a></section><section id="plan"><h1>Implementation plan · 001</h1>
+<p><a href="#spec">Feature specification</a> · <a href="../../.specify/memory/constitution.md">Project principles</a> · <a href="#tasks">Task status</a></p>
+<p><strong>Playable 02.</strong> All five rounds are integrated. Coffee Run is also available as a shortcut.</p>
+<h2>Approach</h2>
+<p>Keep the offline JavaScript and Canvas runtime. Load each game as a deferred script before <code>course.js</code>. Register the five definitions in daily order. The selected mode changes the schedule and seed. Each scene owns its mechanics, input labels and art. The shared game loop owns timing, results and transitions.</p>
+<h2>Decisions and tradeoffs</h2>
+<ul>
+<li>Daily means a Toronto calendar challenge. Use numeric YYMMDD modulo 500000. Random Day uses 500000–899999. Coffee Run uses 900000–999999. This keeps replay links short enough to type. Codes refer to the current version&#39;s roster.</li>
+<li>Seed each round separately before shuffling. Skill in the first game cannot alter the next parking layout. Fisher-Yates shuffles the playlist, rotating an unchanged result.</li>
+<li>Use a two-second preview, active play, then a 1.65-second score beat. All five run even if coffee runs out. This gives every new mechanic a chance to be playtested.</li>
+<li>Keyboard and touch share discrete presses and held states. A key repeat cannot complete an order. Timers and simulation stop on pause.</li>
+<li>Retain the existing perspective road and use a shared pixel-art canvas for the alternate views. Put each scene&#39;s main action inside the central area visible in portrait.</li>
+<li>Keep saved state in memory. Sharing uses the code and copied disaster card. No server, new game engine or account is required.</li>
+</ul>
+<h2>Data and extension contract</h2>
+<p>A run carries the selected seed, playlist, stage index, current phase, remaining time, task data, score, streak, minutes, costs, coffee and results. Each result has a name, hits, available attempts, pass flag and round bonus.</p>
+<p>A game definition supplies its name, command, tip, duration, goal, total, controls, success and failure captions, init and update. Optional press handles discrete actions. The renderer calls draw for alternate scenes. To add a game, load its file, register the definition, verify both input paths and review legibility of the longer results list. Keep the five-game release stable until the longer format is chosen.</p>
+<h2>Checks</h2>
+<p>Verify the offline entry point in Chrome, exercise seeded runs with the same and different codes, compare the two sides of Toronto midnight, and test success, failure, pause and replay. Inspect desktop and touch layouts at the five gameplay cuts. <a href="#quickstart">Playtest procedure</a>.</p>
+<a href="#top">↑ Back to storyboard</a></section><section id="tasks"><h1>Tasks · 001</h1>
+<p><a href="#spec">Spec</a> · <a href="#plan">Plan</a> · <a href="#quickstart">Checks</a></p>
+<h2>Design review</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> D001 Record the proposed modes and five distinct player actions in <code>spec.md</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> D002 Document implementation options and replay constraints in <code>plan.md</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> D003 Record the player’s direction for a single randomized drive-thru gag in <code>spec.md</code>.</li>
+</ul>
+<p><strong>Status</strong> · Playable build. Player feedback on the first five rounds is pending.</p>
+<h2>Run and replay</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> T001 [US1] Schedule Toronto calendar runs in <code>js/course.js</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> T002 [US3] Seed and shuffle all challenges in <code>js/course.js</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> T003 [US1] Manage previews, play, scores and transitions in <code>js/game.js</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> T004 [US3] Offer both modes, code entry and per-round receipts in <code>js/interface.js</code> and <code>gta-traffic-hell.html</code>.</li>
+</ul>
+<h2>Five challenges</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> T005 [US2] Adapt driving in <code>js/drive.js</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> T006 [US2] Build parking in <code>js/parking.js</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> T007 [US2] Build the queue and random single-cue reactions in <code>js/coffee.js</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> T008 [US2] Build the camera dashboard in <code>js/cameras.js</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> T009 [US2] Build the crossing in <code>js/crossing.js</code>.</li>
+</ul>
+<h2>Integration and playtest</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> T010 [US4] Connect keyboard and touch actions in <code>js/input.js</code> and <code>js/interface.js</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> T011 [US2] Integrate the art and scenes in <code>js/scene.js</code> and <code>js/streets.js</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> T012 [US1] Check dates, timeouts and repeatable results in <code>tests/commute.test.cjs</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> T013 [US3] Check both modes, transition timing, score card and replay in Chrome.</li>
+<li><input checked="" disabled="" type="checkbox"> T014 [US4] Inspect a phone viewport, touch presses and pause.</li>
+<li><input disabled="" type="checkbox"> T015 [US2] Collect first-player feedback about cue clarity and pace in <code>quickstart.md</code>.</li>
+</ul>
+<a href="#top">↑ Back to storyboard</a></section><section id="quickstart"><h1>Review and playtest · 001</h1>
+<p><strong>Current checkpoint</strong> · Open the <a href="../../gta-traffic-hell.html">game</a>. Press C to try the drive-thru or Enter to start the daily route.</p>
+<h2>Review now</h2>
+<p>Read the <a href="#spec">five design choices</a>. Comment by round number or mark the choices you want to keep. Anything undecided stays a proposal.</p>
+<h2>Playtest</h2>
+<ol>
+<li>Try Coffee Run. Compare Replay and New Run. Check the cue order, deadlines and score.</li>
+<li>Start Daily Commute twice. Note the date code and the first open lane. Check that the orders and speed targets repeat.</li>
+<li>On each cut, say the required action out loud before touching a control. Record the first instruction that takes longer than the preview to understand.</li>
+<li>Leave one round untouched, deliberately miss another, and play the rest. Check that the clock keeps moving, the round counts are correct and the disaster card includes all five.</li>
+<li>Start Random Day. Record the code. Replay it and check the same order, then start a fresh shuffle.</li>
+<li>Test in portrait. Release every pad, pause during a crossing and resume. Check for an unexpected hold, obscured cue or skipped beat.</li>
+</ol>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Round</th>
+<th>What I expected</th>
+<th>What happened</th>
+<th>Change to try</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 · Driving</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2 · Parking</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3 · Coffee</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4 · Cameras</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>5 · Geese</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<a href="#top">↑ Back to storyboard</a></section><section id="storyboard-prompt"><p>Generated using the built-in image generation tool for the <a href="storyboard.png">concept storyboard</a>.</p>
+<p>A visual concept storyboard for the original Toronto arcade game GTA Traffic Hell. One near-square contact sheet composed of six clean, equally sized landscape 16:9 screenshot concepts in a 2 column by 3 row grid separated by thin dark navy gutters. Fill the page, no outer frame, no captions outside panels. Expressive, funny 16-bit pixel art with stepped blocky edges, dramatic sunset clouds, purple navy outlines, peach orange sky, golden yellow, candy red, and mint green accents, retro chunky pixel type. Every panel has its OWN camera angle and action. Read order:
+1 top left title menu &quot;GTA TRAFFIC HELL&quot; in huge chunky italic arcade gold and red pixel lettering over a CN Tower sunset, highway gridlock, a red sports coupe from behind and two visible menu choices &quot;DAILY COMMUTE&quot; and &quot;RANDOM DAY&quot;.
+2 top right &quot;DODGE!&quot; on top, behind the same red car racing down a three lane Toronto highway swerving between box trucks and orange pylons, a green 401 sign, pink sunset.
+3 middle left &quot;PARK IT!&quot; overhead straight-down view of mall parking lot, two parallel rows of parked cars separated by an aisle with the red car, ONE glowing vacant mint parking bay marked P with a large arrow pointing at it.
+4 middle right &quot;ORDER UP!&quot; side view of a funny raccoon in red visor at coffee drive-thru window, holding out coffee, red car and the queue under red striped awning. Cream order slip with a short row of three arrow icons.
+5 bottom left &quot;BEAT THE FLASH!&quot; first person car dashboard with a huge analog golden speedometer with a green target arc, needle, an angry roadside speed camera with flash, glowing Toronto skyline beyond windshield.
+6 bottom right &quot;HOLD!&quot; crossing guard scene, a giant red stop sign, annoyed commuters stopped for a parade of Canadian geese and little fluffy goslings waddling across a zebra crossing in the park.
+Keep the words short and legible. Only specified text. No logos, no mockup device, no annotations, no existing game characters. A unified palette and strong silhouettes.</p>
+<a href="#top">↑ Back to storyboard</a></section></main>
+<script>function highlight(){for(const link of document.querySelectorAll('nav a'))link.classList.toggle('active',link.hash===(location.hash||'#top'))}highlight();addEventListener('hashchange',highlight)</script></body></html>

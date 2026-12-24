@@ -1,0 +1,337 @@
+'use strict';
+
+const Drive = (() => {
+  const impacts = {
+    cone: [0.2, 0.25, 15, 16],
+    hole: [0.35, 0.45, 35, 16],
+    car: [0.45, 0.6, 75, 20],
+    truck: [0.6, 0.8, 75, 20],
+  };
+  const jokes = {
+    cone: ['THAT CONE HAD SENIORITY.', 'YOU HIT THE SITE SUPERVISOR.', 'THAT WAS A UNION CONE.'],
+    hole: [
+      "FRONT WHEEL'S IN ETOBICOKE.",
+      'REXDALE CLAIMS A HUBCAP.',
+      'THAT HOLE HAS A POSTAL CODE.',
+    ],
+    car: ["CONGRATS. YOU'RE THE DELAY.", 'VAUGHAN IS JUDGING YOU.', 'INSURANCE JUST TYPED...'],
+    truck: ['NOW SHIPPING TO BRAMPTON.', 'FREE DELIVERY TO MISSISSAUGA.', 'YOU ARE THE CARGO NOW.'],
+    near: ['SOMEONE LET YOU MERGE?!', 'PURE KENNEDY ROAD.', 'MIRRORS ARE OPTIONAL.'],
+    streak: [
+      'THE 401 IS MOVING. CALL THE NEWS.',
+      'NORTH YORK APPLAUDS.',
+      'EVEN THE GPS IS SHOCKED.',
+    ],
+    coffee: ['DOUBLE-DOUBLE. SINGLE LID.', 'CUPHOLDER? THAT IS YOUR LAP.'],
+    toll: ['YOUR BILL BEAT YOU HOME.', 'FASTER THAN YOUR PAYCHEQUE!'],
+    skip: ['KEPT YOUR CASH. LOST TUESDAY.', 'THE FREE ROUTE COSTS THURSDAY.'],
+    gps: ['RECALCULATING... GIVING UP.', 'GPS HAS LEFT THE CHAT.'],
+
+    radio: [
+      '401 EAST SLOW. DVP HAS GIVEN UP.',
+      'GARDINER CLOSED FOR EMOTIONAL REPAIRS.',
+      'QEW CRAWLING. 400 COTTAGES MOVING.',
+      '427 TO PEARSON? FLY INSTEAD.',
+      '404 JAMMED. HWY 7 STILL LOADING.',
+    ],
+    message: [
+      'COLLISION AT YONGE. IT IS YOU.',
+      'SLOW DOWN. MOVE OVER.',
+      'DRIVE SAFE. TEXT LATER.',
+      'HOV 2+ NO MANNEQUINS.',
+    ],
+    landmark: ['YORKDALE', 'HUMBER RIVER', 'DON VALLEY', 'TORONTO ZOO', 'WONDERLAND', 'PEARSON'],
+  };
+  function quip(t, kind) {
+    const pool = jokes[kind];
+    return pool[t.indices[kind]++ % pool.length];
+  }
+  function say(s, text, positive = true, priority = 1) {
+    if (s.toastTime > 0 && s.task.priority >= priority) {
+      return;
+    }
+    s.task.priority = priority;
+    s.toast = { text, positive };
+    s.toastTime = 1.08;
+  }
+  function init(s, random) {
+    const road = Highway.build(random);
+    Object.assign(s, {
+      speed: 88,
+      braking: false,
+      steeringVelocity: 0,
+      horn: 0,
+      bump: 0,
+      traffic: road.traffic,
+    });
+    const t = s.task;
+    Object.assign(t, {
+      road,
+      hearts: 3,
+      shield: 0,
+      rage: 0,
+      check: 0,
+      repairs: 0,
+      lane: 0,
+      repeat: 0,
+      axis: 0,
+      combo: 0,
+
+      delta: 0,
+      deltaTime: 0,
+      near: 0,
+      wrong: 0,
+      indices: {},
+      draft: 0,
+    });
+    for (const [kind, pool] of Object.entries(jokes)) {
+      t.indices[kind] = Math.floor(random() * pool.length);
+    }
+    t.radio = quip(t, 'radio');
+    t.message = quip(t, 'message');
+    t.landmark = quip(t, 'landmark');
+    t.gate = road.gates[0];
+  }
+  function collide(s, item, actions) {
+    const t = s.task;
+    t.combo = 0;
+    if (t.shield > 0 || !t.hearts) {
+      return;
+    }
+    const [loss, recovery, fee, spill] = impacts[item.type];
+    t.hearts--;
+    t.shield = 0.55;
+    t.repairs += fee * 100;
+    const before = s.speed;
+    s.speed = Math.min(t.hearts ? Infinity : 60, before * (1 - loss));
+    s.bump = recovery;
+    s.flash = 0.18;
+    t.delta = Math.round(before - s.speed);
+    t.deltaTime = 1.12;
+    const line = t.hearts ? quip(t, item.type) : "YOU'RE TAKING THE GO TRAIN.";
+    actions.miss(line, fee, spill, 'REPAIR / ' + item.type.toUpperCase());
+    say(s, line, false, t.hearts ? 5 : 6);
+    if (!t.hearts) {
+      Wallet.post(s, 'PRESTO / GO TRAIN', -330);
+      if (!s.wallet.owned.includes('presto')) {
+        Wallet.note(s, 'PRESTO RELOAD LINE', 3);
+      }
+    }
+  }
+  function press(s, key) {
+    const t = s.task;
+    if (t.stop) {
+      return PitStop.press(s, key);
+    }
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      t.tap = key === 'ArrowLeft' ? -1 : 1;
+      return;
+    }
+    if (key !== 'Space' || s.horn > 0) {
+      return;
+    }
+    s.horn = 0.58;
+    t.rage += 39;
+    if (t.rage >= 100) {
+      t.check = 1.25;
+      t.rage = 0;
+      s.speed *= 0.65;
+      say(s, 'EVERYONE BRAKE CHECKS YOU!', false, 3);
+      return;
+    }
+    const car = s.traffic.find(
+      (o) => !o.done && o.at - s.distance <= 54 && ['90 KM/H', 'MERGE'].includes(o.role),
+    );
+    if (car) {
+      car.yielded = true;
+      car.yieldAt = s.distance;
+      car.done = true;
+      say(
+        s,
+        car.role === 'MERGE' ? 'BLINKER FOUND. MERGE CANCELLED!' : 'CAMPER MOVES! MARK THE DATE.',
+        true,
+        2,
+      );
+    } else {
+      say(s, 'HONK IF YOU ALSO LIVE HERE.');
+    }
+  }
+  function steer(s, dt, down) {
+    const t = s.task,
+      road = t.road;
+    const { left, right } = Highway.bounds(road, s.distance);
+    const axis = t.tap || Number(down('ArrowRight')) - Number(down('ArrowLeft'));
+    t.repeat -= dt;
+    if (axis && (t.tap || axis !== t.axis || t.repeat <= 0)) {
+      t.lane += axis;
+      t.repeat = axis !== t.axis ? 0.32 : 0.245;
+    }
+    t.axis = axis;
+    t.tap = 0;
+    t.lane = Math.max(left, Math.min(right, t.lane));
+    const step = Math.max(-4.85 * dt, Math.min(4.85 * dt, t.lane - s.position));
+    s.position += step;
+    s.steeringVelocity = step / dt;
+  }
+  function resolveRow(s, row, actions) {
+    const t = s.task;
+    row.done = true;
+    const live = row.items.filter((o) => !o.yielded);
+    for (const item of row.items) {
+      item.done = true;
+    }
+    const crash = live.find((o) => Math.abs(o.lane - s.position) < 0.54);
+    if (crash) {
+      return collide(s, crash, actions);
+    }
+    t.combo++;
+
+    actions.hit();
+    s.score += 25 * (Math.min(4, t.combo) - 1);
+    const near = live.every((o) => Math.abs(o.lane - s.position) < 1.12) && live.length === 2;
+    if (near) {
+      t.near++;
+      s.score += 50 * Math.min(4, t.combo);
+      say(s, quip(t, 'near'), true, 2);
+    } else if (t.combo % 3 === 0) {
+      say(s, quip(t, 'streak'));
+    }
+  }
+  function exit(s) {
+    const t = s.task,
+      g = t.gate;
+    if (!g) {
+      return;
+    }
+    if (g.at - s.distance > 5) {
+      g.late = Math.abs(s.position - g.lane) > 0.5;
+    }
+    if (g.at > s.distance) {
+      return;
+    }
+    if (Math.abs(s.position - g.lane) > 0.5) {
+      Wallet.note(s, t.wrong++ ? 'ETOBICOKE, UNEXPECTEDLY' : 'SCENIC TOUR OF SCARBOROUGH', 3);
+      say(s, quip(t, 'gps') + ' +3 MIN', false, 3);
+    } else if (g.late) {
+      t.near++;
+      Wallet.note(s, 'GORE POINT. BOLD.', 1);
+      say(s, 'GORE POINT. BOLD. +1 MIN', false, 3);
+    } else {
+      s.score += 100;
+      Wallet.post(s, 'CARPOOL TO ' + t.road.target[0], 500);
+      say(s, 'PASSENGER STILL IN CAR! +$5', true, 2);
+    }
+    g.done = true;
+    t.gate = t.road.gates.find((o) => !o.done);
+  }
+  function bonus(s, item) {
+    const t = s.task,
+      w = s.wallet;
+    item.done = true;
+    const took = Math.abs(s.position - item.lane) < 0.5;
+    if (item.type === 'coffee') {
+      if (took) {
+        s.score += 125;
+        s.coffee = Math.min(100, s.coffee + 18);
+        say(s, quip(t, 'coffee'), true, 3);
+      }
+    } else if (took && w.cash >= w.toll) {
+      Wallet.payToll(s);
+      Wallet.note(s, 'EXPRESS', -12);
+      say(s, quip(t, 'toll'), true, 3);
+    } else {
+      Wallet.note(s, took ? '407 LOCKED. INSUFFICIENT FUNDS.' : 'TOOK THE FREE ROUTE');
+      say(s, took ? '407 LOCKED. ENJOY THE 401.' : quip(t, 'skip'), !took, 3);
+    }
+  }
+  function update(s, dt, actions) {
+    const t = s.task;
+    if (t.stop) {
+      return PitStop.update(s, dt);
+    }
+    s.remaining = Math.max(0, s.remaining - dt);
+    for (const name of ['shield', 'deltaTime', 'check']) {
+      t[name] = Math.max(0, t[name] - dt);
+    }
+    t.rage = Math.max(0, t.rage - 9 * dt);
+    s.horn = Math.max(0, s.horn - dt);
+    s.bump = Math.max(0, s.bump - dt);
+    if (dt <= 0) {
+      return false;
+    }
+    steer(s, dt, actions.down);
+    s.braking = actions.down('ArrowDown') || t.check > 0;
+    const ahead = s.traffic.find(
+      (o) =>
+        !o.done &&
+        o.type === 'truck' &&
+        o.at - s.distance < 33 &&
+        Math.abs(o.lane - s.position) < 0.5,
+    );
+    t.draft = ahead ? t.draft + dt : 0;
+    if (ahead && !ahead.debris && ahead.at - s.distance < 10 && t.draft > 0.42) {
+      ahead.debris = true;
+      s.speed *= 0.8;
+      say(s, 'GRAVEL FACIAL! -20%', false, 3);
+    }
+    const hov = t.road.hov && s.distance >= t.road.change && s.position === t.road.end.left;
+    const target = s.braking
+      ? 38
+      : !t.hearts
+        ? 60
+        : actions.down('ArrowUp')
+          ? 138
+          : ahead
+            ? 128
+            : hov
+              ? 112
+              : 88;
+    s.speed += Math.max(-94 * dt, Math.min(target - s.speed, (s.bump > 0 ? 12 : 44) * dt));
+    const travel = Math.min(350 - s.distance, (s.speed * dt) / 3.6);
+    s.distance += travel;
+    Wallet.burn(s, (travel * 12) / 350);
+    if (!t.changed && s.distance >= t.road.change) {
+      t.changed = true;
+      if (s.position > t.road.end.right + 0.5) {
+        Wallet.note(s, 'CONSTRUCTION MERGE', 2);
+        say(s, 'LANE VANISHED. +2 MIN', false, 3);
+      } else {
+        say(s, t.road.opening ? 'THE COLLECTOR GIVETH.' : 'CONSTRUCTION TAKETH AWAY.');
+      }
+    }
+    for (const row of t.road.rows) {
+      if (!row.done && row.at <= s.distance) {
+        resolveRow(s, row, actions);
+      }
+    }
+    exit(s);
+    for (const item of s.traffic) {
+      if (!item.done && item.at <= s.distance && ['coffee', 'toll'].includes(item.type)) {
+        bonus(s, item);
+      }
+    }
+    if (s.distance >= 350 || !s.remaining) {
+      PitStop.start(s);
+    }
+    return false;
+  }
+  return {
+    name: '401 EXPRESS',
+    command: 'DODGE TRAFFIC!',
+    tip: '3 HEARTS / 350 M / 16 SEC',
+    duration: 16,
+    win: 'YOU BEAT THE 401!',
+    lose: 'TIME UP. STILL ON THE 401.',
+    controls: [
+      ['ArrowLeft', '<'],
+      ['ArrowRight', '>'],
+      ['Space', 'HONK'],
+      ['ArrowDown', 'BRAKE'],
+      ['ArrowUp', 'GAS'],
+    ],
+    init,
+    press,
+    update,
+    collide,
+  };
+})();
