@@ -239,6 +239,35 @@ The [tracker](tasks.md) records which checks have evidence. These scenarios desc
 | 3 · P2 | Card 11, cards 15–20, interactive prizes and five rare events |
 | 4 · P2 | Coffee Rush, local records and seasonal variations |
 
+## Proposal for review · Greg and the drive-thru prompts
+
+Christine flagged Greg’s appearance and instructions that can be hard to follow. These suggestions keep the current controls, timing, answers, payouts and replay codes in Coffee Run and Rush.
+
+### Make the disguise look barely convincing
+
+On a 320 px screen (`900987`), the two smaller heads sit almost level and Greg waves across the left face. The coat disappears behind three similar faces.
+
+- **Stack them in a crooked column.** Give the top raccoon a low red cap, headset and deadpan stare. A nervous middle raccoon peeks out of the left lapel. A wide-eyed third one pokes out lower on the right, clutching the coat shut. Leave a strip of coat between their masks.
+- **Draw one oversized trench coat.** Use a raised collar, broad folded lapels, one dark button line and a single white GREG badge. Keep the waving paw outside the faces and inside the window. Reserve room for the family photo and IOU without covering the badge.
+- **Let the disguise slip once.** During pull-up, the bottom raccoon tugs the coat straight and the other two wobble into place. Settle before the player needs to aim. Save the big movements for the payoff. Keep the taller manager (`901168`) and staggered dollar eyes (`901247`). Give price information priority over Greg’s jokes. On `901355`, his line currently displaces the custom tip maximum during preview.
+
+### Say what to do now
+
+Use the card name and a short instruction on arrival. During play, put the current action in the large headline. Keep the target, progress and amounts on the board. Use the actual key or touch label. Change the words in place when the action changes, even in seasonal variants.
+
+| Try this code | Proposed cue sequence |
+| --- | --- |
+| `900987` · Night handoff | Preview “SLOW HAND” and the hold gesture. Start with “HOLD SPACE” or “PRESS AND HOLD” above the HOLD pad. Once held, show “RELEASE IN STRIPES”. Use the same striped target for the cup and the meter. |
+| `900023` · Wallet | Replace “WAIT FOR PAW” with “HOLD SPACE” or “PRESS AND HOLD”. The paw only moves if you hold. Then “KEEP HOLDING” → “LET GO!” as the marker enters the stripes. |
+| `900248` · Reverse | “HOLD DOWN” (touch “HOLD BACK”) → “LET GO” on BRAKE → “WAIT” through STOP → “HOLD AGAIN” on BACK. Keep the distance visible. |
+| `901431` · Cup Swap | “FOLLOW THE STAR” → “PICK ITS CUP” when the arrows appear. Drop the old tracking hint. Use “FOLLOW THE WALLET” → “PICK ITS RACCOON” for Heist. |
+| `900099` · Last Donut | “WAIT! EARLY GRAB LOSES” → “PICK THE DONUT” as the box opens. Keep the pads in place. Early picks still lose here and are ignored during shuffles. |
+| `901095` · Brace | “HOLD SPACE” or “HOLD BRACE” → “KEEP HOLDING” until clear. Give Broken Machine its own “HOLD FILL” → “RELEASE TO VENT” cycle. |
+
+**Explain the miss in the same result.** Retire live commands as soon as input locks. Keep the punchline and receipt. Replace “OOPS!” with the cause, such as “GRABBED TOO SOON”, “HELD THROUGH STOP” or “RELEASED EARLY”. Distinguish a late release from a timeout. In Rush, keep the life loss visible.
+
+**Playtest with [T08 and T09](tasks.md#open-playtests).** At 320 and 390 px, ask “Who’s at the window?” before mentioning raccoons. Check that a new player spots three in one coat on a still frame. On keyboard and phone, ask them to name the first input, when to change it and why they missed. Repeat at the fastest Rush shift. Check for clipped text, hidden targets and gestures that accidentally reveal the answer.
+
 ## Decisions for review
 
 Christine approved the three proposed rules for playtesting and asked for more challenge and a clearer Greg.
@@ -248,3 +277,8 @@ Christine approved the three proposed rules for playtesting and asked for more c
 3. **Earnings.** Award delivery and rim rewards only on winning the matching event. Check the effect on full-day income in playtesting.
 
 **Still open.** Are the fading arrows, second catch, stop-and-go reverse and four receipt waves readable at the faster pace? Does Greg read as three raccoons sharing one coat?
+
+**New decisions for Christine**
+
+1. Should Greg’s disguise wobble into place on arrival, or should the three stay perfectly still until the payoff?
+2. Should the live action take over the headline after pull-up, with a short cause replacing “OOPS!” on a miss?

@@ -21,10 +21,13 @@
 - [x] T08 · US6 · Sign Hell lot, find-your-car callback, validation and lost-ticket receipt lines through the wallet rules.
 - [x] T09 · Publish final controls and measured results in the README and this tracker.
 - [x] T11 · US1, US6 · Trim parking cards and simplify the pillar choices.
+- [x] T12 · US1–3 · Make available spaces and the approach easier to read, vary the lots and verify replay and reachability.
 
 ## Playtest log
 
-All five parking tests passed in the 30-test suite. Across 1,000 codes at 30, 60 and 120 Hz, the scripted driver cleared all three lots and could still park after losing the race. Chrome checks covered keyboard and emulated touch at 960 × 540 and 320 × 680. Use code **500000** to start at Downtown Green P on Boxing Day. Human difficulty tuning remains open.
+All eight parking tests passed in the 46-test suite. Across 1,000 codes at 30, 60 and 120 Hz, the scripted driver cleared all three lots and could still park after losing the race. A separate test followed the new directions across 1,000 codes, choosing the legal sign and taking the fallback after the rival parked.
+
+Scripted Chrome runs on **500000** (Downtown Green P, Boxing Day) scored 3/3 with a keyboard at 960 × 540 and with emulated touch at 320 × 680. The keyboard run beat the rival and the touch run followed the directions back to the other space. Try **500014** for a reversing SUV at IKEA. Human difficulty tuning remains open.
 
 | Code / level | Device | First parks / 3 | Replay parks / 3 | Final route | Cause of misses / change to try |
 | --- | --- | --- | --- | --- | --- |

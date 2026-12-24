@@ -3,83 +3,184 @@
 // Keep the aisle in Streets' central safe area. Gauges and signs use the
 // higher resolution display so they stay legible on a portrait phone.
 const ParkingArt = (() => {
-  function draw({ g, t, edge, bottom, car }) {
+  // Use the same cue for the roof marker, aisle arrows and instruction strip.
+  // Before a crossing, recommend the safe wait even if a quick player could beat it.
+  function guide(t) {
+    const l = t.current, c = l.crossing;
+    const bays = l.bays.filter(b => !Parking.taken(t, b));
+    const blocked = Parking.doubleParker(t);
+    if (t.column === 0 && bays.length === 2) {
+      if (blocked) return { dx: -blocked, text: (blocked < 0 ? 'TAP RIGHT' : 'TAP LEFT') + ' OR WAIT' };
+      return { choice: true, text: l.time ? 'CHECK SIGNS / LEFT OR RIGHT' : 'LEFT OR RIGHT / PICK A SIDE' };
+    }
+    const bay = bays.find(b => Math.sign(b.column) === Math.sign(t.column)) || bays[0];
+    const dx = Math.sign(bay.column - t.column);
+    if (!dx) {
+      if (bay.opens > t.age) return { pause: true, text: 'WAIT FOR SUV TO LEAVE' };
+      const dir = bay.row < 0 ? 'UP' : 'DOWN';
+      const text = bay.gold ? 'TAP ' + dir + ' / GOLD +40' :
+        'HOLD ' + dir + (bay.tight ? ' / STOP EARLY' : ' TO PARK');
+      return { dy: bay.row, text, focus: bay };
+    }
+    const crossing = c && t.age < c.end && (c.edge-t.column)*dx > 0 && (bay.column-c.edge)*dx > 0;
+    const steps = crossing ? Math.abs(c.edge-t.column)-.5 : Math.abs(bay.column-t.column);
+    if (!steps) return { pause: true, text: 'WAIT FOR ' + c.kind + ' TO PASS' };
+    const direction = dx < 0 ? 'LEFT' : 'RIGHT';
+    return { dx, text: 'TAP ' + direction + (steps > 1 ? ' X' + steps : '') +
+      (crossing || bay.opens > t.age ? ' / THEN WAIT' : ' TO P') };
+  }
+
+  function arrow(g, x, y, dx, dy, color) {
+    const { box, line } = g;
+    box(x-1-4*Math.abs(dx), y-1-4*Math.abs(dy), 2+8*Math.abs(dx), 2+8*Math.abs(dy), color);
+    for (const side of [-1,1]) {
+      line(x+4*dx-1, y+4*dy-1, x+side*4*dy-1, y+side*4*dx-1, color, 2);
+    }
+  }
+
+  function surroundings(g, t, edge, bottom, sky) {
+    const { box, panel, line, oval, look } = g;
+    const { ink, white, gold } = g.palette;
+    const width = edge*2;
+    const offset = Math.max(0,(bottom-150)*.6);
+    box(-edge,-bottom,width,bottom*2,look.near[1]);
+    if (t.lot === 0) {
+      // Rooftop skyline and the lit slats of the deck below.
+      g.ctx.drawImage(sky,-edge,-bottom,width,bottom-70);
+      for (let y=77;y<bottom;y+=28) {
+        box(-edge,y,width,18,ink);
+        for (let x=-edge;x<edge;x+=42) {
+          box(x,y,5,18,look.near[0]);
+          box(x+16,y,16,2,look.windows);
+        }
+      }
+    } else if (t.lot === 1) {
+      // Shop windows and striped awnings.
+      for (const y of [-bottom+offset,bottom-62-offset]) {
+        box(-edge,y,width,59,look.brick);
+        for (let x=-edge;x<edge;x+=46) {
+          panel(x+2,y+11,42,44,look.middle[0]);
+          box(x+4,y+15,38,8,look.windows);
+          box(x+22,y+15,2,38,ink);
+          line(x+6,y+39,x+15,y+30,look.middle[2],2);
+          for (let i=0;i<6;i++) {
+            const color = i%2 ? white : look.stripe;
+            box(x+i*8,y,8,12,color);
+            oval(x+i*8+4,y+12,4,3,color);
+          }
+        }
+      }
+    } else {
+      // Entrance lanes, striped barrier arms and ticket machines.
+      for (const y of [-bottom+45+offset,bottom-46-offset]) {
+        box(-edge,y-34,width,68,look.road[1]);
+        for (let x=-edge;x<edge;x+=74) {
+          box(x,y-34,2,68,white);
+          panel(x-4,y-10,13,22,gold);
+          box(x-1,y-6,7,5,ink);
+          box(x+9,y,57,5,white);
+          for(let i=10;i<62;i+=10) line(x+i,y+2,x+i+3,y,look.stripe,3);
+        }
+      }
+    }
+    // Landscaped islands frame the playable aisle on wide screens.
+    for (const side of [-1,1]) {
+      for (let i=157;i<edge+16;i+=46) {
+        const x = side*i;
+        panel(x-20,-61,40,122,look.verge[0],look.path);
+        for (const y of [-39,0,39]) {
+          oval(x,y+4,16,15,ink);
+          oval(x,y,16,16,look.trees[0]);
+          oval(x-3,y-5,11,9,look.trees[1]);
+          oval(x+7,y-1,6,6,look.trees[1]);
+        }
+      }
+    }
+    box(-edge,-bottom,width,bottom*2,'#17112d66');
+  }
+
+  function draw({ g, t, edge, bottom, car, sky }) {
     const snow = t.snow || g.look?.id === 'lake';
     const { box, panel, line, oval, letters } = g;
     const { ink, white, mint, gold } = g.palette;
     const l = t.current, pitch = t.narrow ? 29 : 32;
     const blink = Math.floor(t.age * 6) % 2;
     const asphalt = snow ? '#8490ab' : g.look?.road[0] || '#413954';
-    box(-edge, -bottom, edge * 2, bottom * 2, asphalt);
-    for (let j = -Math.ceil(bottom / 150); j <= Math.ceil(bottom / 150); j++) {
-      const cy = j * 150;
-      box(-edge, cy - 22, edge * 2, 44, snow ? '#626480' : g.look?.id === 'night' ? '#35385d' : '#554c68');
-      for (let x = -edge; x < edge; x += 15) box(x, cy, 7, 1, '#dfb39a');
-      for (const row of [-1, 1]) {
-        const y = cy + row * 46;
-        box(-edge, y + row * 23 - 2, edge * 2, 5, ink);
-        for (let x = -edge; x < edge; x += 16) box(x, y + row * 23 - 2, 9, 4, snow ? white : gold);
-        const count = Math.ceil(edge / pitch);
-        for (let i = -count; i <= count; i++) {
-          const x = i * pitch;
-          box(x - pitch / 2, y - 21, 2, 42, snow ? '#b9d3ed' : '#c4a6ae');
-          if (snow) {
-            box(x - pitch / 2 - 2, y - 12, 6, 15, '#e4f5ff');
-            box(x - pitch / 2, y + 13, 12, 8, '#d2e6f7');
-          }
-          const here = b => !j && b && b.row === row && b.column === i;
-          const b = l.bays.find(here);
-          if (b) {
-            if (t.age < b.opens) {
-              car(x, y - row * 9 * t.age / b.opens, 4, row);
-              for (const offset of [-9, 5]) box(x + offset, y - row * 15, 5, 4, white);
-              for (let k = 0; k < 5; k++) box(x - k, y - row * (29 + blink - k), 1 + 2*k, 1, gold);
-            } else if (b.claim && t.age >= b.claim && t.target !== b) {
-              car(x, y, 1, row);
-              letters('!', x, y - 4, 1.2, ink);
-            } else {
-              const color = b.gold ? gold : mint;
-              if (snow) panel(x - 15, y - 21, 30, 42, ink);
-              panel(x - 14, y - 20, 28, 40, b.gold ? '#925414' : '#176758', color);
-              if (b.gold) {
-                box(x - 10, y + row * 21 - 6, 20, 12, '#ffc844');
-                letters('+40', x, y + 9, 1, white);
-              }
-              letters('P', x, y - 7, 2, white, 0, .3);
-              if (b.tight) letters('> <', x, y - 17, 1, gold);
-              if (b.claim && t.target !== b) {
-                for (let n = 0; n < 48 * (1 - t.age / b.claim); n++) {
-                  const a = n * Math.PI / 24;
-                  box(x + 11*Math.sin(a) - 1, y - 11*Math.cos(a) - 1, 2, 2, gold);
-                }
-                if (l.driver !== 'BMW' && blink) letters(i < 0 ? '<' : '>', x, y + 11, 1, gold);
-              }
-              if (!b.gold) {
-                // The posts line up with the nose of the car at each band edge.
-                for (const depth of b.band) {
-                  const post = row * (17 + depth * 42);
-                  for (const side of [-1,1]) {
-                    if (snow) box(x + side*13 - 3, post - 2, 6, 5, ink);
-                    box(x + side*13 - 2, post - 1, 4, 3, white);
-                  }
-                }
-              }
-            }
-          } else if (here(l.fake)) {
-            for (let n = -14; n <= 8; n += 6) line(x-11,y+n+5,x+10,y+n,'#9d7880',2);
-            panel(x - 9, y - 11, 18, 22, ink);
-            letters('X', x, y - 7, 2, '#ff9064', 0, .4);
+    surroundings(g,t,edge,bottom,sky);
+    const wall = 3.5*pitch;
+    const stripe = [mint, '#ff8972', gold][t.lot];
+    box(-wall,-68,wall*2,136,asphalt);
+    box(-wall,-22,wall*2,44,snow ? '#626480' : g.look.id === 'night' ? '#35385d' : '#554c68');
+    for (let x=-wall;x<wall;x+=15) box(x,0,7,1,'#dfb39a');
+    for (const row of [-1, 1]) {
+      const y = row * 46;
+      box(-edge,row*69-2,edge*2,5,ink);
+      for (let x=-edge;x<edge;x+=16) box(x,row*69-2,9,4,snow ? white : stripe);
+      box(wall-1,y-21,2,42,snow ? white : '#c4a6ae');
+      for (let i = -3; i <= 3; i++) {
+        const x = i * pitch;
+        box(x - pitch / 2, y - 21, 2, 42, snow ? '#b9d3ed' : '#c4a6ae');
+        if (snow) {
+          box(x - pitch / 2 - 2, y - 12, 6, 15, '#e4f5ff');
+          box(x - pitch / 2, y + 13, 12, 8, '#d2e6f7');
+        }
+        const here = b => b && b.row === row && b.column === i;
+        const b = l.bays.find(here);
+        if (b) {
+          if (t.age < b.opens) {
+            panel(x-14,y-21,28,42,ink,gold);
+            car(x, y - row * 9 * t.age / b.opens, 4, row);
+            panel(x-10,y-6,20,12,ink);
+            letters('SUV',x,y-3,1,gold);
+            for (const offset of [-9, 5]) box(x + offset, y - row * 15, 5, 4, white);
+            for (let k = 0; k < 5; k++) box(x - k, y - row * (29 + blink - k), 1 + 2*k, 1, gold);
+          } else if (Parking.taken(t, b)) {
+            car(x, y, 1, row);
+            letters('!', x, y - 4, 1.2, ink);
           } else {
-            const hog = !j && l.bays.find(v => v.tight && v.row === row &&
-              v.column - Math.sign(v.column) === i);
-            const grandma = !j && l.driver === 'GRANDMA' && i === 0 && row === -1;
-            const over = hog ? Math.sign(hog.column)*6 : 0;
-            car(x + over, y + (grandma ? t.age * 3 : 0), hog ? 2 : 1 + Math.abs(i*7 + row + 42 + j*3) % 5, row);
-            if (hog) panel(x+over-9,y-4,18,16,'#215875',ink);
-            if (grandma) {
-              panel(x-12,y+9,24,11,ink);
-              letters('2KM',x,y+11,1,white);
+            const aligned = i === t.column;
+            const color = aligned ? white : b.gold ? gold : mint;
+            if (snow) panel(x - 15, y - 21, 30, 42, ink);
+            panel(x - 14, y - 20, 28, 40, b.gold ? '#925414' : aligned ? '#078269' : '#115a4f', color);
+            if (b.gold) {
+              box(x - 10, y + row * 21 - 6, 20, 12, '#ffc844');
+              letters('+40', x, y + 9, 1, white);
             }
+            letters('P', x, y - 7, 2, white, 0, .3);
+            if (b.tight) letters('> <', x, y - 17, 1, gold);
+            if (b.claim && t.target !== b) {
+              for (let n = 0; n < 48 * (1 - t.age / b.claim); n++) {
+                const a = n * Math.PI / 24;
+                box(x + 11*Math.sin(a) - 1, y - 11*Math.cos(a) - 1, 2, 2, gold);
+              }
+              if (l.driver !== 'BMW' && blink) letters(i < 0 ? '<' : '>', x, y + 11, 1, gold);
+            }
+            if (!b.gold) {
+              // The posts line up with the nose of the car at each band edge.
+              for (const depth of b.band) {
+                const post = row * (17 + depth * 42);
+                for (const side of [-1,1]) {
+                  if (snow) box(x + side*13 - 3, post - 2, 6, 5, ink);
+                  box(x + side*13 - 2, post - 1, 4, 3, white);
+                }
+              }
+            }
+          }
+        } else if (here(l.fake)) {
+          for (let n = -14; n <= 8; n += 6) line(x-11,y+n+5,x+10,y+n,'#9d7880',2);
+          panel(x - 9, y - 11, 18, 22, ink);
+          letters('X', x, y - 7, 2, '#ff9064', 0, .4);
+        } else {
+          const hog = l.bays.find(v => v.tight && v.row === row &&
+            v.column - Math.sign(v.column) === i);
+          const grandma = l.driver === 'GRANDMA' && i === 0 && row === -1;
+          const over = hog ? Math.sign(hog.column)*6 : 0;
+          car(x + over, y + (grandma ? t.age * 3 : 0), hog ? 2 : 1 + Math.abs(i*7 + row + 42 + t.lot*3) % 5, row);
+          if (!hog && !grandma) box(x-13,y-18,26,36,'#17112d77');
+          if (hog) panel(x+over-9,y-4,18,16,'#215875',ink);
+          if (grandma) {
+            panel(x-12,y+9,24,11,ink);
+            letters('2KM',x,y+11,1,white);
           }
         }
       }
@@ -95,13 +196,23 @@ const ParkingArt = (() => {
           oval(x-3,y-5,6,6,snow ? white : g.look.trees[1]);
         } else {
           panel(x-9,y-13,18,26,t.paint);
-          letters(['PM','C','I','YYZ','P'][['PACIFIC MALL','COSTCO','IKEA NORTH YORK',
-            'PEARSON GARAGE','DOWNTOWN GREEN P'].indexOf(t.venue)],x,y-3,.85,white);
+          if (y === 0) letters(t.lot+1,x,y-5,1.5,white);
+          else for (const dy of [-5,2]) box(x-7,y+dy,14,3,stripe);
         }
       }
     }
-    if (l.driver === 'HAZARDS' && t.age < .55) {
-      const x = Math.sign(l.bays[0].column) * pitch;
+    const cue = !t.key && !t.wait && guide(t);
+    if (cue) {
+      for (const b of l.bays) {
+        if (Parking.taken(t,b) || b.column === t.column || b.opens > t.age) continue;
+        const x = b.column*pitch;
+        panel(x-8,-8,16,16,ink);
+        arrow(g,x,0,0,b.row,b.gold ? gold : mint);
+      }
+    }
+    const blocker = Parking.doubleParker(t);
+    if (blocker) {
+      const x = blocker * pitch;
       car(x,0,4,1);
       for (const dx of [-10,6]) box(x+dx,-16,5,4,blink ? gold : '#fc7627');
     }
@@ -141,8 +252,13 @@ const ParkingArt = (() => {
     const settle = t.parked ? Math.min(1, (.4 - t.wait)*6) : 0;
     const y = t.row * (depth + (46-depth)*settle);
     car(x,y,0,t.row || -1);
-    line(x-5,y+2,x,y-3,white,2);
-    line(x,y-3,x+5,y+2,white,2);
+    if (cue) {
+      panel(x-8,y-7,16,14,ink);
+      if (cue.choice) letters('<>',x,y-3,1,white);
+      else if (cue.pause) {
+        for (const d of [-5,2]) box(x+d,y-4,3,8,gold);
+      } else arrow(g,x,y,cue.dx || 0,cue.dy || 0,white);
+    }
     if (t.damage) {
       for (let k=0;k<8;k++) {
         const a=k*Math.PI/4;
@@ -214,13 +330,14 @@ const ParkingArt = (() => {
     if (s.phase==='ready') {
       const time = t.lots[1].time;
       card(time ? 150 : 132);
-      label(t.crowd+' / '+t.venue,y-51,1.45,gold);
-      label(t.rule,y-34,1.15,mint);
-      label('PARK TWICE',y-10,2.2);
-      label('< > TO MOVE / HOLD UP OR DOWN AT P',y+11,1.25);
-      label('RELEASE IN STRIPES',y+28,1.3,gold);
+      label(t.crowd+' / '+t.venue,y-53,1.45,gold);
+      label(t.rule,y-39,1.15,mint);
+      label('PARK TWICE',y-20,2);
+      label('1  MOVE LEFT OR RIGHT TO P',y-2,1.35);
+      label('2  HOLD UP OR DOWN TOWARD P',y+13,1.35);
+      label('3  RELEASE IN THE STRIPES',y+28,1.35,gold);
       meter(y+47,t.standard,.8);
-      if (time) label('LOT 2 / '+time+' / NO PERMIT',y+64,1.05);
+      if (time) label('LOT 2 / '+time+' / NO PERMIT',y+64,1.1);
     } else if (s.phase==='result') {
       const result=s.results.at(-1);
       const offset = s.parkingMemory ? -17 : 0;
@@ -238,44 +355,51 @@ const ParkingArt = (() => {
       label(t.venue+fare,15,1.25,white,(w-116)/2+4,w-134);
       label(s.hits>=2?'PASS '+s.hits+'/3':'GOAL '+s.hits+'/2',15,1.1,s.hits>=2?mint:gold,w-85,56);
       box(9,22,(w-66)*s.remaining/13,2,mint);
-      const focus = t.target || l.bays.find(b=>b.column===t.column);
+      const route = !t.key && !t.wait ? guide(t) : {};
+      const focus = t.target || route.focus;
       const rival = l.bays[0];
-      const taken = rival.claim && t.age>=rival.claim && t.target!==rival;
       const c = l.crossing;
       const cue = [];
-      if (rival.claim && !t.key) cue.push(taken?'TAKEN':l.driver+' '+(rival.claim-t.age).toFixed(1)+'S');
-      if (c && t.age<c.end) cue.push(c.kind+(t.age<c.start?' IN ':' WAIT ')+
-        ((t.age<c.start?c.start:c.end)-t.age).toFixed(1));
+      const seconds = end => (Math.ceil((end-t.age)*10)/10).toFixed(1)+'S';
+      if (rival.claim && !t.key) cue.push(Parking.taken(t,rival) ? 'RIVAL TOOK P' :
+        'RACE '+l.driver+' '+seconds(rival.claim));
+      if (c && t.age<c.end) cue.push(c.kind+(t.age<c.start?' IN '+seconds(c.start):' BLOCKS '+seconds(c.end)));
       const suv=l.bays.find(b=>b.opens>t.age);
-      if (suv) cue.push('SUV '+(suv.opens-t.age).toFixed(1)+'S');
-      const title='LOT '+(t.lot+1)+'/3   '+Math.max(0,l.limit-t.age).toFixed(1)+'S';
+      if (suv) cue.push('SUV LEAVES IN '+seconds(suv.opens));
+      const name=['UPPER DECK','FOOD COURT','LAST ENTRANCE'][t.lot];
+      const title='LOT '+(t.lot+1)+'/3  '+name+'  '+Math.max(0,l.limit-t.age).toFixed(1)+'S';
       const head=Math.max(30,top-51);
       panel(x-span/2,head,span,top-head,ink);
-      label(title+(l.time?'  '+l.time:''),head+8,1.22,gold);
+      label(title+(l.time?'  '+l.time:''),head+8,1.35,gold);
       if (l.time && !t.key && !t.wait) {
         box(x-1,head+15,2,top-head-18,white);
         for (const b of l.bays) {
           const left=b.column<0, cx=x+(left?-1:1)*span/4;
           label((left?'< ':'')+'NO PARKING'+(left?'':' >'),head+21,1.26,orange,cx,span/2-12);
-          label(b.sign+' / 2H MAX',head+32,1.12,white,cx,span/2-12);
+          label(b.sign,head+33,1.5,white,cx,span/2-12);
         }
       } else {
         const hint=t.wait?t.message:t.rearm?'HOLD '+(t.row===1?'DOWN':'UP')+' AGAIN':
-          t.key?'RELEASE IN STRIPES':cue.join(' / ') || (l.fake?'AVOID THE X':'FIND THE P');
+          t.key?'RELEASE IN THE STRIPES':cue.join(' / ') || (l.fake?'AVOID THE X':'ALL CLEAR');
         label(hint,(head+top)/2+7,1.5,t.wait&&!t.parked?orange:mint);
       }
       const foot = input.touch ? h-Math.min(h*.092,34)-5 : h-5;
       panel(x-span/2,bottom,span,Math.min(58,foot-bottom),ink);
+      const zone = t.key && Parking.stopZone(t);
       const line = t.wait ? t.parked ? 'SPACE SECURED' : t.damage ? 'REPAIR -$25' : 'MISSED / +2 MIN' :
         t.rearm ? 'HOLD AGAIN' : t.key ?
-        (t.depth>t.target.band[1]?'TOO FAR!':t.depth>=t.target.band[0]?'RELEASE!':'STOP AT THE STAR') :
-        focus?.gold?'GOLD P / DRIVE THROUGH':focus?.tight?'TIGHT! STOP EARLY':'HOLD UP OR DOWN AT P';
-      if (foot-bottom >= 35) label(line,bottom+8,1.2,t.wait&&!t.parked?orange:gold);
-      if (!focus?.gold) meter(bottom+Math.min(30,foot-bottom-10),focus?.band || t.standard,t.depth,snow);
+        (zone==='late'?'TOO FAR!':zone==='inside'?'RELEASE!':'KEEP HOLDING') : route.text;
+      const compact = foot-bottom < 37;
+      const color = t.wait ? (t.parked ? mint : orange) :
+        route.pause || zone==='late' ? orange : zone==='inside' || route.focus ? mint : gold;
+      const bandHeight = compact ? 13 : 18;
+      box(x-span/2+2,bottom,span-4,bandHeight,color);
+      label(line,bottom+bandHeight/2,compact ? 1.23 : 1.6,ink);
+      if (!focus?.gold) meter(bottom+Math.min(31,foot-bottom-9),focus?.band || t.standard,t.depth,snow);
       if (foot-bottom>=55) label('COFFEE '+s.coffee+'%   '+s.score+' PTS   '+Wallet.money(s.wallet.cash),bottom+48,1);
       if (input.touch) pads();
     }
     corners();
   }
-  return {draw,hud};
+  return {draw,hud,guide};
 })();
