@@ -454,7 +454,7 @@ function createInterface(graphics, game, input, codeForm, looks) {
           (profile.sessionOnly ? ' / this session only' : ''),
       );
       add('small', 'Finish a day to bank profits.');
-      add('small', 'Daily uses a stock car.');
+      add('small', 'Random Day upgrades. Daily stays stock.');
       if (profile.premium) {
         add('p', 'Random Day premium ' + Wallet.money(profile.premium));
       }
