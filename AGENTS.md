@@ -20,6 +20,7 @@ Christine can ask either agent to take the other role. The same rules apply to b
 | [005 · Commute themes](specs/005-commute-themes/spec.md) | Playable | [Tasks](specs/005-commute-themes/tasks.md) |
 | [006 · TTC Sardines](specs/006-ttc-sardines/spec.md) | Playable, replaces High Park | [Tasks](specs/006-ttc-sardines/tasks.md) |
 | [007 · Union Sprint](specs/007-union-sprint/spec.md) | Playable in Random Day, tuning open | [Tasks](specs/007-union-sprint/tasks.md) |
+| [008 · Mobile availability](specs/008-mobile-availability/spec.md) | Mobile play paused | [Tasks](specs/008-mobile-availability/tasks.md) |
 
 Update this index in the same PR that adds a spec or changes its status. Use the next number for new specs. Never renumber existing ones.
 

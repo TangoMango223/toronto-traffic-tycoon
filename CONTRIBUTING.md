@@ -67,7 +67,7 @@ node --test tests/*.test.cjs
 
 ## Game checks
 
-[GitHub Actions](.github/workflows/game.yml) checks JavaScript syntax, runs the Node.js suites and builds the site using `vercel.json` on pull requests to `main` and pushes to `main`. It checks the homepage and assets in `dist/`, then runs Daily Commute in Chromium with a keyboard and an emulated touchscreen. Vercel handles previews and production deployments separately.
+[GitHub Actions](.github/workflows/game.yml) checks JavaScript syntax, runs the Node.js suites and builds the site using `vercel.json` on pull requests to `main` and pushes to `main`. It checks the homepage and assets in `dist/`, then runs Daily Commute in Chromium with a keyboard and an emulated touchscreen laptop. Mobile checks verify the desktop-play notice on phones and tablets. Vercel handles previews and production deployments separately.
 
 To run the build and browser checks locally, use Node.js 24 and Python 3. From the repository root, run the following commands.
 
