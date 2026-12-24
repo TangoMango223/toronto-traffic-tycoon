@@ -2,6 +2,17 @@
 
 // Classic deferred scripts let the game run directly from a local file.
 (() => {
+  // Temporary mobile pause. Check the device once, before binding any game controls.
+  const mobilePlayPaused = true;
+  const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const iPadDesktopMode = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  const smallTouchScreen = matchMedia('(pointer: coarse) and (hover: none)').matches &&
+    Math.min(screen.width, screen.height) <= 600;
+  if (mobilePlayPaused && (mobile || iPadDesktopMode || smallTouchScreen)) {
+    document.body.replaceChildren(document.getElementById('mobileNotice').content);
+    return;
+  }
+
   const input = createInput();
   const game = createGame(input);
   const menus = input.bind(game);

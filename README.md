@@ -2,6 +2,8 @@
 
 Three hearts on the 401, one shot at the drive-thru and a backpack that takes up half the subway. I made this five-round pixel-art game for fun. It’s my personal hobby project about commuting in the Greater Toronto Area.
 
+Play on a laptop or desktop. [Mobile play](specs/008-mobile-availability/spec.md) is paused for now. See the [availability tracker](specs/008-mobile-availability/tasks.md).
+
 ## Play offline
 
 1. Download and unzip the project, or clone this repository.
@@ -10,7 +12,7 @@ Three hearts on the 401, one shot at the drive-thru and a backpack that takes up
 
 Once downloaded, the game runs without a server, build step or internet connection.
 
-**Controls** · Move with the arrow keys or WASD. Press **Space** for the action on screen and **P** or **Esc** to pause. On a touchscreen, use the on-screen buttons. The game is silent and pauses when you switch away.
+**Controls** · Move with the arrow keys or WASD. Press **Space** for the action on screen and **P** or **Esc** to pause. On a touchscreen computer, use the on-screen buttons. The game is silent and pauses when you switch away.
 
 ## Choose a mode
 

@@ -12,6 +12,50 @@ body {
   color: #fff4d7;
   font: bold 16px monospace;
 }
+.mobileNotice {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 24px;
+  text-align: center;
+  line-height: 1.5;
+}
+.mobileNotice, .mobileNotice * {
+  touch-action: pan-y pinch-zoom;
+}
+.mobileNotice div {
+  max-width: 21rem;
+  padding: 24px 16px;
+  background: #211b38;
+  border: 3px solid #ffcf32;
+  box-shadow: 0 6px #100d21;
+}
+.mobileNotice strong {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: #77edc4;
+}
+.mobileNotice h1 {
+  color: #ffcf32;
+  font-size: 1.65rem;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.mobileNotice p {
+  margin: 0;
+  text-wrap: balance;
+}
+.mobileNotice div::before {
+  content: '';
+  display: block;
+  width: 84px;
+  height: 14px;
+  margin: 0 auto 24px;
+  background: repeating-linear-gradient(-45deg, #ff7147 0 10px, #fff4d7 10px 20px);
+  box-shadow: -30px 10px 0 -4px #887296, 30px 10px 0 -4px #887296;
+}
 canvas {
   width: 100%;
   height: 100%;
