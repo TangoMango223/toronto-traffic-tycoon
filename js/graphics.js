@@ -4,6 +4,7 @@ function createGraphics(world, display) {
   const ctx = world.getContext('2d'),
     ui = display.getContext('2d');
   const zoom = 3;
+  let width, height;
   let pen = ctx;
   const ink = '#19152e',
     white = '#fff4dc',
@@ -16,7 +17,7 @@ function createGraphics(world, display) {
 
   // Fractional scene scales put even integer coordinates between pixels.
   // Read the canvas transform once per change, not once per glyph dot.
-  function pixelLayer(context, density) {
+  function pixelLayer(context, canvas) {
     let sx, sy, tx, ty, dirty = true;
     function sync() {
       dirty = false;
@@ -28,13 +29,14 @@ function createGraphics(world, display) {
         [sx, sy, tx, ty] = [b, c, f, e];
       } else {
         // Keep free rotation for steering and tilting the coffee tray.
-        sx = sy = density;
+        sx = canvas.width / width;
+        sy = canvas.height / height;
         tx = ty = 0;
       }
     }
     return {
       begin() {
-        context.setTransform(density, 0, 0, density, 0, 0);
+        context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
         dirty = true;
       },
       save() { context.save(); },
@@ -56,7 +58,7 @@ function createGraphics(world, display) {
       },
     };
   }
-  const scene = pixelLayer(ctx, 1), hud = pixelLayer(ui, zoom);
+  const scene = pixelLayer(ctx, world), hud = pixelLayer(ui, display);
   function box(x, y, w, h, c) {
     pen.fillStyle = c;
     if (pen === ctx) scene.fill(x, y, w, h);
@@ -172,21 +174,29 @@ function createGraphics(world, display) {
     letters(s, x, y, size, c, align, size * 0.12);
   }
 
-  function resize() {
+  function resize(title = false, dpr = 1) {
     const ratio = innerWidth / innerHeight;
     const maxHeight = ratio < 0.85 ? Math.max(370, 246 / ratio) : 346;
-    const height = round(clamp(480 / ratio, 270, maxHeight));
-    const width = round(height * ratio);
+    height = round(clamp(480 / ratio, 270, maxHeight));
+    width = round(height * ratio);
     const wide = ratio > 1.12;
-    world.width = width;
-    world.height = height;
-    // The HUD uses finer pixels than the road so small labels stay legible.
-    display.width = width * zoom;
-    display.height = height * zoom;
+    // Draw the title directly on the device grid, capped at a 4K pixel budget.
+    // Rounds retain their original scene and HUD resolutions.
+    if (title) {
+      const scale = Math.min(dpr, Math.sqrt((3840 * 2160) / (innerWidth * innerHeight)));
+      world.width = display.width = round(innerWidth * scale);
+      world.height = display.height = round(innerHeight * scale);
+    } else {
+      world.width = width;
+      world.height = height;
+      display.width = width * zoom;
+      display.height = height * zoom;
+    }
     ctx.imageSmoothingEnabled = ui.imageSmoothingEnabled = false;
     return {
       width,
       height,
+      uiScale: display.width / width,
       center: round(width / 2),
       wide,
       horizon: round(height * (wide ? 0.462 : 0.437)),
@@ -201,7 +211,7 @@ function createGraphics(world, display) {
   function beginInterface() {
     pen = ui;
     hud.begin();
-    ui.clearRect(0, 0, display.width / zoom, display.height / zoom);
+    ui.clearRect(0, 0, width, height);
   }
   return {
     resize,

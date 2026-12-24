@@ -30,7 +30,7 @@ Read left to right from the top of the sky to the pavement. Use the accent on sc
 
 ## US2 · Surprise me or let me keep a favourite · P1
 
-Start on **Auto**. Show a small **LOOK** control in the title's top bar between the code and help controls. Show today's actual look before launch. Keep all launch buttons and shortcuts, including Coffee Rush. The visual release covers US1–US3. US4 stays a separate playtest.
+Start on **Auto**. Show **LOOK** at the top left with a miniature skyline, the active theme name and a dropdown arrow. Keep the title, road art and controls sharp on high-density screens. Keep all launch buttons and shortcuts, including Coffee Rush. The visual release covers US1–US3. US4 stays a separate playtest.
 
 - **Daily Commute.** Use the Toronto date encoded in the daily code. Rotate the three looks by day of the month. Midnight updates the next Daily preview. A run already underway keeps its look. The cycle, spelled out:
 

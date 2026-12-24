@@ -44,3 +44,25 @@ test('Daily Commute renders, starts, pauses and resumes', async ({ page, hasTouc
   await expect(resume).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+test('Look follows the theme and stays usable after returning to the title', async ({ page, hasTouch }) => {
+  await page.goto('/');
+  const look = page.locator('#lookButton');
+  await expect(look).toBeInViewport({ ratio: 1 });
+  if (hasTouch) await look.tap();
+  else await page.keyboard.press('t');
+  const picker = page.locator('#lookPicker');
+  await picker.getByText('Night Shift').click();
+  await picker.getByText('APPLY').click();
+  await expect(look).toHaveAccessibleName('LOOK Night Shift (T)');
+  await expect(look).toBeFocused();
+  await page.keyboard.press('t');
+  await page.keyboard.press('ArrowRight');
+  await expect(look).toHaveAccessibleName('LOOK Lake Effect (T)');
+  await page.keyboard.press('Escape');
+  await expect(look).toHaveAccessibleName('LOOK Night Shift (T)');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Pause drive' }).click();
+  await page.getByRole('button', { name: 'TITLE', exact: true }).click();
+  await expect(look).toHaveAccessibleName('LOOK Night Shift (T)');
+});

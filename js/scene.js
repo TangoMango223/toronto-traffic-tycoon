@@ -168,9 +168,10 @@ function createScene(graphics, sprites, state) {
       }
     }
     if (state.mode === 'title' || (!route && state.event === Drive && state.distance > 235)) {
-      const signWidth = Math.min(width * 0.224, height * 0.34),
-        x = wide && state.mode === 'title' ? width - signWidth / 2 - 7 : wide ? width * 0.839 : width * 0.81,
-        bottom = horizon + height * 0.014;
+      const title = state.mode === 'title';
+      const signWidth = Math.min(width * 0.224, height * (title ? 0.29 : 0.34)),
+        x = wide && title ? width - signWidth / 2 - 7 : wide ? width * 0.839 : width * 0.81,
+        bottom = horizon + height * (title && width / height > 0.85 ? 0.075 : 0.014);
       for (const side of [-1, 1]) {
         box(
           x + side * signWidth * 0.34,
