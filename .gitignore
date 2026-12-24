@@ -7,3 +7,4 @@ node_modules/
 *.key
 dist/
 .vercel/
+tests/browser/test-results/
