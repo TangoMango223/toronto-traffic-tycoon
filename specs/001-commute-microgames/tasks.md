@@ -16,6 +16,7 @@
 - [x] T002 [US3] Seed and shuffle all challenges in `js/course.js`.
 - [x] T003 [US1] Manage previews, play, scores and transitions in `js/game.js`.
 - [x] T004 [US3] Offer both modes, code entry and per-round receipts in `js/interface.js` and `toronto-traffic-tycoon.html`.
+- [ ] T020 (codex, in progress) [US3] Simplify the title screen and make modes and cheat codes easy to find.
 
 ## Five challenges
 

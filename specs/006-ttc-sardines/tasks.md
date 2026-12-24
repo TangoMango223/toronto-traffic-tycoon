@@ -24,6 +24,7 @@
 
 - [ ] T11 Compare 9, 10 and 12 seconds with first-time players before shortening the clock.
 - [x] T12 Show the four special commute codes on the title screen and verify each shortcut.
+- [ ] T14 (codex, in progress) Group the featured shortcuts with manual entry and verify each launch.
 
 ## Verification · December 24
 
