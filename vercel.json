@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "mkdir -p dist && cp toronto-traffic-tycoon.html dist/index.html && cp -R game.css js dist/",
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/toronto-traffic-tycoon.html", "destination": "/", "permanent": false },
+    { "source": "/gta-traffic-hell.html", "destination": "/", "permanent": false }
+  ]
+}
