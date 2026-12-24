@@ -1,0 +1,295 @@
+'use strict';
+
+function createGame(input) {
+  const state = { mode: 'title', seed: Course.dailyCode(), position: 0, distance: 0 };
+  const readySeconds = 2,
+    resultSeconds = 1.65,
+    pushSeconds = 2.2;
+
+  function changeMode(next) {
+    input.reset();
+    state.mode = next;
+    if (next === 'title') {
+      state.position = 0;
+      state.distance = 0;
+      state.event = null;
+    }
+  }
+  const recordKey = 'toronto-traffic-tycoon-rush-best';
+  function record(best = 0) {
+    try {
+      const saved = window.localStorage.getItem(recordKey) ??
+        window.localStorage.getItem('traffic-hell-rush-best');
+      const previous = Number(saved) || 0;
+      if (best > previous) {
+        window.localStorage.setItem(recordKey, String(best));
+      }
+      return Math.max(previous, best);
+    } catch {
+      return best;
+    }
+  }
+  function start(seed = Course.dailyCode(), practice = false, rush = false) {
+    Object.assign(state, {
+      seed,
+      rush: rush ? { lives: 3, wins: 0, visit: 1, record: record() } : null,
+      practice,
+      playlist: Course.build(seed).filter((r) => !practice || r.event === Drive),
+      day: rush
+        ? 'COFFEE RUSH'
+        : practice
+          ? '401 PRACTICE'
+          : seed >= 900000
+            ? 'COFFEE RUN'
+            : seed >= 500000
+              ? 'RANDOM DAY'
+              : 'DAILY COMMUTE',
+      stage: 0,
+      results: [],
+      score: 0,
+      streak: 0,
+      cost: 0,
+      minutes: 25,
+      coffee: 100,
+      elapsed: 0,
+      cardCopied: false,
+      parkingMemory: null,
+    });
+    Wallet.open(state);
+    changeMode('play');
+    startRound();
+  }
+  function startRound() {
+    const { event, seed } = state.playlist[state.stage];
+    input.reset();
+    Object.assign(state, {
+      event,
+      task: {},
+      phase: 'ready',
+      phaseTime: readySeconds,
+      remaining: event.duration,
+      hits: 0,
+      misses: 0,
+      toast: null,
+      toastTime: 0,
+      flash: 0,
+      shake: 0,
+      position: 0,
+      distance: 0,
+    });
+    const visitSeed = state.rush ? seed + Math.imul(state.rush.visit, 0x9e3779b1) : seed;
+    event.init(state, Course.randomSource(visitSeed));
+  }
+  function pause() {
+    if (state.mode === 'play') {
+      if (
+        state.event === Parking &&
+        state.phase === 'active' &&
+        state.task.key &&
+        !state.task.wait
+      ) {
+        state.task.rearm = true;
+      }
+      if (state.event === CoffeeShop) {
+        CoffeeShop.suspend(state.task);
+      }
+      changeMode('pause');
+    } else if (state.mode === 'pause') {
+      changeMode('play');
+    }
+  }
+  function feedback(text, positive) {
+    state.toast = { text, positive };
+    state.toastTime = 0.95;
+  }
+  function hit(text) {
+    state.hits++;
+    state.streak++;
+    state.score += 100 + Math.min(5, state.streak - 1) * 20;
+    state.wallet.best = Math.max(state.wallet.best, state.streak);
+    if (text) {
+      feedback(text, true);
+    }
+  }
+  function miss(text, fee = 0, spill = 5, description = state.event.name + ' / ' + text) {
+    state.misses++;
+    if (fee) {
+      Wallet.post(state, description, -Math.round(fee * 100));
+    }
+    state.coffee = Math.max(0, state.coffee - spill);
+    state.minutes += 2;
+    state.streak = 0;
+    state.shake = 0.24;
+    if (state.event !== Drive) {
+      feedback(text, false);
+    }
+  }
+  function endRound() {
+    const { event, hits } = state;
+    const { task: t, wallet: w } = state;
+    const driving = event === Drive;
+    const passed = driving ? t.passed : hits >= event.goal;
+    if (driving) {
+      Wallet.note(
+        state,
+        '401 / ' + state.misses + ' IMPACTS / ' + hits + ' CLEAN / ' + t.wrong + ' WRONG EXITS',
+      );
+    } else if (!w.solo) {
+      Wallet.burn(state, 4);
+      if (event === Parking) {
+        Parking.settle(state);
+      }
+    }
+    const points = passed ? 250 + Math.round(state.remaining * 10) : 0;
+    state.score += points;
+    if (!passed) {
+      if (event !== CoffeeShop) {
+        state.minutes += 4;
+      }
+      state.streak = 0;
+    }
+    if (state.rush) {
+      const r = state.rush;
+      if (passed) {
+        r.wins++;
+      } else {
+        r.lives--;
+      }
+      r.last = t.card.kind;
+      r.record = Math.max(r.record, record(w.best));
+    }
+    state.results.push({
+      name: state.rush ? t.card.cue : event === Parking ? t.venue : event.name,
+      hits,
+      total: driving ? t.road.rows.length : event.total,
+      passed,
+      points,
+      impacts: driving ? state.misses : undefined,
+    });
+    if (w.dry && w.pushes === undefined) {
+      w.pushes = 0;
+      state.phase = 'push';
+      state.phaseTime = pushSeconds;
+    } else {
+      state.phase = 'result';
+      state.phaseTime = state.rush ? 0.7 : resultSeconds;
+    }
+    input.reset();
+  }
+  const actions = { hit, miss, feedback, down: input.down, reset: input.reset };
+  function release(key, cancelled = false) {
+    if (state.mode !== 'play' || state.phase !== 'active' || state.event !== Parking) {
+      return;
+    }
+    if (cancelled && state.task.key === key && !state.task.wait) {
+      return pause();
+    }
+    Parking.release(state, key, actions);
+  }
+  function press(key) {
+    if (state.mode === 'play' && state.phase === 'recall') {
+      return Parking.recall(state, key);
+    }
+    if (
+      state.mode === 'play' &&
+      state.phase === 'push' &&
+      key === 'Space' &&
+      state.wallet.pushes < 4
+    ) {
+      if (++state.wallet.pushes === 4) {
+        Wallet.note(state, 'PUSHED IT TO THE PUMP', -10);
+      }
+      return;
+    }
+    if (state.mode !== 'play' || state.phase !== 'active') {
+      return;
+    }
+    state.event.press?.(state, key, actions);
+  }
+  function advance(dt) {
+    if (state.mode !== 'play') {
+      return;
+    }
+    if (state.phase !== 'active') {
+      state.phaseTime -= dt;
+      if (state.phaseTime > 0) {
+        return;
+      }
+      if (state.phase === 'push') {
+        state.phase = 'result';
+        state.phaseTime = resultSeconds;
+        input.reset();
+      } else if (state.phase === 'ready') {
+        if (state.event === CoffeeShop || state.event === Parking) {
+          input.reset();
+        }
+        state.phase = 'active';
+      } else if (state.rush?.lives > 0) {
+        state.rush.visit++;
+        startRound();
+      } else if (state.stage + 1 === state.playlist.length) {
+        if (state.parkingMemory && !state.parkingMemory.done) {
+          if (state.phase === 'recall') {
+            return Parking.recall(state);
+          }
+          input.reset();
+          state.phase = 'recall';
+          state.phaseTime = 3;
+          return;
+        }
+        state.score += state.coffee * 3 + Math.max(0, 55 - state.minutes) * 6;
+        Wallet.close(state, eta());
+        changeMode('finish');
+      } else {
+        state.stage++;
+        startRound();
+      }
+      return;
+    }
+    if (state.event === Parking && state.task.rearm) {
+      return;
+    }
+    state.elapsed += dt;
+    const ownsClock = state.event === Drive || state.event === CoffeeShop;
+    if (!ownsClock) {
+      state.remaining = Math.max(0, state.remaining - dt);
+    }
+    state.toastTime -= dt;
+    state.flash = Math.max(0, state.flash - dt);
+    state.shake = Math.max(0, state.shake - dt);
+    const finished = state.event.update(state, dt, actions);
+    if (finished || (!ownsClock && state.remaining <= 0)) {
+      endRound();
+    }
+  }
+  function eta() {
+    return state.minutes + Math.floor(state.elapsed / 6);
+  }
+  function retry() {
+    start(state.seed, state.practice, !!state.rush);
+  }
+  function randomDay() {
+    start(Course.randomCode(state.seed));
+  }
+  function coffeeRun() {
+    start(Course.coffeeCode(state.seed));
+  }
+  return {
+    state,
+    start,
+    practice: () => start(Course.randomCode(state.seed), true),
+    coffeeRun,
+    coffeeRush: () => start(Course.coffeeCode(state.seed), false, true),
+    retry,
+    randomDay,
+    changeMode,
+    pause,
+    advance,
+    press,
+    release,
+    eta,
+    readySeconds,
+    resultSeconds,
+    pushSeconds,
+  };
+}

@@ -1,0 +1,26 @@
+# Tasks · 004
+
+[Spec](spec.md) · [Plan](plan.md)
+
+**Playable · tuning open.** The [acceptance scenarios](spec.md#acceptance-checks) describe the full checks. The automated evidence below comes from [commute.test.cjs](../../tests/commute.test.cjs).
+
+## Verified
+
+- [x] T02 [US2, US11] Clear and replay 1,000 Quick Coffee codes with uneven frame intervals. Cover 20 standard challenges, five special events, six variations and seven possible prizes.
+- [x] T03 [US2] Confirm all three Exact Change totals have a unique pair. Verify a stationary tray, a single receipt sidestep and continuous reverse each fail.
+- [x] T04 [US3, US5] Check 18%, 900% and No Tip charges. Test inactivity on all 25 cards, including the cold coffee penalty and Mobile Order fallback.
+- [x] T05 [US6] Apply Highway Miracle before and after the toll and expire unused credit.
+- [x] T06 [US9] Check Rush shifts, life loss, special visits, no consecutive repeats, replay and isolation from garage finances.
+- [x] T07 [US1, US10] Inspect Greg and the challenge layouts in Chrome on desktop and at 320 and 390 px. Exercise No Tip via keyboard and emulated touch.
+
+## Open playtests
+
+- [ ] T08 [US1, US10] Try Greg’s manager and big-tip reactions. Confirm the badge, expressions and controls stay clear on a physical phone.
+- [ ] T09 [US2, US11] Ask a first-time player to name each action and explain a miss. Record their hardest cue and preferred replay. Check the watch period, paused holds and deadline reactions.
+- [ ] T10 [US3–US7] Compare deliberate mistakes and wins against each receipt. Check the coffee cap, an empty cup, individual prizes and full-commute earnings.
+- [ ] T11 [US9] Reload the browser to verify the saved Rush record and check the fastest shift for readability.
+
+## Documentation
+
+- [x] T01 Document the playable Coffee Run and Coffee Rush rules and verification.
+- [x] T12 Confirm that the featured Card Declined code starts one visit and document how Rush replay differs.

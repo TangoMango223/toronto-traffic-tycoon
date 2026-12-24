@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Six looks for the commute · GTA Traffic Hell</title>
+  <style>
+    * { box-sizing: border-box }
+    :root { color-scheme: dark; --gold: #ffdc47; --paper: #fff4dc; --line: #414660 }
+    body { margin: 0; background: #111625; color: var(--paper); font: 16px/1.5 system-ui, sans-serif }
+    main { width: min(1160px, 92%); margin: auto; padding-bottom: 40px }
+    header, nav, .stops, .key { display: flex; align-items: center; flex-wrap: wrap; gap: 8px }
+    header, .key { justify-content: space-between }
+    header { padding: 20px 0; border-bottom: 1px solid var(--line) }
+    header, button, small, .key { font: bold 13px/1.35 ui-monospace, monospace }
+    header, small { letter-spacing: .08em; color: #8ce4cb }
+    nav { gap: 18px }
+    a { color: var(--paper); text-underline-offset: 4px }
+    h1 { font: 900 italic clamp(36px,5vw,68px)/1.1 system-ui; letter-spacing: -.045em; margin: 28px 0 10px; color: var(--gold); text-shadow: 3px 3px #992f46 }
+    p { margin: 0 0 16px; color: #d4d7e6 }
+    article { display: grid; grid-template-columns: 2.45fr 1fr; align-items: center; gap: 3%; margin: 18px 0 22px }
+    .study { display: block; background: url("scenes.png") var(--look) var(--stop,0%) / 600% 500% no-repeat; image-rendering: pixelated; width: 100%; height: auto; aspect-ratio: 16/9 }
+    #frame { box-shadow: 0 0 0 3px #080c16, 6px 6px var(--accent) }
+    h2 { margin: 5px 0 12px; font-size: clamp(27px,3vw,42px); line-height: 1.1; letter-spacing: -.04em }
+    blockquote { font: bold 16px/1.4 ui-monospace, monospace; margin: 0 0 20px; color: var(--gold) }
+    button { background: #1e2437; color: var(--paper); border: 2px solid var(--line); cursor: pointer; min-height: 44px; padding: 8px 15px; text-align: left }
+    button:hover { border-color: var(--paper) }
+    button[aria-pressed=true] { color: #14162a; background: var(--gold); border-color: var(--gold) }
+    :focus-visible { outline: 3px dashed white; outline-offset: 3px }
+    .key { border-top: 1px solid var(--line); padding: 5px 0; font-weight: 500 }
+    .key i { height: 15px; width: 25px; display: inline-block; vertical-align: middle; margin-right: 8px; border: 1px solid #ffffff40 }
+    #looks { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px }
+    #looks button { padding: 3px; min-width: 0 }
+    #looks span { display: block; padding: 7px 3px 5px }
+    footer { font-size: 14px; margin-top: 22px; color: #bac0d2 }
+    @media(max-width:900px) {
+      article { grid-template-columns: 1fr; gap: 22px }
+      #looks { grid-template-columns: repeat(3,minmax(0,1fr)) }
+      #keys { display: grid; grid-template-columns: 1fr 1fr; column-gap: 15px }
+      .stops button { flex: auto; text-align: center; padding: 5px 9px }
+    }
+    @media(max-width:600px) {
+      #looks { grid-template-columns: repeat(2,minmax(0,1fr)) }
+      #keys { grid-template-columns: 1fr }
+      article { margin-bottom: 12px }
+      h1 { margin-top: 18px }
+      header { padding: 14px 0 }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>GTA TRAFFIC HELL &nbsp; / &nbsp; 005
+    <nav><a href="spec.md">Draft spec</a><a href="lineup.png">Lineup</a><a href="../../gta-traffic-hell.html">Play current game</a></nav>
+  </header>
+  <h1>Six looks for the commute</h1>
+  <p>Pick a stop, then switch looks to compare the same moment in traffic.</p>
+  <div id="stops" class="stops" role="group" aria-label="Stop"></div>
+  <article>
+    <div id="frame" class="study" role="img"></div>
+    <aside aria-live="polite">
+      <small id="tag"></small>
+      <h2 id="name"></h2>
+      <p id="detail"></p>
+      <blockquote id="line"></blockquote>
+      <div id="keys"></div>
+    </aside>
+  </article>
+  <div id="looks" role="group" aria-label="Look"></div>
+  <footer>Static design sketches using the game's sprites. These sketches keep the traffic and targets fixed for comparison. The playable build still uses Retro Sunset.</footer>
+  <noscript><a href="lineup.png">View all six highway sketches</a></noscript>
+</main>
+<script>
+  'use strict';
+  const stops = ["401","Yorkdale","Coffee Run","Speed camera","High Park"];
+  const studies = [
+    {
+      name: "Retro Sunset", tag: "Original",
+      colors: ["#41388C","#FFE585","#44396D","#443E58","#FFAB66"],
+      detail: "The striped sun, peach clouds and purple towers from the current build. Use this frame to compare the other five.",
+      line: "Golden hour. Hour two."
+    },
+    {
+      name: "Night Shift", tag: "After hours",
+      colors: ["#090E32","#5845B5","#191D50","#252947","#50E7FF"],
+      detail: "A crescent over the 401. Cyan office lights trace the tower and the coffee window looks like the last place open.",
+      line: "Even the raccoons work nights."
+    },
+    {
+      name: "Lake Effect", tag: "Winter",
+      colors: ["#87BEDB","#FFFDF3","#466589","#41566D","#D8FAFF"],
+      detail: "Snow caps the roofs and piles up behind the rails. The road stays dark and the raccoon has the only warm seat in town.",
+      line: "The plow just did your driveway. Again."
+    },
+    {
+      name: "April Showers", tag: "Spring",
+      colors: ["#225460","#B1E4CB","#184550","#243F49","#84E3B3"],
+      detail: "Sheets of rain hang behind dark teal towers. Fresh green returns to High Park. Wet concrete picks up thin, broken highlights.",
+      line: "That puddle has a basement."
+    },
+    {
+      name: "Dome Day", tag: "Summer",
+      colors: ["#087ADE","#BDF4FF","#214E92","#394D69","#FFE06B"],
+      detail: "Blue noon, big clouds and pennants above the stadium. The coffee shop trades brick red for a blue striped awning.",
+      line: "Sold out crowd. One exit."
+    },
+    {
+      name: "Ravine Run", tag: "Autumn",
+      colors: ["#F2C251","#FFF2BC","#33453F","#42413D","#E57927"],
+      detail: "A flat harvest sky and a ridge of copper maples frame the city. High Park turns ochre all the way to the kerb.",
+      line: "Peak foliage. Also peak traffic."
+    }
+  ];
+  const byId = id => document.getElementById(id);
+  const roles = ['Upper sky','Horizon','Near towers','Asphalt','Accent'];
+  let selected = 1, currentStop = 0;
+  function showLook(index) {
+    selected = index;
+    const study = studies[index];
+    const frame = byId('frame');
+    frame.style.setProperty('--accent',study.colors[4]);
+    frame.setAttribute('aria-label',stops[currentStop] + ' in ' + study.name);
+    frame.style.setProperty('--look', (index * 20) + '%');
+    byId('name').textContent = study.name;
+    byId('tag').textContent = (stops[currentStop] + ' / ' + study.tag).toUpperCase();
+    byId('detail').textContent = study.detail;
+    byId('line').textContent = '“' + study.line + '”';
+    byId('keys').replaceChildren(...study.colors.map((color,i) => {
+      const row = document.createElement('div');
+      row.className = 'key';
+      const swatch = document.createElement('i');
+      swatch.style.background = color;
+      const label = document.createElement('span');
+      label.append(swatch,roles[i]);
+      row.append(label,color);
+      return row;
+    }));
+    [...byId('looks').children].forEach((el,i) => el.setAttribute('aria-pressed',i===index));
+  }
+  function showStop(index) {
+    currentStop = index;
+    [...byId('stops').children].forEach((el,i) => el.setAttribute('aria-pressed',i===index));
+    document.body.style.setProperty('--stop', (index * 25) + '%');
+    showLook(selected);
+  }
+  studies.forEach(({name},i) => {
+    const button = document.createElement('button');
+    const thumb = document.createElement('div');
+    thumb.className = 'study';
+    thumb.style.setProperty('--look', (i * 20) + '%');
+    thumb.setAttribute('aria-hidden','true');
+    const text = document.createElement('span');
+    text.textContent = name;
+    button.append(thumb,text);
+    button.onclick = () => showLook(i);
+    byId('looks').append(button);
+  });
+  stops.forEach((name,i) => {
+    const button = document.createElement('button');
+    button.textContent = name;
+    button.onclick = () => showStop(i);
+    byId('stops').append(button);
+  });
+  showStop(0);
+</script>
+</body>
+</html>

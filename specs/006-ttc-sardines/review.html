@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TTC Sardines · Concept walkthrough</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#18152d; color:#fff3dc; font:17px/1.48 system-ui,sans-serif }
+main { max-width:1090px; margin:auto; padding:0 5% 32px }
+header,footer,.station,nav,.steps { display:flex; align-items:center; justify-content:space-between; gap:12px }
+header,footer { padding:18px 0; flex-wrap:wrap; border-bottom:1px solid #534867 }
+header, .station, small, button, .keys { font:700 14px/1.4 ui-monospace,monospace }
+header,small { color:#80f0c7; letter-spacing:1px }
+a { color:#ffda56; text-underline-offset:4px }
+h1 { font:bold italic clamp(40px,7vw,74px)/1 Impact,system-ui; margin:26px 0 10px; color:#ffdb4b; text-shadow:3px 3px #bd3e4d; letter-spacing:-.04em }
+p { margin:0 0 18px }
+section { display:grid; grid-template-columns:1.2fr 1fr; align-items:center; gap:6%; margin:26px 0 }
+figure { margin:0; background:#0e0d1d; border:4px solid #0e0d1d; box-shadow:5px 5px #ff6458 }
+.station { padding:9px 12px; background:#302944; border-bottom:5px solid #f54b46 }
+.station b { color:#ffdb4b }
+canvas { width:100%; height:auto; display:block; image-rendering:pixelated }
+figcaption { text-align:center; font-size:14px; padding:10px; color:#e2d7f0 }
+b { color:#ffda56 }
+em { color:#80f0c7; font-style:normal; font-weight:bold }
+h2 { font-size:clamp(24px,3vw,33px); line-height:1.12; margin:16px 0 12px }
+.steps { gap:5px; margin:12px 0 18px }
+button { cursor:pointer; padding:11px 8px; background:#302944; border:2px solid #625777; color:inherit; flex:1; min-height:44px }
+button:disabled { opacity:.42; cursor:default }
+button:focus-visible,a:focus-visible { outline:3px solid white; outline-offset:3px }
+button:enabled:hover { border-color:white }
+button[aria-current=step], #next { background:#ffda56; border-color:#ffda56; color:#18152d }
+.keys { display:block; background:#312945; padding:12px; color:#ffdc70; border-left:4px solid #ff6458; margin-bottom:18px }
+footer { border-top:1px solid #534867; border-bottom:0; justify-content:flex-start; font-size:15px; gap:20px }
+#description { min-height:5.9em }
+@media(max-width:750px){
+  main { max-width:520px } section { display:block; margin:15px 0 }
+  header { font-size:12px; padding:12px 0 } h1 { margin-top:16px }
+  aside { margin:22px 0 } .steps { margin:6px 0 10px }
+  #description { min-height:0 } h2 { margin:10px 0 } p { font-size:16px; margin-bottom:12px }
+}
+</style>
+</head>
+<body>
+<main>
+<header><span>GTA TRAFFIC HELL / 006</span><span>CONCEPT WALKTHROUGH</span></header>
+<h1>TTC SARDINES</h1>
+<p>The doors open. There's room for you. <b>What about your backpack?</b></p>
+<section>
+  <figure>
+    <div class="station"><span>01 &nbsp; BLOOR–YONGE</span><b id="timer"></b></div>
+    <canvas width="240" height="198" role="img" id="train" aria-label="Sketch of a packed subway car"></canvas>
+    <figcaption><b>Gold</b> · you and your bag &nbsp; / &nbsp; <em>Stripes</em> · fit both here</figcaption>
+  </figure>
+  <aside>
+    <small>FIVE STILLS · STEP THROUGH THE RIDE</small>
+    <div class="steps" aria-label="Choose a frame"></div>
+    <div aria-live="polite">
+      <h2 id="title"></h2>
+      <p id="description"></p>
+      <div class="keys" id="keys"></div>
+    </div>
+    <nav aria-label="Walkthrough">
+      <button id="back">← Back</button><button id="next">Next →</button>
+    </nav>
+  </aside>
+</section>
+<p><b>Proposed controls</b> &nbsp; Arrows or WASD move the pair. Space turns the bag clockwise. On a phone, tap a direction or TURN. You have 12 seconds.</p>
+<footer><a href="spec.md">Draft rules</a><a href="plan.md">Plan</a><a href="tasks.md">Tracker</a><a href="../../gta-traffic-hell.html">Current game</a></footer>
+</main>
+<script>
+'use strict';
+// Still frames for the design review. The numbers are illustrative timestamps.
+const frames = [
+  ['F4','F5',0,'Find two spaces','The striped pair is just inside the train. The person in the middle of the door has no plans to move. Your bag is too wide to get past them.','START · Look for the open side'],
+  ['E5','F5',1.2,'Go single file','Step right, swing the bag behind you and step up. A red pack fills the next square. Wait a beat for its owner to pull it in.','→ RIGHT  /  TURN  /  ↑ UP'],
+  ['C5','D5',2.5,'Slip past the pack','The aisle opens. Move twice while the other rider has their pack tucked in. Your bag follows through the gap.','WAIT  /  ↑ UP  /  ↑ UP'],
+  ['B5','C5',3,'One square short','You made it. Your backpack is still in the aisle. The empty striped square is on your left. One clockwise turn will put the bag there.','↑ UP'],
+  ['B5','B4',3.5,"You're in. Don't breathe.",'Both squares fit. The entire car politely moves one inch away. The doors close and you earn the time bonus with 8.5 seconds to spare.','TURN  /  1 OF 1 BOARDED']
+];
+const rows = ['RRRRRRR','RROTT.R','RRRR.RR','RRRRX.R','##RR.##','...PB..','.......'];
+const $ = id => document.getElementById(id);
+const canvas = $('train'), ctx = canvas.getContext('2d');
+const ink='#18152d', cream='#fff2d9', gold='#ffda45', mint='#72ffd1', red='#ff584a';
+function rect(x,y,w,h,c) {
+  ctx.fillStyle=c;
+  ctx.fillRect(x,y,w,h);
+}
+function passenger(x,y,n,player=false) {
+  const hair=[ink,'#7a424b','#4d3058','#ed9556','#343752'][n%5];
+  const coat=player ? gold : ['#60acb8','#e77571','#8473bd','#619279','#c38da8','#5383b5'][n%6];
+  const skin=['#e49a6d','#ffcf94','#995740','#be795c'][n%4];
+  rect(x+4,y+14,16,9,ink);
+  rect(x+2,y+16,20,5,ink);
+  rect(x+4,y+16,16,4,coat);
+  rect(x+7,y+19,10,3,coat);
+  rect(x+10,y+16,4,2,cream);
+  rect(x+4,y+4,16,10,ink);
+  rect(x+6,y+2,12,14,ink);
+  rect(x+6,y+5,12,8,skin);
+  rect(x+8,y+12,8,3,skin);
+  rect(x+6,y+3,12,4,player ? gold : hair);
+  rect(x+5,y+5,14,2,player ? gold : hair);
+  if (player) {
+    rect(x+8,y+1,8,2,gold);
+    rect(x+5,y+7,16,2,gold);
+  } else if(n%3===0) {
+    rect(x+5,y+7,4,3,hair);
+    rect(x+15,y+7,4,3,hair);
+  } else if(n%3===1) {
+    rect(x+4,y+7,16,4,ink);
+    rect(x+11,y+9,2,2,skin);
+  }
+  for(const dx of [8,14]) rect(x+dx,y+9,2,2,ink);
+  rect(x+11,y+13,3,1,ink);
+}
+function pack(x,y,color) {
+  rect(x+8,y+2,8,5,ink);
+  rect(x+10,y+3,4,2,cream);
+  rect(x+5,y+5,14,17,ink);
+  rect(x+3,y+8,18,12,ink);
+  rect(x+6,y+7,12,13,color);
+  rect(x+5,y+9,14,9,color);
+  rect(x+6,y+13,12,2,ink);
+  rect(x+8,y+8,4,3,cream);
+  rect(x+15,y+14,2,3,cream);
+}
+function point(address) {
+  return [36+24*(Number(address[1])-1),14+24*(address.charCodeAt(0)-65)];
+}
+function draw(index) {
+  const [person,bag,elapsed] = frames[index];
+  rect(0,0,240,198,'#48405c');
+  rect(0,0,240,7,'#897b8e');
+  rect(0,6,240,5,red);
+  rect(0,11,240,3,ink);
+  rect(0,134,240,64,'#a77e84');
+  for(let x=0;x<240;x+=24) {
+    rect(x,134,1,64,'#75576c');
+    rect(x+2,135,20,4,gold);
+    rect(x+2,141,20,2,'#dda04f');
+  }
+  for(const x of [0,205]) {
+    rect(x,14,35,96,'#292740');
+    for(let y=15;y<110;y+=24) {
+      rect(x+3,y,28,22,'#ad394c');
+      rect(x+5,y+2,24,16,'#e45854');
+      rect(x+6,y+3,21,3,'#ff9b74');
+    }
+  }
+  for(const x of [0,156]) {
+    rect(x,110,84,24,ink);
+    rect(x,111,84,17,'#d9c7bb');
+    rect(x,125,84,6,red);
+    for(let i=0;i<3;i++) {
+      rect(x+5+i*26,113,21,10,ink);
+      rect(x+7+i*26,114,17,6,'#555576');
+      rect(x+9+i*26,115,3,4,'#b690ab');
+    }
+  }
+  for(let r=0;r<7;r++) for(let c=0;c<7;c++) {
+    const cell=rows[r][c], x=36+c*24, y=14+r*24;
+    if(cell==='#') continue;
+    rect(x,y,24,24,r<5?'#312f4b':'#75576c');
+    rect(x+1,y+1,23,23,r<5?'#655f75':'#af878a');
+    if(r===5) rect(x+2,y+1,21,4,gold);
+    if(cell==='T') {
+      rect(x,y,24,24,mint);
+      rect(x+2,y+2,20,20,'#146558');
+      for(let j=2;j<22;j++) for(let k=2;k<22;k++)
+        if((j+k)%7<2) rect(x+j,y+k,1,1,mint);
+    }
+    if(cell==='R') passenger(x,y,r*7+c);
+    if(r===4 && c===3) {
+      rect(x+2,y+7,4,7,ink);
+      rect(x+18,y+7,4,7,ink);
+      rect(x+3,y+8,2,5,'#92eff8');
+      rect(x+19,y+8,2,5,'#92eff8');
+    }
+    if(cell==='O') {
+      rect(x+5,y+14,14,6,ink);
+      rect(x+7,y+15,10,3,cream);
+      rect(x+9,y+2,6,16,ink);
+      rect(x+10,y+2,3,14,'#a3b9c7');
+      rect(x+10,y+2,1,14,cream);
+    }
+    if(cell==='X' && elapsed<1.5) {
+      rect(x-6,y+10,12,4,red);
+      pack(x,y,red);
+      rect(x+11,y+8,2,6,cream);
+      rect(x+11,y+16,2,2,cream);
+    }
+  }
+  const [px,py]=point(person), [bx,by]=point(bag);
+  for(const [x,y] of [[px,py],[bx,by]]) {
+    rect(x,y,24,24,index===4?mint:gold);
+    rect(x+2,y+2,20,20,ink);
+  }
+  rect(Math.min(px,bx)+10,Math.min(py,by)+10,Math.abs(px-bx)+4,Math.abs(py-by)+4,gold);
+  passenger(px,py,1,true);
+  pack(bx,by,gold);
+  for(let i=0;i<10;i++) rect(i*24+3,188,17,3,'#eeb397');
+}
+const steps = document.querySelector('.steps');
+let current=0;
+frames.forEach((frame,i)=>{
+  const button=document.createElement('button');
+  button.textContent=i+1;
+  button.setAttribute('aria-label','Frame '+(i+1)+' · '+frame[3]);
+  button.onclick=()=>show(i);
+  steps.append(button);
+});
+function show(i) {
+  current=i;
+  const [player,bag,time,title,description,keys]=frames[i];
+  $('title').textContent=title;
+  $('description').textContent=description;
+  $('keys').textContent=keys;
+  $('timer').textContent=(12-time).toFixed(1)+' S';
+  $('back').disabled=i===0;
+  $('next').textContent=i===frames.length-1?'Restart ↺':'Next →';
+  [...steps.children].forEach((btn,j)=>btn.setAttribute('aria-current',j===i?'step':'false'));
+  canvas.setAttribute('aria-label','Train with target at B4 and B5. Commuter at '+player+', bag at '+bag+'. '+description);
+  draw(i);
+}
+$('back').onclick=()=>show(Math.max(0,current-1));
+$('next').onclick=()=>show((current+1)%frames.length);
+show(0);
+</script>
+</body>
+</html>

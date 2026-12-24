@@ -1,0 +1,436 @@
+'use strict';
+
+function createScene(graphics, sprites, state) {
+  const { ctx, box, line, oval, letters, label, draw } = graphics;
+  const { ink, gold, mint } = graphics.palette;
+  const { round, floor } = Math;
+  const { cars, cone, cup, signSprite } = sprites;
+  let width, height, center, horizon, wide, laneWidth, depth, sky, curve, time;
+  const streets = createStreets(graphics, sprites, state);
+  let viewport, route, camera, look;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const boundsAt = (d) => (route ? Highway.bounds(route, d) : { left: -1, right: 1 });
+  const edgeAt = (d, side, extra) => {
+    const limits = boundsAt(d);
+    return (side < 0 ? limits.left : limits.right) + side * extra;
+  };
+  function resize(view) {
+    viewport = view;
+    ({ width, height, center, horizon, wide, laneWidth, depth } = view);
+    look = graphics.look;
+    sky = sprites.makeSky(view, look);
+  }
+  function render(seconds) {
+    if (look !== graphics.look) resize(viewport);
+    time = seconds;
+    route = state.event === Drive ? state.task?.road : null;
+    const limits = boundsAt(state.distance);
+    const lanes = route ? Math.max(route.width, route.end.right - route.end.left + 1) : 3;
+    laneWidth = Math.min(viewport.laneWidth, width / (lanes + 0.35));
+    camera = route ? (limits.left + limits.right) * 0.5 : state.position * 0.57;
+    if (route) {
+      const mix = Math.min(1, Math.max(0, (state.distance - route.change + 12) / 24));
+      camera =
+        ((1 - mix) * (route.start.left + route.start.right) +
+          mix * (route.end.left + route.end.right)) /
+        2;
+    }
+    curve = Math.sin(state.distance * 0.016) * Math.min(laneWidth * 0.28, 24);
+    graphics.beginScene();
+    if (state.event?.draw) {
+      streets.render(viewport, sky, time);
+      return;
+    }
+    road();
+    if (state.mode === 'title' || state.mode === 'help') {
+      titleTraffic();
+      vehicle(center, height * 0.753, laneWidth * 0.92, 0, Math.sin(time * 2) > 0.82);
+    } else {
+      objectsOnRoad();
+      drawPlayer(project(0, state.position));
+    }
+  }
+  // Project distance and lane position into screen coordinates.
+  function project(z, l = 0) {
+    const s = 32 / (32 + z);
+    return {
+      x: center + laneWidth * (l - camera) * s + curve * (1 - s) ** 2,
+      y: horizon + depth * s,
+      s,
+    };
+  }
+  function road() {
+    const travel = state.mode === 'title' ? time * 21 : state.distance;
+    ctx.drawImage(sky, round(-40 + curve * 0.68 - state.position * 5), 0);
+    if (look === Looks.lake) {
+      const drift = reduced.matches ? 0 : time;
+      for (let j = 0; j < width * 0.7; j++) {
+        const x = (j * 149.23 + drift * 6) % width;
+        const y = (j * 53.81 + drift * (10 + j % 8)) % horizon;
+        box(x, y, j % 5 ? 1 : 2, 1, '#ffffffdc');
+      }
+    }
+    for (let j = 0; j < 5; j++) {
+      const x = ((width * 0.12 + time * 4 + j * 7) % (width + 55)) - 14,
+        y = round(horizon * 0.59 + Math.abs(j - 2) * 2);
+      const flap = Math.sin(time * 5 + j) > 0 ? 1 : -1;
+      line(x, y, x + 2, y + flap, ink);
+      line(x + 2, y + flap, x + 4, y, ink);
+    }
+    for (let y = horizon + 1; y <= height; y++) {
+      const s = (y - horizon) / depth,
+        z = 32 / s - 32,
+        d = travel + z,
+        b = laneWidth * s,
+        m = center - camera * b + curve * (1 - s) ** 2;
+      const stripe = floor(d / 6) % 2 === 0;
+      box(0, y, width, 1, look.shoulder[stripe ? 0 : 1]);
+      if (y < horizon + depth * 0.35) {
+        const q = 1 - (y - horizon) / (depth * 0.35);
+        for (const edge of [0, width]) {
+          const a = (width * 0.53 + Math.sin(y * 2) * 4) * q;
+          box(edge - a, y, 2 * a, 1, look.verge[y % 7 === 0 ? 1 : 0]);
+        }
+      }
+      const { left, right } = boundsAt(d);
+      box(m + b * (left - 0.75), y, b * (right - left + 1.5), 1, look.road[stripe ? 0 : 1]);
+      if (d % 13 < 6.5) {
+        for (let lane = left; lane < right; lane++) {
+          box(m + (lane + 0.475) * b, y, b * 0.05, 1, '#fff1d9');
+        }
+      }
+      if (route?.hov && d >= route.change) {
+        box(m + (left + 0.42) * b, y, b * 0.03, 1, mint);
+      }
+      for (const side of [-1, 1]) {
+        const edge = m + edgeAt(d, side, 0.72) * b;
+        if (look === Looks.lake) {
+          const bank = edge + side * b * 0.1;
+          box(side < 0 ? 0 : bank, y, side < 0 ? bank : width - bank, 1, d % 7 < 1 ? '#bbd5e8' : '#eaf8ff');
+        }
+        const u = edge - b * 0.065;
+        box(u, y, b * 0.13, 1, stripe ? '#fff1cc' : '#ed5750');
+        box(
+          m + edgeAt(d, side, 0.53) * b,
+          y,
+          Math.max(1, b * 0.03),
+          1,
+          side < 0 ? '#ffcb51' : '#fff0cd',
+        );
+
+        for (const t of [0.24, 0.76, 1.24]) {
+          box(m + side * b * t, y, b * 0.08, 1, '#211a3526');
+        }
+      }
+      if (y % 3 === 0) {
+        box(m + Math.sin(floor(d * 3) * 69) * 1.55 * b, y, b * 0.064, 1, '#9481984d');
+      }
+    }
+    for (const side of [-1, 1]) {
+      for (let y = horizon + 1; y <= height; y++) {
+        const s = (y - horizon) / depth,
+          d = 32 / s - 32 + travel,
+          a = laneWidth * s;
+        const edge = center + (edgeAt(d, side, 0.84) - camera) * a + curve * (1 - s) ** 2;
+        if (edge < -20 || edge > width + 20) {
+          break;
+        }
+        if (d % 7 < 1.45) {
+          box(edge - a * 0.029, y - a * 0.28, a * 0.058, a * 0.28, '#28203d');
+        }
+        const prev = (laneWidth / depth) * (edgeAt(d, side, 0.84) - camera);
+        for (const [t, h, c] of [
+          [0.35, 0.16, '#241f40'],
+          [0.34, 0.115, look.rail[0]],
+          [0.34, 0.03, look.rail[1]],
+          [0.27, 0.02, '#604868'],
+        ]) {
+          box(edge - Math.abs(prev), y - a * t, Math.abs(prev) * 2 + 1, Math.max(1, a * h), c);
+        }
+      }
+      for (let i = 13; i >= 0; i--) {
+        const z = i * 22 + 21 - (travel % 22);
+        const { x, y, s } = project(z, edgeAt(travel + z, side, 0.96)),
+          b = laneWidth * s;
+        if (x < -b * 0.6 || x > width + b * 0.6) {
+          continue;
+        }
+        if ((state.mode === 'title' || state.mode === 'help') && z < 24) {
+          continue;
+        }
+        const top = y - b * 1.54,
+          arm = x - side * b * 0.31;
+        box(x - b * 0.017, top, b * 0.035, b * 1.55, ink);
+        box(x, top, b * 0.009, b * 1.54, look === Looks.sunset ? '#be8095' : look.rail[0]);
+        line(x, top, arm, top - b * 0.12, ink, Math.max(1, b * 0.03));
+        box(arm - b * 0.1, top - b * 0.13, b * 0.2, b * 0.06, ink);
+        box(arm - b * 0.09, top - b * 0.08, b * 0.17, b * 0.026, '#fff6b0');
+      }
+    }
+    if (state.mode === 'title' || (!route && state.event === Drive && state.distance > 235)) {
+      const signWidth = Math.min(width * 0.224, height * 0.34),
+        x = wide && state.mode === 'title' ? width - signWidth / 2 - 7 : wide ? width * 0.839 : width * 0.81,
+        bottom = horizon + height * 0.014;
+      for (const side of [-1, 1]) {
+        box(
+          x + side * signWidth * 0.34,
+          bottom - signWidth * 0.29,
+          signWidth * 0.042,
+          signWidth * 0.52,
+          ink,
+        );
+        box(
+          x + side * signWidth * 0.34,
+          bottom - signWidth * 0.29,
+          signWidth * 0.016,
+          signWidth * 0.52,
+          '#bb99a4',
+        );
+      }
+      draw(signSprite(state.mode === 'title' ? '401' : '407'), x, bottom, signWidth);
+    }
+  }
+  function shadow(x, y, w) {
+    oval(x, y, w * 0.54, w * 0.065, '#151329bb');
+  }
+  function vehicle(x, y, w, id, brake = false) {
+    shadow(x, y, w);
+    draw(cars[id], x, y, w);
+    if (brake) {
+      for (const side of [-1, 1]) {
+        const a = x + side * w * 0.29,
+          b = y - w * 0.21;
+        box(a - w * 0.09, b - w * 0.038, w * 0.18, w * 0.075, '#ff292e');
+        box(a - w * 0.07, b - w * 0.035, w * 0.14, w * 0.037, '#fff2ac');
+        box(a - w * 0.1, b - w * 0.067, w * 0.2, w * 0.13, '#ff493d45');
+      }
+    }
+  }
+  function titleTraffic() {
+    for (let i = 15; i >= 0; i--) {
+      if (i <= 6) {
+        for (const side of [-1, 1]) {
+          const z = i * 14 + (side === 1 ? 0 : -3);
+          const { x, y, s } = project(z, side * 1.61);
+          shadow(x, y, laneWidth * s * 0.28);
+          draw(cone, x, y, laneWidth * s * 0.285);
+        }
+      }
+      for (let l = -1; l <= 1; l++) {
+        const z =
+          (i - 1) * 14 + (l === 0 ? 48 : l === -1 ? 7 : 13) + Math.sin(time * 0.75 + i + l * 3) * 2;
+        const { x, y, s } = project(z, l);
+        if (i > 0) {
+          vehicle(
+            x,
+            y,
+            laneWidth * s * 0.75,
+            [l < 0 ? 1 : l === 1 ? 2 : 3, 3, 5, 6, 4, 2, 1][(i - 1) % 7],
+            Math.sin(time * 2 + i + l) > 0,
+          );
+        }
+      }
+    }
+  }
+  function objectsOnRoad() {
+    const list = [];
+    if (route) {
+      if (!route.opening) {
+        for (let i = 0; i < 5; i++) {
+          const z = route.change - state.distance - 4 * i;
+          if (z > 0 && z < 80) {
+            const p = project(z, route.start.right - 0.34 + i * 0.19);
+            draw(cone, p.x, p.y, laneWidth * p.s * 0.28);
+          }
+        }
+      }
+      for (const g of route.gates) {
+        const z = g.at - state.distance;
+        if (z < 0 || z > 54) {
+          continue;
+        }
+        for (let i = 0; i <= 12; i++) {
+          const p = project(z + i, g.lane);
+          const b = laneWidth * p.s;
+          for (const side of [-1, 1]) {
+            box(p.x + side * (0.39 + i * 0.01) * b, p.y, Math.max(1, b * 0.05), 2, gold);
+          }
+        }
+      }
+    }
+    for (const item of state.traffic) {
+      const d = item.at - state.distance,
+        car = item.type === 'truck' || item.type === 'car';
+      const z = route ? d : d * (car ? 0.71 : 1);
+      if ((item.yielded && state.distance - item.yieldAt > 10) || (route && d < 0)) {
+        continue;
+      }
+      if (z > 205 || z < -14 || (item.done && item.type === 'coffee')) {
+        continue;
+      }
+      let lane = route ? Highway.laneOf(item, z) : item.lane;
+      if (item.yielded) {
+        const yieldProgress = (state.distance - item.yieldAt) / 10;
+        lane += ((item.from ?? item.lane - 1) - item.lane) * yieldProgress;
+        list.push({ ...item, lane, z: z + yieldProgress * 85, role: null });
+      } else {
+        list.push({ ...item, lane, z });
+      }
+    }
+    // Draw distant objects first so nearby vehicles cover them.
+    list.sort((a, b) => b.z - a.z);
+    for (const item of list) {
+      const { x, y, s } = project(item.z, item.lane),
+        b = laneWidth * s,
+        w = b * 0.72;
+      switch (item.type) {
+        case 'car':
+        case 'truck':
+          vehicle(
+            x,
+            y,
+            w,
+            item.id,
+            item.z < (item.role === 'STUDENT' ? 45 : 16) || state.task?.check > 0,
+          );
+          if (item.role === 'MATTRESS') {
+            box(x - 0.47 * w, y - 0.76 * w, 0.94 * w, 0.15 * w, '#fff6d4');
+            for (const side of [-1, 1]) {
+              box(x + side * w * 0.23, y - 0.77 * w, w * 0.05, w * 0.2, ink);
+            }
+          }
+          if (item.role === 'DELIVERY' && Math.sin(time * 16) > 0) {
+            for (const side of [-1, 1]) {
+              box(x + side * w * 0.31 - w * 0.07, y - 0.24 * w, 0.14 * w, 0.08 * w, gold);
+            }
+          }
+          if (item.role === 'MERGE' && item.z < 47 && item.z > 38) {
+            box(
+              x + Math.sign(item.lane - item.from) * 0.3 * w - w * 0.08,
+              y - 0.28 * w,
+              0.16 * w,
+              0.13 * w,
+              gold,
+            );
+          }
+          if (item.role && item.z < 44 && w > 20) {
+            const tag =
+              item.role === 'MERGE'
+                ? item.z > 21
+                  ? item.lane > item.from
+                    ? 'MERGE >'
+                    : '< MERGE'
+                  : 'OOPS'
+                : item.role;
+            const size = Math.min(1.03, w / (tag.length * 5));
+            box(
+              x - tag.length * 3 * size - 2,
+              y - w * 0.87 - 2,
+              tag.length * 6 * size + 4,
+              7 * size + 4,
+              ink,
+            );
+            letters(tag, x, y - w * 0.87, size, gold);
+          }
+          break;
+        case 'cone':
+          for (const a of [-0.21, 0.21]) {
+            shadow(x + b * a, y, b * 0.3);
+            draw(cone, x + b * a, y, b * 0.31);
+          }
+          break;
+        case 'hole':
+          oval(x, y, w * 0.56, w * 0.18, '#b98270');
+          oval(x, y - 1, w * 0.51, w * 0.165, ink);
+          oval(x, y + 1, w * 0.35, w * 0.08, '#735269');
+          line(x - w * 0.5, y, x - w * 0.63, y - w * 0.07, ink);
+          line(x + w * 0.36, y, x + w * 0.57, y + w * 0.12, ink);
+          break;
+        case 'coffee': {
+          shadow(x, y, w * 0.36);
+          const a = y - w * (0.12 + 0.05 * Math.sin(time * 7));
+          draw(cup, x, a, w * 0.38);
+          for (let j = 0; j < 3; j++) {
+            const u = x + Math.sin(j * 5 + time * 4) * w * 0.27,
+              v = a - w * 0.43 + j * w * 0.12;
+            box(u - 1, v, 3, 1, gold);
+            box(u, v - 1, 1, 3, gold);
+          }
+          break;
+        }
+        case 'exit':
+        case 'toll': {
+          const col = item.type === 'toll' ? gold : mint;
+          box(x - b * 0.45, y - b * 0.19, b * 0.9, b * 0.28, '#0a282f');
+          for (let j = 0; j < 2; j++) {
+            for (let k = 0; k < 8; k++) {
+              const a = k * b * 0.03;
+              box(x - a, y - b * 0.18 + j * b * 0.115 + a * 0.28, b * 0.065, b * 0.052, col);
+              box(x + a, y - b * 0.18 + j * b * 0.115 + a * 0.28, b * 0.065, b * 0.052, col);
+            }
+          }
+          if (item.z > 1) {
+            letters(
+              item.type === 'toll' ? '407' : 'EXIT',
+              x,
+              y - b * 0.38,
+              Math.max(0.8, b * 0.024),
+              col,
+            );
+          }
+          break;
+        }
+      }
+    }
+  }
+  function drawPlayer({ x, y }) {
+    const w = laneWidth * 0.76;
+    if (state.speed > 102 || state.braking) {
+      for (let i = 0; i < 8; i++) {
+        const k = (time * 3 + i * 0.29) % 1;
+        oval(
+          x + (i % 2 ? 1 : -1) * w * (0.36 + k * 0.16),
+          y + w * 0.21 * k,
+          w * 0.09 * k,
+          w * 0.06 * k,
+          state.braking ? '#d9bcdc99' : '#ffcc4b9c',
+        );
+      }
+    }
+    ctx.save();
+    ctx.translate(round(x), round(y + Math.sin(time * 21) * 0.45));
+    ctx.rotate(state.steeringVelocity * 0.018 + Math.sin(40 * time) * state.shake * 0.22);
+    vehicle(0, 0, w, 0, state.braking);
+    if (route) {
+      if (state.task.hearts < 3) {
+        line(-0.4 * w, -0.4 * w, -0.48 * w, -0.23 * w, ink, 3);
+      }
+      if (state.task.hearts < 2) {
+        line(-0.37 * w, -0.1 * w, 0.35 * w, 0.03 * w, '#ddd3bb', 3);
+      }
+      if ((!state.task.hearts || state.wallet.dry) && Math.sin(time * 18) > 0) {
+        for (const side of [-1, 1]) {
+          box(side * w * 0.3 - 0.09 * w, -0.27 * w, 0.18 * w, 0.11 * w, gold);
+        }
+      }
+    }
+    ctx.restore();
+    if (state.horn > 0) {
+      for (const side of [-1, 1]) {
+        for (let i = -1; i <= 1; i++) {
+          line(
+            x + side * w * 0.55,
+            y - w * (0.37 + i * 0.1),
+            x + side * w * 0.73,
+            y - w * (0.37 + i * 0.17),
+            gold,
+            2,
+          );
+        }
+      }
+      label('HONK!', x, y - w * 0.74, Math.min(2.1, w * 0.036), gold);
+    }
+  }
+
+  return { resize, render };
+}

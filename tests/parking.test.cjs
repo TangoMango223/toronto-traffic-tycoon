@@ -1,0 +1,264 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+const scripts = [...read('toronto-traffic-tycoon.html').matchAll(/<script defer src="([^"]+)"/g)]
+  .map(m => m[1]).filter(file => file !== 'js/main.js');
+const { Parking, Course, createGame } = vm.runInNewContext(
+  scripts.map(read).join('\n') + '\n;({Parking,Course,createGame})',
+);
+// Exercise the real playlist seed and wallet, with Parking moved to the front
+// in this isolated test context. No test-only flags in the browser.
+const build = Course.build;
+Course.build = seed => build(seed).sort((a,b) => Number(b.event===Parking)-Number(a.event===Parking));
+function run(seed=500000) {
+  const held = new Set();
+  const game = createGame({down: key => held.has(key), reset: () => held.clear()});
+  game.start(seed);
+  const s=game.state;
+  game.advance(2);
+  const press = key => {held.add(key); game.press(key)};
+  const release = key => {held.delete(key); game.release(key)};
+  const tap = key => {press(key); release(key)};
+  return {game,s,t:s.task,press,release,tap,held};
+}
+
+const enter = b => b.row === 1 ? 'ArrowDown' : 'ArrowUp';
+const move = dx => dx > 0 ? 'ArrowRight' : 'ArrowLeft';
+function playLot(sim, strategy, hz) {
+  const {game,t,s,press,tap,release} = sim;
+  const l=t.current;
+  const [rival,backup]=l.bays;
+  const late = strategy==='late';
+  const goal = strategy==='race' ? rival : strategy==='legal' ? l.bays.find(b=>!b.illegal) : backup;
+  let next = .35;
+  const dt=1/hz;
+  const context = () => JSON.stringify({code:s.seed,strategy,hz,l,age:t.age,msg:t.message});
+  for(let i=0;i<6*hz;i++) {
+    if (t.wait) break;
+    if (t.key) {
+      if (t.depth >= (goal.band[0]+goal.band[1])/2-1e-7) release(t.key);
+    } else if (t.age+1e-7 >= next) {
+      const dest=late && t.age<rival.claim+.35 ? rival : goal;
+      const dx=Math.sign(dest.column-t.column);
+      const c=l.crossing;
+      if (dx) {
+        if (!(c && t.column+dx/2===c.edge && t.age<c.end)) {
+          tap(move(dx));
+          next=t.age+.15;
+        }
+      } else if (dest===goal && t.age>=goal.opens) {
+        press(enter(goal));
+      }
+    }
+    if (!t.wait) game.advance(dt);
+  }
+  assert.ok(t.parked && t.target===goal && t.age<=l.limit-.25,context());
+  if (late) assert.ok(t.age>rival.claim+.35);
+}
+test('1,000 codes reproduce legal parks, the race and both fallback routes at 30/60/120 Hz',()=>{
+  const levels=[0,0,0], venues=new Set(), obstacles=new Set(), drivers=new Set();
+  let signs=0,gold=0,lost=0;
+  for(let i=0;i<1000;i++) {
+    const code=(i<500?260100:500000)+i;
+    const sim=run(code), {t,s,game}=sim;
+    const layout=JSON.stringify(t);
+    const replay=run(code);
+    assert.equal(JSON.stringify(replay.t),layout);
+    venues.add(t.venue);
+    levels[t.tier]++;
+    if (t.lost) lost++;
+    const [first,second,last]=t.lots;
+    if(second.time){
+      signs++;
+      assert.equal(second.bays.filter(b=>!b.illegal).length,1);
+      for (const b of second.bays) assert.equal(b.illegal,second.time.endsWith('AM')===b.sign.endsWith('AM'));
+    }
+    if(last.bays[1].gold) gold++;
+    assert.ok(!last.bays[0].gold);
+    drivers.add(last.driver);
+    const kinds=new Set(t.lots.flatMap(l=>l.obstacles));
+    assert.ok(kinds.size>=3);
+    kinds.forEach(k=>obstacles.add(k));
+    assert.equal(first.obstacles.length,1);
+    assert.equal(last.obstacles.length,2+t.tier);
+    assert.ok(last.bays[0].column*last.bays[1].column<0);
+    if(t.venue==='COSTCO') assert.ok(t.lots.every(l=>l.crossing?.kind==='CART'));
+    if(t.venue==='IKEA NORTH YORK') assert.equal(Math.sign(second.bays[0].column),second.fake.column);
+    if(t.venue==='VAUGHAN MILLS') assert.ok(t.lots.every(l=>l.bays.every(b=>Math.abs(b.column)===3)));
+    if(t.venue==='DOWNTOWN GREEN P') assert.ok(second.time);
+    for (const l of t.lots) {
+      if (l.crossing) assert.ok(l.crossing.start>=.65);
+      if (l.fake) assert.ok(!l.bays.some(b=>b.tight && b.row===l.fake.row &&
+        b.column-Math.sign(b.column)===l.fake.column));
+    }
+    // Rushing the opening at full repeat speed must miss.
+    replay.game.advance(.35);
+    const a=first.bays[0];
+    replay.press(move(a.column));
+    for (let j=0;j<46;j++) replay.game.advance(.01);
+    if (!replay.t.wait) replay.press(enter(a));
+    assert.equal(replay.s.misses,1);
+    for(const hz of [30,60,120]){
+      const driver=hz===30?sim:run(code);
+      for (const strategy of ['legal','legal','race']){
+        playLot(driver,strategy,hz);
+        for (let j=0;j<hz*.4;j++) driver.game.advance(1/hz);
+      }
+      assert.equal(driver.s.hits,3);
+      assert.equal(driver.s.results[0].passed,true);
+      for (const strategy of ['direct','late']) {
+        const alt=run(code);
+        Parking.begin(alt.t,2);
+        playLot(alt,strategy,hz);
+        if (alt.t.target.gold) assert.equal(alt.s.score,140);
+      }
+    }
+    assert.equal(s.wallet.lines.filter(line=>line.includes('CART RETURN')).length,1);
+    game.retry();
+    assert.equal(JSON.stringify(game.state.task),layout);
+  }
+  assert.equal(venues.size,7);
+  assert.equal(drivers.size,3);
+  assert.equal(obstacles.size,7);
+  levels.forEach((n,i)=>assert.ok(Math.abs(n-[250,500,250][i])<=50));
+  assert.ok(signs>150 && signs<250 && gold>80 && gold<170 && lost>60 && lost<140);
+});
+
+test('both posts are inclusive, quick taps fail and pause resumes without a phantom release',()=>{
+  for (const depth of [0,.699,.70,.80,.90,.901,1.2]) {
+    const {t,game,s,press,release}=run();
+    const b=t.current.bays[0],key=enter(b);
+    t.column=b.column;
+    b.band=[.70,.90];
+    b.opens=0;
+    press(key);
+    game.advance(depth);
+    release(key);
+    release(key);
+    assert.equal(s.hits,Number(depth>=.70 && depth<=.90));
+    assert.equal(s.hits+s.misses,1);
+    assert.equal(s.cost,depth===1.2?25:0);
+  }
+  for(const cancel of [false,true]){
+    const {t,game,s,press,release}=run();
+    const b=t.current.bays[0],key=enter(b);
+    t.column=b.column;
+    b.opens=0;
+    press(key);
+    game.advance(.45);
+    if(cancel) game.release(key,true); else game.pause();
+    assert.equal(s.mode,'pause');
+    game.advance(1);
+    game.pause();
+    release(key);
+    const before=s.remaining;
+    game.advance(1);
+    assert.equal(s.remaining,before);
+    assert.equal(t.depth,.45);
+    press(key);
+    game.advance(.35);
+    release(key);
+    assert.equal(s.hits,1);
+  }
+});
+
+test('crossing edges, reversing SUV, rival claim and timeout resolve once',()=>{
+  for(const kind of ['CART','GEESE']){
+    for (const age of [.69,.70,1.29,1.30]){
+      const {t,tap,s}=run();
+      t.current.crossing={edge:1.5,start:.7,end:1.3,kind};
+      t.column=1;t.age=age;
+      tap('ArrowRight');
+      const blocked=age>=.70&&age<1.30;
+      assert.equal(s.misses,Number(blocked));
+      assert.equal(s.cost,blocked&&kind==='CART'?25:0);
+      assert.equal(t.column,blocked?1:2);
+    }
+  }
+  for (const type of ['opens','claim']){
+    for (const age of [1.49,1.50,1.51]){
+      const {t,s,game,press,release}=run();
+      const b=t.current.bays[0],key=enter(b);
+      b.opens=0;
+      b[type]=1.5;
+      t.age=age;t.column=b.column;
+      press(key);
+      if(!t.wait)game.advance(.8);
+      release(key);
+      const passed=type==='claim'?age<1.5:age>=1.5;
+      assert.equal(s.hits,Number(passed));
+      assert.equal(s.cost,passed?0:25);
+    }
+  }
+  for (const extra of [0,.001]){
+    const {t,s,game,press,release}=run();
+    const b=t.current.bays[0],key=enter(b);
+    t.age=t.current.limit-.8;
+    t.column=b.column;
+    press(key);
+    game.advance(.8+extra);
+    release(key);
+    assert.equal(s.hits,Number(!extra));
+  }
+});
+
+test('parking fees, credit, validation, lost ticket and Sign Hell post once',()=>{
+  for(const mode of ['ordinary','validated','lost','broke']){
+    const {s,t}=run();
+    Object.assign(t,{lost:mode==='lost',venue:'PEARSON GARAGE',seconds:5.99});
+    s.wallet.parking=500;
+    s.wallet.cash=mode==='broke'||t.lost?0:4000;
+    s.cost=mode==='validated'||t.lost?100:0;
+    Parking.settle(s);
+    assert.equal(s.wallet.cash,mode==='ordinary'?3000:mode==='validated'?4000:0);
+    assert.equal(s.wallet.credit,t.lost?3500:0);
+    assert.equal(s.minutes,mode==='broke'?34:25);
+  }
+  const {t,s,game,press,release}=run();
+  Parking.begin(t,1);
+  const b=t.current.bays.find(b=>b.illegal);
+  t.column=b.column;
+  press(enter(b));
+  game.advance(.8);
+  release(enter(b));
+  press('ArrowDown');
+  assert.equal(s.cost,30);
+  assert.equal(s.hits,1);
+  assert.equal(s.misses,0);
+});
+
+test('two parks pass, one fails, recall scores once and idle goes straight to the receipt',()=>{
+  for (const wins of [0,1,2,3]){
+    const sim=run(), {game,s,t}=sim;
+    let elapsed=0;
+    for(let i=0;i<3;i++){
+      if(i<wins)playLot(sim,i===2?'race':'legal',60);
+      while(s.phase==='active'&&t.lot===i&&elapsed<14){ game.advance(1/60);elapsed+=1/60; }
+    }
+    assert.ok(elapsed<=13.02);
+    assert.equal(s.results[0].passed,wins>=2);
+    assert.equal(s.hits,wins);
+    assert.equal(s.misses,3-wins);
+    assert.equal(s.coffee,100-5*(3-wins));
+    s.stage=s.playlist.length-1;
+    game.advance(2);
+    if(!wins) {assert.equal(s.mode,'finish');continue;}
+    assert.equal(s.phase,'recall');
+    const {score,minutes,streak}=s;
+    const key=['ArrowLeft','ArrowUp','ArrowRight'];
+    if(wins===1) game.advance(3);
+    else game.press(key[(s.parkingMemory.answer+(wins===2?1:0))%3]);
+    game.press(key[s.parkingMemory.answer]);
+    assert.equal(s.score-score,wins===3?50:0);
+    assert.equal(s.minutes-minutes,wins===3?0:4);
+    assert.equal(s.streak,streak);
+    game.advance(1);
+    assert.equal(s.mode,'finish');
+    game.retry();
+    assert.equal(s.parkingMemory,null);
+  }
+});

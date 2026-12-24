@@ -1,0 +1,301 @@
+'use strict';
+
+function createDashboard(graphics, game, input, cornerButtons, touchPads) {
+  const { box, panel, letters } = graphics;
+  const { gold, red, mint, white, ink } = graphics.palette;
+  const s = game.state;
+  const money = Wallet.money;
+  let width, height, center, scale, horizon;
+  function line(text, y, color = white, size = 1.2, span = width - 20, x = center) {
+    const k = Math.min(size * scale, span / (text.length * 6));
+    letters(text, x, y, k, color, 0, k * 0.14);
+  }
+  function strip(text, y, color = gold, size = 1.1) {
+    const k = Math.min(size * scale, (width - 20) / (6 * text.length));
+    const w = k * text.length * 6 + 12;
+    panel(center - w / 2, y - 3, w, k * 7 + 7, ink);
+    line(text, y, color, size);
+  }
+  function gauges(t, w) {
+    const small = width < 350;
+    const span = width - 62;
+    panel(7, 6, span, 23, ink);
+    for (let i = 0; i < 3; i++) {
+      const color =
+        i < t.hearts
+          ? red
+          : i === t.hearts && t.shield > 0 && Math.floor(t.shield * 14) % 2
+            ? white
+            : '#655579';
+      const x = 12 + i * 13;
+      for (let j = 0; j < 5; j++) {
+        box(x + j, 15 + j, 10 - 2 * j, 1.1, color);
+      }
+      box(x, 12, 4, 3, color);
+      box(x + 6, 12, 4, 3, color);
+      box(x + 1, 11, 2, 2, color);
+      box(x + 7, 11, 2, 2, color);
+    }
+    const speed = Math.round(s.speed) + (small ? '' : ' KM/H');
+    letters(speed, 55, 11, 1.17, white, -1, 0.21);
+    if (t.deltaTime > 0) {
+      letters('-' + t.delta, small ? 80 : 118, 11, 1.08, '#ff8a66', -1);
+    }
+    letters(Math.floor(s.distance) + '/350M', span * 0.72, 12, small ? 0.8 : 1, white);
+    letters(
+      s.remaining.toFixed(1) + 'S',
+      span + 1,
+      11,
+      small ? 0.8 : 1.14,
+      s.remaining < 4 ? '#ff997f' : gold,
+      1,
+    );
+    box(11, 23, span - 8, 3, '#57496b');
+    box(11, 23, ((span - 8) * s.distance) / 350, 3, mint);
+    const y = input.touch ? height - Math.min(height * 0.092, 34) - 25 : height - 24;
+    panel(6, y, width - 12, 19, ink);
+    const balance = money(w.cash);
+    const km = w.range > 21 ? 62 : Math.ceil(w.range);
+    line(balance, y + 5, mint, 1.1, width * 0.23, width * 0.15);
+    line(km + ' KM GAS', y + 5, km <= 21 ? gold : white, 1, width * 0.23, width * 0.395);
+    line(
+      t.hearts ? 'X' + Math.min(4, Math.max(1, t.combo)) + ' CLEAN' : 'LIMP 60',
+      y + 5,
+      t.hearts ? white : gold,
+      1,
+      width * 0.21,
+      width * 0.625,
+    );
+    const x = width * 0.76;
+    letters('RAGE', x, y + 6, 0.9, white, -1);
+    box(x + 25, y + 6, width * 0.2 - 25, 6, '#514664');
+    box(x + 25, y + 6, ((width * 0.2 - 25) * t.rage) / 100, 6, t.rage > 60 ? red : gold);
+  }
+  function signs(t, w) {
+    const road = t.road,
+      g = t.gate;
+    const distance = g ? g.at - s.distance : Infinity;
+    const y = width < 350 ? 54 : 49;
+    const row = road.rows.find((r) => !r.done);
+    if (distance < 55) {
+      const span = Math.min(width - 8, 435) / g.signs.length;
+      const countdown = distance > 35 ? '800 M' : distance > 16 ? '400 M' : 'EXIT ONLY!';
+      strip('FIND ' + road.target.join(' ') + ' / ' + countdown, y, white, 1.16);
+      g.signs.forEach(([name, route], i) => {
+        const x = center + span * (i - (g.signs.length - 1) * 0.5);
+        const selected = Math.round(s.position) === g.lanes[i];
+        panel(
+          x - span / 2 + 1,
+          y + 14,
+          span - 2,
+          33,
+          '#00664f',
+          selected ? gold : white,
+          selected ? 2 : 1,
+        );
+        line(route, y + 18, white, 1.4, span - 7, x);
+        line(name, y + 32, white, 1.02, span - 6, x);
+        for (let j = 0; j < 5; j++) {
+          box(x - 5 + j, y + 43 + j, 10 - 2 * j, 1.25, selected ? gold : white);
+        }
+      });
+    } else if (s.distance >= 297) {
+      const locked = w.cash < w.toll;
+      strip('407 FAR RIGHT / ' + money(w.toll), y, locked ? '#c0b5cc' : gold, 1.25);
+      strip(
+        locked ? 'INSUFFICIENT FUNDS' : 'SAVE 12 MIN OR STAY LEFT',
+        y + 17,
+        locked ? '#c0b5cc' : mint,
+      );
+    } else if (!t.changed && road.change - s.distance < 39) {
+      strip(road.warning, y, gold, 1.3);
+    } else if (t.draft) {
+      strip('DRAFT BOOST! DODGE THE GRAVEL!', y, mint);
+    } else if (s.distance < 46) {
+      strip('TAP TO STEER / HOLD GAS TO RUSH', y, white);
+    } else {
+      strip(t.landmark + ' / ' + t.message, y, gold, 1);
+    }
+    if (row && row.at - s.distance <= 54) {
+      // A lane strip remains visible when tall vehicles hide the following row.
+      const span = Math.min(35, (width - 20) / row.lanes.length);
+      const cy = horizon - 13;
+      row.lanes.forEach((lane, i) => {
+        const x = center + (i - (row.lanes.length - 1) / 2) * span;
+        const blocked = row.items.some((o) => o.lane === lane && !o.yielded);
+        panel(x - span / 2, cy, span, 11, blocked ? '#782e46' : '#155a52', ink, 1);
+        letters(blocked ? 'X' : '-', x, cy + 2, 1, blocked ? '#ffaf84' : mint);
+        if (Math.round(s.position) === lane) {
+          box(x - span * 0.38, cy + 10, span * 0.76, 2, gold);
+        }
+      });
+    }
+  }
+  function card(title, lines, fraction, color = gold) {
+    const span = Math.min(width - 12, 355);
+    const h = 54 + lines.length * 18,
+      y = (height - h) / 2;
+    box(0, 0, width, height, '#160e288f');
+    panel(center - span / 2, y, span, h, ink, s.task.stop ? graphics.look.accent : color, 2);
+    line(title, y + 12, color, 2.05, span - 16);
+    lines.forEach((item, i) => {
+      const [text, c] = Array.isArray(item) ? item : [item, white];
+      line(text, y + 40 + i * 18, c, 1.15, span - 16);
+    });
+    box(center - span / 2 + 7, y + h - 9, (span - 14) * fraction, 3, color);
+  }
+  function pit(t, w) {
+    const p = t.stop,
+      k = p.kind;
+    const meter = p.time / p.duration;
+    if (k === 'claim') {
+      card(
+        'BUMPER TAX!',
+        [
+          'REPAIRS ' + money(t.repairs) + ' / CASH ' + money(w.cash),
+          '< PAY IT / KEEP YOUR RATE',
+          ['CLAIM > / NEXT RANDOM DAY +$' + s.misses * 6, gold],
+          'NO ANSWER? PAY IT.',
+        ],
+        meter,
+      );
+      return [
+        ['ArrowLeft', 'PAY'],
+        ['ArrowRight', 'CLAIM'],
+      ];
+    }
+    if (k === 'gas') {
+      const prices = PitStop.prices(w);
+      const options = prices.map(({ rate, cost, delay }, i) => {
+        const prefix = i ? 'FAST >' : w.owned.includes('costco') ? '< COSTCO ' + w.city : '< QUEUE';
+        return w.cash < cost
+          ? [prefix + ' / INSUFFICIENT FUNDS', '#9185a1']
+          : [prefix + ' ' + rate + ' / ' + money(cost) + ' / ' + delay + ' MIN', i ? mint : gold];
+      });
+      card(
+        w.hike ? 'MIDNIGHT HIKE!' : 'GAS OR GAMBLE?',
+        [
+          '12 L / ' + money(w.cash) + ' CASH / ' + Math.ceil(w.range) + ' KM LEFT',
+          ...options,
+          ['SPACE / SKIP AND RISK THE WALK', '#ffad8c'],
+        ],
+        meter,
+      );
+      return [
+        ['ArrowLeft', 'QUEUE'],
+        ['Space', 'SKIP'],
+        ['ArrowRight', 'FAST'],
+      ];
+    }
+    if (k === 'verdict') {
+      card(
+        p.ok ? 'NAILED IT!' : 'PUMP WINS!',
+        [p.ok ? '+150 PTS' : w.lines.at(-1)],
+        meter,
+        p.ok ? mint : gold,
+      );
+      return [];
+    }
+    if (k === 'grade') {
+      card('PICK REGULAR!', ['< REGULAR         PREMIUM >'], meter);
+      return [
+        ['ArrowLeft', 'REGULAR'],
+        ['ArrowRight', 'PREMIUM'],
+      ];
+    }
+    if (k === 'hose' || k === 'wipe') {
+      card(
+        k === 'hose' ? 'STRETCH THE HOSE!' : 'SQUEEGEE!',
+        [
+          k === 'hose' ? w.city + ' / HE LEFT FOR A HOT DOG!' : 'BEAT THE LIGHT!',
+          ['<   >   <   >     ' + p.count + '/4', mint],
+          [p.count % 2 ? 'RIGHT >' : '< LEFT', gold],
+        ],
+        meter,
+      );
+      return [
+        ['ArrowLeft', '<'],
+        ['ArrowRight', '>'],
+      ];
+    }
+    if (k === 'wash') {
+      card('NO CAR WASH!', ['DECLINE 3 TIMES / SPACE', p.count + ' / 3'], meter);
+      return [['Space', 'NO THANKS']];
+    }
+    if (k === 'stop') {
+      const dollars = Math.abs(p.time - 1) <= 0.16 ? 2000 : Math.round((3 - p.time) * 1000);
+      card(
+        'STOP AT $20.00!',
+        [[money(dollars), dollars === 2000 ? mint : gold], 'SPACE TO STOP'],
+        meter,
+      );
+      return [['Space', 'STOP']];
+    }
+    return [];
+  }
+  return function render(view) {
+    ({ width, height, center, horizon } = view);
+    scale = Math.min(1.16, width / 265);
+    const t = s.task,
+      w = s.wallet,
+      r = t.road;
+    if (s.flash > 0) {
+      box(0, 0, width, height, '#ff3c3138');
+    }
+    gauges(t, w);
+    if (s.phase === 'ready') {
+      card(
+        r.report,
+        [
+          '350 M IN 16 SEC / THREE HITS AND OUT',
+          ['FIND ' + r.target.join(' ') + ' / ' + r.width + ' LANES', mint],
+          [
+            input.touch ? 'STEER WITH < > / HONK AT CAMPERS' : 'ARROWS TO DRIVE / SPACE TO HONK',
+            gold,
+          ],
+          graphics.look.arrival || t.radio,
+        ],
+        s.phaseTime / game.readySeconds,
+      );
+    } else if (s.phase === 'result') {
+      const res = s.results.at(-1);
+      card(
+        res.passed ? Drive.win : t.hearts ? Drive.lose : "YOU'RE TAKING THE GO TRAIN.",
+        [
+          res.hits +
+            '/' +
+            res.total +
+            ' CLEAN / ' +
+            res.impacts +
+            ' HITS / +' +
+            res.points +
+            ' BONUS',
+          w.dry
+            ? w.pushes === 4
+              ? 'PUSHED THE CAR. +15 MIN'
+              : 'CAA ON HOLD. +25 MIN'
+            : t.wrong + ' WRONG EXITS / ' + money(w.cash) + ' LEFT',
+          ...(graphics.look.clean ? [[res.passed && !res.impacts && !t.wrong ? graphics.look.clean : graphics.look.delay, graphics.look.accent]] : []),
+        ],
+        s.phaseTime / game.resultSeconds,
+        res.passed ? mint : '#ff9776',
+      );
+    } else if (t.stop && t.stop.kind !== 'coast') {
+      const pads = pit(t, w);
+      if (input.touch && pads.length) {
+        touchPads(pads);
+      }
+    } else {
+      if (s.toastTime > 0) {
+        strip(s.toast.text, 33, s.toast.positive ? mint : '#ff9679', 1.15);
+      } else {
+        strip(!t.hearts ? 'HAZARDS ON / MAX 60 KM/H' : r.report, 33, white, 1);
+      }
+      signs(t, w);
+      if (input.touch && !t.stop) {
+        touchPads();
+      }
+    }
+    cornerButtons();
+  };
+}
