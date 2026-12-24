@@ -268,13 +268,14 @@ function createScene(graphics, sprites, state) {
       if (z > 205 || z < -14 || (item.done && item.type === 'coffee')) {
         continue;
       }
-      let lane = route ? Highway.laneOf(item, z) : item.lane;
       if (item.yielded) {
         const yieldProgress = (state.distance - item.yieldAt) / 10;
-        lane += ((item.from ?? item.lane - 1) - item.lane) * yieldProgress;
+        const initial = Highway.laneOf(item, item.at - item.yieldAt);
+        const lane = initial + ((item.from ?? item.lane - 1) - initial) * yieldProgress;
         list.push({ ...item, lane, z: z + yieldProgress * 85, role: null });
       } else {
-        list.push({ ...item, lane, z });
+        const lane = route ? Highway.laneOf(item, z) : item.lane;
+        list.push({ ...item, lane, z, destination: item.lane });
       }
     }
     // Draw distant objects first so nearby vehicles cover them.
@@ -304,20 +305,20 @@ function createScene(graphics, sprites, state) {
               box(x + side * w * 0.31 - w * 0.07, y - 0.24 * w, 0.14 * w, 0.08 * w, gold);
             }
           }
-          if (item.role === 'MERGE' && item.z < 47 && item.z > 38) {
+          if (item.role === 'MERGE' && item.z <= item.signal && item.z > item.start) {
             box(
-              x + Math.sign(item.lane - item.from) * 0.3 * w - w * 0.08,
+              x + Math.sign(item.destination - item.from) * 0.3 * w - w * 0.08,
               y - 0.28 * w,
               0.16 * w,
               0.13 * w,
               gold,
             );
           }
-          if (item.role && item.z < 44 && w > 20) {
+          if (item.role && item.z <= (item.signal ?? 44) && w > 20) {
             const tag =
               item.role === 'MERGE'
-                ? item.z > 21
-                  ? item.lane > item.from
+                ? item.z > item.end
+                  ? item.destination > item.from
                     ? 'MERGE >'
                     : '< MERGE'
                   : 'OOPS'

@@ -1,6 +1,7 @@
 'use strict';
 
 const Drive = (() => {
+  const honkRage = 39;
   const impacts = {
     cone: [0.2, 0.25, 15, 16],
     hole: [0.35, 0.45, 35, 16],
@@ -131,7 +132,7 @@ const Drive = (() => {
       return;
     }
     s.horn = 0.58;
-    t.rage += 39;
+    t.rage += honkRage;
     if (t.rage >= 100) {
       t.check = 1.25;
       t.rage = 0;
@@ -330,6 +331,7 @@ const Drive = (() => {
       ['ArrowUp', 'GAS'],
     ],
     init,
+    honkRage,
     press,
     update,
     collide,

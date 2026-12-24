@@ -13,18 +13,55 @@ function createGraphics(world, display) {
   const round = Math.round,
     floor = Math.floor,
     clamp = (a, b, c) => Math.min(c, Math.max(b, a));
+
+  // Fractional scene scales put even integer coordinates between pixels.
+  // Read the canvas transform once per change, not once per glyph dot.
+  function pixelLayer(context, density) {
+    let sx, sy, tx, ty, dirty = true;
+    function sync() {
+      dirty = false;
+      const { a, b, c, d, e, f } = context.getTransform();
+      if (Math.abs(b) < 1e-6 && Math.abs(c) < 1e-6) {
+        [sx, sy, tx, ty] = [a, d, e, f];
+      } else if (Math.abs(a) < 1e-6 && Math.abs(d) < 1e-6) {
+        // A quarter-turn swaps the axes of the coffee arrows.
+        [sx, sy, tx, ty] = [b, c, f, e];
+      } else {
+        // Keep free rotation for steering and tilting the coffee tray.
+        sx = sy = density;
+        tx = ty = 0;
+      }
+    }
+    return {
+      begin() {
+        context.setTransform(density, 0, 0, density, 0, 0);
+        dirty = true;
+      },
+      save() { context.save(); },
+      restore() { context.restore(); dirty = true; },
+      translate(x, y) { context.translate(x, y); dirty = true; },
+      scale(x, y) { context.scale(x, y); dirty = true; },
+      rotate(angle) { context.rotate(angle); dirty = true; },
+      drawImage: context.drawImage.bind(context),
+      fill(x, y, w, h) {
+        if (dirty) sync();
+        // Snap both edges in canvas pixels, then map back for fillRect.
+        const left = round(x * sx + tx), top = round(y * sy + ty);
+        context.fillRect(
+          (left - tx) / sx,
+          (top - ty) / sy,
+          (round((x + w) * sx + tx) - left) / sx,
+          (round((y + h) * sy + ty) - top) / sy,
+        );
+      },
+    };
+  }
+  const scene = pixelLayer(ctx, 1), hud = pixelLayer(ui, zoom);
   function box(x, y, w, h, c) {
     pen.fillStyle = c;
-    if (pen === ui) {
-      pen.fillRect(
-        round(x * zoom) / zoom,
-        round(y * zoom) / zoom,
-        (round((x + w) * zoom) - round(x * zoom)) / zoom,
-        (round((y + h) * zoom) - round(y * zoom)) / zoom,
-      );
-      return;
-    }
-    pen.fillRect(round(x), round(y), round(x + w) - round(x), round(y + h) - round(y));
+    if (pen === ctx) scene.fill(x, y, w, h);
+    else if (pen === ui) hud.fill(x, y, w, h);
+    else pen.fillRect(round(x), round(y), round(x + w) - round(x), round(y + h) - round(y));
   }
   function line(x, y, u, v, c, w = 1) {
     const steps = Math.ceil(Math.max(Math.abs(u - x), Math.abs(v - y))) || 1;
@@ -159,18 +196,19 @@ function createGraphics(world, display) {
   }
   function beginScene() {
     pen = ctx;
+    scene.begin();
   }
   function beginInterface() {
     pen = ui;
-    ui.setTransform(zoom, 0, 0, zoom, 0, 0);
+    hud.begin();
     ui.clearRect(0, 0, display.width / zoom, display.height / zoom);
   }
   return {
     resize,
     beginScene,
     beginInterface,
-    ctx,
-    ui,
+    ctx: scene,
+    ui: hud,
     box,
     line,
     oval,
