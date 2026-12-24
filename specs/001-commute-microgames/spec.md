@@ -65,6 +65,43 @@ I want to play without a physical keyboard. On a touch display, only controls re
 - SC-02. A scripted player can clear every round. Identical codes reproduce content in the same version.
 - SC-03. A first-time player can identify what to do before the first scored action. Validate this with the next human playtest.
 
+## Proposal for review · Photos, souvenirs and a rematch
+
+These ideas are independent. Each fits inside the existing round and result clocks. Keep the same controls, deals, pass rules, points and wallet entries.
+
+### 1 · Give Speed Camera Hell a photo strip
+
+On code `500003`, coast through the first flash. The camera catches you at 77 in a 30–50 zone. The dial immediately switches to 60–80 and says **OK** while the game bills you $65. Both messages are accurate, but they refer to different moments.
+
+Use the current message area for a little bordered print marked **LAST PHOTO**. Show the recorded speed, the old band and the consequence together, for example **77 / 30–50 / $65 FINE**. Leave the live dial, countdown and next target in place. Give each outcome its own pixel picture and label, a ticket for speeding, a passing bicycle for crawling or a grinning driver for a clean shot.
+
+On the result, line up all four prints in order below the dial. A player who scores 2/4 can see which two shots to fix. Keep the pass tally visible. Use a static strip with reduced motion.
+
+**Playtest** · After the first flash, ask which speed earned the fine and what to aim for next. After the fourth, ask which shot the player wants back.
+
+### 2 · Turn the final card into a souvenir
+
+Give each of the five rows a small pixel stamp based on what happened. Keep the name, tally and PASS or MISS text. Draw a full cup or a spill for Coffee Run. For TTC Sardines, put the yellow backpack inside the train window on a pass. On a miss, leave it on the platform while a goose rides away wearing the commuter’s hat. Use a train ticket for Union Sprint when it takes the transit slot.
+
+Reveal the stamps in route order, with all actions available immediately. Show them together when motion is reduced. Keep the copied text card and itemized receipt intact. Test the longest venue names at 320 px before drawing all the variants.
+
+**Playtest** · Ask players to describe their funniest stop from the card. Check that they can still find their code and replay as quickly as before.
+
+### 3 · Offer a personal rematch on Daily Commute
+
+When the player chooses **Replay** after a missed stop, pick the first miss in route order. Use that stop’s existing preview to remind them of the previous result, for example **LAST TIME 2/4** beside the camera goal. Keep the action cue visible. If they pass this time, mark the result **REDEEMED**. If stamps are enabled, give that stamp a gold border. The rest of the run plays as usual.
+
+Compare only consecutive completed attempts at the same daily code in this session. A restart cannot replace a completed result. Skip the prompt after a clean sweep, on a fresh code or outside Daily Commute. No extra saved data or points.
+
+**Playtest** · Compare voluntary replays with and without the reminder. Ask what the player intends to do differently before the retried stop starts.
+
+### Visual defects to fix separately
+
+Offline Chrome checks on `47e4c44` used a 960 × 600 desktop and a 390 × 844 emulated touch viewport. These are observations from scripted runs. The player questions above still need a human playtest.
+
+- **Floating antenna** · On the portrait 401 (`500007`) and camera (`500003`) skylines, a gap separates the CN Tower mast from the deck. In `js/sprites.js`, the mast is 42 pixels tall while the deck moves with sky height. Connect them using the deck position and check all three looks after rotating the screen.
+- **Lingering flash** · On `500003`, both a 1/4 miss and a 3/4 pass still showed a pale overlay 1.2 seconds after the final photo. `js/game.js` only counts down the flash during active play. Let the flash expire during results too, freeze it on pause and verify the result returns to full contrast after 0.18 seconds.
+
 ## Future design decisions
 
 Tray balancing and parking signs now appear inside existing rounds. Streetcar timing, clearing a snowy windshield and dodging a garage gate remain possible additions.
@@ -78,5 +115,8 @@ Tray balancing and parking signs now appear inside existing rounds. Streetcar ti
 | Drive-thru | One surprise per commute, with a separate Rush mode | Inch through a queue without spilling coffee |
 | Fifth game | TTC Sardines | High Park crossing or balancing a tray over potholes |
 | Failure | Keep all five rounds and record the consequences | End the day when the cup empties |
+| Camera feedback | Live dial and a short message | Try the last photo and four-print recap first? |
+| Finish art | Five text rows | Add outcome stamps and visual jokes to the rows? |
+| Daily replay | Repeat the same route | Highlight one previous miss for a personal rematch? |
 
 If the roster grows to ten, should a commute include every round or sample five?
