@@ -23,7 +23,7 @@ const Union = (() => {
     fan: 'REBUILDING SINCE THE LAST PLATFORM.',
     suit: 'LATE FOR A CALL ABOUT PUNCTUALITY.',
   };
-  function init({ task: t }, random) {
+  function init({ task: t, remaining }, random) {
     const roll = n => Math.floor(random() * n);
     const target = roll(4), wrong = (target + 1 + roll(3)) % 4;
     const destinations = ['BURLINGTON', 'OSHAWA', 'KITCHENER', 'BARRIE'];
@@ -31,12 +31,13 @@ const Union = (() => {
     const doors = ['GREG', 'NO SERVICE'];
     const signs = platforms.map((_, i) => i === target ? destinations[cities] :
       i === wrong ? destinations[(cities + 1) % 4] : doors.pop());
-    const reveal = 8 + roll(7);
+    // Allow at least three seconds for the kiosk before the earliest call.
+    const reveal = 8 + roll(5);
     const food = roll(menu.length);
     const issue = roll(10);
     const offset = roll(20);
     Object.assign(t, {
-      target, wrong, signs, reveal, announced: false, departure: '17:' + (12 + roll(9) * 5),
+      target, wrong, signs, reveal, left: remaining, announced: false, departure: '17:' + (12 + roll(9) * 5),
       gate: !roll(3), philosopher: !roll(5), offset, mirror: !!roll(2),
       issue: ['LOW', 'DOUBLE', 'ERROR', 'WALLET'][issue] || '',
       inspect: !roll(2), transfer: roll(5), paid: false, fare: 0,
@@ -69,7 +70,7 @@ const Union = (() => {
     add(9, 4, 'busker');
     add(10, 4, 'busker', 'fan');
     add(9, 3, 'busker', 'fan');
-    if (t.announced) add(2, Math.max(0, 2 - Math.floor(time * 3)), 'phone');
+    add(2, Math.max(0, 2 - Math.floor(time * 3)), 'phone');
     if (t.reveal >= 10) add(bounce(beat(3, 22), 11), 1, 'fan');
     if (t.reveal >= 12) {
       add(11 - beat(4, 12), 5, 'suit');
@@ -97,7 +98,7 @@ const Union = (() => {
     if (t.climb) return t.climb.squeeze ? 'SQUEEZE' : '';
     if (t.detour) return 'BOARD ' + t.signs[t.wrong];
     if (counter(t) && !t.order) return 'ORDER';
-    if (t.order?.tip) return 'SKIP';
+    if (t.order?.pending && t.order.tip) return 'SKIP';
     if (!reader(t) || t.paid || t.search) return '';
     if (t.reload) return 'RELOAD';
     return 'TAP';
@@ -165,6 +166,7 @@ const Union = (() => {
     const t = s.task;
     settleFood(s, false);
     t.result = outcome;
+    if (outcome === 'missed') t.resultSeconds = 1.15;
     t.margin = Math.round(s.remaining * 1e6) / 1e6;
     const win = outcome === 'caught', missed = outcome === 'missed';
     const city = t.signs[t.target];
@@ -212,7 +214,7 @@ const Union = (() => {
   }
   function step(s, d) {
     const t = s.task;
-    if (t.age + 1e-7 < t.next) return;
+    if (t.age + 1e-7 < t.next && !t.detour) return;
     const x = t.x + dx[d], y = t.y + dy[d];
     if (y < 0) {
       if (!t.announced) return say(t, 'WAIT FOR THE BOARD!');
@@ -221,9 +223,11 @@ const Union = (() => {
       if (door !== t.target) {
         t.detour = door === t.wrong;
         t.next = t.age + 0.3;
+        t.held = null;
         return say(t, t.signs[door] + '! WRONG DOOR.');
       }
       t.climb = { steps: 0 };
+      t.search = false;
       return;
     }
     if (x < 0 || x > 11 || y > 7) return;
@@ -240,7 +244,9 @@ const Union = (() => {
     t.y = y;
     t.dir = d;
     t.moved = t.age;
-    t.detour = t.reload = t.search = false;
+    t.detour = false;
+    t.reload = false;
+    t.search = false;
     t.next = t.age + (t.slow ? 0.23 : t.age < t.boost ? 0.095 : 0.16);
     if (!counter(t)) settleFood(s, false);
     if (y === 1 && !t.paid && !t.reminded) {
@@ -307,12 +313,12 @@ const Union = (() => {
       t.announced = true;
       t.flip = t.age;
     }
-    if (t.search && t.age >= t.search) {
+    if (t.search && t.age + 1e-7 >= t.search) {
       t.search = false;
       t.issue = '';
       say(t, 'FOUND IT! TAP NOW.');
     }
-    if (t.order?.pending && !t.order.tip && t.age >= t.order.ready) settleFood(s, true);
+    if (t.order?.pending && !t.order.tip && t.age + 1e-7 >= t.order.ready) settleFood(s, true);
     if (!t.climb && t.held != null && actions.down(directions[t.held]) && t.age >= t.repeat) {
       t.repeat = t.age + 0.04;
       step(s, t.held);
@@ -322,7 +328,7 @@ const Union = (() => {
     return !!t.result;
   }
   return {
-    name: 'UNION SPRINT', duration: 20, total: 1, goal: 1, ownsClock: true,
+    name: 'UNION SPRINT', duration: 15, total: 1, goal: 1, ownsClock: true,
     init, update, press, crowd, action, reader, counter, card, platforms, menu, directions,
     draw(view) { drawUnion(view); },
   };

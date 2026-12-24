@@ -315,6 +315,7 @@ function createInterface(graphics, game, input, codeForm, looks) {
     const h = Math.min(height * 0.092, 34),
       y = height - h - 4;
     pads.forEach(([key, caption], i) => {
+      if (!key) return;
       const x = center + (i - (pads.length - 1) / 2) * w;
       panel(
         x - w / 2 + 1,

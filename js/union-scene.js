@@ -9,7 +9,7 @@ function unionLayout(bottom) {
 }
 
 function drawUnion({ g, t, state: s, edge, bottom }) {
-  const { box, panel, line, oval, ctx, look } = g;
+  const { box, panel, line, oval, look } = g;
   const { ink, white, gold, mint, red } = g.palette;
   const { x, y, pitch, top } = unionLayout(bottom);
   const night = look === Looks.night, snow = look === Looks.lake;
@@ -157,7 +157,11 @@ function drawUnion({ g, t, state: s, edge, bottom }) {
     }
     if (open && t.climb) {
       person(a - 4, sill + 2 - t.climb.steps * 4, 'me', 0, !t.result);
-      if (t.photo) panel(a + 4, sill - 12, 9, 9, red, ink, 1);
+      if (t.photo) {
+        const tug = Math.round(Math.sin(s.phaseTime * 6) * 2);
+        panel(a + 4, sill - 12 + tug, 9, 9, red, ink, 1);
+        line(a, sill - 12, a + 6, sill - 10 + tug, gold);
+      }
     }
   }
   // Kiosk awning and two readers are walk-up floor markers.

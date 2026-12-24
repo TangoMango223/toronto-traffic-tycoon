@@ -46,8 +46,10 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
     text(t.announced ? t.signs[i] : 'STAND BY', a, roof + 16.5 * scale,
       1.05 * scale, 51 * scale, open ? ink : white);
   }
-  text('FOOD', X(1.45), Y(7) + scale, scale, 30 * scale);
-  text('PRESTO', X(8.65), Y(7), 0.95 * scale, 40 * scale, ink);
+  if (t.y !== 7 || t.x > 2) text('FOOD', X(1.45), Y(7) + scale, scale, 30 * scale);
+  if (t.y !== 7 || t.x < 8 || t.x > 9) {
+    text('PRESTO', X(8.65), Y(7), 0.95 * scale, 40 * scale, g.look === Looks.night ? white : ink);
+  }
   if (ready || t.moved === undefined) {
     panel(X(5) - 14 * scale, Y(7) - 32 * scale, 28 * scale, 12 * scale, ink);
     text('YOU', X(5), Y(7) - 26 * scale, scale, 24 * scale, gold);
@@ -99,13 +101,16 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
   } else if (verb === 'TAP') {
     meter = t.gate && Union.reader(t) === 'STAIRS';
     headline = t.issue === 'DOUBLE' ? 'DOUBLE TAP! $6.50' : 'PRESTO $3.25';
-    hint = space + (meter ? 'TAP IN GREEN' : 'TAP OR KEEP MOVING');
+    if (message && message !== 'NOT TAPPED! READER AT STAIRS.') headline = message;
+    hint = space + (meter ? 'TAP IN CENTRE' : 'TAP OR KEEP MOVING');
   }
-  if (message && !t.result && !t.climb && !t.detour && !t.order?.pending && !t.reload) {
+  if (message && !verb && !t.result && !t.climb && !t.detour && !t.order?.pending && !t.reload) {
     headline = message;
     color = mint;
   }
-  if (t.age < t.boost && !t.climb && !t.result) hint = 'SPRINT! ' + (t.boost - t.age).toFixed(1) + 'S';
+  if (t.age < t.boost && !t.climb && !t.result) {
+    headline += ' / BOOST ' + (t.boost - t.age).toFixed(1) + 'S';
+  }
   const gap = Math.min(11, (padTop - floor) / 5);
   const high = Math.min(1.65, gap / 6);
   panel(center - span / 2, mid - gap * 2, span, gap * 4, ink, '#675477', 1);
@@ -120,7 +125,8 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
   }
   if (input.touch && (!t.result || t.inspection)) {
     const pads = Union.directions.map((key, i) => [key, ['<', '>', 'UP', 'DOWN'][i]]);
-    if (verb) pads.push(['Space', t.detour ? 'BOARD' : verb]);
+    // Keep the four direction pads stationary when walking past a reader.
+    pads.push([verb ? 'Space' : null, t.detour ? 'BOARD' : verb]);
     touchPads(pads);
   }
 }

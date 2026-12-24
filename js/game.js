@@ -124,6 +124,10 @@ function createGame(input) {
       feedback(text, false);
     }
   }
+  function showResult() {
+    state.phase = 'result';
+    state.phaseTime = state.rush ? 0.7 : state.task.resultSeconds ?? resultSeconds;
+  }
   function endRound() {
     const { event, hits } = state;
     const { task: t, wallet: w } = state;
@@ -171,8 +175,7 @@ function createGame(input) {
       state.phase = 'push';
       state.phaseTime = pushSeconds;
     } else {
-      state.phase = 'result';
-      state.phaseTime = state.rush ? 0.7 : resultSeconds;
+      showResult();
     }
     input.reset();
   }
@@ -216,8 +219,7 @@ function createGame(input) {
         return;
       }
       if (state.phase === 'push') {
-        state.phase = 'result';
-        state.phaseTime = resultSeconds;
+        showResult();
         input.reset();
       } else if (state.phase === 'ready') {
         if (state.event === CoffeeShop || state.event === Parking || state.event === Union) {
