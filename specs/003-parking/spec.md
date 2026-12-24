@@ -12,7 +12,7 @@ Keep the four directions and the 13-second limit. **Each lot gives you one shot.
 
 I want to feel how close I came to clipping the bumper, even when I picked the right bay.
 
-1. The two-second preview shows the day's crowd level and **PARK TWICE · HOLD ↑ / ↓ · RELEASE IN THE STRIPES**. Show a miniature stop gauge with a pointer inside the striped band.
+1. The two-second preview shows the day's crowd level and **PARK TWICE · HOLD ↑ / ↓ · RELEASE IN THE STRIPES**. Show a miniature stop gauge with a pointer inside the striped band. Name the venue once and keep the lot 2 sign time visible when it applies.
 2. Each lot starts in the centre of a seven-column aisle. Left and Right move one column per tap. Hold to repeat. Let go to wait. The two rows sit above and below the car. Only bays marked **P** are available.
 3. Line up and hold Up for the top row or Down for the bottom. The car pulls in and a pointer fills a large horizontal gauge from left to right in 1.20 seconds. Release while the pointer is between the striped posts to park. The pointer and the car's depth in the bay move together, so the player learns to read the car, not just the bar: nose at the post line means the pointer is at the post. A tap stops short. Hold too long and the bumper meets the wall. No extra button or simultaneous inputs required.
 4. Starting a turn commits to that bay. It wins the space immediately if the P is open. A rival or obstacle arriving later cannot interrupt the manoeuvre. Steering is locked until the outcome. Release exactly on either post counts. The lot clock keeps running.
@@ -100,7 +100,7 @@ Under a winter theme, snow covers the bay lines: the striped band is partially b
 
 **Sign Hell.** Lot 2 always uses signs at Downtown Green P. It has a 10% chance at each venue except Downtown Green P, Costco and IKEA. Try featured code `500000`. Compare the displayed time of 8 AM or 5 PM with the two no-parking windows, 7–9 AM and 4–6 PM. Exactly one bay is legal. Permit, snow-route and two-hour signs remain proposals. Park in it with the normal gauge. Choosing the illegal bay parks cleanly and earns a $30 ticket on the receipt: “The sign was right there. All three of them.” The signs must be legible at phone size and the correct answer must follow from the previewed time alone.
 
-**Find your car.** After the final park, flash the location for one second: “P2 · BLUE PILLAR.” At the end of the commute, before the disaster card, ask “Where did you park?” with three choices. Correct: +50 points, “You took a photo. Smart.” Wrong: +4 minutes wandering, “Level 4 forever.” This never changes the parking pass, streak or charges; it is a memory callback, not a fourth lot.
+**Find your car.** After the final park, flash the location for one second: “P2 · BLUE PILLAR.” At the end of the commute, before the disaster card, ask “Where did you park?” with three choices. Tap a location directly or use Left, Up or Right. Show the correct location with the outcome. Correct: +50 points, “You took a photo. Smart.” Wrong: +4 minutes wandering, “Level 4 forever.” This never changes the parking pass, streak or charges; it is a memory callback, not a fourth lot.
 
 **Validation.** If the commute's spending passes the venue's validation threshold, the ordinary parking charge is waived and the receipt says “VALIDATED. FREE.” On roughly one round in ten the ticket is lost instead: pay the daily maximum, “Lost ticket. The machine has no mercy.” Both post once, through the existing wallet rules.
 
