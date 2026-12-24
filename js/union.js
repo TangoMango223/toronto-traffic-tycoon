@@ -23,7 +23,7 @@ const Union = (() => {
     fan: 'REBUILDING SINCE THE LAST PLATFORM.',
     suit: 'LATE FOR A CALL ABOUT PUNCTUALITY.',
   };
-  function init({ task: t, remaining }, random) {
+  function init({ task: t, remaining, cost }, random) {
     const roll = n => Math.floor(random() * n);
     const target = roll(4), wrong = (target + 1 + roll(3)) % 4;
     const destinations = ['BURLINGTON', 'OSHAWA', 'KITCHENER', 'BARRIE'];
@@ -37,7 +37,7 @@ const Union = (() => {
     const issue = roll(10);
     const offset = roll(20);
     Object.assign(t, {
-      target, wrong, signs, reveal, left: remaining, announced: false, departure: '17:' + (12 + roll(9) * 5),
+      target, wrong, signs, reveal, openingCost: cost, left: remaining, announced: false, departure: '17:' + (12 + roll(9) * 5),
       gate: !roll(3), philosopher: !roll(5), offset, mirror: !!roll(2),
       issue: ['LOW', 'DOUBLE', 'ERROR', 'WALLET'][issue] || '',
       inspect: !roll(2), transfer: roll(5), paid: false, fare: 0,
@@ -50,10 +50,10 @@ const Union = (() => {
 
   // Patrols advance off the announcement clock. A suitcase occupies the previous
   // square even on a turn. Later announcements leave the express lanes clear.
-  function crowd(t) {
+  function crowd(t, left = t.left) {
     const people = [];
     const add = (x, y, kind, prop = '') => people.push({ x: t.mirror ? 11 - x : x, y, kind, prop });
-    const time = t.announced ? Math.max(0, t.reveal - t.left) : 0;
+    const time = t.announced ? Math.max(0, t.reveal - left) : 0;
     const beat = (speed, length) => (t.offset + Math.floor(time * speed + 1e-7)) % length;
     const bounce = (i, n) => n - Math.abs(n - i);
     const suitcase = beat(1.8, 16);
@@ -90,13 +90,16 @@ const Union = (() => {
   function counter(t) {
     return (t.y === 7 && t.x <= 3) || (t.y === 6 && t.x <= 2);
   }
+  function zoom(left) {
+    return 1 + Math.max(0, 5 - left) * 0.004;
+  }
   function card(t) {
     return Math.abs(1 - (t.age * 1.6) % 2);
   }
   function action(t) {
     if (t.inspection || t.result) return '';
     if (t.climb) return t.climb.squeeze ? 'SQUEEZE' : '';
-    if (t.detour) return 'BOARD ' + t.signs[t.wrong];
+    if (t.detour) return t.age >= t.wrongUntil ? 'BOARD ' + t.signs[t.wrong] : '';
     if (counter(t) && !t.order) return 'ORDER';
     if (t.order?.pending && t.order.tip) return 'SKIP';
     if (!reader(t) || t.paid || t.search) return '';
@@ -166,13 +169,15 @@ const Union = (() => {
     const t = s.task;
     settleFood(s, false);
     t.result = outcome;
+    t.reportTime = t.age;
+    // Leave room for an empty-tank push in the 90-second idle budget.
     if (outcome === 'missed') t.resultSeconds = 1.15;
     t.margin = Math.round(s.remaining * 1e6) / 1e6;
     const win = outcome === 'caught', missed = outcome === 'missed';
     const city = t.signs[t.target];
     const actual = missed ? 'NONE' : win ? city : t.signs[t.wrong];
     Wallet.note(s, 'UNION / ' + city + ' / PLATFORM ' + platforms[t.target] + ' / BOARDED ' + actual);
-    Wallet.note(s, t.spills + ' SPILLS / FARE ' + Wallet.money(t.fare));
+    Wallet.note(s, t.spills + (t.spills === 1 ? ' SPILL' : ' SPILLS') + ' / FARE ' + Wallet.money(t.fare));
     if (win) {
       actions.hit();
       t.bonus = t.margin >= 5 ? 100 : t.margin >= 2 ? 50 : 0;
@@ -191,12 +196,20 @@ const Union = (() => {
     if (!missed && !t.paid && t.inspect) {
       t.inspection = 2;
       t.messageUntil = 0;
-    } else if (!missed && !t.paid) Wallet.note(s, 'NO TAP / NO INSPECTION');
+    } else {
+      if (!missed && !t.paid) Wallet.note(s, 'NO TAP / NO INSPECTION');
+      total(s);
+    }
+  }
+  function total(s) {
+    const cents = Math.round((s.cost - s.task.openingCost) * 100);
+    Wallet.note(s, 'UNION TOTAL ' + Wallet.money(cents));
   }
   function inspect(s, valid) {
     s.task.inspection = 0;
     if (valid) Wallet.note(s, 'INSPECTION / VALID TRANSFER');
     else Wallet.post(s, 'INSPECTION / NO PROOF', -3500);
+    total(s);
     s.task.proof = valid ? 'TRANSFER ACCEPTED' : 'NO PROOF. -$35';
   }
   function spill(s) {
@@ -222,6 +235,7 @@ const Union = (() => {
       if (!Number.isInteger(door)) return say(t, 'LINE UP WITH A STAIRCASE.');
       if (door !== t.target) {
         t.detour = door === t.wrong;
+        t.wrongUntil = t.age + 0.3;
         t.next = t.age + 0.3;
         t.held = null;
         return say(t, t.signs[door] + '! WRONG DOOR.');
@@ -247,7 +261,9 @@ const Union = (() => {
     t.detour = false;
     t.reload = false;
     t.search = false;
-    t.next = t.age + (t.slow ? 0.23 : t.age < t.boost ? 0.095 : 0.16);
+    // Backing out is immediate, but a wrong entrance still costs one beat.
+    const delay = t.slow ? 0.23 : t.age < t.boost ? 0.095 : 0.16;
+    t.next = Math.max(t.age, t.wrongUntil || 0) + delay;
     if (!counter(t)) settleFood(s, false);
     if (y === 1 && !t.paid && !t.reminded) {
       t.reminded = true;
@@ -265,7 +281,10 @@ const Union = (() => {
     if (key === 'Space') {
       const verb = action(t);
       if (verb === 'SQUEEZE') return finish(s, actions, 'caught');
-      if (t.detour) return finish(s, actions, 'wrong');
+      if (t.detour) {
+        if (t.age >= t.wrongUntil) finish(s, actions, 'wrong');
+        return;
+      }
       if (verb === 'ORDER') order(s);
       if (verb === 'SKIP') t.order.tip = false;
       if (verb === 'TAP' || verb === 'RELOAD') tap(s);
@@ -329,7 +348,7 @@ const Union = (() => {
   }
   return {
     name: 'UNION SPRINT', duration: 15, total: 1, goal: 1, ownsClock: true,
-    init, update, press, crowd, action, reader, counter, card, platforms, menu, directions,
+    init, update, press, zoom, crowd, action, reader, counter, card, platforms, menu, directions,
     draw(view) { drawUnion(view); },
   };
 })();

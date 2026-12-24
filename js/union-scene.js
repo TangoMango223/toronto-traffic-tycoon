@@ -12,11 +12,13 @@ function drawUnion({ g, t, state: s, edge, bottom }) {
   const { box, panel, line, oval, look } = g;
   const { ink, white, gold, mint, red } = g.palette;
   const { x, y, pitch, top } = unionLayout(bottom);
+  const zoom = Union.zoom(s.remaining);
+  g.ctx.scale(zoom, zoom);
   const night = look === Looks.night, snow = look === Looks.lake;
   const floor = night ? ['#444472', '#3d3b68'] : snow ? ['#9dbacf', '#abc6d7'] : ['#b4827a', '#c39082'];
   const sill = top - 10, base = y(7) + pitch / 2;
   const last = t.announced && s.remaining <= 5;
-  const tick = Math.floor(t.age * (last ? 13 : 8));
+  const tick = Math.floor((t.reportTime ?? t.age) * (last ? 13 : 8));
   const green = '#137368', brass = '#ea9b4b', shade = '#281d4277';
   box(-edge, -bottom, edge * 2, 2 * bottom, look.near[1]);
 
@@ -176,9 +178,25 @@ function drawUnion({ g, t, state: s, edge, bottom }) {
     box(a - 3, h, 4, 1, green);
   }
   const moving = t.announced && !t.result;
-  Union.crowd(t).forEach(({ x: col, y: row, kind, prop }, i) => {
+  // Sample either side of the step to signal movement while keeping each
+  // sprite nearest its actual occupied tile. Never tween across a lane wrap.
+  const passengers = Union.crowd(t);
+  const poses = passengers.map(p => ({ ...p }));
+  if (moving) {
+    for (const shift of [-0.04, 0.04, -0.08, 0.08, -0.12, 0.12]) {
+      Union.crowd(t, t.left + shift).forEach((p, i) => {
+        const dx = p.x - passengers[i].x, dy = p.y - passengers[i].y;
+        if (Math.abs(dx) + Math.abs(dy) !== 1) return;
+        poses[i].x += dx * 0.15;
+        poses[i].y += dy * 0.15;
+      });
+    }
+  }
+  poses.forEach(({ x: col, y: row, kind, prop }, i) => {
     const walk = moving && !['greg', 'busker', 'phone'].includes(kind);
-    person(x(col), y(row), kind, i, walk, prop);
+    const a = x(col), b = y(row);
+    person(a, b, kind, i, walk, prop);
+    if (kind === 'fan' && (col < 1 || col > 10)) box(a - 8, b - 14, 17, 2, white);
   });
   if (!t.climb) {
     const u = t.moved === undefined ? 0 : Math.max(0, 1 - (t.age - t.moved) / 0.09);

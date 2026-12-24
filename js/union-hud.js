@@ -5,9 +5,10 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
   const { gold, white, ink, mint } = g.palette;
   const { center, width, height } = view;
   const s = game.state, t = s.task, ready = s.phase === 'ready';
-  const scale = Math.min(width / 243, height / 270);
+  const unit = Math.min(width / 243, height / 270);
+  const scale = unit * Union.zoom(s.remaining);
   const middle = Math.round(height * 0.52);
-  const { x, y, top, pitch } = unionLayout(Math.ceil(height / scale / 2) + 14);
+  const { x, y, top, pitch } = unionLayout(Math.ceil(height / unit / 2) + 14);
   const X = col => center + scale * x(col);
   const Y = row => middle + scale * y(row);
   const late = s.remaining <= 5, coral = '#ff9277';
@@ -22,7 +23,7 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
   panel(left, 3, w, h, '#15172b', g.look.accent, 1);
   const board = left + w * 0.34;
   const title = t.departure + ' ' + t.signs[t.target];
-  const alert = t.announced ? 'PLATFORM ' + platform + (t.age - t.flip < 1.6 ? '. RUN!' : '') :
+  const alert = t.announced ? 'PLATFORM ' + platform + (!t.result && t.age - t.flip < 1.6 ? '. RUN!' : '') :
     'BOARDING SOON';
   text(title, board, h * 0.3 + 2, 1.42, w * 0.62, white);
   text(alert, board, h * 0.7 + 2, 1.55, w * 0.62, t.announced ? mint : gold);
@@ -53,6 +54,10 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
   if (ready || t.moved === undefined) {
     panel(X(5) - 14 * scale, Y(7) - 32 * scale, 28 * scale, 12 * scale, ink);
     text('YOU', X(5), Y(7) - 26 * scale, scale, 24 * scale, gold);
+  }
+  if (t.gate && !t.paid && !t.climb && !t.result && t.y > 1) {
+    panel(X(6) - 16 * scale, Y(1) - 17 * scale, 32 * scale, 10 * scale, ink);
+    text('GATE', X(6), Y(1) - 12 * scale, scale, 28 * scale, mint);
   }
   const floor = Y(7) + (pitch / 2 + 3) * scale;
   const padTop = input.touch ? height - Math.min(34, height * 0.092) - 4 : height;
@@ -85,7 +90,7 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
         c.last ? '< LEFT NEXT' : 'RIGHT NEXT >';
   } else if (t.detour) {
     headline = 'WRONG TRAIN! +25 MIN';
-    hint = 'MOVE AWAY OR ' + space + verb;
+    hint = verb ? 'MOVE AWAY OR ' + space + verb : 'MOVE AWAY FROM ' + t.signs[t.wrong];
     color = coral;
   } else if (t.order?.pending) {
     const extra = { 'HASH BROWN': 'WAITING ON YOUR HASH BROWN', '87': 'ORDER 87! YOU HAVE 78.' };
@@ -101,7 +106,7 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
   } else if (verb === 'TAP') {
     meter = t.gate && Union.reader(t) === 'STAIRS';
     headline = t.issue === 'DOUBLE' ? 'DOUBLE TAP! $6.50' : 'PRESTO $3.25';
-    if (message && message !== 'NOT TAPPED! READER AT STAIRS.') headline = message;
+    if (message && t.issue !== 'DOUBLE') headline = message;
     hint = space + (meter ? 'TAP IN CENTRE' : 'TAP OR KEEP MOVING');
   }
   if (message && !verb && !t.result && !t.climb && !t.detour && !t.order?.pending && !t.reload) {
