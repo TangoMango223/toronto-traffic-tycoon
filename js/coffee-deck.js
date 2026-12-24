@@ -78,7 +78,7 @@ const CoffeeDeck = (() => {
     ],
     tip: [
       'TIP THE LEAST!',
-      'PICK THE LOWEST TIP',
+      '',
       'RENT MONEY SAVED!',
       'THE CASHIER RETIRED.',
       'delay',
@@ -86,14 +86,14 @@ const CoffeeDeck = (() => {
     catch: ['CATCH BOTH!', 'STEER TO EACH SHADOW', 'STICK THE LANDING!', 'LAP LATTE!', 'spill'],
     brake: [
       'BRAKE!',
-      'SPACE WHEN THE MARKER IS IN THE BOX',
+      'SPACE IN THE BOX',
       'PERFECTLY PARALLEL!',
       'BUMPER ESPRESSO!',
       'disaster',
     ],
     pay: [
       'CARD DECLINED!',
-      'TAP SPACE FIVE TIMES',
+      'TAP SPACE 5 TIMES',
       'THE BANK CAVED!',
       'TERMINAL ATE YOUR CARD.',
       'delay',
@@ -107,7 +107,7 @@ const CoffeeDeck = (() => {
     ],
     lid: [
       "WHERE'S MY LID?",
-      'SPACE WHEN THE LID MEETS THE CUP',
+      'SPACE WHEN THE LID LINES UP',
       'SEALED WITH A CLICK!',
       'COFFEE FOUNTAIN!',
       'spill',
@@ -128,15 +128,15 @@ const CoffeeDeck = (() => {
     ],
     coins: [
       'EXACT CHANGE!',
-      'PICK TWO COINS TO MAKE THE TOTAL',
+      'MATCH THE TOTAL WITH 2 COINS',
       'EXACTLY CANADIAN!',
       'COUNTING OUT NICKELS...',
       'delay',
     ],
-    rim: ['ROLL THE RIM!', 'SPACE IN THE STRIPED ZONE', 'WINNER!', 'PLEASE BUY AGAIN.', 'prize'],
+    rim: ['ROLL THE RIM!', 'SPACE IN THE STRIPES', 'WINNER!', 'PLEASE BUY AGAIN.', 'prize'],
     balance: [
       'BALANCE IT!',
-      'STEER THE NEEDLE BETWEEN THE RAILS',
+      'STAY BETWEEN THE RAILS',
       'STEADY',
       'FOUR DRINKS. ONE LAP.',
       'disaster',
@@ -150,14 +150,14 @@ const CoffeeDeck = (() => {
     ],
     stir: [
       'STIR IT!',
-      'ALTERNATE LEFT AND RIGHT SIX TIMES',
+      'ALTERNATE LEFT / RIGHT 6 TIMES',
       'WHIRLPOOL APPROVED!',
       'SUGAR ICEBERG.',
       'wrong',
     ],
     swap: [
       'CUP SWAP!',
-      'FOLLOW THE STAR. PICK AFTER TWO SWAPS',
+      'TRACK THE STAR FOR 2 SWAPS',
       'FOUND YOUR CAFFEINE!',
       'DECAF. AGAIN.',
       'wrong',
@@ -213,14 +213,14 @@ const CoffeeDeck = (() => {
     ],
     goose: [
       'THE GOOSE!',
-      'SPACE AT THE STRIPE TO SHUT THE WINDOW',
+      'SPACE AT THE STRIPE',
       'HONK DENIED!',
       'HONK IF YOU LOVE LAUNDRY.',
       'spill',
     ],
     mobile: [
       'MOBILE ORDER!',
-      'BUY A REPLACEMENT OR WAIT FOR FREE',
+      'BUY NOW OR WAIT',
       'YOUR ORDER IS HERE!',
       '',
       'delay',
@@ -338,7 +338,7 @@ const CoffeeDeck = (() => {
           c.max = pick([300, 400, 500]);
           c.target = 0.3;
           c.radius = 0.078;
-          c.hint = 'SPACE TO STOP IN THE LOW TIP BAND';
+          c.hint = 'SPACE IN THE LOW TIP BAND';
           c.controls = [['Space', 'STOP']];
         } else {
           c.tips = shuffle(
