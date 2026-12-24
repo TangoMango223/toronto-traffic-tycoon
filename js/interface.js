@@ -560,6 +560,7 @@ function createInterface(graphics, game, input, codeForm, looks) {
       row('T / PICK A LOOK ON THE TITLE SCREEN', 170, graphics.look.accent);
       actionButton('begin', 'DAILY', center - 51, y + 194, 100, 28, game.start, true);
       actionButton('back', 'BACK', center + 59, y + 194, 86, 28, home);
+      row('UNOFFICIAL HOBBY GAME - MADE FOR FUN', 228, white, 1);
     } else {
       const solo = state.event === CoffeeShop && state.playlist.length === 1;
       row(state.day + '  /  CODE ' + state.seed, 6, mint, 1);

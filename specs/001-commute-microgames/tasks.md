@@ -39,3 +39,4 @@
 - [x] T016 Align the commute guide with the five playable rounds and replay modes.
 - [x] T017 Verify the four featured codes against the first stop and run length in the commute tests.
 - [x] T018 Rename the game, entry file, menu and share card to Toronto Traffic Tycoon.
+- [x] T019 Identify the game as a personal hobby project in the README and How to Play.

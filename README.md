@@ -1,6 +1,10 @@
 # Toronto Traffic Tycoon
 
-A five-round pixel-art commute through the Greater Toronto Area. You’ve got three hearts on the 401, one shot at the drive-thru and a backpack that takes up half the subway.
+I made **Toronto Traffic Tycoon** for fun as a personal hobby project. It’s a five-round pixel-art commute through the Greater Toronto Area, with three hearts on the 401, one shot at the drive-thru and a backpack that takes up half the subway.
+
+**Unofficial and independent.** This game has no affiliation with the City of Toronto, the TTC, Metrolinx or any other organization or business it mentions. None of them sponsor or endorse it.
+
+The local references are part of the joke. The fares, fines, traffic rules and raccoon running the drive-thru are fictional. For real trips, follow posted signs and official travel information.
 
 ## Play offline
 
