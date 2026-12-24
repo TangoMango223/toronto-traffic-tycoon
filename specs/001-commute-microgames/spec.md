@@ -1,6 +1,8 @@
 # 001 · Five ways to be late
 
-**Playable** · [Plan](plan.md) · [Tasks](tasks.md) · [Playtest](quickstart.md) · [Play offline](../../gta-traffic-hell.html)
+**Playable** · [Plan](plan.md) · [Tasks](tasks.md) · [Playtest](quickstart.md) · [Play offline](../../toronto-traffic-tycoon.html)
+
+**Toronto Traffic Tycoon** appears on the title screen, browser tab and copied score card. Open the game offline with `toronto-traffic-tycoon.html`.
 
 Start with **Enter** for the daily route or **R** for a shuffle. Both modes have five stops. A bad round adds consequences to the receipt and the day continues.
 

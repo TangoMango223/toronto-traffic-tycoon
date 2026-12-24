@@ -1,7 +1,7 @@
 # 006 · TTC Sardines
 
 **Playable · December 24, 2026**  
-[Implementation plan](plan.md) · [Tracker](tasks.md) · [Current game](../../gta-traffic-hell.html)
+[Implementation plan](plan.md) · [Tracker](tasks.md) · [Current game](../../toronto-traffic-tycoon.html)
 
 The doors open at Bloor–Yonge. There's exactly enough room for you. Unfortunately, you brought a backpack.
 

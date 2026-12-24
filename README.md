@@ -1,10 +1,10 @@
-# GTA Traffic Hell
+# Toronto Traffic Tycoon
 
 A five-round pixel-art commute through the Greater Toronto Area. You’ve got three hearts on the 401, one shot at the drive-thru and a backpack that takes up half the subway.
 
 ## Play offline
 
-Open **[gta-traffic-hell.html](gta-traffic-hell.html)** in a browser and press **Enter** for today’s commute. A run takes about 80 seconds. Keep `game.css` and the `js/` folder beside the HTML file. You don’t need a server, a build step or an internet connection.
+Open **[toronto-traffic-tycoon.html](toronto-traffic-tycoon.html)** in a browser and press **Enter** for today’s commute. A run takes about 80 seconds. Keep `game.css` and the `js/` folder beside the HTML file. You don’t need a server, a build step or an internet connection.
 
 Choose a mode on the title screen or use its keyboard shortcut.
 

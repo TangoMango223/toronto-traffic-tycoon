@@ -15,10 +15,12 @@ function createGame(input) {
       state.event = null;
     }
   }
-  const recordKey = 'traffic-hell-rush-best';
+  const recordKey = 'toronto-traffic-tycoon-rush-best';
   function record(best = 0) {
     try {
-      const previous = Number(window.localStorage.getItem(recordKey)) || 0;
+      const saved = window.localStorage.getItem(recordKey) ??
+        window.localStorage.getItem('traffic-hell-rush-best');
+      const previous = Number(saved) || 0;
       if (best > previous) {
         window.localStorage.setItem(recordKey, String(best));
       }

@@ -1,6 +1,6 @@
 # 004 · Coffee Run — Double Double Trouble
 
-**Playable · tuning open** · [Play offline](../../gta-traffic-hell.html) · [Plan](plan.md) · [Tasks](tasks.md) · [Commute](../001-commute-microgames/spec.md) · [Wallet](../002-driving/spec.md)
+**Playable · tuning open** · [Play offline](../../toronto-traffic-tycoon.html) · [Plan](plan.md) · [Tasks](tasks.md) · [Commute](../001-commute-microgames/spec.md) · [Wallet](../002-driving/spec.md)
 
 Press **C** for one Quick Coffee visit or **H** for Coffee Rush. The deck contains 20 standard challenges and five special events. Choose **DECLINED** on the title screen or enter `900000` for the five-tap card reader. Enter `900987` to see Greg at the handoff. Both codes start one visit. Use **H** to start Rush and **Replay** to repeat that shift from visit one. [Decisions for review](#decisions-for-review) records the player’s direction and remaining tuning questions.
 

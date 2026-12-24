@@ -1,7 +1,7 @@
 'use strict';
 
 const Wallet = (() => {
-  const key = 'traffic-hell-wallet-v1';
+  const key = 'toronto-traffic-tycoon-wallet-v1';
   const tiers = [
     ['BROKE', 4000],
     ['EMPLOYED', 12000],
@@ -15,7 +15,9 @@ const Wallet = (() => {
   };
   let profile = { bank: 0, premium: 0, owned: [] };
   try {
-    const saved = JSON.parse(window.localStorage.getItem(key));
+    const saved = JSON.parse(
+      window.localStorage.getItem(key) ?? window.localStorage.getItem('traffic-hell-wallet-v1'),
+    );
     if (
       saved &&
       Number.isSafeInteger(saved.bank) &&

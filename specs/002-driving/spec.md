@@ -1,6 +1,6 @@
 # 002 · Driving on the 401
 
-**In progress** · [Play offline](../../gta-traffic-hell.html) · [Plan](plan.md) · [Tasks](tasks.md) · [Commute](../001-commute-microgames/spec.md)
+**In progress** · [Play offline](../../toronto-traffic-tycoon.html) · [Plan](plan.md) · [Tasks](tasks.md) · [Commute](../001-commute-microgames/spec.md)
 
 Choose **401 Only** to practise a road. Start a full commute for insurance, fuel and the shared wallet. The [original sketch](review.html) preserves the early design. The [plan](plan.md) identifies what is playable and which ideas still need work.
 

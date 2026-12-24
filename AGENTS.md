@@ -1,4 +1,4 @@
-# GTA Traffic Hell — agent instructions
+# Toronto Traffic Tycoon — agent instructions
 
 Read this file before starting work. **Christine owns scope and design.** She approves ideas, playtests the game and merges rule changes.
 
@@ -33,7 +33,7 @@ Update this index in the same PR that adds a spec or changes its status. Use the
 - Keep unapproved ideas in `spec.md` as proposals. Put open questions under **Decisions for review** at the end and record Christine’s answers there. Leave decisions to her.
 - After approval, update `spec.md` and `tasks.md` first. Include both in the same PR as the implementation.
 - Do not create or update HTML previews, walkthroughs or lineups. Existing `review.html` files are frozen unless Christine explicitly requests an edit or deletion. Link to specs and trackers in the README and spec headers.
-- The playable game lives in `gta-traffic-hell.html`, `game.css` and `js/`. These files are exempt from the preview restriction.
+- The playable game lives in `toronto-traffic-tycoon.html`, `game.css` and `js/`. These files are exempt from the preview restriction.
 
 ## Working together
 

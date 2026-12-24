@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Toronto Traffic Tycoon • The daily commute</title>
+    <link rel="stylesheet" href="game.css" />
+    <script defer src="js/highway.js"></script>
+    <script defer src="js/wallet.js"></script>
+    <script defer src="js/pitstop.js"></script>
+    <script defer src="js/drive.js"></script>
+    <script defer src="js/parking.js"></script>
+    <script defer src="js/parking-art.js"></script>
+    <script defer src="js/coffee-deck.js"></script>
+    <script defer src="js/coffee-till.js"></script>
+    <script defer src="js/coffee.js"></script>
+    <script defer src="js/coffee-window.js"></script>
+    <script defer src="js/coffee-board.js"></script>
+    <script defer src="js/coffee-hud.js"></script>
+    <script defer src="js/cameras.js"></script>
+    <script defer src="js/sardines.js"></script>
+    <script defer src="js/sardines-scene.js"></script>
+    <script defer src="js/sardines-hud.js"></script>
+    <script defer src="js/streets.js"></script>
+    <script defer src="js/course.js"></script>
+    <script defer src="js/game.js"></script>
+    <script defer src="js/input.js"></script>
+    <script defer src="js/graphics.js"></script>
+    <script defer src="js/looks.js"></script>
+    <script defer src="js/sprites.js"></script>
+    <script defer src="js/scene.js"></script>
+    <script defer src="js/dashboard.js"></script>
+    <script defer src="js/interface.js"></script>
+    <script defer src="js/main.js"></script>
+  </head>
+  <body>
+    <canvas id="world" aria-label="Toronto Traffic Tycoon, a real-time Toronto driving game"></canvas>
+    <canvas id="display" aria-hidden="true"></canvas>
+    <div id="controls"></div>
+    <dialog id="lookPicker" aria-labelledby="lookTitle">
+      <h2 id="lookTitle">COMMUTE LOOK</h2>
+      <div id="lookChoices"></div>
+      <p id="lookStatus" aria-live="polite"></p>
+      <div class="lookActions">
+        <button id="lookBack">BACK</button>
+        <button id="lookApply">APPLY</button>
+      </div>
+    </dialog>
+    <dialog id="account" aria-labelledby="accountTitle"></dialog>
+    <form id="codeForm" hidden>
+      <label for="code">COMMUTE CODE</label>
+      <input
+        id="code"
+        type="text"
+        inputmode="numeric"
+        pattern="[0-9]{1,6}"
+        required
+        maxlength="6"
+        autocomplete="off"
+      />
+      <button type="submit">PLAY CODE</button>
+      <button id="random" type="button">RANDOM</button>
+      <button type="button" id="cancel">BACK</button>
+    </form>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 # 003 · Parking implementation plan
 
-**Playable · tuning open** · [Player spec](spec.md) · [Play offline](../../gta-traffic-hell.html) · [Tracker](tasks.md) · [Project principles](../../.specify/memory/constitution.md)
+**Playable · tuning open** · [Player spec](spec.md) · [Play offline](../../toronto-traffic-tycoon.html) · [Tracker](tasks.md) · [Project principles](../../.specify/memory/constitution.md)
 
 ## Baseline and scope
 

@@ -1,4 +1,4 @@
-# GTA Traffic Hell design principles
+# Toronto Traffic Tycoon design principles
 
 Version 1.0 · December 24, 2026
 

@@ -1,6 +1,6 @@
 # Implementation plan · 006
 
-[Spec](spec.md) · [Tasks](tasks.md) · [Play offline](../../gta-traffic-hell.html)
+[Spec](spec.md) · [Tasks](tasks.md) · [Play offline](../../toronto-traffic-tycoon.html)
 
 **Playable integration.** The [boarding rules](../../js/sardines.js) select six station boards and one shuttle board, each with a mirrored version. The example below is an earlier sketch. Use code `500005` for live boarding or `500006` to test the reader.
 

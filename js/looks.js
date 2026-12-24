@@ -49,12 +49,13 @@ const Looks = (() => {
 })();
 
 function createLooks(graphics, sprites, state) {
-  const key = 'traffic-hell-look';
+  const key = 'toronto-traffic-tycoon-look';
+  const legacyKey = 'traffic-hell-look';
   const dialog = document.getElementById('lookPicker');
   const options = [null, ...Looks.choices];
   let pin = null, draft = null;
   try {
-    const saved = localStorage.getItem(key);
+    const saved = localStorage.getItem(key) ?? localStorage.getItem(legacyKey);
     pin = Looks.choices.find(look => look.id === saved) || null;
   } catch { /* Private browsing can block storage. */ }
 
@@ -123,7 +124,10 @@ function createLooks(graphics, sprites, state) {
       pin = draft;
       try {
         if (pin) localStorage.setItem(key, pin.id);
-        else localStorage.removeItem(key);
+        else {
+          localStorage.removeItem(legacyKey);
+          localStorage.removeItem(key);
+        }
       } catch { /* The in-memory pin still lasts until reload. */ }
     }
     dialog.close();

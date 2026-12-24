@@ -39,16 +39,15 @@ function createInterface(graphics, game, input, codeForm, looks) {
   function logo() {
     // A hand-cut, forward slanted marquee with separate extrusion and highlight passes.
     const glyph = {
-      G: [126, 255, 227, 224, 239, 231, 231, 255, 126],
+      O: [126, 255, 231, 231, 231, 231, 231, 255, 126],
       T: [255, 255, 60, 60, 60, 60, 60, 60, 60],
       A: [60, 126, 231, 231, 255, 255, 231, 231, 231],
       R: [254, 255, 231, 231, 254, 252, 238, 231, 231],
       F: [255, 255, 224, 224, 254, 254, 224, 224, 224],
       I: [255, 255, 60, 60, 60, 60, 60, 255, 255],
       C: [126, 255, 231, 224, 224, 224, 231, 255, 126],
-      H: [231, 231, 231, 255, 255, 231, 231, 231, 231],
-      E: [255, 255, 224, 224, 254, 224, 224, 255, 255],
-      L: [224, 224, 224, 224, 224, 224, 224, 255, 255],
+      N: [195, 227, 243, 251, 255, 223, 207, 199, 195],
+      Y: [231, 231, 231, 126, 60, 60, 60, 60, 60],
     };
     const u = Math.min(height / 270, width / (wide ? 392 : 325)),
       y = Math.max(32, height * (wide ? 0.05 : 0.097));
@@ -90,7 +89,7 @@ function createInterface(graphics, game, input, codeForm, looks) {
     for (const side of [-1, 1]) {
       for (let i = 0; i < 3; i++) {
         const w = (36 - 7 * i) * u,
-          a = center + (side * 50 + 3 - i * 2) * u;
+          a = center + (side * 90 + 3 - i * 2) * u;
         box(
           side < 0 ? a - w : a,
           y + (2 + i * 2.35) * 3 * u,
@@ -100,8 +99,8 @@ function createInterface(graphics, game, input, codeForm, looks) {
         );
       }
     }
-    word('GTA', y, 3.33 * u, 3 * u, true);
-    word('TRAFFIC HELL', y + 34 * u, 2.64 * u, 3.56 * u, false);
+    word('TORONTO', y, 2.65 * u, 3 * u, true);
+    word('TRAFFIC TYCOON', y + 34 * u, 2.30 * u, 3.56 * u, false);
   }
   function region(id, name, x, y, w, h, action, key) {
     let el = buttons[id];
@@ -509,7 +508,7 @@ function createInterface(graphics, game, input, codeForm, looks) {
   }
   function receipt() {
     return [
-      'GTA TRAFFIC HELL - ' + state.day,
+      'TORONTO TRAFFIC TYCOON - ' + state.day,
       'CODE ' + state.seed + ' / ' + looks.label + ' / ' + state.score + ' PTS',
       ...state.results.map(
         (r) => r.name + ' ' + r.hits + '/' + r.total + (r.passed ? ' PASS' : ' MISS'),

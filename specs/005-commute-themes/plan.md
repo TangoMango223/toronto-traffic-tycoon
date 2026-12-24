@@ -1,6 +1,6 @@
 # Implementation plan · 005
 
-[Spec](spec.md) · [Tasks](tasks.md) · [Play offline](../../gta-traffic-hell.html)
+[Spec](spec.md) · [Tasks](tasks.md) · [Play offline](../../toronto-traffic-tycoon.html)
 
 ## Choose the look
 
@@ -11,7 +11,7 @@
 | Valid daily date, day of month modulo 3 | Retro Sunset | Lake Effect | Night Shift |
 | Other codes, full number modulo 3 | Retro Sunset | Night Shift | Lake Effect |
 
-The picker previews a draft. Apply stores a pin under `traffic-hell-look`. Auto removes it. Cancelling restores the saved choice. If storage fails the preference stays in memory. Garage data and the Rush record use separate keys.
+The picker previews a draft. Apply stores a pin under `toronto-traffic-tycoon-look`. Auto removes it. Cancelling restores the saved choice. If storage fails the preference stays in memory. Garage data and the Rush record use separate keys.
 
 ## Draw the scene
 

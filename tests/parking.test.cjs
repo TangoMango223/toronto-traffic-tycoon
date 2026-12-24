@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-const scripts = [...read('gta-traffic-hell.html').matchAll(/<script defer src="([^"]+)"/g)]
+const scripts = [...read('toronto-traffic-tycoon.html').matchAll(/<script defer src="([^"]+)"/g)]
   .map(m => m[1]).filter(file => file !== 'js/main.js');
 const { Parking, Course, createGame } = vm.runInNewContext(
   scripts.map(read).join('\n') + '\n;({Parking,Course,createGame})',

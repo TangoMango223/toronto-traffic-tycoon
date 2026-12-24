@@ -1,6 +1,6 @@
 # Tasks · 002
 
-[Spec](spec.md) · [Plan](plan.md) · [Play offline](../../gta-traffic-hell.html)
+[Spec](spec.md) · [Plan](plan.md) · [Play offline](../../toronto-traffic-tycoon.html)
 
 ## Driving and full-day economy
 

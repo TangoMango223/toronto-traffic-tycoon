@@ -42,6 +42,34 @@ function run(seed) {
   game.start(seed);
   return { game, state: game.state, keys };
 }
+test('Toronto Traffic Tycoon reads earlier saves and prefers newer progress', () => {
+  const data = new Map([
+    ['traffic-hell-wallet-v1', JSON.stringify({ bank: 10000, premium: 0, owned: [] })],
+    ['traffic-hell-rush-best', '42'],
+  ]);
+  const localStorage = {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+  };
+  const source = scripts.map(name => readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8')).join('\n');
+  function load() {
+    const { Wallet, createGame } = vm.runInNewContext(source + '\n;({ Wallet, createGame })', {
+      window: { localStorage },
+    });
+    const game = createGame({ reset() {} });
+    game.coffeeRush();
+    return { wallet: Wallet, record: game.state.rush.record };
+  }
+  const first = load();
+  assert.equal(first.wallet.profile.bank, 10000);
+  assert.equal(first.record, 42);
+  first.wallet.buy('transponder');
+  assert.ok(data.has('toronto-traffic-tycoon-wallet-v1'));
+  data.set('toronto-traffic-tycoon-rush-best', '44');
+  const next = load();
+  assert.equal(next.wallet.profile.bank, 6500);
+  assert.equal(next.record, 44);
+});
 test('every title code starts its advertised challenge and run length', () => {
   const featured = Course.featured.map(({ code, label }) => {
     const { state: s } = run(code);

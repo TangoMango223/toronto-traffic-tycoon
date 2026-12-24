@@ -1,6 +1,6 @@
 # 003 · Yorkdale on Boxing Day
 
-**Playable · tuning open** · [Play offline](../../gta-traffic-hell.html) · [Implementation plan](plan.md) · [Tracker](tasks.md)
+**Playable · tuning open** · [Play offline](../../toronto-traffic-tycoon.html) · [Implementation plan](plan.md) · [Tracker](tasks.md)
 
 A cart rolls across the aisle. A driver has their signal on for the closest space. Do you race them for it or take the long way to the other side? Either way, you still have to stop between the lines.
 

@@ -15,7 +15,7 @@
 - [x] T001 [US1] Schedule Toronto calendar runs in `js/course.js`.
 - [x] T002 [US3] Seed and shuffle all challenges in `js/course.js`.
 - [x] T003 [US1] Manage previews, play, scores and transitions in `js/game.js`.
-- [x] T004 [US3] Offer both modes, code entry and per-round receipts in `js/interface.js` and `gta-traffic-hell.html`.
+- [x] T004 [US3] Offer both modes, code entry and per-round receipts in `js/interface.js` and `toronto-traffic-tycoon.html`.
 
 ## Five challenges
 
@@ -38,3 +38,4 @@
 
 - [x] T016 Align the commute guide with the five playable rounds and replay modes.
 - [x] T017 Verify the four featured codes against the first stop and run length in the commute tests.
+- [x] T018 Rename the game, entry file, menu and share card to Toronto Traffic Tycoon.

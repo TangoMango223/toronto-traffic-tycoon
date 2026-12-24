@@ -1,6 +1,6 @@
 # Review and playtest · 001
 
-[Spec](spec.md) · [Tasks](tasks.md) · [Play offline](../../gta-traffic-hell.html)
+[Spec](spec.md) · [Tasks](tasks.md) · [Play offline](../../toronto-traffic-tycoon.html)
 
 ## Review now
 

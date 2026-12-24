@@ -1,6 +1,6 @@
 # 005 · Three looks for the GTA commute
 
-**Playable · December 24, 2026** · [Plan](plan.md) · [Tracker](tasks.md) · [Play the current build](../../gta-traffic-hell.html)
+**Playable · December 24, 2026** · [Plan](plan.md) · [Tracker](tasks.md) · [Play the current build](../../toronto-traffic-tycoon.html)
 
 The [original six-look sketch](lineup.png) includes three unused concepts. The picker offers the three looks below plus Auto.
 
