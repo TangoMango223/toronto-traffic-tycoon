@@ -87,7 +87,7 @@ input {
   color: #fff6e5;
   border: 3px solid #ffcf32;
   font: bold 15px/1.45 monospace;
-  padding: 16px 22px;
+  padding: 12px 14px;
   touch-action: pan-y;
 }
 #account::backdrop {
@@ -111,9 +111,9 @@ input {
   background: #ffcf32;
   color: #211b38;
   font: inherit;
-  margin: 12px 0 4px;
+  margin: 8px 0 4px;
   width: 100%;
-  padding: 8px;
+  padding: 7px 4px;
 }
 #account button:disabled {
   background: #b2a7bd;

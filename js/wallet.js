@@ -8,10 +8,10 @@ const Wallet = (() => {
     ['BAY STREET', 40000],
   ];
   const shop = {
-    transponder: [3500, '407 transponder', 'Half-price tolls. Still highway robbery.'],
-    costco: [6000, 'Costco membership', 'Unlock the cheapest pump and the longest line.'],
-    presto: [2000, 'Presto autoload', 'Skip the transfer delay after a write-off.'],
-    hybrid: [15000, 'Used hybrid', 'An extra 10 km of range. Smells like fries.'],
+    transponder: [3500, '407 transponder', 'Half-price tolls.'],
+    costco: [6000, 'Costco membership', 'Cheapest gas, longest line.'],
+    presto: [2000, 'Presto autoload', 'Skip the GO transfer delay.'],
+    hybrid: [15000, 'Used hybrid', '+10 km per tank.'],
   };
   let profile = { bank: 0, premium: 0, owned: [] };
   try {

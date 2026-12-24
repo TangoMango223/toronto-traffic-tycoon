@@ -8,6 +8,8 @@ Choose **401 Only** to practise a road. Start a full commute for insurance, fuel
 
 Reach the 350 m finish in 16 seconds with at least one heart left. Three full hearts represent a single life. Each obstacle collision empties one heart. The third immediately fails Driving, even if earlier gaps were cleared. Show “You’re taking the GO train.” The car limps on with hazard lights at up to 60 km/h until the finish or the deadline. Full commutes continue through the remaining stops. Timing out also fails Driving. A clean finish, coffee pickup or toll decision never restores a heart. Restarting the run restores all three.
 
+Keep the gauges on the road. During a stop, show the decision, its costs and the controls for the current device. Group each Garage price with its effect and explain locked prices once.
+
 A double obstacle at the same distance is one impact. Flash the lost heart, shake the car briefly, apply the existing spill and repair fees once and keep steering responsive. Give 0.55 s of protection from duplicate damage. Only count genuinely avoided rows as clean passes.
 
 ## US2 · Hit something, feel it

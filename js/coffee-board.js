@@ -142,15 +142,27 @@ function drawCoffeeBoard(g, s) {
   const [left, , right] = controls;
   panel(-79, -48, 158, 96, ink, ink);
   panel(-76, -45, 152, 90, paper, t.outcome === null ? white : t.outcome ? mint : red, 2);
+  if (s.phase === 'result') {
+    // Use the order slip for the result so the employee stays in view.
+    const outcome = t.perfect ? 'PERFECT!' : t.outcome ? 'SERVED!' : s.rush ? 'LIFE LOST!' : 'OOPS!';
+    txt(outcome, 0, -23, 2);
+    txt('+' + (t.points + s.results.at(-1).points) + ' PTS', 0, 3, 1.6, coffee);
+    if (c.prize === 'GRAND PRIZE' && t.outcome) {
+      box(-9, 27, 18, 7, red);
+      box(-5, 24, 9, 4, red);
+      for (const dx of [-6, 4]) box(dx, 32, 4, 4, ink);
+    }
+    return;
+  }
   if (s.phase === 'ready') {
-    txt(c.special ? 'SPECIAL EVENT' : 'ORDER SLIP', 0, -36, 1.24, coffee);
+    txt(c.special ? 'SPECIAL EVENT' : c.variant || 'ORDER SLIP', 0, -36, 1.24, coffee);
     snack(0, 10);
     txt(c.kind === 'match' ? 'SURPRISE DRINK' : c.food, 0, 14, 1.12);
     txt(
       c.server === 'GREG'
         ? c.speech
         : c.kind === 'tip' && c.custom
-          ? 'MAX ' + money(c.max) + ' / SPACE TO STOP'
+          ? 'MAX ' + money(c.max)
           : 'COFFEE / $2.00',
       0,
       29,
@@ -183,7 +195,6 @@ function drawCoffeeBoard(g, s) {
         txt('MAX ' + money(c.max), 0, -36);
         txt(money(Math.round(u * c.max)), 0, -23, 1.92);
         meter(u, goal, c.radius);
-        txt('LOW TIP / SPACE', 0, 30, 1);
       } else {
         txt('COFFEE  $2.00', 0, -39, 1);
         c.tips.slice(0, 3).forEach((n, i) => {

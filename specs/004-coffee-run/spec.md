@@ -15,7 +15,7 @@ You pull up for a $2 coffee. The raccoon swivels the terminal around. The smalle
 | Pull up · 2 s on the first visit, 1.15 s between Rush visits | The queue rolls forward. The employee waves. Preview the action and relevant controls. Keep the answer hidden until play starts. |
 | React · varies by card | Reveal the challenge and start its clock once the action becomes available. [Timing rules](plan.md#timing) give each skill a separate limit. |
 | Payoff · 0.8 s | Lock the outcome immediately. Show the physical consequence, the employee's expression and the actual reward or loss. |
-| Result · 1.65 s or 0.7 s in Rush | Carry the punchline into the existing result card. Advance automatically, including after a timeout. |
+| Result · 1.65 s or 0.7 s in Rush | Keep the punchline and receipt above the counter. Show points or a lost life in the same view. Advance automatically, including after a timeout. |
 
 ## US1 · Remember the employee · P1
 

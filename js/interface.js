@@ -338,21 +338,16 @@ function createInterface(graphics, game, input, codeForm, looks) {
       box(0, 0, width, height, '#150e2bd9');
       cornerButtons();
       banner('OUT OF GAS!', y - 27, 2.4, gold);
-      banner(input.touch ? 'TAP PUSH 4 TIMES!' : 'MASH SPACE 4 TIMES!', y, 1.6);
-      banner(
-        progress === 4 ? 'SAVED 10 MIN!' : progress + '/4   CAA ON HOLD...',
-        y + 22,
-        1.2,
-        mint,
-      );
-      box(center - 90, y + 40, (180 * state.phaseTime) / game.pushSeconds, 3, gold);
-      if (input.touch) {
+      const prompt = (input.touch ? 'TAP PUSH ' : 'MASH SPACE ') + progress + '/4';
+      banner(progress === 4 ? 'SAVED 10 MIN!' : prompt, y, 1.6, mint);
+      box(center - 90, y + 24, (180 * state.phaseTime) / game.pushSeconds, 3, gold);
+      if (input.touch && progress < 4) {
         touchPads([['Space', 'PUSH']]);
       }
       return;
     }
     if (state.phase === 'recall' || state.event === Parking) {
-      return ParkingArt.hud(graphics, game, input, viewport, cornerButtons, touchPads);
+      return ParkingArt.hud(graphics, game, input, viewport, cornerButtons, touchPads, actionButton);
     }
     if (state.event === CoffeeShop) {
       return drawCoffeeHud(graphics, game, input, viewport, cornerButtons, touchPads);
@@ -370,7 +365,9 @@ function createInterface(graphics, game, input, codeForm, looks) {
     const scale = clamp(width / 360, 0.8, 1.12);
     const count = state.playlist.length;
     const round = state.stage + 1;
-    const fraction = state.remaining / event.duration;
+    const fraction = phase === 'active'
+      ? state.remaining / event.duration
+      : state.phaseTime / (phase === 'ready' ? game.readySeconds : game.resultSeconds);
     if (state.flash > 0) {
       box(0, 0, width, height, event === SpeedTrap ? '#fffbe54a' : '#ff3c3138');
     }
@@ -392,11 +389,21 @@ function createInterface(graphics, game, input, codeForm, looks) {
       height * 0.13,
       height * 0.52 - Math.min(width / 243, height / 270) * 110,
     );
-    const cue = event.command;
-    const small = width < 320;
-    banner(cue, offset, small ? 1.95 : 2.22, gold);
-    const hint = event.hint(state, input.touch);
-    banner(hint, offset + 21, small ? 1 : 1.04);
+    if (phase === 'result') {
+      const result = state.results.at(-1);
+      const accent = result.passed ? mint : '#ff9064';
+      banner(result.passed ? event.win : event.lose, offset, 2, accent);
+      const outcome = result.passed ? ' PASS  +' + result.points + ' PTS' : ' MISS';
+      banner(result.hits + '/' + result.total + outcome, offset + 21, 1.2);
+      return;
+    }
+    if (phase === 'ready') {
+      banner(event.command, offset, 2, gold);
+      banner(event.tip, offset + 21, 1.2);
+    }
+    if (!input.touch) {
+      banner(event.hint(), phase === 'ready' ? offset + 38 : offset, 1.2, gold);
+    }
     const footer = input.touch ? height - Math.min(height * 0.092, 34) - 21 : height - 26;
     const line = 'COFFEE ' + state.coffee + '%';
     panel(6, footer, width - 12, 17, ink);
@@ -419,49 +426,14 @@ function createInterface(graphics, game, input, codeForm, looks) {
     if (input.touch) {
       touchPads();
     }
-    if (phase === 'active') {
-      if (state.toastTime > 0) {
-        banner(
-          state.toast.text,
-          Math.min(height * 0.8, footer - 14),
-          1.15,
-          state.toast.positive ? mint : '#ff957a',
-        );
-      }
-      return;
+    if (state.toastTime > 0) {
+      banner(
+        state.toast.text,
+        Math.min(height * 0.8, footer - 14),
+        1.15,
+        state.toast.positive ? mint : '#ff957a',
+      );
     }
-    const ready = phase === 'ready';
-    const result = state.results.at(-1);
-    const headline = ready ? event.command : result.passed ? event.win : event.lose;
-    const detail = ready
-      ? event.tip
-      : result.hits + ' / ' + result.total + ' CLEARED   +' + result.points + ' BONUS';
-    const w = Math.min(width - 10, 330),
-      y = height / 2 - 36;
-    const accent = ready ? gold : result.passed ? mint : '#ff9064';
-    box(0, 0, width, height, '#140d299e');
-    panel(center - w / 2, y, w, 75, ink, accent, 2);
-    letters(
-      ready
-        ? 'ROUND ' + round + ' / ' + count + '   ' + event.name
-        : result.passed
-          ? 'PASSED!'
-          : 'OUCH!',
-      center,
-      y + 9,
-      1.05,
-      accent,
-    );
-    const size = Math.min(2.45, (w - 20) / (headline.length * 6));
-    letters(headline, center, y + 32 - size * 3.5, size, white, 0, size * 0.25);
-    letters(detail, center, y + 51, Math.min(1.18, (w - 18) / (detail.length * 6)), accent);
-    box(
-      center - w / 2 + 7,
-      y + 66,
-      ((w - 14) * state.phaseTime) / (ready ? game.readySeconds : game.resultSeconds),
-      3,
-      accent,
-    );
   }
   function account(garage) {
     const dialog = document.getElementById('account');
@@ -472,7 +444,7 @@ function createInterface(graphics, game, input, codeForm, looks) {
       dialog.append(el);
       return el;
     }
-    add('h2', garage ? 'GARAGE' : 'BANK STATEMENT').id = 'accountTitle';
+    add('h2', garage ? 'GARAGE' : 'RECEIPT').id = 'accountTitle';
     if (garage) {
       const profile = Wallet.profile;
       add(
@@ -481,21 +453,26 @@ function createInterface(graphics, game, input, codeForm, looks) {
           Wallet.money(profile.bank) +
           (profile.sessionOnly ? ' / this session only' : ''),
       );
-      add(
-        'p',
-        'Finish a full day to save your profit. Upgrades and insurance apply to Random Day. Daily drivers get the same stock car.',
-      );
-      add('p', 'Next Random Day premium ' + Wallet.money(profile.premium));
+      add('small', 'Finish a day to bank profits.');
+      add('small', 'Random Day upgrades. Daily stays stock.');
+      if (profile.premium) {
+        add('p', 'Random Day premium ' + Wallet.money(profile.premium));
+      }
+      let locked = false;
       for (const [id, [cost, name, detail]] of Object.entries(Wallet.shop)) {
         const owned = profile.owned.includes(id);
-        const btn = add('button', name + ' / ' + (owned ? 'OWNED' : Wallet.money(cost)));
+        const btn = add('button', name + ' ' + (owned ? 'OWNED' : Wallet.money(cost)));
+        const effect = document.createElement('small');
+        effect.textContent = detail;
+        btn.append(effect);
         btn.disabled = owned || profile.bank < cost;
+        if (!owned && btn.disabled) locked = true;
         btn.onclick = () => {
           Wallet.buy(id);
           account(true);
         };
-        add('small', detail + (!owned && btn.disabled ? ' Insufficient funds.' : ''));
       }
+      if (locked) add('small', 'Grey price = insufficient funds');
     } else {
       for (const entry of state.wallet.lines) {
         add('p', entry);
@@ -506,9 +483,6 @@ function createInterface(graphics, game, input, codeForm, looks) {
       dialog.showModal();
       dialog.scrollTop = 0;
     }
-  }
-  function passes() {
-    return state.results.filter((r) => r.passed).length;
   }
   function receipt() {
     return [
@@ -536,8 +510,11 @@ function createInterface(graphics, game, input, codeForm, looks) {
       return;
     }
     box(0, 0, width, height, '#18112c99');
+    const shortRun = state.playlist?.length === 1;
     const w = Math.min(300, width - 14),
-      h = state.mode === 'pause' ? 154 : 242,
+      h = state.mode === 'pause' ? 120
+        : state.mode === 'help' ? 168
+        : shortRun ? 188 : 230,
       x = center - w / 2,
       y = (height - h) / 2;
     panel(x - 2, y - 2, w + 4, h + 4, ink);
@@ -547,86 +524,50 @@ function createInterface(graphics, game, input, codeForm, looks) {
     }
     const home = () => game.changeMode('title');
     if (state.mode === 'pause') {
-      row('PIT STOP', 16, gold, 2.6);
-      row('P OR ESC TO RESUME', 45);
-      actionButton('resume', 'RESUME', center, y + 64, 136, 28, game.pause, true);
-      actionButton('restart', 'RESTART', center - 54, y + 108, 92, 22, game.retry);
-      actionButton('home', 'TITLE', center + 54, y + 108, 92, 22, home);
+      row('PAUSED', 14, gold, 2.4);
+      actionButton('resume', 'RESUME', center, y + 42, 136, 28, game.pause, true);
+      actionButton('restart', 'RESTART', center - 54, y + 80, 96, 25, game.retry);
+      actionButton('home', 'TITLE', center + 54, y + 80, 96, 25, home);
     } else if (state.mode === 'help') {
-      row('HOW TO PLAY', 15, gold, 2.2);
-      row('DAILY - SAME DAY, SAME FIVE STOPS', 43, mint);
-      row('RANDOM - FIVE STOPS SHUFFLED', 59, mint);
-      row('C / QUICK COFFEE    H / COFFEE RUSH', 75, mint);
-      row('401 - PRACTICE A RANDOM ROAD', 98);
-      row(input.touch ? 'USE THE PADS BELOW EACH SCENE' : 'ARROWS OR WASD AND SPACE TO PLAY', 115);
-      row(input.touch ? 'TAP PAUSE TO TAKE A BREAK' : 'P PAUSES. C STARTS A COFFEE RUN.', 132);
-      row('MISSES ADD TO YOUR BILL AND ETA.', 153, gold);
-      row('T / PICK A LOOK ON THE TITLE SCREEN', 170, graphics.look.accent);
-      actionButton('begin', 'DAILY', center - 51, y + 194, 100, 28, game.start, true);
-      actionButton('back', 'BACK', center + 59, y + 194, 86, 28, home);
-      row('UNOFFICIAL HOBBY GAME - MADE FOR FUN', 228, white, 1);
+      row('HOW TO PLAY', 14, gold, 2.2);
+      row('FIVE STOPS. FOLLOW EACH CUE.', 44, mint, 1.3);
+      row(input.touch ? 'TAP THE ON-SCREEN BUTTONS' : 'MOVE WITH ARROWS OR WASD', 65, white, 1.2);
+      row(input.touch ? 'PAUSE AT TOP RIGHT' : 'SPACE TO ACT   P OR ESC TO PAUSE', 82, white, 1.2);
+      actionButton('begin', 'DAILY', center - 51, y + 105, 100, 28, game.start, true);
+      actionButton('back', 'BACK', center + 59, y + 105, 86, 28, home);
+      row('UNOFFICIAL HOBBY GAME - MADE FOR FUN', 148, white, 1);
     } else {
-      const solo = state.event === CoffeeShop && state.playlist.length === 1;
-      row(state.day + '  /  CODE ' + state.seed, 6, mint, 1);
-      row(looks.label, 17, graphics.look.accent, 1);
-      row(
-        state.rush
-          ? 'SHIFT OVER!'
-          : solo
-            ? state.task.perfect
-              ? 'PERFECT POUR!'
-              : passes()
-                ? 'CAFFEINATED!'
-                : 'DECAF DISASTER!'
-            : 'DISASTER CARD',
-        29,
-        gold,
-        2,
-      );
-      row(state.score + ' PTS   /   ' + passes() + ' OF ' + state.results.length + ' PASSED', 54);
+      const solo = state.event === CoffeeShop && shortRun;
+      row(state.day + '  /  ' + state.score + ' PTS', 12, gold, 1.7);
+      row('CODE ' + state.seed + '  /  ' + looks.label, 32, graphics.look.accent);
       if (state.rush) {
-        row('BEST STREAK ' + state.wallet.best + ' / RECORD ' + state.rush.record, 78, mint, 1.24);
-        row(state.task.card.shift, 96);
-        row(state.task.punch, 117, gold);
+        row('BEST STREAK ' + state.wallet.best + ' / RECORD ' + state.rush.record, 55, mint, 1.34);
+        row(state.rush.wins + '/' + state.results.length + ' SERVED', 75);
+      } else if (solo) {
+        const passed = state.results[0].passed;
+        const outcome = state.task.perfect ? 'PERFECT POUR!' : passed ? 'CAFFEINATED!' : 'DECAF DISASTER!';
+        row(outcome, 55, passed ? mint : '#ff9c77', 1.5);
+        row(state.task.receipt, 75);
       } else {
         state.results.forEach((result, i) => {
-          const at = y + 74 + i * 13;
-          letters(result.name, x + 14, at, 1, white, -1);
-          letters(
-            (result.impacts === undefined ? '' : result.impacts + ' HIT / ') +
-              result.hits +
-              '/' +
-              result.total +
-              ' ' +
-              (result.passed ? 'PASS' : 'MISS'),
-            x + w - 14,
-            at,
-            1,
-            result.passed ? mint : '#ff9c77',
-            1,
-          );
+          const at = y + (shortRun ? 62 : 53) + i * 15;
+          letters(result.name, x + 14, at, 1.1, white, -1);
+          const tally = result.impacts === undefined
+            ? result.hits + '/' + result.total
+            : result.impacts + (result.impacts === 1 ? ' HIT' : ' HITS');
+          letters(tally + (result.passed ? ' PASS' : ' MISS'), x + w - 14, at,
+            1.1, result.passed ? mint : '#ff9c77', 1);
         });
       }
-      if (solo && !state.rush) {
-        row(state.task.punch, 98, white);
-        row(state.task.receipt, 117, mint);
-      }
-      row(
-        'COFFEE ' +
-          state.coffee +
-          '%   ETA ' +
-          game.eta() +
-          ' MIN   ' +
-          Wallet.money(state.wallet.net),
-        146,
-        gold,
-      );
-      actionButton('again', 'REPLAY', center - 54, y + 165, 102, 26, game.retry, true);
+      const actions = y + h - 67;
+      const totals = 'COFFEE ' + state.coffee + '%   ETA ' + game.eta() + ' MIN   ';
+      row(totals + Wallet.money(state.wallet.net), h - 90, gold);
+      actionButton('again', 'REPLAY', center - 54, actions, 102, 26, game.retry, true);
       actionButton(
         'new',
         solo || state.practice ? 'NEW RUN' : 'RANDOM DAY',
         center + 54,
-        y + 165,
+        actions,
         102,
         26,
         state.rush
@@ -641,13 +582,13 @@ function createInterface(graphics, game, input, codeForm, looks) {
         'copy',
         state.cardCopied ? 'COPIED!' : 'COPY CARD',
         center - 76,
-        y + 201,
+        actions + 33,
         72,
         23,
         copyCard,
       );
-      actionButton('statement', 'RECEIPT', center, y + 201, 74, 23, () => account(false));
-      actionButton('home', 'TITLE', center + 76, y + 201, 72, 23, home);
+      actionButton('statement', 'RECEIPT', center, actions + 33, 74, 23, () => account(false));
+      actionButton('home', 'TITLE', center + 76, actions + 33, 72, 23, home);
     }
   }
   return { resize, render };

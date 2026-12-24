@@ -166,9 +166,8 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
         'BUMPER TAX!',
         [
           'REPAIRS ' + money(t.repairs) + ' / CASH ' + money(w.cash),
-          '< PAY IT / KEEP YOUR RATE',
+          '< PAY BY DEFAULT / SAME RATE',
           ['CLAIM > / NEXT RANDOM DAY +$' + s.misses * 6, gold],
-          'NO ANSWER? PAY IT.',
         ],
         meter,
       );
@@ -179,7 +178,8 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     }
     if (k === 'gas') {
       const prices = PitStop.prices(w);
-      const options = prices.map(({ rate, cost, delay }, i) => {
+      const outOfBudget = prices.every(({ cost }) => w.cash < cost);
+      const options = outOfBudget ? [['INSUFFICIENT FUNDS', '#c0b5cc']] : prices.map(({ rate, cost, delay }, i) => {
         const prefix = i ? 'FAST >' : w.owned.includes('costco') ? '< COSTCO ' + w.city : '< QUEUE';
         return w.cash < cost
           ? [prefix + ' / INSUFFICIENT FUNDS', '#9185a1']
@@ -190,14 +190,15 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
         [
           '12 L / ' + money(w.cash) + ' CASH / ' + Math.ceil(w.range) + ' KM LEFT',
           ...options,
-          ['SPACE / SKIP AND RISK THE WALK', '#ffad8c'],
+          [input.touch ? 'SKIP RISKS A WALK' : 'SPACE TO SKIP / RISK A WALK', '#ffad8c'],
         ],
         meter,
       );
+      if (outOfBudget) return [['Space', 'SKIP']];
       return [
         ['ArrowLeft', 'QUEUE'],
         ['Space', 'SKIP'],
-        ['ArrowRight', 'FAST'],
+        [w.cash >= prices[1].cost ? 'ArrowRight' : null, 'FAST'],
       ];
     }
     if (k === 'verdict') {
@@ -210,7 +211,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       return [];
     }
     if (k === 'grade') {
-      card('PICK REGULAR!', ['< REGULAR         PREMIUM >'], meter);
+      card('PICK REGULAR!', input.touch ? [] : ['< REGULAR         PREMIUM >'], meter);
       return [
         ['ArrowLeft', 'REGULAR'],
         ['ArrowRight', 'PREMIUM'],
@@ -220,7 +221,6 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       card(
         k === 'hose' ? 'STRETCH THE HOSE!' : 'SQUEEGEE!',
         [
-          k === 'hose' ? w.city + ' / HE LEFT FOR A HOT DOG!' : 'BEAT THE LIGHT!',
           ['<   >   <   >     ' + p.count + '/4', mint],
           [p.count % 2 ? 'RIGHT >' : '< LEFT', gold],
         ],
@@ -232,14 +232,14 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       ];
     }
     if (k === 'wash') {
-      card('NO CAR WASH!', ['DECLINE 3 TIMES / SPACE', p.count + ' / 3'], meter);
+      card('NO CAR WASH!', [(input.touch ? 'NO THANKS ' : 'SPACE ') + p.count + '/3'], meter);
       return [['Space', 'NO THANKS']];
     }
     if (k === 'stop') {
       const dollars = Math.abs(p.time - 1) <= 0.16 ? 2000 : Math.round((3 - p.time) * 1000);
       card(
-        'STOP AT $20.00!',
-        [[money(dollars), dollars === 2000 ? mint : gold], 'SPACE TO STOP'],
+        input.touch ? 'STOP AT $20.00!' : 'SPACE AT $20.00!',
+        [[money(dollars), dollars === 2000 ? mint : gold]],
         meter,
       );
       return [['Space', 'STOP']];
@@ -255,17 +255,12 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     if (s.flash > 0) {
       box(0, 0, width, height, '#ff3c3138');
     }
-    gauges(t, w);
     if (s.phase === 'ready') {
       card(
-        r.report,
+        'FIND ' + r.target.join(' '),
         [
-          '350 M IN 16 SEC / THREE HITS AND OUT',
-          ['FIND ' + r.target.join(' ') + ' / ' + r.width + ' LANES', mint],
-          [
-            input.touch ? 'STEER WITH < > / HONK AT CAMPERS' : 'ARROWS TO DRIVE / SPACE TO HONK',
-            gold,
-          ],
+          Drive.tip,
+          [input.touch ? '< > STEER / HONK AT CAMPERS' : 'ARROWS TO DRIVE / SPACE TO HONK', mint],
           graphics.look.arrival || t.radio,
         ],
         s.phaseTime / game.readySeconds,
@@ -299,6 +294,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
         touchPads(pads);
       }
     } else {
+      gauges(t, w);
       if (s.toastTime > 0) {
         strip(s.toast.text, 33, s.toast.positive ? mint : '#ff9679', 1.15);
       } else {
