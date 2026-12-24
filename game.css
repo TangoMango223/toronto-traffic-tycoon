@@ -200,12 +200,28 @@ button:focus-visible {
 #lookPicker [aria-pressed=true]::after { content: ' ✓' }
 #lookPicker button:focus-visible { outline-offset: 1px; outline-width: 2px }
 #lookStatus { margin: 12px 0 }
-@media (max-height: 500px) and (min-width: 480px) {
+@media (max-height: 570px) and (min-width: 480px) {
+  #codes[open] {
+    display: grid;
+    grid-template-columns: 37% 60%;
+    gap: 8px 3%;
+    text-align: left;
+    width: min(96vw, 740px);
+  }
+  #codes form[method="dialog"] { display: contents }
+  #codes form[method="dialog"] button { grid-area: 3 / 1; align-self: end }
+  #codeChoices { grid-area: 2 / 2 / 4 / 3 }
+  #codes h3 { grid-area: 1 / 2; margin: 0; align-self: center }
+  #codeForm { grid-template-columns: 1fr; align-self: center; gap: 10px }
+  #codeForm span { grid-row: 4; text-align: left }
+  #codeForm input { height: 42px }
+}
+@media (max-height: 460px) and (min-width: 480px) {
   .titleMenu { width: min(96vw, 740px); font-size: 13px; padding: 10px }
-  .titleMenu .choices { grid-template-columns: repeat(2, 1fr) }
-  .titleMenu .choices button { min-height: 50px; padding: 4px 8px }
+  #modeChoices { grid-template-columns: repeat(2, 1fr) }
+  .titleMenu .choices button { min-height: 44px; padding: 3px 6px }
   .titleMenu form[method="dialog"] { margin-bottom: 6px }
-  .titleMenu h3 { margin: 8px 0 4px }
+  #codeChoices { gap: 4px }
 }
 @media (max-height: 440px) and (min-width: 540px) {
   #lookPicker { width: min(96vw, 740px); font-size: 13px; padding: 10px }
