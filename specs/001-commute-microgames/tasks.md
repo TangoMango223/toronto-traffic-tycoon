@@ -16,7 +16,7 @@
 - [x] T002 [US3] Seed and shuffle all challenges in `js/course.js`.
 - [x] T003 [US1] Manage previews, play, scores and transitions in `js/game.js`.
 - [x] T004 [US3] Offer both modes, code entry and per-round receipts in `js/interface.js` and `toronto-traffic-tycoon.html`.
-- [ ] T020 (codex, in progress) [US3] Simplify the title screen and make modes and cheat codes easy to find.
+- [x] T020 [US3] Simplify the title screen and make modes and cheat codes easy to find.
 
 ## Five challenges
 
@@ -38,6 +38,6 @@
 ## Documentation
 
 - [x] T016 Align the commute guide with the five playable rounds and replay modes.
-- [x] T017 Verify the four featured codes against the first stop and run length in the commute tests.
+- [x] T017 Verify the featured codes against the first stop and run length in the commute tests.
 - [x] T018 Rename the game, entry file, menu and share card to Toronto Traffic Tycoon.
 - [x] T019 Identify the game as a personal hobby project in the README and How to Play.
