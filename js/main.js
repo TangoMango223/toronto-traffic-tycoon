@@ -15,8 +15,11 @@
   const scene = createScene(graphics, sprites, game.state);
   const hud = createInterface(graphics, game, input, menus, looks);
 
+  let title, density;
   function resize() {
-    const view = graphics.resize();
+    title = game.state.mode === 'title';
+    density = devicePixelRatio;
+    const view = graphics.resize(title, density);
     scene.resize(view);
     hud.resize(view);
   }
@@ -35,6 +38,9 @@
       }
     }
     looks.sync();
+    if (title !== (game.state.mode === 'title') || (title && density !== devicePixelRatio)) {
+      resize();
+    }
     scene.render(animationTime);
     hud.render();
     requestAnimationFrame(loop);
