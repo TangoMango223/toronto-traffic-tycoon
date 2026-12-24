@@ -3,7 +3,7 @@
 const Parking = {
   name: 'PARKING',
   command: 'PARK IT!',
-  tip: 'HOLD UP OR DOWN / RELEASE IN STRIPES',
+  tip: 'MOVE LEFT OR RIGHT TO P / HOLD UP OR DOWN / RELEASE IN STRIPES',
   duration: 13,
   goal: 2,
   total: 3,
@@ -74,7 +74,7 @@ const Parking = {
     moving(first, a, opening, true);
 
     const b = bay(side());
-    if (b.column === a.column && b.row === a.row) b.row *= -1;
+    if (!signs && b.column === a.column) b.column *= -1;
     const second = lot(1, [b]);
     if (signs) {
       const other = bay(-Math.sign(b.column));
@@ -123,6 +123,11 @@ const Parking = {
       places: places.slice(shift).concat(places.slice(0, shift)),
       locations: [pick([0,1,2]), pick([0,1,2]), pick([0,1,2])],
     });
+    // Draw extra layout variation last so existing codes keep their deals and timers.
+    for (const l of [second, last]) {
+      const c = l.crossing;
+      if (c && Math.abs(c.edge) === 2.5 && random() < .5) c.edge = Math.sign(c.edge) * 1.5;
+    }
     this.begin(t, 0);
   },
   begin(t, index) {
@@ -155,6 +160,13 @@ const Parking = {
       actions.miss(text, fee, 5, t.venue + ' / ' + text);
     }
   },
+  taken(t, b) {
+    return !!b.claim && t.age >= b.claim && t.target !== b;
+  },
+  doubleParker(t) {
+    const l = t.current;
+    return l.driver === 'HAZARDS' && t.age < .55 ? Math.sign(l.bays[0].column) : null;
+  },
   step(s, dx, actions) {
     const t = s.task, l = t.current, c = l.crossing;
     const next = t.column + dx;
@@ -164,9 +176,7 @@ const Parking = {
         ? this.resolve(s, actions, false, 'CART KEPT THE LOONIE!', 25)
         : this.resolve(s, actions, false, 'GEESE HAVE RIGHT OF WAY!');
     }
-    if (l.driver === 'HAZARDS' && next === Math.sign(l.bays[0].column) && t.age < .55) {
-      return; // The double-parker moves off before even the fastest claim.
-    }
+    if (next === this.doubleParker(t)) return;
     t.column = next;
   },
   press(s, key, actions) {
@@ -187,17 +197,23 @@ const Parking = {
     if (matches(t.current.fake)) return this.resolve(s, actions, false, 'PARKED IN RECEIVING!');
     if (!b) return this.resolve(s, actions, false, 'THAT IS A MINIVAN!', 25);
     if (t.age < b.opens) return this.resolve(s, actions, false, 'REVERSING SUV!', 25);
-    if (b.claim && t.age >= b.claim) return this.resolve(s, actions, false, 'RIVAL GOT THERE FIRST!', 25);
+    if (this.taken(t, b)) return this.resolve(s, actions, false, 'RIVAL GOT THERE FIRST!', 25);
     t.target = b;
     t.key = key;
     if (b.gold) return this.resolve(s, actions, true, 'PULL-THROUGH!');
   },
+  stopZone(t) {
+    const [low, high] = t.target.band;
+    if (t.depth < low - 1e-7) return 'early';
+    if (t.depth > high + 1e-7) return 'late';
+    return 'inside';
+  },
   release(s, key, actions) {
     const t = s.task;
     if (t.wait || t.rearm || key !== t.key) return;
-    const [low, high] = t.target.band;
-    if (t.depth < low - 1e-7) return this.resolve(s, actions, false, 'STILL IN THE AISLE!');
-    if (t.depth > high + 1e-7) return this.resolve(s, actions, false, 'TOO FAR!');
+    const zone = this.stopZone(t);
+    if (zone === 'early') return this.resolve(s, actions, false, 'STILL IN THE AISLE!');
+    if (zone === 'late') return this.resolve(s, actions, false, 'TOO FAR!');
     this.resolve(s, actions, true, t.target.claim ? 'BEAT THE RIVAL!' : 'PARKED!');
   },
   update(s, dt, actions) {

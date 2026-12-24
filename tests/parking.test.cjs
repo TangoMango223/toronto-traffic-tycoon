@@ -61,6 +61,7 @@ function playLot(sim, strategy, hz) {
 }
 test('1,000 codes reproduce legal parks, the race and both fallback routes at 30/60/120 Hz',()=>{
   const levels=[0,0,0], venues=new Set(), obstacles=new Set(), drivers=new Set();
+  const longCrossings = new Set();
   let signs=0,gold=0,lost=0;
   for(let i=0;i<1000;i++) {
     const code=(i<500?260100:500000)+i;
@@ -72,6 +73,13 @@ test('1,000 codes reproduce legal parks, the race and both fallback routes at 30
     levels[t.tier]++;
     if (t.lost) lost++;
     const [first,second,last]=t.lots;
+    if (!second.time) assert.notEqual(second.bays[0].column, first.bays[0].column);
+    for (const lot of [second,last]) {
+      const bay = lot.bays.at(-1);
+      if (lot.crossing && Math.abs(bay.column)===3) {
+        longCrossings.add(lot.crossing.edge * Math.sign(bay.column));
+      }
+    }
     if(second.time){
       signs++;
       assert.equal(second.bays.filter(b=>!b.illegal).length,1);
@@ -121,11 +129,87 @@ test('1,000 codes reproduce legal parks, the race and both fallback routes at 30
     game.retry();
     assert.equal(JSON.stringify(game.state.task),layout);
   }
+  assert.deepEqual(longCrossings,new Set([1.5,2.5]));
   assert.equal(venues.size,7);
   assert.equal(drivers.size,3);
   assert.equal(obstacles.size,7);
   levels.forEach((n,i)=>assert.ok(Math.abs(n-[250,500,250][i])<=50));
   assert.ok(signs>150 && signs<250 && gold>80 && gold<170 && lost>60 && lost<140);
+});
+
+test('the guide leads to a real park and reroutes after a lost race across 1,000 codes',()=>{
+  for (let code=500000;code<501000;code++) {
+    const {game,t,tap,press,release}=run(code);
+    for (let i=0;i<3;i++) {
+      const l=t.current;
+      if (i===2) {
+        const rival=l.bays[0];
+        t.column=rival.column;
+        game.advance(rival.claim+.35);
+      } else game.advance(.35);
+      for (let step=0;step<32 && !t.wait;step++) {
+        const cue=ParkingArt.guide(t);
+        if (cue.choice) {
+          // Players read the signs. The guidance must leave both choices open.
+          assert.ok(l.time);
+          assert.equal(cue.dx,undefined);
+          tap(move(l.bays.find(b=>!b.illegal).column));
+        } else if (cue.dy) {
+          const key=cue.dy<0?'ArrowUp':'ArrowDown';
+          assert.equal(cue.focus.row,cue.dy);
+          assert.ok(cue.text.startsWith((cue.focus.gold?'TAP ':'HOLD ')+key.slice(5).toUpperCase()));
+          press(key);
+          if (!t.wait) {
+            game.advance(.75);
+            assert.equal(Parking.stopZone(t),'inside');
+            release(key);
+          }
+        } else if (!cue.pause) {
+          assert.equal(Math.abs(cue.dx),1);
+          assert.ok(cue.text.startsWith(cue.dx<0?'TAP LEFT':'TAP RIGHT'));
+          tap(move(cue.dx));
+        }
+        if (!t.wait) game.advance(.15);
+      }
+      assert.ok(t.parked && !t.target.illegal,JSON.stringify({code,i,message:t.message}));
+      if (i===2) assert.equal(t.target,l.bays[1]);
+      game.advance(.4);
+    }
+  }
+});
+
+test('guidance observes crossing edges, overshoots, the SUV and the exact rival deadline',()=>{
+  const {t}=run();
+  const cue=()=>ParkingArt.guide(t);
+  const c=t.current.crossing;
+  assert.match(cue().text,/LEFT X2 .*WAIT/);
+  t.column=-2;
+  for (const age of [0,c.start,c.end-.001]) {
+    t.age=age;
+    assert.ok(cue().pause);
+  }
+  t.age=c.end;
+  assert.equal(cue().dx,-1);
+  const bay=t.current.bays[0];
+  bay.column=-2;
+  t.column=-3;
+  assert.equal(cue().dx,1);
+  t.column=-2;
+  bay.opens=t.age+.1;
+  assert.ok(cue().pause);
+  t.age=bay.opens;
+  assert.equal(cue().dy,1);
+  Parking.begin(t,2);
+  const [rival,backup]=t.current.bays;
+  t.current.driver='HAZARDS';
+  assert.equal(cue().dx,Math.sign(backup.column));
+  t.age=.55;
+  assert.ok(cue().choice);
+  t.column=rival.column;
+  t.age=rival.claim-.001;
+  assert.equal(cue().focus,rival);
+  t.age=rival.claim;
+  assert.equal(cue().dx,Math.sign(backup.column));
 });
 
 test('both posts are inclusive, quick taps fail and pause resumes without a phantom release',()=>{
