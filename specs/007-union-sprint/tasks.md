@@ -10,17 +10,17 @@
 
 ## Implementation after review
 
-- [ ] T01 · US1 · Concourse scene, departure board, seeded platform reveal, four doors, countdown and win/miss outcomes.
-- [ ] T02 · US2 · Obstacle crowd: suitcase dragger, stair stopper, coffee carrier, counterflow, tour group, busker, Greg.
-- [ ] T03 · US3 · Presto gate variant, staircase climb, door philosopher variant, window-seat bonus.
-- [ ] T04 · US4 · Random Day integration, receipt lines, spec 005 theme pass (Night Shift, Lake Effect slush).
-- [ ] T05 · Solver acceptance across 1,000 codes; countdown tuning at 15/20/25 seconds; offline/pause checks.
-- [ ] T06 · Record tuning decisions and update the live game documentation when shipped.
-- [ ] T07 · US5 · Add a food counter with prices, waits, pickup effects, interruptions and paid walkaways. Check the receipt against the order.
-- [ ] T08 · US6 · Track payment, reload, autoload, faulty readers and forgotten taps. Resolve the two-second pocket search without changing the boarding outcome.
+- [ ] T01 (codex, in progress) · US1 · Concourse scene, departure board, seeded platform reveal, four doors, countdown and win/miss outcomes.
+- [ ] T02 (codex, in progress) · US2 · Obstacle crowd: suitcase dragger, stair stopper, coffee carrier, counterflow, tour group, busker, Greg.
+- [ ] T03 (codex, in progress) · US3 · Presto gate variant, staircase climb, door philosopher variant, window-seat bonus.
+- [ ] T04 (codex, in progress) · US4 · Random Day integration, receipt lines, spec 005 theme pass (Night Shift, Lake Effect slush).
+- [ ] T05 (codex, in progress) · Solver acceptance across 1,000 codes; countdown tuning at 15/20/25 seconds; offline/pause checks.
+- [ ] T06 (codex, in progress) · Record tuning decisions and update the live game documentation when shipped.
+- [ ] T07 (codex, in progress) · US5 · Add a food counter with prices, waits, pickup effects, interruptions and paid walkaways. Check the receipt against the order.
+- [ ] T08 (codex, in progress) · US6 · Track payment, reload, autoload, faulty readers and forgotten taps. Resolve the two-second pocket search without changing the boarding outcome.
 - [ ] T09 · US1, US7 · Build six layouts and ten station events. Test the persistent ticket and a recoverable route from the previous platform after each change.
-- [ ] T10 · US2, US3 · Add commuter personalities, final-call animation, separate wrong-door and wrong-train outcomes, and time-based seat rewards.
-- [ ] T11 · US4 · Reconcile the incident report and wallet. Check idle duration, featured codes and the approved transit rotation before release.
+- [ ] T10 (codex, in progress) · US2, US3 · Add commuter personalities, final-call animation, separate wrong-door and wrong-train outcomes, and time-based seat rewards.
+- [ ] T11 (codex, in progress) · US4 · Reconcile the incident report and wallet. Check idle duration, featured codes and the approved transit rotation before release.
 
 ## Standalone mode and achievements
 

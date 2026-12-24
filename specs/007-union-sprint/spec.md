@@ -9,6 +9,8 @@ Your GO train leaves in twenty seconds. The platform number appears at the last 
 
 This is a design draft. The clock, prices, probabilities and rewards are playtest values. The station layouts, fares, inspection rules and delays are fictional. Start with the departure board, a moving crowd, one food counter and a reader. Keep the longer event list and Union Rush as follow-up work.
 
+**First playable build.** Try US1–US6 in Random Day with one transit stop, a 20-second clock, hold-to-run grid controls and one 47-minute delay on a miss. Daily Commute stays unchanged pending review. The layout and event deck, Union Rush and persistent achievements follow separately.
+
 ## US1 · The platform reveal · P1
 
 I want the panic of the board flipping to my platform with everyone moving at once.
