@@ -6,6 +6,7 @@
 
 - [x] D01 Concept approved by Christine, Dec 24, 2026: platform reveal, concourse obstacles, Presto gate, stairs, door philosopher.
 - [ ] D02 Christine decides: Daily Commute slot, grid vs free movement, miss penalty.
+- [x] D03 Record the approved Union Station expansion and its acceptance checks, December 24, 2026.
 
 ## Implementation after review
 
@@ -15,3 +16,13 @@
 - [ ] T04 · US4 · Random Day integration, receipt lines, spec 005 theme pass (Night Shift, Lake Effect slush).
 - [ ] T05 · Solver acceptance across 1,000 codes; countdown tuning at 15/20/25 seconds; offline/pause checks.
 - [ ] T06 · Record tuning decisions and update the live game documentation when shipped.
+- [ ] T07 · US5 · Add a food counter with prices, waits, pickup effects, interruptions and paid walkaways. Check the receipt against the order.
+- [ ] T08 · US6 · Track payment, reload, autoload, faulty readers and forgotten taps. Resolve the two-second pocket search without changing the boarding outcome.
+- [ ] T09 · US1, US7 · Build six layouts and ten station events. Test the persistent ticket and a recoverable route from the previous platform after each change.
+- [ ] T10 · US2, US3 · Add commuter personalities, final-call animation, separate wrong-door and wrong-train outcomes, and time-based seat rewards.
+- [ ] T11 · US4 · Reconcile the incident report and wallet. Check idle duration, featured codes and the approved transit rotation before release.
+
+## Standalone mode and achievements
+
+- [ ] T12 · US8 · Build the ten Union Rush tiers, three-life limit, best streak and isolated finances.
+- [ ] T13 · US9 · Verify all ten achievement triggers, cumulative progress and one award per qualifying outcome.
