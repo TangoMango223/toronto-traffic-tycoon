@@ -8,9 +8,11 @@ module.exports = defineConfig({
   },
   use: { baseURL },
   projects: [
-    { name: 'desktop' },
+    { name: 'desktop', testIgnore: 'mobile.spec.cjs' },
+    { name: 'touch desktop', testIgnore: 'mobile.spec.cjs', use: { hasTouch: true } },
     {
-      name: 'phone',
+      name: 'mobile',
+      testMatch: 'mobile.spec.cjs',
       use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     },
   ],
