@@ -24,10 +24,13 @@
 
 - [ ] T11 Compare 9, 10 and 12 seconds with first-time players before shortening the clock.
 - [x] T12 Show the four special commute codes on the title screen and verify each shortcut.
+- [x] T14 Group the featured shortcuts with manual entry and verify each launch.
 
 ## Verification · December 24
 
-Title shortcuts passed all four launches with touch at 320 × 640, mouse at 960 × 540 and keyboard at 760 × 660 in Chrome. All 30 tests passed, including a check of the advertised first challenge and run length for each code.
+**Game Modes and Cheat Codes** · All five modes launched in Chrome. Each of the five featured buttons, including Union Sprint, matched manual entry for code, first challenge and round count. Checked mouse at 960 × 540, keyboard at 760 × 660 and emulated touch at 320 × 640 and 640 × 320. Both menus fit without scrolling at 11 viewport sizes, including 480 × 320. All 43 tests passed.
+
+The original title shortcuts passed all four launches with touch at 320 × 640, mouse at 960 × 540 and keyboard at 760 × 660 in Chrome. All 30 tests passed, including a check of the advertised first challenge and run length for each code.
 
 The six boarding checks passed with `node --test tests/sardines.test.cjs`. The solver covered 14 layouts over 1,000 codes and needed at most 3.75 seconds with a quarter second per action. Keep 12 seconds for first-time players. Chrome checks covered a keyboard win, a 320 × 640 touch win after losing focus and resuming, a landscape Presto tap and the last-call display.
 

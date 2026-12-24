@@ -42,9 +42,11 @@ Each commute gets one surprise. Press **C** for a single practice visit or **H**
 
 ### US3 · Random Day and replay · P1
 
-I want to be surprised on a second run. A fresh Random Day generates a shuffled order containing each game once. Replay and Restart preserve the mode and seed. Entering a code from the title screen restores the base schedule. A practice road code opens Random Day, and a Rush code opens one Quick Coffee visit. The disaster card shows the score and outcomes. The receipt itemizes costs and delays.
+I want to be surprised on a second run. A fresh Random Day shuffles five stops with either TTC Sardines or [Union Sprint](../007-union-sprint/spec.md) as the transit stop. Replay and Restart preserve the mode and seed. Entering a code from the title screen restores the base schedule. A practice road code opens Random Day, and a Rush code opens one Quick Coffee visit. The disaster card shows the score and outcomes. The receipt itemizes costs and delays.
 
-The [featured codes](../006-ttc-sardines/spec.md#special-commute-codes-on-the-title-screen) start the same runs as manual entry. Try `500000` for Parking, `500005` for Bloor–Yonge, `500006` for a Presto tap or `900000` for Card Declined. Only the last one is a single visit.
+Start **Daily Commute** directly from the title screen. **Game Modes** lists all five modes with a short description of each. **Cheat Codes** shows today's code, manual entry and the featured shortcuts. Back or Escape closes either menu without starting a run.
+
+The [featured codes](../006-ttc-sardines/spec.md#special-commute-codes-on-the-title-screen) start the same runs as manual entry. Try `500000` for Parking, `500005` for Bloor–Yonge, `500006` for a Presto tap, `500017` for Union Sprint or `900000` for Card Declined. Only the last one is a single visit.
 
 Press **T** or choose **LOOK** to [change the scenery](../005-commute-themes/spec.md). A pin stays local. When comparing Random Day receipts, use the same upgrades, premium and Toronto date. The code fixes the challenges while Friday pay and first-of-month rent follow the day of play.
 
