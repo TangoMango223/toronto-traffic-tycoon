@@ -4,9 +4,9 @@
 
 ## Driving
 
-- `js/highway.js` generates 8–10 rows, two splits and one width change. It searches for adjacent reachable gaps while rejecting any three consecutive rows with a common safe lane. The correct gantry lane matches a reachable gap seven metres before the split. The 800 m and 400 m markers exaggerate the short course for the joke.
+- `js/highway.js` generates 8–10 rows, two splits and one width change. It searches for adjacent reachable gaps while rejecting any three consecutive rows with a common safe lane. The search tracks the fewest lane changes needed to reach each open lane so a shortcut cannot bypass most of the traffic. The correct gantry lane matches a reachable gap seven metres before the split. The 800 m and 400 m markers exaggerate the short course for the joke.
 - `js/drive.js` handles steering, braking, speed loss, recovery, horn, drafting, exit choices and commentary. One tap moves one lane. Hold to repeat. At zero hearts the round is lost immediately. The car keeps moving at up to 60 km/h until the line or the original 16-second deadline. The other four games continue.
-- `js/scene.js` projects the road and cars. `js/dashboard.js` shows damage, rage, lane occupancy, passenger directions and timed decisions. The gold underline marks the current lane. An X marks a blocker. Follow the exact route number as well as the name.
+- `js/scene.js` projects the road and cars. `js/dashboard.js` shows damage, rage, lane occupancy, passenger directions and timed decisions. The gold underline marks the current lane. An X marks a blocker. A merging car signals once, then the lane strip shows its destination and frees the lane it leaves. Follow the exact route number as well as the name.
 - **401 Only** uses the same traffic as the displayed Random Day code. It skips insurance and gas stops and leaves garage savings alone.
 
 ## Full-day economy
@@ -19,6 +19,6 @@
 
 ## Verification and remaining tuning
 
-Run `node --test tests/commute.test.cjs`. The full-throttle test steers using the planned gaps for 1,000 codes. It establishes reachability. Player testing is still needed for reaction time and joke pacing. Chrome smoke checks cover keyboard and emulated touch, claim and fuel choices, results, pause, menus and the review page.
+Run `node --test tests/commute.test.cjs`. The full-throttle test follows the planned gaps for 1,000 codes. It waits 250 ms after the row or merge warning becomes visible and holds the chosen lane through each split. A separate check looks for shortcuts through every other open lane. Player testing is still needed for reaction time and joke pacing. Chrome smoke checks cover keyboard and emulated touch, claim and fuel choices, results, pause, menus and the review page.
 
 Seasonal handling, winter tires, more elaborate landmark art, truck-obscured panels and multi-lane closures remain future work. The first build uses one-lane width changes, roadside names and numbered signs. The midnight hike is a receipt gag for now.

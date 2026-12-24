@@ -27,9 +27,12 @@ const Highway = (() => {
   }
   // Only accept a row if the preceding lane can reach it. Backtrack when
   // a three-row window would leave a stationary escape route.
-  function layout(rows, random, i = 0, previous = 0) {
+  function layout(rows, random, i = 0, previous = 0, costs = [[0, 0]]) {
     if (i === rows.length) {
-      return true;
+      // Holding either arrow follows the shoulder even after a width change.
+      return [() => 0, (r) => r.lanes[0], (r) => r.lanes.at(-1)].every(
+        (lane) => rows.filter((r) => r.block.includes(lane(r))).length >= 3,
+      );
     }
     const row = rows[i],
       lanes = row.lanes;
@@ -62,11 +65,27 @@ const Highway = (() => {
       }
     }
     for (const option of options.sort((a, b) => b.rank - a.rank)) {
-      Object.assign(row, option);
-      if (i === rows.length - 1 && rows.filter((r) => r.block.includes(0)).length < 3) {
+      // Break up a metronomic A-B-A-B-A slalom.
+      const gap = option.gap;
+      if (
+        i >= 4 &&
+        gap === rows[i - 2].gap &&
+        gap === rows[i - 4].gap &&
+        rows[i - 1].gap === rows[i - 3].gap
+      ) {
         continue;
       }
-      if (layout(rows, random, i + 1, option.gap)) {
+      // Count lane changes on the cheapest path to every opening, including
+      // shortcuts off the planned route. Allow two rows of breathing room.
+      const next = option.free.map((lane) => [
+        lane,
+        Math.min(...costs.map(([from, moves]) => moves + Math.abs(lane - from))),
+      ]);
+      if (next.some(([, moves]) => moves < i + 1 - 2)) {
+        continue;
+      }
+      Object.assign(row, option);
+      if (layout(rows, random, i + 1, gap, next)) {
         return true;
       }
     }
@@ -74,7 +93,7 @@ const Highway = (() => {
   }
   function build(random) {
     const pick = (arr) => arr[Math.floor(random() * arr.length)];
-    const n = pick([8, 9, 10]),
+    const n = pick([8, 9, 9, 10, 10, 10]),
       width = pick([2, 3, 4, 5]);
     const opening = width === 2 || (width < 5 && random() < 0.47);
     const left = opening ? -Math.floor((width - 1) / 2) : -Math.floor(width / 2);
@@ -85,8 +104,9 @@ const Highway = (() => {
     const first = 48 + Math.floor(random() * 6);
     const extra = 305 - first - 25 * (n - 1) - Math.floor(random() * 5);
     const weights = Array.from({ length: n - 1 }, () => 0.24 + random() ** 3);
+    const cluster = pick(weights.map((_, i) => i).filter((i) => i !== split - 1));
+    weights[cluster] = 0;
     weights[split - 1] += 1.5;
-    weights[Math.floor(random() * 2)] = 0;
     const sum = weights.reduce((a, b) => a + b);
     let at = first;
     const rows = Array.from({ length: n }, (_, i) => {
@@ -107,7 +127,8 @@ const Highway = (() => {
     }
     const change = rows[split - 1].at + Math.round((rows[split].at - rows[split - 1].at) * 0.5);
     const target = pick(exits);
-    const gates = [2, n - 2].map((index, k) => {
+    const gateRows = [pick([1, 2]), pick([n - 3, n - 2])];
+    const gates = gateRows.map((index, k) => {
       const row = rows[index],
         pool = exits.filter((e) => e !== target);
       let twin = k;
@@ -123,29 +144,38 @@ const Highway = (() => {
       });
       return { at: row.at + 7, lane: row.gap, lanes: row.lanes, signs };
     });
+    // Keep cut-ins clear of the pickup and signs. Prefer a car moving into
+    // the previous gap, but vary its starting side and the length of its move.
+    const candidates = rows.map((_, i) => i).filter((i) => i > 0 && !gateRows.includes(i));
+    const coffee = pick(candidates.slice(0, -1));
+    const merges = new Map();
+    candidates.splice(candidates.indexOf(coffee), 1);
+    const count = pick([2, 3]);
+    while (merges.size < count) {
+      const index = candidates.splice(Math.floor(random() * candidates.length), 1)[0];
+      const row = rows[index];
+      const lanes = row.block.filter((l) => row.free.some((f) => Math.abs(f - l) === 1));
+      const previous = rows[index - 1].gap;
+      const lane = lanes.includes(previous) ? previous : pick(lanes);
+      const from = pick(row.free.filter((f) => Math.abs(f - lane) === 1));
+      const signal = pick([25, 29, 34, 40]);
+      const start = signal - 7;
+      const end = pick([8, 10, 12]);
+      merges.set(index, { lane, from, signal, start, end });
+    }
     const traffic = [];
     for (const [index, row] of rows.entries()) {
+      const merge = merges.get(index);
       row.items = row.block.map((lane) => {
-        const type = pick(['cone', 'hole', 'truck', 'car', 'car', 'car']);
+        const cutIn = merge?.lane === lane;
+        const type = cutIn ? 'car' : pick(['cone', 'hole', 'truck', 'car', 'car', 'car']);
         const item = { at: row.at, lane, type, id: type === 'truck' ? 4 : pick([1, 2, 3, 5, 6]) };
-        if (type === 'car') {
-          item.role = pick([
-            'STUDENT',
-            'MATTRESS',
-            'DELIVERY',
-            lane === row.lanes[0] ? '90 KM/H' : 'MERGE',
-          ]);
-          if (item.role === 'MERGE') {
-            const from = row.free.find(
-              (l) =>
-                Math.abs(l - lane) === 1 && !traffic.some((o) => o.at === row.at && o.from === l),
-            );
-            if (from === undefined) {
-              item.role = 'STUDENT';
-            } else {
-              item.from = from;
-            }
-          }
+        if (cutIn) {
+          Object.assign(item, merge, { role: 'MERGE' });
+        } else if (type === 'car') {
+          const roles = ['STUDENT', 'MATTRESS', 'DELIVERY'];
+          if (lane === row.lanes[0] && !merge) roles.push('90 KM/H');
+          item.role = pick(roles);
           if (item.role === 'DELIVERY') {
             item.id = 5;
           }
@@ -153,7 +183,7 @@ const Highway = (() => {
         traffic.push(item);
         return item;
       });
-      if (index === 1) {
+      if (index === coffee) {
         traffic.push({ at: row.at, lane: row.gap, type: 'coffee' });
       }
     }
@@ -181,7 +211,8 @@ const Highway = (() => {
     if (item.from === undefined) {
       return item.lane;
     }
-    return item.lane + (item.from - item.lane) * Math.max(0, Math.min(1, (z - 21) / 17));
+    const progress = Math.max(0, Math.min(1, (item.start - z) / (item.start - item.end)));
+    return item.from + (item.lane - item.from) * progress;
   }
   return { build, bounds, laneOf };
 })();

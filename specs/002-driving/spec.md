@@ -27,6 +27,8 @@ At low speed a collision must still slow the car. The old 40 km/h floor could ac
 
 Each road has 8–10 unevenly spaced rows. Each row blocks one or two lanes. A row of two cones in one lane counts as one blocked lane. Each code chooses a traffic pattern, obstacle mix, spacing and gaps. Include clusters and breathing room within each drive. Replays reproduce the road. Random Day draws a fresh code.
 
+Christine’s Dec 24 feedback was that the drive felt too easy and predictable. Favour nine and ten rows. Vary where tight clusters, both exits and the coffee pickup appear. Without the horn, even the shortest clean path needs at least six lane changes on an eight-row road, seven on a nine-row road and eight on a ten-row road. Break up long left-right loops. Holding either edge should cost all three hearts.
+
 | Example traffic reports | Rows | Example blocked lanes across the run |
 | --- | --- | --- |
 | Moving, allegedly | 8 | 13 |
@@ -64,6 +66,7 @@ Place-name and landmark jokes should rotate through signs, commentary, intro car
 
 - Honk must do something: honking moves a left-lane camper or startles a merging car back, on a cooldown. Over-honking fills a road-rage meter; full meter means everyone brake-checks you.
 - Traffic personalities, telegraphed and learnable: left-lane camper at 90, no-signal lane changer (indicator blinks exactly once), mattress-on-roof car, student driver, delivery van with hazards on in a live lane.
+- Expect two or three cut-ins per run, from either side. Some drivers aim for the gap you just used. Watch for one amber blink and a directional warning on the lane strip at least 25 m before contact. Dodge into the opening or honk to clear the car. The code fixes the timing.
 - Reward bravery: near-miss bonus for threading between two cars, streak multiplier, and drafting behind a truck for speed with debris risk.
 - Damage shows on the car (hubcap, dragging bumper, dangling mirror). Third hit: hazards on, capped at 60 km/h, limp to the finish instead of an instant fail screen. The third impact forfeits the driving clear.
 

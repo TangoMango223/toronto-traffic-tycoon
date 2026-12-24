@@ -346,11 +346,21 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
     }
     game.advance(2.1);
     keys.add('ArrowUp');
+    let previousRow, reaction;
     for (let frame = 0; !t.stop && frame < 1000; frame++) {
       const row = rows.find((row) => !row.done);
-      const lane = t.gate && (!row || t.gate.at < row.at) ? t.gate.lane : row?.gap;
-      if (lane !== undefined && lane !== t.lane)
-        game.press(lane > t.lane ? 'ArrowRight' : 'ArrowLeft');
+      // Stay through the split, then allow 250 ms to react to the next row
+      // or its turn signal, whichever appears later.
+      if (row !== previousRow) {
+        previousRow = row;
+        reaction = 0;
+      }
+      if (row && (!t.gate || row.at < t.gate.at)) {
+        const merge = row.items.find((o) => o.role === 'MERGE');
+        if (row.at - s.distance <= (merge?.signal ?? 54)) reaction++;
+        if (reaction > 15 && row.gap !== t.lane)
+          game.press(row.gap > t.lane ? 'ArrowRight' : 'ArrowLeft');
+      }
       game.advance(1 / 60);
     }
     assert.equal(s.hits, rows.length, 'code ' + code);
@@ -360,6 +370,43 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
   assert.deepEqual([...widths].sort(), [2, 3, 4, 5]);
   assert.deepEqual([...counts].sort(), [10, 8, 9]);
   assert.equal(changes.size, 2);
+});
+test('401 shortcuts, cut-ins and pickups vary without trapping the driver', () => {
+  const directions = new Set(), signals = new Set(), pickups = new Set(), splits = new Set();
+  for (let code = 261001; code <= 262000; code++) {
+    const { rows, gates, traffic } = run(code).state.task.road;
+    const coffee = traffic.find((o) => o.type === 'coffee');
+    const pickup = rows.findIndex((r) => r.at === coffee.at);
+    assert.equal(coffee.lane, rows[pickup].gap);
+    pickups.add(pickup);
+    splits.add(gates.map((g) => rows.findIndex((r) => r.at + 7 === g.at)).join());
+    for (const edge of [0, -1]) {
+      assert.ok(rows.filter((r) => r.block.includes(r.lanes.at(edge))).length >= 3);
+    }
+    // Try every open lane, even ones that miss the exits.
+    function shortcut(i, lane, budget) {
+      if (budget < 0) return false;
+      if (i === rows.length) return true;
+      return rows[i].free.some((l) => shortcut(i + 1, l, budget - Math.abs(l - lane)));
+    }
+    assert.equal(shortcut(0, 0, rows.length - 3), false, 'code ' + code);
+    const merges = traffic.filter((o) => o.role === 'MERGE');
+    assert.ok(merges.length === 2 || merges.length === 3);
+    for (const car of merges) {
+      const row = rows.find((r) => r.at === car.at);
+      assert.ok(row.free.includes(car.from) && row.block.includes(car.lane));
+      assert.notEqual(row.at, coffee.at);
+      assert.ok(!gates.some((g) => g.at === row.at + 7));
+      assert.equal(Math.abs(car.from - car.lane), 1);
+      assert.ok(car.signal >= 25 && car.signal > car.start && car.start > car.end && car.end > 0);
+      assert.equal(Highway.laneOf(car, car.signal), car.from);
+      assert.equal(Highway.laneOf(car, (car.start + car.end) / 2), (car.from + car.lane) / 2);
+      assert.equal(Highway.laneOf(car, 0), car.lane);
+      directions.add(car.lane - car.from);
+      signals.add(car.signal);
+    }
+  }
+  for (const variants of [directions, signals, pickups, splits]) assert.ok(variants.size > 1);
 });
 test('impacts scale from braking and cruising, with one fee and frozen recovery on pause', () => {
   for (const [type, loss, recovery, fee] of [

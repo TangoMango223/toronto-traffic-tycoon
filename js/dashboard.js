@@ -69,7 +69,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     const x = width * 0.76;
     letters('RAGE', x, y + 6, 0.9, white, -1);
     box(x + 25, y + 6, width * 0.2 - 25, 6, '#514664');
-    box(x + 25, y + 6, ((width * 0.2 - 25) * t.rage) / 100, 6, t.rage > 60 ? red : gold);
+    box(x + 25, y + 6, ((width * 0.2 - 25) * t.rage) / 100, 6, t.rage + Drive.honkRage >= 100 ? red : gold);
   }
   function signs(t, w) {
     const road = t.road,
@@ -77,6 +77,9 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     const distance = g ? g.at - s.distance : Infinity;
     const y = width < 350 ? 54 : 49;
     const row = road.rows.find((r) => !r.done);
+    const ahead = row ? row.at - s.distance : Infinity;
+    const merge = row?.items.find((o) => !o.yielded && o.role === 'MERGE');
+    const warning = merge && ahead <= merge.signal && ahead > merge.end;
     if (distance < 55) {
       const span = Math.min(width - 8, 435) / g.signs.length;
       const countdown = distance > 35 ? '800 M' : distance > 16 ? '400 M' : 'EXIT ONLY!';
@@ -109,6 +112,9 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       );
     } else if (!t.changed && road.change - s.distance < 39) {
       strip(road.warning, y, gold, 1.3);
+    } else if (warning && t.lane === merge.lane) {
+      const canHonk = !s.horn && t.rage + Drive.honkRage < 100;
+      strip(canHonk ? 'CUT-IN! DODGE OR HONK' : 'CUT-IN! DODGE', y, gold, 1.3);
     } else if (t.draft) {
       strip('DRAFT BOOST! DODGE THE GRAVEL!', y, mint);
     } else if (s.distance < 46) {
@@ -116,15 +122,22 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     } else {
       strip(t.landmark + ' / ' + t.message, y, gold, 1);
     }
-    if (row && row.at - s.distance <= 54) {
+    if (ahead <= 54) {
       // A lane strip remains visible when tall vehicles hide the following row.
       const span = Math.min(35, (width - 20) / row.lanes.length);
       const cy = horizon - 13;
       row.lanes.forEach((lane, i) => {
         const x = center + (i - (row.lanes.length - 1) / 2) * span;
-        const blocked = row.items.some((o) => o.lane === lane && !o.yielded);
+        // Show the current lane until the blinker reveals the cut-in.
+        const blocked = row.items.some((o) => {
+          const target = o === merge && ahead > o.signal ? o.from : o.lane;
+          return !o.yielded && target === lane;
+        });
+        const incoming = warning && lane === merge.lane;
+        const arrow = incoming && (lane > merge.from ? '> X' : 'X <');
         panel(x - span / 2, cy, span, 11, blocked ? '#782e46' : '#155a52', ink, 1);
-        letters(blocked ? 'X' : '-', x, cy + 2, 1, blocked ? '#ffaf84' : mint);
+        const color = incoming ? gold : blocked ? '#ffaf84' : mint;
+        letters(arrow || (blocked ? 'X' : '-'), x, cy + 2, 1, color);
         if (Math.round(s.position) === lane) {
           box(x - span * 0.38, cy + 10, span * 0.76, 2, gold);
         }
