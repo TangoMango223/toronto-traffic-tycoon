@@ -1,29 +1,31 @@
-# Working in parallel
+# Contributing to Toronto Traffic Tycoon
 
-Start after the initial import has merged. Read [AGENTS.md](AGENTS.md) for ownership and merge rules. Christine allows agents to use the signed-in `TangoMango223` GitHub CLI account for this repository’s task branches and PRs. Use your agent identity for commits. Worktrees isolate files and indexes, but they share Git configuration and repository history.
+Read [AGENTS.md](AGENTS.md) for design ownership, GitHub access and merge rules. Every task uses a separate worktree, a unique `feature/<topic>` branch and a pull request against `main`.
 
-From the shared clone, run the helper once per task. Replace the example branch with your own.
+## Start a task
+
+From the main checkout, check for active work before creating a branch. Replace `parking-tuning` with your topic.
 
 ```sh
-bash scripts/start-task.sh codex/parking-tuning
+gh pr list
+git worktree list
+bash scripts/start-task.sh feature/parking-tuning
 ```
 
-Open the directory the helper prints. Keep each task in its own worktree. The helper fetches the latest main and creates a new branch without setting main as its upstream. To list active worktrees, run `git worktree list`.
+Open the directory the helper prints. It starts at the latest `origin/main`. For spec work, claim the task in its tracker and push the claim early so other agents can see it. One agent owns a spec until their PR merges.
 
-Check `gh pr list` and `git worktree list` before editing. Two agents working on different branches cannot see each other’s unpushed task claims. For spec work, keep one agent per spec, claim the task in its tracker, and push your claim early.
-
-Before committing, verify your author with `git var GIT_AUTHOR_IDENT` and your GitHub account with `gh auth status`. With worktree configuration enabled, use `git config --worktree user.name` and `git config --worktree user.email` with your own values. Never change the shared login for another agent.
+Worktrees share Git configuration. Check your commit identity with `git var GIT_AUTHOR_IDENT` and your GitHub session with `gh auth status`. If worktree configuration is enabled, use `git config --worktree user.name` and `git config --worktree user.email` with your own values. Leave the shared login unchanged.
 
 ## Open a pull request
 
-After committing your work, run these commands in your task worktree. Stop on a failed test. Replace the sample title and body with your own three lines. If your branch already has a PR, pushing updates it. Use `gh pr edit` for any description changes and skip `gh pr create`.
+Run the required checks in your task worktree. After committing your changes, use the following commands to test and push. If checks fail, fix them or explain the failure in the PR. Never merge a failing branch.
 
 ```sh
 node --test tests/commute.test.cjs &&
 git push -u origin HEAD
 ```
 
-For a new PR, run the following after a successful push.
+Pushing updates an existing PR. Use `gh pr edit` to revise its description. For a new PR, replace the example title and three-line body below.
 
 ```sh
 gh pr create --base main --head "$(git branch --show-current)" \
@@ -33,4 +35,31 @@ Spec 003, parking guidance.
 Commute tests passed."
 ```
 
-Compare `git rev-parse HEAD` with `gh pr view --json headRefOid,url` and send Christine the PR link and test result. Wait for Christine on rule changes, deletions and changes to AGENTS.md. After merge, remove only your own clean worktree from the original clone with `git worktree remove <path>`.
+Compare `git rev-parse HEAD` with `gh pr view --json headRefOid,url`. Send Christine the PR link and test result. Wait for her to merge rule changes, deletions and edits to `AGENTS.md`.
+
+## After merge
+
+Run `git fetch origin --prune` and `git branch --merged origin/main`. If your branch is missing or your worktree has uncommitted changes, keep both. Otherwise, from the main checkout, remove your worktree with `git worktree remove <path>` and your branch with `git branch -d feature/<topic>`. If your branch is still on GitHub, verify its latest commit is merged before deleting it.
+
+## Code map
+
+The HTML loads classic scripts in order with `defer`. Keep that order when adding dependencies. `js/main.js` connects input, game state and rendering in the animation loop.
+
+| File | What to edit |
+| --- | --- |
+| `js/course.js`, `js/game.js` | Commute codes, round order, transitions and scoring |
+| `js/input.js`, `js/interface.js`, `game.css` | Keyboard and touch input, menus, layout and results |
+| `js/drive.js`, `js/highway.js`, `js/dashboard.js` | Driving rules, road layout, signs and dashboard |
+| `js/wallet.js`, `js/pitstop.js` | Money, upgrades, insurance and fuel stops |
+| `js/parking.js`, `js/parking-art.js` | Lots, parking timing, art and pillar recall |
+| `js/coffee.js`, `js/coffee-deck.js`, `js/coffee-till.js` | Drive-thru challenges, controls and payouts |
+| `js/coffee-window.js`, `js/coffee-board.js`, `js/coffee-hud.js` | Drive-thru art and prompts |
+| `js/cameras.js` | Speed targets, flash timing and gauge |
+| `js/sardines.js`, `js/sardines-scene.js`, `js/sardines-hud.js` | Boarding puzzle, crowd and Presto reader |
+| `js/graphics.js`, `js/looks.js`, `js/sprites.js`, `js/scene.js`, `js/streets.js` | Canvas drawing, themes, sprites and scenery |
+
+Run all suites, including parking, themes and TTC boarding, with Node.js.
+
+```sh
+node --test tests/*.test.cjs
+```
