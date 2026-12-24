@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run from the shared clone, with the agent's own GitHub access.
+# Run from the shared clone, using the GitHub access authorized in AGENTS.md.
 set -euo pipefail
 branch=${1:-}
 if [[ ! $branch =~ ^[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+$ ]]; then
