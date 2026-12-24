@@ -25,3 +25,4 @@
 
 - [x] T01 Document the playable Coffee Run and Coffee Rush rules and verification.
 - [x] T12 Confirm that the featured Card Declined code starts one visit and document how Rush replay differs.
+- [ ] T14 (codex, in progress) [US1, US2, US10] Propose a new look for Greg and clearer drive-thru instructions for review.
