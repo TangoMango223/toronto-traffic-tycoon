@@ -8,6 +8,7 @@
 - [x] D002 Document implementation options and replay constraints in `plan.md`.
 - [x] D003 Record the player’s direction for a single randomized drive-thru gag in `spec.md`.
 - [x] D004 Review the playable commute and propose visual feedback and replay ideas for Christine.
+- [ ] D005 (codex, in progress) Review the round instructions against the first action in each game.
 
 **Status** · Playable. Cue clarity across the full route still needs a first-time playtest.
 
