@@ -11,15 +11,21 @@ function createInterface(graphics, game, input, menus, looks) {
   let hover = '',
     frame = 0;
   const dashboard = createDashboard(graphics, game, input, cornerButtons, touchPads);
-  let width, height, center, wide, viewport;
+  let width, height, center, wide, viewport, lastTitle;
   function resize(view) {
     viewport = view;
+    lastTitle = null;
     ({ width, height, center, wide } = view);
   }
   function render() {
+    // The road moves behind a static title. Repaint the large overlay only on changes.
+    const title = state.mode === 'title';
+    if (title && lastTitle?.look === graphics.look && lastTitle.hover === hover &&
+        lastTitle.fullscreen === document.fullscreenEnabled) return;
+    lastTitle = title ? { look: graphics.look, hover, fullscreen: document.fullscreenEnabled } : null;
     graphics.beginInterface();
     frame++;
-    if (state.mode === 'title') {
+    if (title) {
       drawTitle();
     } else {
       overlay();
@@ -48,8 +54,8 @@ function createInterface(graphics, game, input, menus, looks) {
       N: [195, 227, 243, 251, 255, 223, 207, 199, 195],
       Y: [231, 231, 231, 126, 60, 60, 60, 60, 60],
     };
-    const u = Math.min(height / 270, width / (wide ? 392 : 325)),
-      y = Math.max(32, height * (wide ? 0.05 : 0.097));
+    const u = Math.min(height / 306, width / (wide ? 392 : 325)),
+      y = Math.max(38, height * (wide ? 0.05 : 0.097));
     function word(str, top, sx, sy, first) {
       const left = center - ((str.length * 9 - 1) * sx) / 2;
       for (let pass = 0; pass < 4; pass++) {
@@ -63,7 +69,7 @@ function createInterface(graphics, game, input, menus, looks) {
             : k < 7
               ? ['#fff985', '#ffdd32', '#ff9b19']
               : ['#ff9163', '#ff4a2c', '#e61e35'];
-          const b = [1.04, 0.51, 0.78, 0][pass] * sx;
+          const b = [1.04, 0.51, 0.96, 0][pass] * sx;
           for (let j = 0; j < 9; j++) {
             const row = glyph[ch][j],
               c = [ink, '#722144', ink, colors[j < 1 ? 0 : j < 5 ? 1 : 2]][pass];
@@ -150,7 +156,15 @@ function createInterface(graphics, game, input, menus, looks) {
     );
     box(x - w / 2 + 2, y + 2, w - 4, 1.5, primary ? '#fff79a' : '#665783');
     box(x - w / 2 + 2, y + h - 5, w - 4, 3, primary ? '#f48b23' : '#27203f');
-    const size = Math.min((w - 12) / (name.length * 6 + (primary ? 10 : 0)), h * 0.061);
+    // Match the two side-by-side title buttons to the longer caption.
+    const length = id === 'modes' ? 'CHEAT CODES'.length : name.length;
+    const cells = length * 6 + (primary ? 10 : 0);
+    let size = Math.min((w - 12) / cells, h * 0.061);
+    if (state.mode === 'title') {
+      // Keep the bitmap strokes uniform when a whole-pixel size fits.
+      const snapped = Math.round(size * viewport.uiScale) / viewport.uiScale;
+      if (snapped * cells <= w - 6 && snapped >= size * 0.85) size = snapped;
+    }
     if (primary) {
       for (let j = 0; j < 6; j++) {
         box(
@@ -169,28 +183,65 @@ function createInterface(graphics, game, input, menus, looks) {
       size,
       primary ? ink : white,
       0,
-      size * 0.28,
+      state.mode === 'title' && size * viewport.uiScale < 2.5 ? 0 : size * 0.28,
     );
     region(id, name, x - w / 2, y, w, h, act);
   }
-  function cornerButtons() {
-    const y = 8,
-      b = 17,
-      a = width - b - 9;
-    if (state.mode === 'title') {
-      const look = graphics.look;
-      const caption = 'LOOK ' + look.name;
-      const span = 113;
-      const size = Math.min(1, (span - 7) / (caption.length * 6));
-      panel(9, y, span, b, hover === 'look' ? '#484062' : ink, look.accent, 1);
-      letters(caption, 9 + span / 2, y + (b - 7 * size) / 2, size, look.accent, 0, size * 0.12);
-      region('look', 'LOOK (T)', 9, y, span, b, looks.open);
-      if (buttons.look.title !== caption) {
-        buttons.look.id = 'lookButton';
-        buttons.look.title = caption;
-        buttons.look.setAttribute('aria-label', caption + ' (T)');
+  function lookButton() {
+    const look = graphics.look;
+    const hot = hover === 'look';
+    const x = 9, y = 6, w = 121, h = 25;
+    panel(x, y + 2, w, h, ink);
+    panel(x, y, w, h, hot ? '#484062' : '#29213f', hot ? white : look.accent, 1);
+
+    // A tiny version of the active skyline, with its own CN Tower.
+    const left = x + 3, top = y + 3;
+    const night = look === Looks.night;
+    const snow = look === Looks.lake;
+    const sky = look.sky;
+    for (let i = 0; i < sky.length; i++) {
+      box(left, top + i * 4, 28, i === 4 ? 3 : 4, sky[i][1]);
+    }
+    graphics.oval(left + 19, top + 7, 5, 5, night ? '#fff9c9' : '#fff4ae');
+    if (night) {
+      graphics.oval(left + 21, top + 6, 4, 4, sky[1][1]);
+    } else if (!snow) {
+      for (const row of [8, 10]) box(left + 14, top + row, 11, 1, sky[3][1]);
+    }
+    if (night || snow) {
+      for (const [a, b] of [[2, 4], [6, 8], [12, 2], [25, 5], [13, 10]]) {
+        box(left + a, top + b, 1, 1, white);
       }
     }
+    const skyline = [7, 4, 3, 6, 4, 3, 8];
+    skyline.forEach((height, i) => {
+      const roof = top + 19 - height;
+      box(left + i * 4, roof, 4, height, look.near[i % 2]);
+      if (snow) box(left + i * 4, roof, 4, 1, white);
+      box(left + i * 4 + 1, roof + 2, 1, 1, look.accent);
+    });
+    box(left + 9, top + 3, 1, 14, ink);
+    box(left + 7, top + 8, 5, 2, ink);
+    box(left + 8, top + 10, 3, 1, ink);
+    box(left + 9, top + 2, 1, 1, red);
+    letters('LOOK', x + 35, y + 4, 0.93, look.accent, -1, 0.12);
+    letters(look.name, x + 35, y + 13, 1, white, -1, 0.17);
+    for (let i = 0; i < 4; i++) {
+      box(x + w - 11 + i, y + 11 + i, 7 - 2 * i, 1, look.accent);
+    }
+    region('look', 'LOOK (T)', x, y, w, h, looks.open);
+    const caption = 'LOOK ' + look.name;
+    if (buttons.look.title !== caption) {
+      buttons.look.id = 'lookButton';
+      buttons.look.title = caption;
+      buttons.look.setAttribute('aria-label', caption + ' (T)');
+    }
+  }
+  function cornerButtons() {
+    const y = state.mode === 'title' ? 10 : 8,
+      b = 17,
+      a = width - b - 9;
+    if (state.mode === 'title') lookButton();
     for (let i = 0; i < 2; i++) {
       const x = a - i * 21,
         id = i ? (state.mode === 'title' ? 'help' : 'pause') : 'full';
@@ -230,7 +281,7 @@ function createInterface(graphics, game, input, menus, looks) {
     actionButton('modes', 'GAME MODES', center - 58 * u, row, 108 * u, secondary, menus.openModes);
     actionButton('codes', 'CHEAT CODES', center + 58 * u, row, 108 * u, secondary, menus.openCode);
     cornerButtons();
-    actionButton('garage', 'GARAGE', width - 80, 8, 58, 17, () => account(true));
+    actionButton('garage', 'GARAGE', width - 80, 8, 58, 21, () => account(true));
   }
   function banner(text, y, maxSize, color = white) {
     const size = Math.min(maxSize, (width - 24) / (6 * text.length));
