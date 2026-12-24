@@ -11,7 +11,7 @@ TTC Sardines takes the [High Park crossing](../001-commute-microgames/spec.md#us
 
 ## Special commute codes on the title screen
 
-I want to replay a favourite first stop without looking up the number. Show all four [featured codes](../../README.md#replay-a-commute) and short labels on the opening screen. A tap, click or keyboard activation starts the same run as typing that number. Keep the manual code entry, daily code and five mode buttons available.
+I want to replay a favourite first stop without looking up the number. Open **Cheat Codes** on the title screen to find all four [featured codes](../../README.md#share-or-replay-a-commute) beside manual entry and today's code. A tap, click or keyboard activation starts the same run as typing that number. **Game Modes** lists all five modes.
 
 | Code | Opening challenge | Run |
 | --- | --- | --- |
