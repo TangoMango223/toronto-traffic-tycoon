@@ -15,7 +15,7 @@
 - [ ] T03 · US4 · Seasonal condition playtests (arrow board, plow, ice patch, sleepy handoff) as a separate step after the art pass. Code sets the condition; preview name and effect in the ready beat.
 - [x] T04 · Test offline play, pause, orientation change, reduced motion and blocked storage. Confirm Enter, R and C still launch directly.
 - [x] T05 · Record tuning decisions and update the live game documentation when shipped.
-- [ ] T07 (codex, in progress) · US2 · Sharpen the title screen and give LOOK a theme preview.
+- [x] T07 · US2 · Sharpen the title screen and give LOOK a theme preview.
 
 ## Verification · December 24
 
