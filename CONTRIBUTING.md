@@ -56,6 +56,7 @@ The HTML loads classic scripts in order with `defer`. Keep that order when addin
 | `js/coffee-window.js`, `js/coffee-board.js`, `js/coffee-hud.js` | Drive-thru art and prompts |
 | `js/cameras.js` | Speed targets, flash timing and gauge |
 | `js/sardines.js`, `js/sardines-scene.js`, `js/sardines-hud.js` | Boarding puzzle, crowd and Presto reader |
+| `js/union.js`, `js/union-scene.js`, `js/union-hud.js` | Union Sprint crowd, ticket, food, PRESTO and boarding |
 | `js/graphics.js`, `js/looks.js`, `js/sprites.js`, `js/scene.js`, `js/streets.js` | Canvas drawing, themes, sprites and scenery |
 
 Run all suites, including parking, themes and TTC boarding, with Node.js.

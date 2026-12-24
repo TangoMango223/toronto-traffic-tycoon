@@ -19,7 +19,7 @@ Start **Daily Commute** directly or open **Game Modes** to see all five options.
 | Mode | Shortcut | What you get |
 | --- | --- | --- |
 | Daily Commute | Enter | Five stops in order, with a new challenge at Toronto midnight |
-| Random Day | R | The same five stops shuffled |
+| Random Day | R | Five shuffled stops with either TTC Sardines or Union Sprint |
 | Coffee Run | C | One surprise at the raccoon’s drive-thru |
 | Coffee Rush | H | Back-to-back challenges until you lose all three lives |
 | 401 Only | **Game Modes** → **401 Only** | One random stretch of highway to practise |
@@ -36,6 +36,8 @@ Each round advances even if you miss. Build a streak for extra points and finish
 | Speed Camera Hell | Use Up and Down to hit the green band for three of four flashes. Check the new target after each photo. |
 | [TTC Sardines](specs/006-ttc-sardines/spec.md) | Fit yourself and your backpack on the striped squares. Rotate the bag with Space or Shift+Space, or tap **Turn**. |
 
+In Random Day, **[Union Sprint](specs/007-union-sprint/spec.md)** can take the transit spot. You're the yellow hat. Hold a direction to run. Go left for food or right to tap PRESTO with **Space**. When the departure board flips, head for the matching platform, press **Up** at the arrow, then alternate **Left** and **Right** on the stairs. Five seconds to spare gets you a window seat. A miss adds 47 minutes and the day continues.
+
 ## Share or replay a commute
 
 Choose **Copy Card** on the results screen to share your score and code. Open **Cheat Codes** on the title screen to see today's code. Choose a featured challenge to start it immediately, or enter a code and choose **Play Code**.
@@ -45,6 +47,8 @@ Choose **Copy Card** on the results screen to share your score and code. Open **
 | `500000` | Park at Downtown Green P on Boxing Day |
 | `500005` | Board at Bloor–Yonge with your backpack |
 | `500006` | Time a Presto tap with Space before boarding |
+| `500017` | Catch the Barrie train in Union Sprint |
+| `500644` | Risk waiting for a hash brown before the train to Kitchener |
 | `900000` | Your card was declined. Tap Space five times to pay |
 
 Press **Enter** on the results screen or choose **Replay** to keep the same mode. Entering a 401 practice code on the title screen starts a full Random Day. A Coffee Rush code starts a single Coffee Run.
@@ -62,4 +66,4 @@ The fares, fines, traffic rules and raccoon running the drive-thru are fictional
 
 ## Contributing
 
-Start with the [commute spec](specs/001-commute-microgames/spec.md) and [task tracker](specs/001-commute-microgames/tasks.md). See the [spec index](AGENTS.md#spec-index) for each round and the [contributing guide](CONTRIBUTING.md) for the code map, tests and PR workflow. Use a separate `feature/` branch for every task, including docs.
+Start with the [commute spec](specs/001-commute-microgames/spec.md) and [task tracker](specs/001-commute-microgames/tasks.md). See the [Union Sprint tracker](specs/007-union-sprint/tasks.md), [spec index](AGENTS.md#spec-index) for each round and the [contributing guide](CONTRIBUTING.md) for the code map, tests and PR workflow. Use a separate `feature/` branch for every task, including docs.

@@ -9,7 +9,7 @@ const solve = require('./sardines-driver.cjs');
 // four events only supply identities here. Full runs live in commute.test.
 const { Sardines, Course, createGame } = vm.runInNewContext(
   'const Drive={}, CoffeeShop={}, Parking={}, SpeedTrap={};\n' +
-  ['wallet', 'sardines', 'course', 'game'].map(name =>
+  ['wallet', 'sardines', 'union', 'course', 'game'].map(name =>
     fs.readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8')).join('\n') +
   '\n;({Sardines,Course,createGame})'
 );
@@ -35,8 +35,13 @@ function play(game, route, fps = 60) {
 test('1,000 commute codes replay and solve with the moving obstacle and timed reader', () => {
   const routes = new Map(), boards = new Set(), riders = new Set(), readers = new Set();
   let holds = 0, buses = 0, seats = 0, longest = 0;
+  let randomCode = 500500;
   for (let i = 0; i < 1000; i++) {
-    const code = i < 500 ? 261001 + i : 500000 + i;
+    let code = 261001 + i;
+    if (i >= 500) {
+      while (!Course.build(randomCode).some(r => r.event === Sardines)) randomCode++;
+      code = randomCode++;
+    }
     const t = deal(code);
     assert.deepEqual(t, deal(code));
     assert.equal(t.board.length, 49);

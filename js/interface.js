@@ -243,6 +243,7 @@ function createInterface(graphics, game, input, menus, looks) {
     const h = Math.min(height * 0.092, 34),
       y = height - h - 4;
     pads.forEach(([key, caption], i) => {
+      if (!key) return;
       const x = center + (i - (pads.length - 1) / 2) * w;
       panel(
         x - w / 2 + 1,
@@ -286,6 +287,9 @@ function createInterface(graphics, game, input, menus, looks) {
     }
     if (state.event === Drive) {
       return dashboard(viewport);
+    }
+    if (state.event === Union) {
+      return drawUnionHud(graphics, game, input, viewport, cornerButtons, touchPads);
     }
     if (state.event === Sardines) {
       return drawSardinesHud(graphics, game, input, viewport, cornerButtons, touchPads);
