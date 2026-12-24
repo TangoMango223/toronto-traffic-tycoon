@@ -143,7 +143,7 @@ function createGame(input) {
     const points = passed ? 250 + Math.round(state.remaining * 10) : 0;
     state.score += points;
     if (!passed) {
-      if (event !== CoffeeShop) {
+      if (event !== CoffeeShop && event !== Union) {
         state.minutes += 4;
       }
       state.streak = 0;
@@ -220,7 +220,7 @@ function createGame(input) {
         state.phaseTime = resultSeconds;
         input.reset();
       } else if (state.phase === 'ready') {
-        if (state.event === CoffeeShop || state.event === Parking) {
+        if (state.event === CoffeeShop || state.event === Parking || state.event === Union) {
           input.reset();
         }
         state.phase = 'active';
@@ -250,7 +250,7 @@ function createGame(input) {
       return;
     }
     state.elapsed += dt;
-    const ownsClock = state.event === Drive || state.event === CoffeeShop;
+    const ownsClock = state.event === Drive || state.event === CoffeeShop || state.event.ownsClock;
     if (!ownsClock) {
       state.remaining = Math.max(0, state.remaining - dt);
     }

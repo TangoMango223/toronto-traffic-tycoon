@@ -15,6 +15,7 @@ const scripts = [
   'coffee',
   'cameras',
   'sardines',
+  'union',
   'course',
   'game',
 ];
@@ -82,6 +83,7 @@ test('every title code starts its advertised challenge and run length', () => {
     [500000, 'PARKING', 5, 'PARKING', 'DOWNTOWN GREEN P', 'BOXING DAY'],
     [500005, 'BLOOR', 5, 'TTC SARDINES', 'BLOOR-YONGE', null],
     [500006, 'PRESTO', 5, 'TTC SARDINES', 'ST GEORGE', 'TAP'],
+    [500017, 'UNION', 5, 'UNION SPRINT', undefined],
     [900000, 'DECLINED', 1, 'COFFEE RUN', 'pay'],
   ]);
 });

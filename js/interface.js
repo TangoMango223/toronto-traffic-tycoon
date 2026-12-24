@@ -256,10 +256,10 @@ function createInterface(graphics, game, input, codeForm, looks) {
       if (hover === id) box(x + 1, top + 1, w - 2, height - 2, '#413960');
       if (heading || i) box(x, top + 4, 1, height - 8, '#685980');
       if (stacked) {
-        letters(label, x + w / 2, mid - 10, 1.05, white);
-        letters(code, x + w / 2, mid + 1, 1.28, gold, 0, 0.16);
+        letters(label, x + w / 2, mid - 10, Math.min(1.05, (w - 4) / (label.length * 6)), white);
+        letters(code, x + w / 2, mid + 1, Math.min(1.28, (w - 4) / 36), gold, 0, 0.16);
       } else {
-        letters(label, x + 5, mid - 3.2, 0.89, white, -1);
+        letters(label, x + 5, mid - 3.2, Math.min(0.89, (w - 45) / (label.length * 6)), white, -1);
         letters(code, x + w - 5, mid - 3.5, 1, gold, 1, 0.13);
       }
       region(id, 'Play code ' + code + ' - ' + title, x, top, w, height, () => game.start(code));
@@ -358,6 +358,9 @@ function createInterface(graphics, game, input, codeForm, looks) {
     }
     if (state.event === Drive) {
       return dashboard(viewport);
+    }
+    if (state.event === Union) {
+      return drawUnionHud(graphics, game, input, viewport, cornerButtons, touchPads);
     }
     if (state.event === Sardines) {
       return drawSardinesHud(graphics, game, input, viewport, cornerButtons, touchPads);
