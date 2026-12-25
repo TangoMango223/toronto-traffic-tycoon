@@ -4,7 +4,7 @@ function createScene(graphics, sprites, state) {
   const { ctx, box, line, oval, letters, label, draw } = graphics;
   const { ink, gold, mint } = graphics.palette;
   const { round, floor } = Math;
-  const { cars, cone, cup, signSprite } = sprites;
+  const { cars, cone, cup, drawSign } = sprites;
   let width, height, center, horizon, wide, laneWidth, depth, sky, curve, time;
   const streets = createStreets(graphics, sprites, state);
   let viewport, route, camera, look;
@@ -169,7 +169,9 @@ function createScene(graphics, sprites, state) {
     }
     if (state.mode === 'title' || (!route && state.event === Drive && state.distance > 235)) {
       const title = state.mode === 'title';
-      const signWidth = Math.min(width * 0.224, height * (title ? 0.29 : 0.34)),
+      // At 78 canvas pixels each 1.4-unit dot on the 109-unit sign gets a full pixel.
+      const minWidth = Math.min(width * 0.32, 78 / (title ? viewport.uiScale : 1));
+      const signWidth = Math.max(minWidth, Math.min(width * 0.224, height * (title ? 0.29 : 0.34))),
         x = wide && title ? width - signWidth / 2 - 7 : wide ? width * 0.839 : width * 0.81,
         bottom = horizon + height * (title && width / height > 0.85 ? 0.075 : 0.014);
       for (const side of [-1, 1]) {
@@ -188,7 +190,7 @@ function createScene(graphics, sprites, state) {
           '#bb99a4',
         );
       }
-      draw(signSprite(state.mode === 'title' ? '401' : '407'), x, bottom, signWidth);
+      drawSign(title ? '401' : '407', x, bottom, signWidth);
     }
   }
   function shadow(x, y, w) {

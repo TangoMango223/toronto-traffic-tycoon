@@ -12,7 +12,9 @@ function canvas() {
   const edges = [], stack = [];
   let m = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
   const context = {
-    drawImage() {},
+    drawImage(sprite, x, y, w = sprite.width, h = sprite.height) {
+      this.fillRect(x, y, w, h);
+    },
     clearRect() {},
     setTransform(a, b, c, d, e, f) { m = { a, b, c, d, e, f }; },
     getTransform() { return { ...m }; },
@@ -98,4 +100,53 @@ test('title layers match device pixels and restore the gameplay grid on launch',
   g.resize();
   assert.deepEqual([world.width, world.height], [game.width, game.height]);
   assert.deepEqual([display.width, display.height], [game.width * 3, game.height * 3]);
+});
+
+test('moving sprites snap after scaling without changing size or displacing the next draw', () => {
+  const world = canvas(), g = createGraphics(world, canvas());
+  g.resize(true, 1.25); // 1600 backing pixels across 480 world units
+  g.beginScene();
+  const sprite = { width: 24, height: 31 };
+  g.draw(sprite, 30.1, 40.3, 10.5);
+  g.draw(sprite, 30.4, 40.3, 10.5);
+  g.ctx.translate(3.15, 0);
+  g.ctx.scale(1.2, 1.2);
+  g.ctx.drawImage(sprite, 1, 2);
+  g.box(1, 2, 1, 1, 'red');
+  assert.deepEqual(world.edges, [
+    [83, 89, 118, 134],
+    [84, 89, 119, 134],
+    [15, 8, 111, 132],
+    [15, 8, 19, 12],
+  ]);
+});
+
+test('small highway signs keep every stroke and restore the road transform', () => {
+  const createSprites = require('node:vm').runInNewContext(
+    readFileSync(join(__dirname, '../js/sprites.js'), 'utf8') + '\ncreateSprites',
+    { Course: {} },
+  );
+  const world = canvas(), g = createGraphics(world, canvas());
+  const words = [];
+  const { drawSign } = createSprites({
+    ...g,
+    offscreen: () => null,
+    letters(text, ...args) {
+      const start = world.edges.length;
+      g.letters(text, ...args);
+      words.push(text);
+      for (const [x, y, right, bottom] of world.edges.slice(start)) {
+        assert.ok(right > x && bottom > y, text + ' dropped a pixel');
+      }
+    },
+  });
+  g.resize();
+  g.beginScene();
+  for (const [name, width] of [['401', 78], ['407', 270 * 0.34]]) {
+    words.length = 0;
+    drawSign(name, 400, 145.25, width);
+    assert.deepEqual(words, [name, 'EAST', name === '401' ? 'TORONTO' : '$179']);
+    g.box(0, 0, 1, 1, 'blue');
+    assert.deepEqual(world.edges.at(-1), [0, 0, 1, 1]);
+  }
 });
