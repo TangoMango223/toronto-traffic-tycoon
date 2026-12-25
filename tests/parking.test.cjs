@@ -63,8 +63,11 @@ test('1,000 codes reproduce legal parks, the race and both fallback routes at 30
   const levels=[0,0,0], venues=new Set(), obstacles=new Set(), drivers=new Set();
   const longCrossings = new Set();
   let signs=0,gold=0,lost=0;
+  let daily = 260100;
   for(let i=0;i<1000;i++) {
-    const code=(i<500?260100:500000)+i;
+    // Keep 500 Daily parking samples even when a third highway replaces Parking.
+    if (i < 500) while (!build(daily).some(r => r.event === Parking)) daily++;
+    const code = i < 500 ? daily++ : 500000 + i;
     const sim=run(code), {t,s,game}=sim;
     const layout=JSON.stringify(t);
     const replay=run(code);
