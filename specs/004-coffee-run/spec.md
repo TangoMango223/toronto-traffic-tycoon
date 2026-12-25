@@ -52,7 +52,7 @@ I want to know what to do at a glance, even on my first visit. Cards 01–06 bui
 | 07 | Where's my lid? | Press Space as the flying lid crosses the cup rim. | Coffee fountain · Spill |
 | 08 | That's not mine! | Match the order slip to one of three drinks using Left, Up or Right. | Someone else's decaf · Wrong order |
 | 09 | Decline the upsell! | Reject three offers in succession using the marked directions. Require a fresh press for each. | Breakfast for twelve · Wrong order |
-| 10 | Exact change! | Choose two of three Canadian coins with the indicated arrows to match the total. Coins are toonies ($2), loonies ($1) and quarters (25¢) only; totals come from $1.25, $2.25 and $3.00, each with exactly one correct pair. Canada buried the penny. | Cashier counts out nickels · Service delay |
+| 10 | Exact change! | Help the cashier count change with two of three Canadian coins. Label the requested change separately from the $2 drink charge. Coins are toonies ($2), loonies ($1) and quarters (25¢) only; totals come from $1.25, $2.25 and $3.00, each with exactly one correct pair. Canada buried the penny. | Cashier counts out nickels · Service delay |
 | 11 | Roll the rim! | Press Space to stop the marker in the prize zone. See US6. | Please play again · Prize miss |
 | 12 | Balance it! | Use Left and Right to keep the tilt needle between the rails for at least 80% of the ride. | Four drinks, one lap · Disaster |
 | 13 | Too much sugar! | Hold Space to pour. Release within the requested fill band. | Sugar with a hint of coffee · Wrong order |
@@ -106,7 +106,7 @@ Show the order on the slip and reflect it in the art. A box of 47 donut holes ov
 
 ## US5 · See the consequences on the receipt · P1
 
-I want the cup, clock and receipt to agree with what just happened. Each visit charges $2.00 once. Standalone play uses a temporary wallet. Use the existing wallet's credit rules when short of cash. Show all prices in dollars and cents.
+I want the cup, clock and receipt to agree with what just happened. Each visit charges $2.00 once. Standalone play uses a temporary wallet. Use the existing wallet's credit rules when short of cash. Show all prices in dollars and cents. When the visit ends, show the same visit points on the receipt and on the result board. Include the clear bonus once. Keep the end-of-run bonuses separate.
 
 | Outcome | Coffee change | Extra minutes | Additional effect |
 | --- | ---: | ---: | --- |
