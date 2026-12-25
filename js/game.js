@@ -47,6 +47,7 @@ function createGame(input) {
       stage: 0,
       results: [],
       score: 0,
+      scoreParts: null,
       streak: 0,
       cost: 0,
       minutes: 25,
@@ -213,6 +214,7 @@ function createGame(input) {
     if (state.mode !== 'play') {
       return;
     }
+    state.flash = Math.max(0, state.flash - dt);
     if (state.phase !== 'active') {
       state.phaseTime -= dt;
       if (state.phaseTime > 0) {
@@ -222,7 +224,9 @@ function createGame(input) {
         showResult();
         input.reset();
       } else if (state.phase === 'ready') {
-        if (state.event === CoffeeShop || state.event === Parking || state.event === Union) {
+        if (state.event === CoffeeShop) {
+          CoffeeShop.beginPlay(state, actions);
+        } else if (state.event === Parking || state.event === Union) {
           input.reset();
         }
         state.phase = 'active';
@@ -239,8 +243,13 @@ function createGame(input) {
           state.phaseTime = 3;
           return;
         }
-        state.score += state.coffee * 3 + Math.max(0, 55 - state.minutes) * 6;
+        const play = state.score;
+        const coffee = state.coffee * 3;
+        const time = Math.max(0, 55 - state.minutes) * 6;
+        state.score += coffee + time;
         Wallet.close(state, eta());
+        // Include the actual wallet adjustment after the zero-point floor.
+        state.scoreParts = { play, coffee, time, wallet: state.score - play - coffee - time };
         changeMode('finish');
       } else {
         state.stage++;
@@ -257,7 +266,6 @@ function createGame(input) {
       state.remaining = Math.max(0, state.remaining - dt);
     }
     state.toastTime -= dt;
-    state.flash = Math.max(0, state.flash - dt);
     state.shake = Math.max(0, state.shake - dt);
     const finished = state.event.update(state, dt, actions);
     if (finished || (!ownsClock && state.remaining <= 0)) {

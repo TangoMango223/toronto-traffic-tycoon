@@ -135,12 +135,10 @@ function createInput() {
       } else if (k === 'Enter' || k === 'Space') {
         if (state.mode === 'pause') {
           game.pause();
+        } else if (state.mode === 'finish') {
+          if (k === 'Enter') game.retry();
         } else {
-          if (state.mode === 'finish') {
-            game.retry();
-          } else {
-            game.start();
-          }
+          game.start();
         }
       }
     });

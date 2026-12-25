@@ -19,7 +19,7 @@ Keep the existing offline scripts, high-level game loop, 13-second maximum, thre
 
 | State | Behaviour |
 | --- | --- |
-| Seek | Start at column 0. Tap to step immediately within −3…+3. A hold repeats after 0.29 s and every 0.15 s thereafter. Resolve the crossed edge before moving. Waiting on either side is safe. Opposing holds cancel. |
+| Seek | Start at column 0. Tap to step immediately up to the lot edge, two to four steps either side of centre. A hold repeats after 0.29 s and every 0.15 s thereafter. Resolve the crossed edge before moving. Waiting on either side is safe. Opposing holds cancel. |
 | Turn | On a fresh Up or Down press, test the bay at that instant. If clear, latch its band and contested status. Measure depth from elapsed hold time. Ignore further presses until release, full depth or timeout. |
 | Reaction | Resolve once, call the shared hit or miss hook, apply local bonuses once, and show feedback for 0.40 s. Clear held controls on the cut. Increment lot index on every outcome. Finish after the third reaction. |
 
