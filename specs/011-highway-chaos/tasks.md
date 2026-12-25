@@ -6,3 +6,13 @@
 
 - [ ] T01 (codex, in progress) Write the Daily Commute progression, 407 rules and acceptance checks for review.
 - [ ] T02 (codex, in progress) Remove floating traffic labels. Check blinkers, brake lights, hazards, cargo and lane warnings in the playable game.
+
+## Proposed implementation after design review
+
+- [ ] T03 Build seeded one-, two- and three-drive Daily schedules in Course. Preserve unrelated seeds, five results, featured codes, replay and the TTC finale.
+- [ ] T04 Add the gentle opener, the two later drives and the incident deck. Validate moving collisions, signs, brake windows, lane changes and reachable free routes.
+- [ ] T05 Carry fuel, damage, claims, score and the shared wallet across drives. Exercise a missing Parking stop, repeat failures and end-of-day accounting.
+- [ ] T06 Build a deliberate 407 split, free fallback and visible transition onto a playable road. Verify charge, credit, refund, timing and rejoin exactly once.
+- [ ] T07 Implement Green Wave, Cruise Control, Last Exit to Markham and The Entire Highway Is Yours with keyboard and touchscreen controls. Tune the gentle variants.
+- [ ] T08 Check 1,000 seeded routes, idle timing, pause and resume, restart, five-stop receipts and records. Record replay examples and playtest feedback.
+- [ ] T09 Update the player guide and affected commute and driving specs with verified rules and codes when released.

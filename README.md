@@ -147,4 +147,6 @@ The fares, fines, traffic rules and raccoon running the drive-thru are fictional
 
 ## Contributing
 
+The [highway chaos proposal](specs/011-highway-chaos/spec.md) and [tracker](specs/011-highway-chaos/tasks.md) cover repeat 401 drives and playable 407 detours. These changes to the commute are still in design.
+
 Start with the [commute spec](specs/001-commute-microgames/spec.md) and [task tracker](specs/001-commute-microgames/tasks.md). The [spec index](AGENTS.md#spec-index) links every design and tracker, including [Union Sprint](specs/007-union-sprint/tasks.md) and [mobile availability](specs/008-mobile-availability/tasks.md). The [contributing guide](CONTRIBUTING.md) covers the code map, [game checks](CONTRIBUTING.md#game-checks) and PR workflow. Use a separate `feature/` branch for every task, including docs.

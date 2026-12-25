@@ -23,6 +23,7 @@ Christine can ask either agent to take the other role. The same rules apply to b
 | [008 · Mobile availability](specs/008-mobile-availability/spec.md) | Mobile play paused | [Tasks](specs/008-mobile-availability/tasks.md) |
 | [009 · Instruction timing](specs/009-instruction-timing/spec.md) | Playtest | [Tasks](specs/009-instruction-timing/tasks.md) |
 | [010 · Solo records](specs/010-solo-records/spec.md) | Ready for playtest | [Tasks](specs/010-solo-records/tasks.md) |
+| [011 · Highway chaos and 407 detours](specs/011-highway-chaos/spec.md) | Design for review, traffic labels removed | [Tasks](specs/011-highway-chaos/tasks.md) |
 
 Update this index in the same PR that adds a spec or changes its status. Use the next number for new specs. Never renumber existing ones.
 
