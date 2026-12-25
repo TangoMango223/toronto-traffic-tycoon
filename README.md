@@ -128,6 +128,12 @@ On the title screen, open **Replay Codes**. Enter a number or select an example,
 | `900047` | Cup Swap | During **Watch**, follow the star through both swaps. When **Pick its cup** appears, choose the cup hiding it. |
 | `900052` | Back It Up | Hold **↓** to reverse. Let go on **Brake**, wait through **Stop**, then back up again. |
 
+## Personal records
+
+Choose **Records** on the title screen to see your Daily Commute and Random Day bests, last 10 scores and replay codes, lifetime totals and three achievements. Every finished five-stop commute counts, including replays. Coffee Rush keeps its own streak record.
+
+Records stay in this browser on this site. Clearing site data erases them. If the browser blocks saving, new scores last until you reload. See the [solo records spec](specs/010-solo-records/spec.md) and [tracker](specs/010-solo-records/tasks.md).
+
 ## Wallet and scenery
 
 - **Wallet** · After a full-day drive, **Gas or Gamble** and **Midnight Hike** give you four seconds to choose **← Queue** or **→ Fast**. Check your cash after repairs. Press **Space** twice or tap **Skip** then **Confirm** to skip early. The first skip or unaffordable choice adds three seconds once. Running out of time skips gas. Check **Receipt** at the finish. Net earnings fund **Garage** upgrades in Random Day. Daily Commute always uses a stock car.
