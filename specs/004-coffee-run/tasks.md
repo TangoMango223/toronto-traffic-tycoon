@@ -15,7 +15,7 @@
 - [x] T13 [US1, US9] Reduce repeated cues and show one coffee outcome at a time.
 - [x] T15 [US2, US11] Accept continuous holds through READY and verify tap, release and pause behaviour.
 - [x] T16 [US2, US5] Separate the coin puzzle from the $2 drink price and reconcile receipt points with the visit result.
-- [ ] T17 (codex, in progress) [US9] Preserve the Rush record across retries and new shifts if saving fails. Verify reload and the final life label.
+- [x] T17 [US9] Preserve the Rush record across retries and new shifts if saving fails. Verify reload and the final life label.
 
 ## Open playtests
 
