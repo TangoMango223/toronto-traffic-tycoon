@@ -121,12 +121,14 @@ const CoffeeTill = (() => {
       c.cue + ' ' + (perfect ? 'PERFECT' : ok ? 'CLEAR' : 'MISS') + ' / ' + t.punch,
       t.delay,
     );
-    Wallet.note(
-      s,
-      'COFFEE ' + signed(s.coffee - start) + ' / ' + s.coffee + '% / +' + t.points + ' PTS',
-    );
+    t.coffeeChange = signed(s.coffee - start);
     s.toast = { text: t.punch, positive: ok };
     s.toastTime = 0.8;
   }
-  return { settle };
+  function finishVisit(s, bonus) {
+    const t = s.task;
+    t.points += bonus;
+    Wallet.note(s, 'COFFEE ' + t.coffeeChange + ' / ' + s.coffee + '% / +' + t.points + ' PTS');
+  }
+  return { settle, finishVisit };
 })();

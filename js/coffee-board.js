@@ -146,7 +146,7 @@ function drawCoffeeBoard(g, s) {
     // Use the order slip for the result so the employee stays in view.
     const outcome = t.perfect ? 'PERFECT!' : t.outcome ? 'SERVED!' : s.rush ? 'LIFE LOST!' : 'OOPS!';
     txt(outcome, 0, -23, 2);
-    txt('+' + (t.points + s.results.at(-1).points) + ' PTS', 0, 3, 1.6, coffee);
+    txt('+' + t.points + ' PTS', 0, 3, 1.6, coffee);
     if (c.prize === 'GRAND PRIZE' && t.outcome) {
       box(-9, 27, 18, 7, red);
       box(-5, 24, 9, 4, red);
@@ -168,7 +168,7 @@ function drawCoffeeBoard(g, s) {
     } else {
       snack(0, 10);
     }
-    const note = c.custom ? 'MAX ' + money(c.max) :
+    const note = kind === 'coins' ? 'DRINK $2.00' : c.custom ? 'MAX ' + money(c.max) :
       c.detail || (c.server === 'GREG' ? c.speech : c.variant) || (c.special ? 'SPECIAL EVENT' : '$2.00');
     txt(note, 0, 23, 1.18, coffee);
     return;
@@ -216,7 +216,7 @@ function drawCoffeeBoard(g, s) {
     case 'match':
     case 'coins': {
       const coins = kind === 'coins';
-      txt(coins ? 'MAKE ' + money(c.total) : 'SLIP / ' + c.food, 0, -38, 1.22);
+      txt(coins ? 'CHANGE DUE ' + money(c.total) : 'SLIP / ' + c.food, 0, -38, 1.22);
       for (let i = 0; i < 3; i++) {
         const x = loc(i);
         if (coins) {

@@ -161,6 +161,7 @@ function createGame(input) {
     }
     const points = passed ? 250 + Math.round(state.remaining * 10) : 0;
     state.score += points;
+    if (event === CoffeeShop) CoffeeTill.finishVisit(state, points);
     if (!passed) {
       if (event !== CoffeeShop && event !== Union) {
         state.minutes += 4;
