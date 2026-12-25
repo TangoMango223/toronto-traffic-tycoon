@@ -273,50 +273,69 @@ Use the card name and a short instruction on arrival. During play, put the curre
 
 ## Proposal for review · Coffee Rush from the customer side
 
-**“I can make that streetcar.”** You duck into a café for a double double. Three people on the right, one guy on the left. Easy. Then the guy on the left unfolds a spreadsheet.
+### Pickup Scramble
 
-Christine wants to explore *Diner Dash* from the customer’s side and likes [Union Sprint](../007-union-sprint/spec.md). This is a **Rush-only proposal**. The café, streetcar and trial values below need review. [US9](#us9--keep-playing-after-the-commute--p2) describes the live game. Keep the drive-thru deck for Quick Coffee, Daily Commute and Random Day.
+**“CHRIS!”** A guy in a suit bolts for his iced coffee. You were about to go that way. For a second, there’s a clear path to the last donut. Then your phone lights up. **“CHRISTINE! Double double ready!”** Your streetcar is already outside.
 
-### What makes the café worth replaying
+![A barista waves and calls Christine. A phone banner shows her double double is ready. A passing customer says “Wagwan?” Five seconds remain.](pickup-scramble.png)
 
-In the current Rush, each answer locks input for a 0.8-second reaction and a 0.7-second result. That’s longer than the full 1.25-second Card Declined challenge at the fastest shift. Try one uninterrupted 15-second trip through a café. A good decision at the till buys time to take a risk on the way out.
+**Rush only, for review.** Start with a prepaid order and one room. Get your coffee onto the streetcar before the doors close. [US9](#us9--keep-playing-after-the-commute--p2) describes the live game. Leave Quick Coffee, Daily Commute and Random Day at the drive-thru.
 
-- [Diner Dash](https://support.na.square-enix.com/document/manual/1022/dd_ds.pdf#page=7) rewards grouping similar tasks. Turn that around. Watch what the cashier can do in one batch. Three identical coffees can fly across the counter while one person is still reading out substitutions.
-- Give each decision the brevity of a [Nintendo microgame](https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/WarioWare-Move-It--2403866.html). **PICK A LINE → ORDER → GRAB #78 → RUN!** Keep the same movement and action controls throughout.
-- Borrow Union’s overhead view and moving crowd. Here, serving people changes the route. The queue you just watched disappear is now walking across your path.
+### The crowd tells you where to go
 
-### Pick a line
+Every call moves someone. You can see other customers’ drinks in their thought bubbles. When the barista lifts an iced coffee, the customer with the matching drink turns toward it. That’s your chance to slip behind them. A suitcase trails one square behind its owner. A cyclist looks over their shoulder before cutting across. Give each turn a visible half-second warning.
+
+Try **eight seconds** from the start of movement to the doors closing. Use arrows or WASD to step, hold to run, and press Space beside an item to grab it. On touchscreen laptops use four direction pads and **GRAB**. Keep the counter, exit, clock and yellow-jacketed player in view.
+
+| Time left | What changes | What I can do |
+| --- | --- | --- |
+| 8 s | My in-game phone shows **CHRISTINE · DOUBLE DOUBLE · BREWING**. A commuter eyes the last pink donut. | Take the middle aisle for a safe pickup or race them to the case. |
+| 7 s | **CHRIS!** He crosses to the left. My phone still says **BREWING**. | Follow him through the gap or cut behind him to grab the donut. |
+| 5 s | **CHRISTINE!** The other barista waves. My phone shows **Double double ready!** with the same cup icon as the striped mat. | Go straight to my cup or finish the detour. The cup stays put. |
+| 2 s | The streetcar doors start sliding. People who collected drinks are heading out too. | Slip behind the suitcase or take the longer clear aisle. |
+| 0 s | My backpack strap gets caught in the doors. | Crossing with my coffee on the final frame counts. The goose has my seat. |
+
+**One decision worth replaying.** The donut adds 100 points only if you board with coffee. Show the bonus on the case and a donut icon when collected. If your rival wins, the empty case tells you to turn back. On a second attempt you know where Chris is going. Can you get both this time?
+
+- Only a fresh grab at your ready cup collects it. A wrong grab shows **THAT’S CHRIS’S** and lets you keep moving. Grabbing early, holding the button or walking past never takes a drink. The phone switches to **RUN!** on pickup.
+- A bump costs a quarter-second stumble with one second of protection afterwards. Keep the drink. Reaching the exit empty-handed points back to the counter. A timeout shows **LEFT YOUR COFFEE** or **MISSED IT BY ONE SIP**.
+- Keep the name call visible in a speech balloon and the ready banner pinned until pickup. Use a sample first name for the trial. All alerts live inside the game and work silently offline. No system notifications, account lookup or typing before play.
+
+### The people in line talk to you
+
+Give nearby customers a chance to throw a line your way. Pick by what just happened, with the same pool available to every customer.
+
+| Moment | Possible lines |
+| --- | --- |
+| Pass close by | “Wagwan?” · “You good?” · “You in line?” |
+| About to cross your path | “Lemme sneak by.” · “Sorry, sorry, sorry.” |
+| You beat them to the donut | “That’s a violation.” · “Mans was saving that.” |
+| You reach for their drink | “Fam, that’s mine.” · “You’re Chris now?” |
+| You head for the streetcar | “You catching the 504?” · “Next one’s a short turn.” · “Just walk to Spadina.” |
+
+Try up to two asides per visit, one small bubble at a time. Skip a line if it would cover the player, an item, the name call or the exit. Suppress new asides during the last two seconds. The barista always gets the big balloon. Use a separate seeded draw for chatter. The same inputs on Replay reproduce the jokes. New runs can change them without changing anyone’s route. Avoid repeating a line on consecutive visits.
+
+### Why try this first?
+
+Today a Rush answer locks input for a 0.8-second reaction and a 0.7-second result. That’s longer than the full 1.25-second Card Declined challenge at the fastest shift. Let the player keep moving through the jokes. Use the short commands of a [Nintendo microgame](https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/WarioWare-Move-It--2403866.html) and the overhead movement of [Union Sprint](../007-union-sprint/spec.md). Here the baristas’ calls let you predict the traffic.
+
+Try human baristas and leave Greg out of the first Scramble. The [earlier Greg proposal](#proposal-for-review--greg-and-the-drive-thru-prompts) stays available for the drive-thru.
+
+### Optional longer opening · Pick a line
 
 ![A commuter in yellow faces one office order for twelve cups and three people ordering a single coffee each.](pick-a-line.png)
 
-Use arrows or WASD to step, hold to run. On a touchscreen laptop use four direction pads. Walk onto the footprints to join a line. Both tills work from the starting bell. Each customer shows their order above their head. A row of ticks at each till empties as the cashier works.
+If Scramble is fun on its own, try a 15-second version that starts before you order. [Diner Dash](https://support.na.square-enix.com/document/manual/1022/dd_ds.pdf#page=7) rewards grouping similar tasks. From the customer side, read what the cashier can do in one batch.
 
-For the first trial, one tick takes one second. One drink takes two ticks. The cashier can pour up to three identical single orders in those same two ticks. A twelve-cup office order takes six. Show the batch with a bracket around matching bubbles. The briefcase and long receipt give away the office order before you commit. Three *different* orders take six ticks in total.
+One guy unfolds a spreadsheet for twelve coffees. He takes six seconds. Three people ordering identical drinks take two seconds together. Three different drinks take six. Show order bubbles, bracket matching drinks and tick down the work at each till. Swap the orders on a replayable second morning so the shorter line wins.
 
-Advance automatically as people leave. Step sideways to give up your place and join the other line at the back. Service already completed there still counts. At the front, press Space or **ORDER $2** once to get a numbered ticket and start a three-second brew. A held key cannot place an order. Use temporary funds only.
-
-### Use the wait
-
-![Ticket 78 is ready. A crowd crosses the café between the donut case, two numbered cups and the streetcar exit.](pickup-scramble.png)
-
-The pictures show two moments. In play, keep both tills, two pickup mats, the donut case and the exit fixed in one room. Pin the ticket, brew progress and streetcar clock above the crowd. Keep the yellow coat, backpack, outline and pointer visible in traffic.
-
-- **Play it safe.** Stand between the mats and watch for a gap in the crowd. Both mats are visible. The first cup out might be 87. Your ticket says 78.
-- **Go for the last donut.** After ordering, race a fellow commuter to the case. Their donut bubble and turn toward the case signal the race. Press Space or **GRAB** there first for a free donut worth 100 points if you make the streetcar. The coffee keeps brewing. Losing the donut costs only the detour.
-- **Take your coffee.** When ready, match the number and striped outline on the mat to the ticket. Use a fresh **GRAB** beside the cup. A wrong grab flashes **87 ≠ 78** for half a second. Keep moving and try again. Your cup stays put.
-- **Beat the doors.** Cross the marked exit with your cup by zero, including a tie. An early exit without it points back to your next task. A bump costs a quarter-second stumble, then gives a full second of protection. Keep the drink. On timeout show **STILL IN LINE**, **COFFEE LEFT ON COUNTER** or **MISSED IT BY ONE SIP** according to progress. If you made it, the doors shut on your backpack strap.
-
-### Who gets the joke?
-
-Put human cashiers behind the counter. In the first trial, leave Greg out of Rush. Let the office customer’s receipt roll all the way to your shoes. The goose outside the glass can quietly turn up on the streetcar in your seat. Neither gag covers a target or stops the clock. The [earlier Greg proposal](#proposal-for-review--greg-and-the-drive-thru-prompts) stays available for the drive-thru.
+Walk onto the footprints to join. Advance automatically or step sideways to switch and lose your place. Both tills keep working. Press **ORDER $2** at the front to pay once from temporary funds and start the three-second brew. The same pickup scramble follows on the remaining clock. Keep the floor plan fixed throughout.
 
 ### First playtest, if approved
 
-Try two repeatable mornings in isolation before deciding whether to replace the live Rush deck. Use the same floor plan. Keep the single customer on the left. Switch the office order to one regular and give the three customers on the right different drinks. Swap the pickup side too. Keep the first visit’s [instruction setting](../009-instruction-timing/spec.md). Show one short outcome per morning. Save the full receipt for the end.
-
-- Ask a first-time player which line they chose and why. On replay, look for a changed decision when the orders change. If counting heads is enough, the batching rule needs work.
-- Check that both mornings have a winning route without the donut and a tighter route with it. Test switching, grabbing 87 then 78, a last-frame exit, pause during brewing and held inputs across visits. Check keyboard, narrow desktop and touchscreen laptop play under [spec 008](../008-mobile-availability/spec.md).
-- Keep the trial separate from existing streak records and garage savings. If expanded, try three lives, one streak step per successful morning and one life lost per timeout. Use seeded queues, pickup sides and customer paths. Increase pressure by crossing more paths after three wins. Verify each route before shortening any clock.
+- Try two seeded Scrambles with opposite pickup sides and different crossing paths. Ask a first-time player whose coffee came out first and what made them move. On replay, watch for a deliberate shortcut or a donut attempt. If players can win just by camping at one mat every time, change the crossings.
+- Prove a safe route and a tighter donut route for each deal. Check wrong and held grabs, a last-frame exit, pause during brewing, and identical routes with chatter enabled or suppressed. Verify the name, cup and exit stay readable on narrow desktop and touchscreen laptops under [spec 008](../008-mobile-availability/spec.md).
+- Keep [first-visit instructions](../009-instruction-timing/spec.md), one short outcome per visit and no changes to existing records or garage savings during the trial. If expanded, try three lives, one streak step per successful pickup and exit, and one life lost per timeout. After three wins, try a batch call that sends three people across together before shortening any clock.
 
 ## Decisions for review
 
@@ -335,7 +354,7 @@ Christine approved the three proposed rules for playtesting and asked for more c
 
 **Coffee Rush redesign · Open**
 
-Christine asked for the customer’s perspective and cited Diner Dash and Union Sprint. The following choices are open.
+Christine likes Pickup Scramble, wants a customer’s perspective inspired by Diner Dash and Union Sprint, and asked for customers to talk to the player in Toronto slang. She suggested calling the player’s name and showing an order-ready notification in place of a numbered ticket.
 
-1. Should the first trial focus on reading the queues and beating the streetcar, or on collecting a group order across counters?
-2. Should Rush drop the raccoon entirely or give Greg the twelve-cup order as a fellow customer?
+1. Try the eight-second prepaid Scramble first, or include the queue from the start?
+2. Leave Greg at the drive-thru, or give him a cameo as a fellow customer?

@@ -30,3 +30,4 @@
 - [x] T12 Confirm that the featured Card Declined code starts one visit and document how Rush replay differs.
 - [x] T14 [US1, US2, US10] Review the current game in Chromium on desktop and at 320 and 390 px with emulated touch. Document [Greg’s redesign and clearer prompts](spec.md#proposal-for-review--greg-and-the-drive-thru-prompts) for Christine’s review.
 - [x] T18 [US1, US9] Draft the [customer-side Coffee Rush proposal](spec.md#proposal-for-review--coffee-rush-from-the-customer-side) with two café concepts and options for Greg. Design approval and playtesting remain open.
+- [x] T19 [US9] Revise [Pickup Scramble](spec.md#pickup-scramble) and its concept art to use name calls, in-game notifications and randomized Toronto customer chatter.
