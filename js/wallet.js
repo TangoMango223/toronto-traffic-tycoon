@@ -13,23 +13,34 @@ const Wallet = (() => {
     presto: [2000, 'Presto autoload', 'Skip the GO transfer delay.'],
     hybrid: [15000, 'Used hybrid', '+10 km per tank.'],
   };
-  let profile = { bank: 0, premium: 0, owned: [] };
-  try {
-    const saved = JSON.parse(
-      window.localStorage.getItem(key) ?? window.localStorage.getItem('traffic-hell-wallet-v1'),
-    );
-    if (
-      saved &&
-      Number.isSafeInteger(saved.bank) &&
-      Number.isSafeInteger(saved.premium) &&
-      Array.isArray(saved.owned)
-    ) {
-      profile = saved;
+  const profile = { bank: 0, premium: 0, owned: [] };
+  // Recheck before mutations. A background tab can miss or delay storage events.
+  function refresh() {
+    if (profile.sessionOnly) return profile;
+    let raw;
+    try {
+      raw = window.localStorage.getItem(key) ?? window.localStorage.getItem('traffic-hell-wallet-v1');
+    } catch {
+      profile.sessionOnly = true;
+      return profile;
     }
-  } catch {
-    /* Private windows can still play. */
+    let saved;
+    try {
+      saved = JSON.parse(raw);
+    } catch {
+      // An unreadable save should not prevent the next valid save.
+    }
+    if (saved && Number.isSafeInteger(saved.bank) && saved.bank >= 0 &&
+        Number.isSafeInteger(saved.premium) && saved.premium >= 0 && Array.isArray(saved.owned)) {
+      const { bank, premium, owned } = saved;
+      Object.assign(profile, { bank, premium, owned });
+    } else {
+      Object.assign(profile, { bank: 0, premium: 0, owned: [] });
+    }
+    return profile;
   }
   function save() {
+    if (profile.sessionOnly) return;
     try {
       window.localStorage.setItem(key, JSON.stringify(profile));
     } catch {
@@ -37,7 +48,8 @@ const Wallet = (() => {
     }
   }
   function buy(id) {
-    if (!shop[id] || profile.bank < shop[id][0] || profile.owned.includes(id)) {
+    refresh();
+    if (!Object.hasOwn(shop, id) || profile.bank < shop[id][0] || profile.owned.includes(id)) {
       return;
     }
     profile.bank -= shop[id][0];
@@ -65,6 +77,7 @@ const Wallet = (() => {
     }
   }
   function open(s) {
+    refresh();
     const random = Course.randomSource(Math.imul(s.seed ^ 0x38a97f, 0x9e3779b1));
     const pick = (arr) => arr[Math.floor(random() * arr.length)];
     const daily = s.seed < 500000,
@@ -183,12 +196,15 @@ const Wallet = (() => {
     note(s, 'NET CHANGE  ' + money(w.net - w.start) + ' / ' + (eta - 25) + ' MIN');
     if (!w.solo) {
       const deposit = Math.max(0, w.net - w.start);
+      refresh();
       profile.bank += deposit;
       profile.premium = nextPremium(w, w.renewal);
       note(s, 'GARAGE SAVINGS  +' + money(deposit));
       save();
+      if (profile.sessionOnly) note(s, 'GARAGE CHANGES LOST ON RELOAD');
       s.score = Math.max(0, s.score + Math.round(w.net / 50));
     }
   }
-  return { open, miracle, payToll, post, note, burn, claimTerms, close, money, shop, buy, profile };
+  refresh();
+  return { open, miracle, payToll, post, note, burn, claimTerms, close, money, shop, buy, key, refresh, profile };
 })();

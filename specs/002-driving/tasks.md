@@ -20,6 +20,7 @@
 - [ ] T11 [US9] Proposed handling and hazards beyond the [current looks](../005-commute-themes/spec.md) for winter storm, spring, concert/event season, night drive (palette + hazards + handling + jokes).
 - [x] T12 [US10] Gas system: price-watch fork, Costco queue, pump micro-prompts, lying range estimate.
 - [x] T13 [US11] First playable economy with starting wallet tiers, earnings/payday/rent, dynamic prices, insufficient-funds lockouts, credit-card debt, insurance premiums, between-day upgrades, bank-statement receipt.
+- [x] T20 [US11] Preserve saved upgrades and earnings across tabs and show when Garage changes last only until reload.
 - [x] T19 [US4, US11] Confirm the 407 outcome and show the cash, debt and premium for both insurance choices.
 - [ ] T21 (codex, in progress) [US3, US7, US11] Integrate [011](../011-highway-chaos/tasks.md) driving progression and optional 407 games.
 - [x] T16 [US3, US7] Make 401 traffic harder and less predictable while keeping a clean route for every code.

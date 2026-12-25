@@ -557,8 +557,14 @@ function createInterface(graphics, game, input, menus, looks) {
     dialog.showModal();
     dialog.scrollTop = 0;
   }
+  addEventListener('storage', ({ key }) => {
+    if (key !== Wallet.key && key !== null) return;
+    if (state.mode === 'title' && document.getElementById('account').open) account(true);
+    else Wallet.refresh();
+  });
   function account(garage) {
     const dialog = document.getElementById('account');
+    const focused = Array.from(dialog.querySelectorAll('button')).indexOf(document.activeElement);
     dialog.replaceChildren();
     function add(tag, text) {
       const el = document.createElement(tag);
@@ -568,12 +574,12 @@ function createInterface(graphics, game, input, menus, looks) {
     }
     add('h2', garage ? 'GARAGE' : 'RECEIPT').id = 'accountTitle';
     if (garage) {
-      const profile = Wallet.profile;
+      const profile = Wallet.refresh();
       add(
         'p',
         'Savings ' +
           Wallet.money(profile.bank) +
-          (profile.sessionOnly ? ' / this session only' : ''),
+          (profile.sessionOnly ? ' / Changes last until reload.' : ''),
       );
       add('small', 'Finish a day to bank profits.');
       add('small', 'Random Day upgrades. Daily stays stock.');
@@ -605,6 +611,10 @@ function createInterface(graphics, game, input, menus, looks) {
     if (!dialog.open) {
       dialog.showModal();
       dialog.scrollTop = 0;
+    } else if (focused >= 0) {
+      // Preserve keyboard focus when a purchase or another tab updates the Garage.
+      const buttons = Array.from(dialog.querySelectorAll('button'));
+      buttons.slice(focused).find(button => !button.disabled).focus();
     }
   }
   function replayLabel() {
