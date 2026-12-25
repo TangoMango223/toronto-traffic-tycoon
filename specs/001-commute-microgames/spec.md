@@ -62,7 +62,7 @@ I want to play without a physical keyboard. On a touch display, only controls re
 - FR-02 / US2. Give each round a distinct scene, input rule, readable goal, timer, visual reaction and end condition. A held key cannot enter repeated coffee arrows.
 - FR-03 / US1, US2. Carry score, streak, coffee, costs and delays across rounds. Reaching zero coffee costs the remaining coffee bonus. It never skips a scene.
 - FR-04 / US3. Count each round once, including a timeout. Show a final card with a replay path and a fresh shuffle.
-- FR-06 / US2. Label the last photo with its captured speed, target range and outcome while the dial tracks the next target. Show the four readings in order at the end. The flash fades after 0.18 seconds even on the final shot. Pause freezes it.
+- FR-06 / US2. Display the live cash balance in dollars and cents, using the same format as the receipt. Label the last photo with its captured speed, target range and outcome while the dial tracks the next target. Show the four readings in order at the end. The flash fades after 0.18 seconds even on the final shot. Pause freezes it.
 - FR-07 / US3. Show gameplay points, coffee and time bonuses, and the wallet adjustment where applicable. Keep the scoring formula. Enter and the Replay button retry the run. Space during play cannot dismiss the final card.
 - FR-05 / US4. Keep cues visible on desktop and portrait touch layouts. Reset input on pause, between rounds and on replay. Continuous Coffee Run holds can start during READY.
 - SC-01. A run with no inputs reaches the card in under 90 seconds without any Continue prompts.

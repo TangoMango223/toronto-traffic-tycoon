@@ -426,7 +426,7 @@ function createInterface(graphics, game, input, menus, looks) {
       state.hits >= event.goal ? mint : gold,
     );
     letters(
-      '$' + Math.floor(state.wallet.cash) + '  ' + Math.ceil(state.remaining) + 'S',
+      Wallet.money(state.wallet.cash) + '  ' + Math.ceil(state.remaining) + 'S',
       width - 13,
       footer + 5,
       scale,

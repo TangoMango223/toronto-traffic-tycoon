@@ -139,6 +139,21 @@ const Wallet = (() => {
     }
     post(s, '407 ETR', -w.toll);
   }
+  function nextPremium(w, renewal) {
+    return Math.min(3000, Math.round(profile.premium * (w.daily ? 1 : 0.75)) + renewal);
+  }
+  // Repairs have already been charged. Insurance pays existing credit before refunding cash.
+  function claimTerms({ wallet: w, task: t }, insured) {
+    const covered = insured ? t.repairs : 0;
+    const reversal = Math.min(covered, w.credit);
+    const renewal = insured ? (3 - t.hearts) * 600 : 0;
+    return {
+      cash: w.cash + covered - reversal,
+      credit: w.credit - reversal,
+      renewal,
+      premium: nextPremium(w, renewal),
+    };
+  }
   function close(s, eta) {
     if (s.wallet.highwayCredit) {
       note(s, '407 CREDIT EXPIRED ' + money(s.wallet.highwayCredit));
@@ -168,14 +183,11 @@ const Wallet = (() => {
     if (!w.solo) {
       const deposit = Math.max(0, w.net - w.start);
       profile.bank += deposit;
-      profile.premium = Math.min(
-        3000,
-        Math.round(profile.premium * (w.daily ? 1 : 0.75)) + w.renewal,
-      );
+      profile.premium = nextPremium(w, w.renewal);
       note(s, 'GARAGE SAVINGS  +' + money(deposit));
       save();
       s.score = Math.max(0, s.score + Math.round(w.net / 50));
     }
   }
-  return { open, miracle, payToll, post, note, burn, close, money, shop, buy, profile };
+  return { open, miracle, payToll, post, note, burn, claimTerms, close, money, shop, buy, profile };
 })();

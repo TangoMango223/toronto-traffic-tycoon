@@ -128,7 +128,7 @@ const CoffeeDeck = (() => {
     ],
     coins: [
       'EXACT CHANGE!',
-      'MAKE TOTAL WITH 2 COINS',
+      'COUNT CHANGE WITH 2 COINS',
       'EXACTLY CANADIAN!',
       'COUNTING OUT NICKELS...',
       'delay',

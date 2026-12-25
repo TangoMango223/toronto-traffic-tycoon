@@ -102,6 +102,12 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
           box(x - 5 + j, y + 43 + j, 10 - 2 * j, 1.25, selected ? gold : white);
         }
       });
+    } else if (t.tollResult) {
+      if (t.tollResult === 'paid') {
+        strip('407 PAID ' + money(w.tollPaid) + ' / SAVED 12 MIN', y, mint);
+      } else {
+        strip(t.tollResult === 'locked' ? '407 LOCKED / STAYED ON 401' : '401 / FREE ROUTE', y);
+      }
     } else if (s.distance >= 297) {
       const locked = w.cash < w.toll;
       strip('407 FAR RIGHT / ' + money(w.toll), y, locked ? '#c0b5cc' : gold, 1.25);
@@ -162,12 +168,16 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       k = p.kind;
     const meter = p.time / p.duration;
     if (k === 'claim') {
+      const pay = Wallet.claimTerms(s, false);
+      const claim = Wallet.claimTerms(s, true);
+      const balance = option => money(option.cash) + ' CASH / ' + money(option.credit) + ' DEBT';
       card(
-        'BUMPER TAX!',
+        'REPAIRS ' + money(t.repairs),
         [
-          'REPAIRS ' + money(t.repairs) + ' / CASH ' + money(w.cash),
-          '← PAY / SAME RATE',
-          ['→ CLAIM / NEXT RANDOM DAY +$' + s.misses * 6, gold],
+          '← PAY BY DEFAULT / ' + balance(pay),
+          ['→ CLAIM / ' + balance(claim), mint],
+          'NEXT RANDOM DAY PREMIUM',
+          ['PAY ' + money(pay.premium) + ' / CLAIM ' + money(claim.premium), gold],
         ],
         meter,
       );
