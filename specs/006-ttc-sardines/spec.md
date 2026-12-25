@@ -11,7 +11,9 @@ TTC Sardines takes the [High Park crossing](../001-commute-microgames/spec.md#us
 
 ## Special commute codes on the title screen
 
-I want to replay a favourite first stop without looking up the number. Open **Cheat Codes** on the title screen to find the [featured codes](../../README.md#share-or-replay-a-commute) beside manual entry and today's code. A tap, click or keyboard activation starts the same run as typing that number. **Game Modes** lists all five modes.
+Open **Game Modes** to play any single game directly. Choose 401 Express, Parking, Coffee Run, Speed Camera Hell, TTC Sardines, Union Sprint or [Gas Run](../002-driving/spec.md#us10--gas-prices-the-other-gta-sport-player-feedback-dec-24). The commute modes and Coffee Rush have their own group. A single game ends after that challenge and leaves Garage savings alone. Replay repeats it and New Run deals another of the same game where the content varies.
+
+Open **Replay Codes** for today's number, manual entry and [example replays](../../README.md#share-or-replay-a-commute). Selecting an example fills the field. Show the run length and first stop before Play Code starts it. Only show shareable codes on results when entering the number will restore that mode. Keep old numbers playable.
 
 | Code | Opening challenge | Run |
 | --- | --- | --- |

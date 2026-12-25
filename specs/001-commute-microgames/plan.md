@@ -10,7 +10,7 @@ Keep the offline JavaScript and Canvas runtime. Load each game as a deferred scr
 
 ## Decisions and tradeoffs
 
-- Daily means a Toronto calendar challenge. Use numeric YYMMDD modulo 500000. Random Day uses 500000–899999. Coffee Run uses 900000–999999. The 401 Only and Coffee Rush shortcuts also store a mode flag for Replay. Codes refer to the current version's roster.
+- Daily means a Toronto calendar challenge. Use numeric YYMMDD modulo 500000. Random Day uses 500000–899999. Coffee Run uses 900000–999999. Single-game practice keeps the selected game and its seed for Replay. Coffee Rush keeps its streak mode. Hide codes that would launch a different mode. Codes refer to the current version's roster.
 - Seed each round separately before shuffling. Skill in the first game cannot alter the next parking layout. Fisher-Yates shuffles the playlist, rotating an unchanged result.
 - Full commutes use a two-second preview, active play and a 1.65-second result. [Coffee Rush](../004-coffee-run/plan.md) shortens the transitions. All five run even if coffee runs out. This gives every new mechanic a chance to be playtested.
 - Keyboard and touch share discrete presses and held states. A key repeat cannot complete an order. Timers and simulation stop on pause.

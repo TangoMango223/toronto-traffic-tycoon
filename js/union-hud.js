@@ -70,7 +70,7 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
   let hint = 'HOLD ARROWS TO RUN';
   let color = gold, meter = false;
   if (ready) {
-    headline = (s.stage + 1) + '/5  UNION SPRINT';
+    headline = (s.stage + 1) + '/' + s.playlist.length + '  UNION SPRINT';
   } else if (t.inspection) {
     headline = 'PROOF OF PAYMENT! ' + t.inspection.toFixed(1) + 'S';
     hint = message || 'TAP ARROWS TO SEARCH';
