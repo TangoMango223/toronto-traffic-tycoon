@@ -79,3 +79,9 @@ npm test
 ```
 
 After setup, run `npm test` in `tests/browser` to repeat the checks. The test server uses port 4173 on localhost. Playing the game offline requires no installation.
+
+## Vercel deployments
+
+Merges to `main` publish the game automatically. Other branches run [Game checks](#game-checks) on PRs without creating a Vercel preview on every push. The [branch rules](vercel.json) match all branches with `**` and enable automatic deployments for `main` only. [Vercel gives the matching enable rule priority](https://vercel.com/docs/project-configuration/git-configuration).
+
+To share a build for playtesting, open [Deployments](https://vercel.com/tango-mango-time/toronto-traffic-tycoon/deployments) and choose **Create Deployment**. Enter the tested PR commit SHA for an exact build or the full feature branch name for its latest commit. Confirm the feature branch and **Preview** environment, then choose **Create Deployment** and share the resulting URL.
