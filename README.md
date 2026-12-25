@@ -26,11 +26,13 @@ Pick a round, enter its code under **Cheat Codes** and choose **Play Code** to s
 
 1. Download and unzip the project, or clone this repository.
 2. Open [`toronto-traffic-tycoon.html`](toronto-traffic-tycoon.html) in your browser. Keep `game.css` and the `js/` folder beside it.
-3. Press **Enter** for today’s commute. A run takes about 80 seconds.
+3. Press **Enter** for today’s commute.
 
 Once downloaded, the game runs without a server, build step or internet connection.
 
 **Controls** · Move with the arrow keys or WASD. Press **Space** for the action on screen and **P** or **Esc** to pause. On a touchscreen computer, use the on-screen buttons. The game is silent and pauses when you switch away.
+
+**[Instruction time](specs/009-instruction-timing/spec.md)** · Press **Enter** or choose **Start now** to skip the countdown. **Settings** on the title or pause screen lets you change the 10-second default or choose **Wait for me**. Coffee Rush shows instructions only on the first visit. [Timing checks](specs/009-instruction-timing/tasks.md)
 
 ## Choose a mode
 
@@ -52,7 +54,7 @@ Daily Commute follows this order. Random Day shuffles the stops and gives you on
 | --- | --- |
 | [401 Express](specs/002-driving/spec.md) | Cover 350 m in 16 seconds with at least one heart left. Follow your passenger’s exit number. Use Left/Right to change lanes and Up/Down for gas and brake. Watch for blinkers. Dodge a cut-in or honk with Space when prompted. |
 | [Parking](specs/003-parking/spec.md) | Park in two of three lots. Follow the arrow on your red car. Tap Left or Right to line up with a **P** and wait at crossings. Hold Up or Down toward the space, then release in the stripes. Tap once for a gold **P**. If the rival beats you, follow the arrow to the other space. Remember your pillar. |
-| [Coffee Run](specs/004-coffee-run/spec.md) | Follow the drive-thru cue to copy an order, count change or find the lowest tip. If you see **Watch**, wait for **Pick Now** before choosing. |
+| [Coffee Run](specs/004-coffee-run/spec.md) | Follow the drive-thru cue to copy an order, count change or find the lowest tip. When **Watch** appears, follow the object. Choose when the prompt says **Pick**. |
 | Speed Camera Hell | Use Up and Down to hit the green band for three of four flashes. Check the new target after each photo. |
 | [TTC Sardines](specs/006-ttc-sardines/spec.md) | Fit yourself and your backpack on the striped squares. Rotate the bag with Space or Shift+Space, or tap **Turn**. |
 
