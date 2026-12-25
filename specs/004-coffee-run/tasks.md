@@ -15,7 +15,7 @@
 - [x] T13 [US1, US9] Reduce repeated cues and show one coffee outcome at a time.
 - [x] T15 [US2, US11] Accept continuous holds through READY and verify tap, release and pause behaviour.
 
-- [ ] T16 (codex, in progress) [US2, US5] Separate the coin puzzle from the $2 drink price and reconcile receipt points with the visit result.
+- [x] T16 [US2, US5] Separate the coin puzzle from the $2 drink price and reconcile receipt points with the visit result.
 
 ## Open playtests
 
