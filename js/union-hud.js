@@ -60,21 +60,20 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
     text('GATE', X(6), Y(1) - 12 * scale, scale, 28 * scale, mint);
   }
   const floor = Y(7) + (pitch / 2 + 3) * scale;
-  const padTop = input.touch ? height - Math.min(34, height * 0.092) - 4 : height;
+  const padTop = ready ? height - 32 : input.touch ? height - Math.min(34, height * 0.092) - 4 : height;
   const mid = (floor + padTop) / 2;
   const span = Math.min(width - 8, 404);
   const space = input.touch ? '' : 'SPACE ';
   const [food, price, wait, effect] = Union.menu[t.food];
   const message = t.age < t.messageUntil ? t.message : '';
-  let headline = t.announced ? 'UP AT PLATFORM ' + platform : 'FOOD LEFT / PRESTO RIGHT';
-  let hint = t.announced ? 'DODGE THE CROWD. HOLD TO RUN.' : 'HOLD TO RUN. WATCH THE BOARD.';
+  let headline = t.announced ? '↑ ENTER PLATFORM ' + platform : 'WATCH THE BOARD';
+  let hint = 'HOLD ARROWS TO RUN';
   let color = gold, meter = false;
   if (ready) {
     headline = (s.stage + 1) + '/' + s.playlist.length + '  UNION SPRINT';
-    hint = 'CATCH THE TRAIN. YELLOW HAT IS YOU.';
   } else if (t.inspection) {
     headline = 'PROOF OF PAYMENT! ' + t.inspection.toFixed(1) + 'S';
-    hint = message || 'SEARCH POCKETS WITH DIRECTIONS!';
+    hint = message || 'TAP ARROWS TO SEARCH';
     color = coral;
   } else if (t.result) {
     headline = t.outcome;
@@ -86,8 +85,8 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
     const c = t.climb;
     headline = c.squeeze ? 'HE LIVES HERE NOW.' : 'STAIRS   ' + c.steps + '/4';
     hint = c.squeeze ? space + 'SQUEEZE!' : message.startsWith('TRIPPED') ? message :
-      c.last === undefined ? 'ALTERNATE LEFT AND RIGHT!' :
-        c.last ? '< LEFT NEXT' : 'RIGHT NEXT >';
+      c.last === undefined ? 'TAP ← → ← →' :
+        c.last ? 'TAP ←' : 'TAP →';
   } else if (t.detour) {
     headline = 'WRONG TRAIN! +25 MIN';
     hint = verb ? 'MOVE AWAY OR ' + space + verb : 'MOVE AWAY FROM ' + t.signs[t.wrong];
@@ -128,7 +127,7 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
     box(center + (half - 8) * 0.3, b - 4, (half - 8) * 0.4, 8, mint);
     panel(center + (half - 8) * Union.card(t) - 3, b - 6, 7, 12, gold, ink, 1);
   }
-  if (input.touch && (!t.result || t.inspection)) {
+  if (!ready && input.touch && (!t.result || t.inspection)) {
     const pads = Union.directions.map((key, i) => [key, ['<', '>', 'UP', 'DOWN'][i]]);
     // Keep the four direction pads stationary when walking past a reader.
     pads.push([verb ? 'Space' : null, t.detour ? 'BOARD' : verb]);

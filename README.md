@@ -26,11 +26,13 @@ Choose any of these games under **Game Modes → Single Games**. Each plays on i
 
 1. Download and unzip the project, or clone this repository.
 2. Open [`toronto-traffic-tycoon.html`](toronto-traffic-tycoon.html) in your browser. Keep `game.css` and the `js/` folder beside it.
-3. Press **Enter** for today’s commute. A run takes about 80 seconds.
+3. Press **Enter** for today’s commute.
 
 Once downloaded, the game runs without a server, build step or internet connection.
 
 **Controls** · Move with the arrow keys or WASD. Press **Space** for the action on screen and **P** or **Esc** to pause. On a touchscreen computer, use the on-screen buttons. The game is silent and pauses when you switch away.
+
+**[Instruction time](specs/009-instruction-timing/spec.md)** · Press **Enter** or choose **Start now** to skip the countdown. **Settings** on the title or pause screen lets you change the 10-second default or choose **Wait for me**. Coffee Rush shows instructions only on the first visit. [Timing checks](specs/009-instruction-timing/tasks.md)
 
 ## Choose a mode
 
@@ -48,7 +50,7 @@ Open **Game Modes** for two full commutes, Coffee Rush and seven single games. T
 
 ![The pump display turns green at $20.00.](docs/images/gas-run.png)
 
-Press **G** to go straight to the pump. After the countdown, press **Space** or tap **Stop** when the total turns green at **$20.00**. A perfect fill earns 150 points. This game leaves your wallet alone.
+Press **G** to go straight to the pump. Choose **Start now** or wait for the countdown. Press **Space** or tap **Stop** when the total turns green at **$20.00**. A perfect fill earns 150 points. This game leaves your wallet alone.
 
 ## The five stops
 
@@ -71,7 +73,7 @@ Follow your passenger’s exit number at the split. A wrong exit adds three minu
 
 ### [Coffee Run](specs/004-coffee-run/spec.md)
 
-**Clear one drive-thru challenge before its timer runs out.** The same key can mean a tap, a hold or a release. See the [coffee replay examples](#share-or-replay-a-commute) for specific orders.
+**Clear one drive-thru challenge before its timer runs out.** The same key can mean a tap, a hold or a release. During **Watch**, track the object and wait for **Pick** before choosing. See the [coffee replay examples](#share-or-replay-a-commute) for specific orders.
 
 For **Coffee Rush**, press **H** on the title screen. Each miss costs one life. The third ends the run. Your best streak counts consecutive wins.
 
@@ -123,7 +125,7 @@ On the title screen, open **Replay Codes**. Enter a number or select an example,
 | --- | --- | --- |
 | `900000` | Card Declined | Tap **Space** five times. Release between taps. |
 | `900009` | Exact Change | Pick two different coins that add up to the amount on the till. |
-| `900047` | Cup Swap | Follow the star through both swaps, then choose the cup hiding it. |
+| `900047` | Cup Swap | During **Watch**, follow the star through both swaps. When **Pick its cup** appears, choose the cup hiding it. |
 | `900052` | Back It Up | Hold **↓** to reverse. Let go on **Brake**, wait through **Stop**, then back up again. |
 
 ## Wallet and scenery

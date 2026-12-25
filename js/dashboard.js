@@ -114,11 +114,11 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       strip(road.warning, y, gold, 1.3);
     } else if (warning && t.lane === merge.lane) {
       const canHonk = !s.horn && t.rage + Drive.honkRage < 100;
-      strip(canHonk ? 'CUT-IN! DODGE OR HONK' : 'CUT-IN! DODGE', y, gold, 1.3);
+      strip(canHonk ? (input.touch ? 'DODGE OR HONK' : 'DODGE OR PRESS SPACE') : 'CUT-IN! DODGE', y, gold, 1.3);
     } else if (t.draft) {
       strip('DRAFT BOOST! DODGE THE GRAVEL!', y, mint);
     } else if (s.distance < 46) {
-      strip('TAP TO STEER / HOLD GAS TO RUSH', y, white);
+      strip(input.touch ? 'TAP ← → TO STEER' : '← → STEER   SPACE HONKS', y, white);
     } else {
       strip(t.landmark + ' / ' + t.message, y, gold, 1);
     }
@@ -166,8 +166,8 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
         'BUMPER TAX!',
         [
           'REPAIRS ' + money(t.repairs) + ' / CASH ' + money(w.cash),
-          '< PAY BY DEFAULT / SAME RATE',
-          ['CLAIM > / NEXT RANDOM DAY +$' + s.misses * 6, gold],
+          '← PAY / SAME RATE',
+          ['→ CLAIM / NEXT RANDOM DAY +$' + s.misses * 6, gold],
         ],
         meter,
       );
@@ -215,7 +215,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       return [];
     }
     if (k === 'grade') {
-      card('PICK REGULAR!', input.touch ? [] : ['< REGULAR         PREMIUM >'], meter);
+      card('PICK REGULAR!', input.touch ? [] : ['← REGULAR         PREMIUM →'], meter);
       return [
         ['ArrowLeft', 'REGULAR'],
         ['ArrowRight', 'PREMIUM'],
@@ -225,8 +225,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       card(
         k === 'hose' ? 'STRETCH THE HOSE!' : 'SQUEEGEE!',
         [
-          ['<   >   <   >     ' + p.count + '/4', mint],
-          [p.count % 2 ? 'RIGHT >' : '< LEFT', gold],
+          [(p.count % 2 ? 'TAP →' : 'TAP ←') + '   ' + p.count + '/4', mint],
         ],
         meter,
       );
@@ -254,21 +253,20 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     ({ width, height, center, horizon } = view);
     scale = Math.min(1.16, width / 265);
     const t = s.task,
-      w = s.wallet,
-      r = t.road;
+      w = s.wallet;
     if (s.flash > 0) {
       box(0, 0, width, height, '#ff3c3138');
     }
     if (s.phase === 'ready') {
       card(
-        'FIND ' + r.target.join(' '),
+        Drive.command,
         [
+          [input.touch ? '← → STEER' : '← → STEER   ↑ GAS   ↓ BRAKE', mint],
           Drive.tip,
-          [input.touch ? '< > STEER / HONK AT CAMPERS' : 'ARROWS TO DRIVE / SPACE TO HONK', mint],
-          graphics.look.arrival || t.radio,
         ],
         s.phaseTime / game.readySeconds,
       );
+      strip(graphics.look.arrival || t.radio, 33, white, 1);
     } else if (s.phase === 'result') {
       const res = s.results.at(-1);
       card(
@@ -302,7 +300,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       if (s.toastTime > 0) {
         strip(s.toast.text, 33, s.toast.positive ? mint : '#ff9679', 1.15);
       } else {
-        strip(!t.hearts ? 'HAZARDS ON / MAX 60 KM/H' : r.report, 33, white, 1);
+        strip(!t.hearts ? 'HAZARDS ON / MAX 60 KM/H' : t.road.report, 33, white, 1);
       }
       signs(t, w);
       if (input.touch && !t.stop) {

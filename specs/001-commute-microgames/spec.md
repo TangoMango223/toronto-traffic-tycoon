@@ -4,7 +4,7 @@
 
 **Toronto Traffic Tycoon** appears on the title screen, browser tab and copied score card. Open the game offline with `toronto-traffic-tycoon.html`.
 
-The README and **How to Play** identify the game as an unofficial hobby project made for fun. The README also explains that the organizations mentioned have no affiliation with the game and that its prices and rules are fictional.
+The README and **How to Play** identify the game as an unofficial hobby project. The README also explains that the organizations mentioned have no affiliation with the game and that its prices and rules are fictional.
 
 Start with **Enter** for the daily route or **R** for a shuffle. Both modes have five stops. A bad round adds consequences to the receipt and the day continues.
 
@@ -33,6 +33,8 @@ I want each cut to make me react differently. Test each challenge by trying the 
 | [Coffee Run](../004-coffee-run/spec.md) | React to one of 20 challenges or five special events. | Varies by card | Clear the one prompt | A lap latte, accidental gravy or a 900% tip |
 | Speed Camera Hell | Use gas and brake to keep the dial in the marked band at each flash. | 12 s | 3 of 4 photos | A speeding fine or an angry queue for crawling |
 | [TTC Sardines](../006-ttc-sardines/spec.md) | Move with the arrows. Rotate the bag with Space or Shift+Space. | 12 s on the door clock | Cover both striped squares at once | The train leaves without you |
+
+**Round instructions.** Show the goal and the first control together. Use arrows for directions. Name the key or the matching touch button for actions. When the action changes, replace the old cue. For example, Coffee Run goes from **HOLD SPACE** to **RELEASE IN STRIPES**. Keep answers hidden until play. Show extra controls when they matter, such as the stair steps after reaching the platform in Union Sprint. How to Play gives the shared controls at a glance.
 
 The two-second preview, active clock and result card advance automatically. Gas, insurance and an empty tank can add timed decisions. After the five rounds, a parking reminder can ask for the pillar code. These prompts do not count as extra rounds.
 
@@ -109,6 +111,8 @@ Offline Chrome checks on `47e4c44` used a 960 × 600 desktop and a 390 × 844 em
 Tray balancing and parking signs now appear inside existing rounds. Streetcar timing, clearing a snowy windshield and dodging a garage gate remain possible additions.
 
 ## Decisions for review
+
+Christine asked for fewer words before each round, during play and in How to Play. Keep the existing timers, controls and scoring.
 
 | Topic | Current build | Earlier or proposed alternative |
 | --- | --- | --- |

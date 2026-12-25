@@ -30,6 +30,11 @@ test('Daily Commute renders, starts, pauses and resumes', async ({ page, hasTouc
   if (hasTouch) await start.tap();
   else await page.keyboard.press('Enter');
   await expect(pause).toBeVisible();
+  const startNow = button('START NOW');
+  await expect(startNow).toBeVisible();
+  if (hasTouch) await startNow.tap();
+  else await page.keyboard.press('Enter');
+  await expect(startNow).toBeHidden();
   if (hasTouch) {
     await expect(button('GAS')).toBeInViewport({ ratio: 1, timeout: 10000 });
     await button('GAS').tap();
@@ -43,6 +48,43 @@ test('Daily Commute renders, starts, pauses and resumes', async ({ page, hasTouc
   await expect(pause).toBeVisible();
   await expect(resume).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+test('instruction settings persist and can be changed while paused', async ({ page, hasTouch }) => {
+  const button = name => page.getByRole('button', { name, exact: true });
+  const choose = name => hasTouch ? button(name).tap() : button(name).click();
+  await page.goto('/');
+  await choose('SETTINGS');
+  await expect(button('10 seconds')).toHaveAttribute('aria-pressed', 'true');
+  await choose('Wait for me');
+  await choose('DONE');
+  await page.reload();
+  await choose('SETTINGS');
+  await expect(button('Wait for me')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await choose('DAILY COMMUTE');
+  await page.keyboard.press('Space');
+  await expect(button('START NOW')).toBeVisible();
+  await choose('Pause drive');
+  await choose('SETTINGS');
+  await choose('30 seconds');
+  await choose('DONE');
+  await expect(button('RESUME')).toBeVisible();
+  await choose('RESUME');
+  await choose('START NOW');
+  await expect(button('START NOW')).toBeHidden();
+});
+
+test('settings still work for this session when storage is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'SETTINGS' }).click();
+  const quick = page.getByRole('button', { name: '2 seconds', exact: true });
+  await quick.click();
+  await expect(quick).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#timingStatus')).toContainText('This session only');
 });
 
 test('Look follows the theme and stays usable after returning to the title', async ({ page, hasTouch }) => {
@@ -75,7 +117,7 @@ test('a READY hold wins the wallet and stray Space leaves the scorecard open', a
   await page.locator('#code').fill('900023');
   await page.clock.pauseAt(new Date('2026-12-24T12:01:00Z'));
   await page.locator('#code').press('Enter');
-  await page.clock.runFor(1500);
+  await page.clock.runFor(9500);
   // Playwright's tap releases immediately. Keep a finger down across the READY boundary.
   const touch = hasTouch && await page.context().newCDPSession(page);
   if (touch) {

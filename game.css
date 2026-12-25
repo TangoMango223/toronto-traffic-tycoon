@@ -247,6 +247,22 @@ button:focus-visible {
 }
 #codeForm button:hover { background: #fff19a }
 
+#settings { width: min(94vw, 440px) }
+#timingChoices {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+#timingChoices button { padding: 5px 2px }
+#timingChoices button:last-child { grid-column: 1 / -1 }
+#timingChoices [aria-pressed=true] {
+  background: #ffdc47;
+  border-color: #ffdc47;
+  color: #19152e;
+  box-shadow: inset 0 -4px #f48b23;
+}
+#timingChoices [aria-pressed=true]::before { content: '✓ ' }
+#timingStatus { margin: 14px 0 0; font-size: 0.9em }
 #lookPicker button { padding: 4px }
 #lookPicker canvas {
   position: static;

@@ -2,10 +2,23 @@
 
 function createGame(input) {
   const state = { mode: 'title', seed: Course.dailyCode(), position: 0, distance: 0 };
-  const readySeconds = 2,
-    resultSeconds = 1.65,
+  const instructionTimes = [2, 5, 10, 15, 30, 0];
+  let instructionTime = 10;
+  const resultSeconds = 1.65,
     pushSeconds = 2.2;
 
+  // Zero means manual confirmation. Freeze the ready meter at full in that mode.
+  function readySeconds() {
+    return instructionTime || 1;
+  }
+  function setInstructionTime(seconds) {
+    if (!instructionTimes.includes(seconds) || seconds === instructionTime) return;
+    instructionTime = seconds;
+    if (state.phase === 'ready') {
+      state.phaseTime = readySeconds();
+      if (state.event === CoffeeShop) state.task.preview = state.phaseTime;
+    }
+  }
   function changeMode(next) {
     input.reset();
     state.mode = next;
@@ -66,7 +79,7 @@ function createGame(input) {
       event,
       task: {},
       phase: 'ready',
-      phaseTime: readySeconds,
+      phaseTime: readySeconds(),
       remaining: event.duration,
       hits: 0,
       misses: 0,
@@ -79,6 +92,7 @@ function createGame(input) {
     });
     const visitSeed = state.rush ? seed + Math.imul(state.rush.visit, 0x9e3779b1) : seed;
     event.init(state, Course.randomSource(visitSeed));
+    if (state.rush?.visit > 1) startNow();
   }
   function pause() {
     if (state.mode === 'play') {
@@ -194,7 +208,18 @@ function createGame(input) {
     }
     Parking.release(state, key, actions);
   }
+  function startNow() {
+    if (state.mode !== 'play' || state.phase !== 'ready') return;
+    if (state.event === CoffeeShop) {
+      CoffeeShop.beginPlay(state, actions);
+    } else if (state.event === Parking || state.event === Union) {
+      input.reset();
+    }
+    state.phaseTime = 0;
+    state.phase = 'active';
+  }
   function press(key) {
+    if (key === 'Enter' && state.phase === 'ready') return startNow();
     if (state.mode === 'play' && state.phase === 'recall') {
       return Parking.recall(state, key);
     }
@@ -220,6 +245,7 @@ function createGame(input) {
     }
     state.flash = Math.max(0, state.flash - dt);
     if (state.phase !== 'active') {
+      if (state.phase === 'ready' && !instructionTime) return;
       state.phaseTime -= dt;
       if (state.phaseTime > 0) {
         return;
@@ -228,12 +254,7 @@ function createGame(input) {
         showResult();
         input.reset();
       } else if (state.phase === 'ready') {
-        if (state.event === CoffeeShop) {
-          CoffeeShop.beginPlay(state, actions);
-        } else if (state.event === Parking || state.event === Union) {
-          input.reset();
-        }
-        state.phase = 'active';
+        startNow();
       } else if (state.rush?.lives > 0) {
         state.rush.visit++;
         startRound();
@@ -303,7 +324,11 @@ function createGame(input) {
     press,
     release,
     eta,
-    readySeconds,
+    instructionTimes,
+    get instructionTime() { return instructionTime; },
+    setInstructionTime,
+    startNow,
+    get readySeconds() { return readySeconds(); },
     resultSeconds,
     pushSeconds,
   };

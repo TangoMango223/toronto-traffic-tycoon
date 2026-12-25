@@ -13,6 +13,7 @@ test('all seven single games open directly and return to the title', async ({ pa
     await expect(choice).toBeInViewport({ ratio: 1 });
     await select(choice);
     await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(button('START NOW')).toBeInViewport({ ratio: 1 });
     await select(button('Pause drive'));
     await select(button('TITLE'));
   }
@@ -46,7 +47,11 @@ test('Gas Run has a working stop control, replay and title', async ({ page, hasT
   await expect(button('GAME MODES')).toBeVisible();
   await page.clock.pauseAt(new Date('2026-12-24T12:01:00Z'));
   await page.keyboard.press('g');
-  await page.clock.runFor(4000);
+  await page.clock.runFor(100);
+  await expect(button('START NOW')).toBeVisible();
+  if (hasTouch) await button('START NOW').tap();
+  else await page.keyboard.press('Enter');
+  await page.clock.runFor(2000);
   if (hasTouch) await button('STOP').tap();
   else await page.keyboard.press('Space');
   await page.clock.runFor(50);
