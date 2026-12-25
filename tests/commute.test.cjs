@@ -681,6 +681,64 @@ test('third hit fails only the 401 and timeout also earns zero bonus', () => {
   }
 });
 
+test('the toll decision stays settled after the crossing, even when the payment empties cash', () => {
+  for (const route of ['paid', 'locked', 'free']) {
+    const { game, state: s } = run(261224);
+    game.startNow();
+    const toll = s.traffic.find(item => item.type === 'toll');
+    s.task.road.rows.forEach(row => { row.done = true; });
+    s.task.gate = null;
+    s.traffic = [toll];
+    s.distance = toll.at - .05;
+    s.position = s.task.lane = toll.lane - Number(route === 'free');
+    s.wallet.cash = route === 'locked' ? 0 : s.wallet.toll;
+    game.advance(.01);
+    game.advance(.5);
+    assert.equal(s.task.tollResult, route);
+    assert.equal(s.wallet.cash, route === 'free' ? s.wallet.toll : 0);
+    assert.equal(s.minutes, route === 'paid' ? 13 : 25);
+  }
+});
+
+test('insurance previews match cash, debt and next premium after either choice or timeout', () => {
+  const original = Wallet.profile.premium;
+  try {
+    for (const key of ['ArrowLeft', 'ArrowRight', null]) {
+      Wallet.profile.premium = 600;
+      const { state: s } = run(261224);
+      Object.assign(s.task, { repairs: 7500, hearts: 2, stop: { kind: 'claim', time: 1 } });
+      Object.assign(s.wallet, { daily: false, cash: 500, credit: 3000 });
+      const quote = Wallet.claimTerms(s, key === 'ArrowRight');
+      assert.deepEqual([s.wallet.cash, s.wallet.credit], [500, 3000]);
+      if (key) PitStop.press(s, key);
+      else PitStop.update(s, 1);
+      assert.deepEqual([s.wallet.cash, s.wallet.credit], [quote.cash, quote.credit]);
+      assert.deepEqual([quote.cash, quote.credit, quote.premium],
+        key === 'ArrowRight' ? [5000, 0, 1050] : [500, 3000, 450]);
+    }
+  } finally {
+    Wallet.profile.premium = original;
+  }
+});
+
+test('coffee receipts count the clear bonus once and the coin puzzle keeps the $2 price', () => {
+  for (const seed of [900000, 900009, 900036, 900116, 900023]) {
+    const sim = run(seed);
+    const { game, state: s } = sim;
+    game.startNow();
+    for (let i = 0; i < 480 && s.mode === 'play'; i++) {
+      if (seed !== 900023) respond(sim);
+      game.advance(1 / 60);
+    }
+    assert.equal(s.results[0].passed, seed !== 900023);
+    assert.equal(s.task.points, s.scoreParts.play);
+    const lines = s.wallet.lines.filter(line => line.startsWith('COFFEE ') && line.endsWith(' PTS'));
+    assert.equal(lines.length, 1);
+    assert.ok(lines[0].endsWith('+' + s.scoreParts.play + ' PTS'));
+    if (s.task.card.kind === 'coins') assert.equal(s.wallet.start - s.wallet.cash, 200);
+  }
+});
+
 test('wrong exit delays the player without damaging the car and honking has a cooldown', () => {
   const { game, state: s } = run(261224);
   game.advance(2.1);
