@@ -1,5 +1,42 @@
 'use strict';
 
+// Match the active instruction to the timing and target used for scoring.
+function coffeePrompt(t, touch) {
+  const c = t.card;
+  if (t.outcome !== null) return [t.punch, t.receipt];
+  if (c.observe && !t.watch) {
+    return [{ donut: 'PICK THE DONUT', swap: 'PICK ITS CUP', heist: 'PICK ITS RACCOON' }[c.kind]];
+  }
+  switch (c.kind) {
+    case 'reverse': {
+      const signal = CoffeeShop.reverseSignal(t);
+      if (signal === 'BRAKE!') return ['LET GO!'];
+      if (signal === 'STOP!') return ['WAIT'];
+      return [touch ? 'HOLD BACK' : c.hint, CoffeeShop.progress(t) < c.stopAt ? 'LET GO ON BRAKE' : ''];
+    }
+    case 'pass':
+    case 'sugar':
+    case 'wallet':
+      if (t.holding) {
+        const distance = Math.abs(CoffeeShop.marker(t) - CoffeeShop.target(t));
+        return [distance <= c.radius ? 'LET GO!' : 'RELEASE IN STRIPES'];
+      }
+      return [touch ? 'PRESS AND HOLD' : c.hint, 'RELEASE IN STRIPES'];
+    case 'brace':
+      return [t.holding ? 'KEEP HOLDING' : touch ? 'HOLD BRACE' : c.hint];
+    case 'machine':
+      if (t.pressure >= 0.78) return ['RELEASE TO VENT'];
+      return [touch ? 'HOLD FILL' : c.hint, 'RELEASE AT STRIPES'];
+    case 'mobile':
+      if (t.poor) return [touch ? 'TAP WAIT' : '→ WAIT'];
+      break;
+    case 'pay':
+      return [touch ? 'TAP X5' : c.hint];
+  }
+  const hint = touch ? c.hint.replace('SPACE', c.controls[0][1]) : c.hint;
+  return [hint];
+}
+
 function drawCoffeeHud(g, game, input, view, cornerButtons, touchPads) {
   const { letters, panel, box, ui } = g,
     { gold, ink, mint, white, red } = g.palette;
@@ -53,23 +90,7 @@ function drawCoffeeHud(g, game, input, view, cornerButtons, touchPads) {
     box(9, 22, (width - 66) * Math.max(0, left), 2.6, left < 0.22 ? red : mint);
   }
   const top = Math.max(33, middle - 108 * scale);
-  const title = done
-    ? t.punch
-    : t.watch
-      ? c.kind === 'donut'
-        ? 'WAIT FOR OPEN!'
-        : 'WATCH!'
-      : t.resumeGrip
-        ? 'HOLD AGAIN!'
-        : c.observe && !ready
-          ? 'PICK NOW!'
-          : c.cue;
-  let sub = done ? t.receipt : c.hint;
-  if (input.touch && !done) {
-    sub = sub.replace('TAP SPACE', 'TAP').replace('HOLD SPACE', 'HOLD')
-      .replace('SPACE', c.controls[0][1]);
-    if (c.kind === 'reverse') sub = sub.replace('DOWN', 'BACK');
-  }
+  const [title, sub] = coffeePrompt(t, input.touch);
   banner(title, top, 2.1, done && !t.outcome ? '#ff9c86' : gold);
   if (sub) banner(sub, top + 20, 1.17, white);
   ui.save();
@@ -107,12 +128,6 @@ function drawCoffeeHud(g, game, input, view, cornerButtons, touchPads) {
   const right = s.rush ? Wallet.money(s.wallet.cash) : s.score + ' PTS';
   letters(right, width - 13, y + 1, 1, gold, 1);
   text(c.server, y + 1, 1.12, mint, center, width - 150);
-  if (!input.touch && !done) {
-    const keys = c.controls.map(([key]) => key.replace('Arrow', '').toUpperCase());
-    if (!keys.every(key => sub.includes(key))) {
-      banner(keys.join('  '), Math.min(bottom - 15, middle + 86 * scale), 1.04, gold);
-    }
-  }
   if (input.touch && !done) {
     touchPads(ready && c.tips ? c.controls.slice(0, 3) : c.controls);
   }
