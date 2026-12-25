@@ -9,7 +9,7 @@ const solve = require('./sardines-driver.cjs');
 // four events only supply identities here. Full runs live in commute.test.
 const { Sardines, Course, createGame } = vm.runInNewContext(
   'const Drive={}, CoffeeShop={}, Parking={}, SpeedTrap={};\n' +
-  ['wallet', 'sardines', 'union', 'course', 'game'].map(name =>
+  ['wallet', 'sardines', 'union', 'course', 'records', 'game'].map(name =>
     fs.readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8')).join('\n') +
   '\n;({Sardines,Course,createGame})'
 );
