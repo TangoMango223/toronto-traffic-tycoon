@@ -414,6 +414,9 @@ function createInterface(graphics, game, input, menus, looks) {
     if (state.phase === 'recall' || state.event === Parking) {
       return ParkingArt.hud(graphics, game, input, viewport, cornerButtons, touchPads, actionButton);
     }
+    if (state.rush) {
+      return drawRushHud(graphics, game, input, viewport, cornerButtons, touchPads);
+    }
     if (state.event === CoffeeShop) {
       return drawCoffeeHud(graphics, game, input, viewport, cornerButtons, touchPads);
     }
@@ -706,7 +709,7 @@ function createInterface(graphics, game, input, menus, looks) {
       }
       if (state.rush) {
         row('BEST STREAK ' + state.wallet.best + ' / RECORD ' + state.rush.record, 55, mint, 1.34);
-        row(state.rush.wins + '/' + state.results.length + ' SERVED', 75);
+        row(state.rush.wins + '/' + state.results.length + ' STREETCARS CAUGHT', 75);
       } else if (solo) {
         const passed = state.results[0].passed;
         const outcome = state.task.perfect ? 'PERFECT POUR!' : passed ? 'CAFFEINATED!' : 'DECAF DISASTER!';
@@ -730,7 +733,7 @@ function createInterface(graphics, game, input, menus, looks) {
       actionButton('again', 'REPLAY', center - 54, actions, 102, 26, game.retry, true);
       actionButton(
         'new',
-        solo || state.practice ? 'NEW RUN' : 'RANDOM DAY',
+        state.rush || solo || state.practice ? 'NEW RUN' : 'RANDOM DAY',
         center + 54,
         actions,
         102,
