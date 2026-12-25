@@ -9,10 +9,14 @@
 
 ## Implementation
 
-- [ ] T03 (codex, in progress) Build seeded one-, two- and three-drive Daily schedules in Course. Preserve unrelated seeds, five results, featured codes, replay and the TTC finale.
-- [ ] T04 (codex, in progress) Add the gentle opener, the two later drives and the incident deck. Validate moving collisions, signs, brake windows, lane changes and reachable free routes.
-- [ ] T05 (codex, in progress) Carry fuel, damage, claims, score and the shared wallet across drives. Exercise a missing Parking stop, repeat failures and end-of-day accounting.
-- [ ] T06 (codex, in progress) Build a deliberate 407 split, free fallback and visible transition onto a playable road. Verify charge, credit, refund, timing and rejoin exactly once.
-- [ ] T07 (codex, in progress) Implement Green Wave, Cruise Control, Last Exit to Markham and The Entire Highway Is Yours with keyboard and touchscreen controls. Tune the gentle variants.
-- [ ] T08 (codex, in progress) Check 1,000 seeded routes, idle timing, pause and resume, restart, five-stop receipts and records. Record replay examples and playtest feedback.
-- [ ] T09 (codex, in progress) Update the player guide and affected commute and driving specs with verified rules and codes when released.
+- [x] T03 Build seeded one-, two- and three-drive Daily schedules in Course. Preserve unrelated seeds, five results, featured codes, replay and the TTC finale.
+- [x] T04 Add the gentle opener, the two later drives and the incident deck. Validate moving collisions, signs, brake windows, lane changes and reachable free routes.
+- [x] T05 Carry fuel, damage, claims, score and the shared wallet across drives. Exercise a missing Parking stop, repeat failures and end-of-day accounting.
+- [x] T06 Build a deliberate 407 split, free fallback and visible transition onto a playable road. Verify charge, credit, refund, timing and rejoin exactly once.
+- [x] T07 Implement Green Wave, Cruise Control, Last Exit to Markham and The Entire Highway Is Yours with keyboard and touchscreen controls. Tune the gentle variants.
+- [x] T08 Check 1,000 seeded routes, idle timing, pause and resume, restart, five-stop receipts and records. Record replay examples and playtest feedback.
+- [x] T09 Update the player guide and affected commute and driving specs with verified rules and codes.
+
+## Playtest notes
+
+[Replay codes](spec.md#playtest-codes) reproduce the drive counts and all four 407 games. The [route tests](../../tests/highway-chaos.test.cjs) drive 1,000 codes without paying and exercise both outcomes of each bonus. Chromium keyboard runs reached all four games. On an emulated touchscreen laptop, `261224` reached Markham with three hearts, one $39 charge, 12 minutes saved and 150 bonus points. The gate and horn counters now show all three chances and the two-hit goal.

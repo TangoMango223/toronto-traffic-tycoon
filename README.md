@@ -40,7 +40,7 @@ Open **Game Modes** for two full commutes, Coffee Rush and seven single games. T
 
 | Mode | Shortcut | What you get |
 | --- | --- | --- |
-| Daily Commute | Enter | Five stops in order, with a new challenge at Toronto midnight |
+| Daily Commute | Enter | Five stops with one to three drives, reset at Toronto midnight |
 | Random Day | R | Five shuffled stops with either TTC Sardines or Union Sprint |
 | Coffee Run | C | One surprise at the raccoon’s drive-thru |
 | Coffee Rush | H | Pick a line, grab your drink and catch the streetcar |
@@ -54,7 +54,7 @@ Press **G** to go straight to the pump. Choose **Start now** or wait for the cou
 
 ## The five stops
 
-Daily Commute plays the first five games below in order. Random Day shuffles them and can swap Union Sprint in for TTC Sardines. A miss costs you your streak, but the commute continues.
+Daily Commute always starts with a gentle drive. You might get sent back to the 401 instead of Speed Camera Hell. On a three-drive day, you also drive instead of Parking. Coffee Run stays third and TTC Sardines closes the day. Random Day shuffles the original five games and can swap Union Sprint in for TTC Sardines. A miss costs you your streak, but the commute continues.
 
 To try again right away, press **P** and choose **Restart**.
 
@@ -63,6 +63,10 @@ To try again right away, press **P** and choose **Restart**.
 **Drive 350 m in 16 seconds with at least one heart left.** The car accelerates on its own. Tap **← / →** to change lanes, hold **↑** for gas or **↓** to brake. Watch for a blinker before a car cuts in. Dodge it or press **Space** to honk when prompted.
 
 Follow your passenger’s exit number at the split. A wrong exit adds three minutes. You can still pass the drive.
+
+**Back on the 401?** You get three fresh hearts and 230 m to cover in 11 seconds on drive two or 10 seconds on drive three. Brake for a phantom jam or a last-second exit. Watch for loose mattresses and merge where the roadwork arrows point.
+
+**Take the 407** by finishing the drive that leads to the blue ramp. Move to the far right and press **Space** again or tap **Take 407** within two seconds. Check the toll first. Waiting keeps you on the free 401. Taking the ramp saves 12 minutes and starts a surprise six-second game worth 150 points. The ramp only appears in full commutes.
 
 ### [Parking](specs/003-parking/spec.md)
 
@@ -111,12 +115,18 @@ Board with five seconds to spare for a window seat and 100 extra points. A tie a
 
 Press **Enter** or choose **Replay** to repeat your run. **New Run** deals a fresh challenge in the same single game. **Copy Card** includes a replay number for Daily Commute, Random Day and Coffee Run.
 
-On the title screen, open **Replay Codes**. Enter a number or select an example, check the first game and number of stops, then choose **Play Code**. Numbers below 500000 follow Daily Commute order. Numbers from 500000 to 899999 replay five shuffled stops. Numbers from 900000 to 999999 replay one coffee order. Older 401 practice and Coffee Rush numbers still open Random Day and Coffee Run respectively.
+On the title screen, open **Replay Codes**. Enter a number or select an example, check the first game and number of stops, then choose **Play Code**. Numbers below 500000 replay a Daily Commute. Numbers from 500000 to 899999 replay five shuffled stops. Numbers from 900000 to 999999 replay one coffee order. Older 401 practice and Coffee Rush numbers still open Random Day and Coffee Run respectively.
 
 **Five-stop replays**
 
 | Code | First game | What to look for |
 | --- | --- | --- |
+| `261226` | 401 Express | Three drives, including the GTA Apocalypse finale |
+| `261225` | 401 Express | Two drives with Parking in between |
+| `261011` | 401 Express | Take the first 407 ramp for Green Wave |
+| `261025` | 401 Express | Take the first 407 ramp for Cruise Control |
+| `261224` | 401 Express | Take the first 407 ramp for Last Exit to Markham |
+| `261114` | 401 Express | Take the first 407 ramp for The Entire Highway Is Yours |
 | `500000` | Parking | Downtown Green P on Boxing Day |
 | `500003` | Speed Camera Hell | Brake for 30–50 km/h, then accelerate for 60–80 |
 | `500005` | TTC Sardines | Board at Bloor–Yonge with your backpack |
@@ -144,7 +154,7 @@ Records stay in this browser on this site. Clearing site data erases them. If th
 
 ## Wallet and scenery
 
-- **Wallet** · After a full-day drive, **Gas or Gamble** and **Midnight Hike** give you four seconds to choose **← Queue** or **→ Fast**. Check your cash after repairs. Press **Space** twice or tap **Skip** then **Confirm** to skip early. The first skip or unaffordable choice adds three seconds once. Running out of time skips gas. Check **Receipt** at the finish. Net earnings fund **Garage** upgrades in Random Day. Daily Commute always uses a stock car.
+- **Wallet** · After the first drive of a full commute, **Gas or Gamble** and **Midnight Hike** give you four seconds to choose **← Queue** or **→ Fast**. Check your cash after repairs. Press **Space** twice or tap **Skip** then **Confirm** to skip early. The first skip or unaffordable choice adds three seconds once. Running out of time skips gas. Check **Receipt** at the finish. Net earnings fund **Garage** upgrades in Random Day. Daily Commute always uses a stock car.
 - **Scenery** · The **Look** button shows the current skyline. Press **T** or select **Look** to preview [Retro Sunset, Night Shift and Lake Effect](specs/005-commute-themes/spec.md). Choose with Left/Right, then Enter to apply or Esc to cancel. **Auto** follows the Toronto date or run code.
 
 ## About this project
@@ -155,6 +165,6 @@ The fares, fines, traffic rules and raccoon running the drive-thru are fictional
 
 ## Contributing
 
-The [highway chaos proposal](specs/011-highway-chaos/spec.md) and [tracker](specs/011-highway-chaos/tasks.md) cover repeat 401 drives and playable 407 detours. These changes to the commute are still in design.
+The [highway spec](specs/011-highway-chaos/spec.md) and [tracker](specs/011-highway-chaos/tasks.md) cover repeat 401 drives and playable 407 detours.
 
 Start with the [commute spec](specs/001-commute-microgames/spec.md) and [task tracker](specs/001-commute-microgames/tasks.md). The [spec index](AGENTS.md#spec-index) links every design and tracker, including [Union Sprint](specs/007-union-sprint/tasks.md) and [mobile availability](specs/008-mobile-availability/tasks.md). The [contributing guide](CONTRIBUTING.md) covers the code map, [game checks](CONTRIBUTING.md#game-checks) and PR workflow. Use a separate `feature/` branch for every task, including docs.

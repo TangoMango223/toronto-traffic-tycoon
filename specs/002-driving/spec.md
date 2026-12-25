@@ -76,7 +76,7 @@ Place-name and landmark jokes should rotate through signs, commentary, intro car
 
 The initial lane count varies by code. Once per run, a new lane opens on the left or the right lane closes. Larger closures and exit-only conversions remain design ideas.
 
-- Each run draws a starting width of 2–5 lanes. Daily Commute fixes it for the day; Random Day draws fresh; replays reproduce it from the code.
+- Random Day and practice draw a starting width of 2–5 lanes. Daily starts with three lanes and can widen to four on drive two and five on drive three. Replays preserve the draw.
 - A warning announces a lane ending, an Express transfer or a faster HOV lane on the left. A four-to-two squeeze with construction barrels and a forced right-hand exit under a gantry are proposals.
 - Narrow roads (2 lanes) mean fewer escape routes but lighter traffic; wide roads (5 lanes) mean more traffic personalities and longer exit-panic crossings. Difficulty comes from the combination, not lane count alone.
 - Fairness rules carry over from US3 at every width: a reachable route always exists, a forced move crosses at most one lane per row, sign gantries show one panel per available lane group, and the road stays readable on phone-width screens (lanes narrow, cars do not shrink below legibility).

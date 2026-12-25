@@ -118,7 +118,7 @@ Christine asked for fewer words before each round, during play and in How to Pla
 
 | Topic | Current build | Earlier or proposed alternative |
 | --- | --- | --- |
-| Daily Commute | Same order, new details each Toronto day | A fixed daily route with identical challenges |
+| Daily Commute | One to three drives across five stops each Toronto day | A fixed daily route with identical challenges |
 | Random Day | Shuffle all five once | A marathon with repeats and rising speed |
 | Drive-thru | One surprise per commute, with a separate Rush mode | Inch through a queue without spilling coffee |
 | Fifth game | TTC Sardines | High Park crossing or balancing a tray over potholes |

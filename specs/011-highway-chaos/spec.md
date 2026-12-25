@@ -1,6 +1,6 @@
 # 011 · Back on the 401
 
-**In development** · [Tasks](tasks.md) · [Daily Commute](../001-commute-microgames/spec.md) · [Driving and wallet](../002-driving/spec.md) · [Game](../../toronto-traffic-tycoon.html)
+**Playable · tuning open** · [Tasks](tasks.md) · [Daily Commute](../001-commute-microgames/spec.md) · [Driving and wallet](../002-driving/spec.md) · [Game](../../toronto-traffic-tycoon.html)
 
 **Christine’s direction** · A Daily Commute can put you back on the highway up to three times. The first drive is always normal or easy. Later drives can get chaotic. Taking the 407 should put you on a different road with a surprise game. Never put names or captions over traffic.
 
@@ -28,7 +28,7 @@ Keep Random Day’s existing shuffle, transit choice, practice modes and feature
 | --- | --- | --- |
 | 1 · Morning rush | 350 m, 16 s, 3 lanes | Eight spaced rows, one early-signalled cut-in, one exit and no surprise incidents. Give at least 60 m before the first obstacle. A clean driver can coast. |
 | 2 · Back again | 230 m, 11 s, 3–4 lanes | Three or four cut-ins and one incident. Give the player a choice between braking and changing lanes. |
-| 3 · GTA apocalypse | 230 m, 10 s, 3–5 lanes | Five cut-ins and two different incidents. One stretch of open road offers a breather before the final squeeze. |
+| 3 · GTA apocalypse | 230 m, 10 s, 3–5 lanes | Five cut-ins and two different incidents. Keep the final 18 m clear. |
 
 An incident can replace an ordinary traffic row. Never stack two required reactions in the same space. Keep three fresh hearts per drive and the existing third-hit failure, recovery and automatic advance. A failed drive still counts toward the schedule. Avoid free points from repeating the same obstacle.
 
@@ -36,8 +36,8 @@ An incident can replace an ordinary traffic row. Never stack two required reacti
 | --- | --- | --- |
 | Last-second exit | A single amber flash, then a car cuts across two lanes toward a ramp. | Brake to let it cross or honk before it moves. |
 | Mattress delivery | A strap snaps and the roof load starts bouncing. Its shadow marks the landing lane. | Move out of the shadow. The mattress and the car share one impact limit. |
-| Phantom jam | Brake lights ripple toward you. The lane strip shows a moving opening. | Brake until the wave clears or slip through the opening. |
-| Fifth season | A flashing arrow board and tapering barrels close a lane. | Merge on the indicated side before the taper ends. |
+| Phantom jam | Brake lights ripple toward you. The lane strip shows the opening. | Brake for a quarter second or slip through the opening. |
+| Fifth season | A flashing arrow board and tapering cones close a lane. | Merge on the indicated side before the taper ends. |
 
 **Fairness** · Give at least 0.7 s from the first visible warning to a required move at maximum speed, longer for two moves. Block impossible draws before play. Validate the actual occupied lanes throughout each moving hazard. Allow a driver 250 ms to react, then use real steering speed, braking and horn cooldown. Require a clean path without upgrades, damage protection or buying a toll. A missed exit still costs time and never takes a heart.
 
@@ -66,6 +66,17 @@ Each game takes six seconds of actual driving with its own timer. Start with neu
 - Apply the transponder and Highway Miracle through the existing wallet. Test a locked ramp, exact cash, zero toll after credit, a later refund, an aborted run and a repeated confirmation. A $0 crossing still counts as taken. Daily stays stock. No receipts or graphics may display a second charge.
 - Run at least 1,000 codes. Cover all three schedules, every incident and 407 mode, each possible ramp position and both free and paid paths. Publish representative replay codes only after verifying them. Test a clean non-paying route, all misses, a missed exit, a last-heart finish and a third hit on each drive.
 - Verify five results, one saved commute, correct passes and a complete score breakdown. Test the [idle budget](../009-instruction-timing/spec.md) at two seconds and the default countdown. Manual waits stay manual. Keep the five-stop recap readable on a narrow desktop.
+
+## Playtest codes
+
+Open **Replay Codes**, enter a number and choose **Play Code**. Try `261225` for two drives or `261226` for all three. To test the 407, finish the first drive cleanly, steer to the far right and press **Space** or tap **Take 407** at the blue split.
+
+| Code | 407 game |
+| --- | --- |
+| `261011` | Green Wave |
+| `261025` | Cruise Control |
+| `261224` | Last Exit to Markham |
+| `261114` | The Entire Highway Is Yours |
 
 ## Decisions for review
 
