@@ -4,7 +4,7 @@
 
 **Toronto Traffic Tycoon** appears on the title screen, browser tab and copied score card. Open the game offline with `toronto-traffic-tycoon.html`.
 
-The README and **How to Play** identify the game as an unofficial hobby project made for fun. The README also explains that the organizations mentioned have no affiliation with the game and that its prices and rules are fictional.
+The README and **How to Play** identify the game as an unofficial hobby project. The README also explains that the organizations mentioned have no affiliation with the game and that its prices and rules are fictional.
 
 Start with **Enter** for the daily route or **R** for a shuffle. Both modes have five stops. A bad round adds consequences to the receipt and the day continues.
 
