@@ -30,18 +30,22 @@ function createGame(input) {
     }
   }
   const recordKey = 'toronto-traffic-tycoon-rush-best';
-  function record(best = 0) {
+  // The tab outlives each shift, including Replay and New Run.
+  let rushBest = 0, unsaved = false;
+  function rushRecord(best = 0) {
     try {
-      const saved = window.localStorage.getItem(recordKey) ??
-        window.localStorage.getItem('traffic-hell-rush-best');
-      const previous = Number(saved) || 0;
-      if (best > previous) {
-        window.localStorage.setItem(recordKey, String(best));
-      }
-      return Math.max(previous, best);
+      const saved = Number(window.localStorage.getItem(recordKey) ??
+        window.localStorage.getItem('traffic-hell-rush-best'));
+      const previous = Number.isSafeInteger(saved) && saved >= 0 ? saved : 0;
+      // Retry an unsaved streak, but respect a cleared save after a successful write.
+      rushBest = Math.max(best, previous, unsaved ? rushBest : 0);
+      if (rushBest > previous) window.localStorage.setItem(recordKey, String(rushBest));
+      unsaved = false;
     } catch {
-      return best;
+      rushBest = Math.max(rushBest, best);
+      unsaved = true;
     }
+    return { record: rushBest, sessionOnly: unsaved };
   }
   function start(seed = Course.dailyCode(), practice = false, rush = false) {
     if (practice === true) practice = Drive;
@@ -52,7 +56,7 @@ function createGame(input) {
       : seed >= 900000 ? 'COFFEE RUN' : seed >= 500000 ? 'RANDOM DAY' : 'DAILY COMMUTE';
     Object.assign(state, {
       seed,
-      rush: rush ? { lives: 3, wins: 0, visit: 1, record: record() } : null,
+      rush: rush ? { lives: 3, wins: 0, visit: 1, ...rushRecord() } : null,
       practice,
       playlist,
       day,
@@ -182,7 +186,7 @@ function createGame(input) {
         r.lives--;
       }
       r.last = t.card.kind;
-      r.record = Math.max(r.record, record(w.best));
+      Object.assign(r, rushRecord(w.best));
     }
     state.results.push({
       name: state.rush ? t.card.cue : event === Parking ? t.venue : event.name,

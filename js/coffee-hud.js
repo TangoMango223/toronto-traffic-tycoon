@@ -60,7 +60,7 @@ function drawCoffeeHud(g, game, input, view, cornerButtons, touchPads) {
   }
   if (s.phase !== 'result') {
     const status = s.rush
-      ? 'RUSH ' + s.rush.visit + ' / ' + s.rush.lives + ' LIVES / X' + s.streak
+      ? 'RUSH ' + s.rush.visit + ' / ' + s.rush.lives + (s.rush.lives === 1 ? ' LIFE' : ' LIVES') + ' / X' + s.streak
       : (s.wallet.solo ? 'QUICK COFFEE' : 'COFFEE RUN') + ' / ' + Wallet.money(s.wallet.cash);
     panel(6, 6, width - 60, 21, ink);
     text(status, 11, 1.14, white, 8 + (width - 111) / 2, width - 117);

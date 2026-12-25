@@ -706,7 +706,8 @@ function createInterface(graphics, game, input, menus, looks) {
       }
       if (state.rush) {
         row('BEST STREAK ' + state.wallet.best + ' / RECORD ' + state.rush.record, 55, mint, 1.34);
-        row(state.rush.wins + '/' + state.results.length + ' SERVED', 75);
+        const served = state.rush.wins + '/' + state.results.length + ' SERVED';
+        row(served + (state.rush.sessionOnly ? ' / RECORD THIS SESSION ONLY' : ''), 75);
       } else if (solo) {
         const passed = state.results[0].passed;
         const outcome = state.task.perfect ? 'PERFECT POUR!' : passed ? 'CAFFEINATED!' : 'DECAF DISASTER!';
