@@ -29,3 +29,4 @@
 - [x] T01 Document the playable Coffee Run and Coffee Rush rules and verification.
 - [x] T12 Confirm that the featured Card Declined code starts one visit and document how Rush replay differs.
 - [x] T14 [US1, US2, US10] Review the current game in Chromium on desktop and at 320 and 390 px with emulated touch. Document [Greg’s redesign and clearer prompts](spec.md#proposal-for-review--greg-and-the-drive-thru-prompts) for Christine’s review.
+- [ ] T18 (codex, in progress) [US1, US9] Propose a Coffee Rush redesign and a new role for the mascot for Christine’s review.
