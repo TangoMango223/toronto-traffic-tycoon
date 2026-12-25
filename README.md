@@ -10,11 +10,13 @@ Three hearts on the 401, one shot at the drive-thru and a backpack that takes up
 
 1. Download and unzip the project, or clone this repository.
 2. Open [`toronto-traffic-tycoon.html`](toronto-traffic-tycoon.html) in your browser. Keep `game.css` and the `js/` folder beside it.
-3. Press **Enter** for today’s commute. A run takes about 80 seconds.
+3. Press **Enter** for today’s commute.
 
 Once downloaded, the game runs without a server, build step or internet connection.
 
 **Controls** · Move with the arrow keys or WASD. Press **Space** for the action on screen and **P** or **Esc** to pause. On a touchscreen computer, use the on-screen buttons. The game is silent and pauses when you switch away.
+
+**[Instruction time](specs/009-instruction-timing/spec.md)** · Press **Enter** or choose **Start now** to skip the countdown. **Settings** on the title or pause screen lets you change the 10-second default or choose **Wait for me**. Coffee Rush shows instructions only on the first visit. [Timing checks](specs/009-instruction-timing/tasks.md)
 
 ## Choose a mode
 
