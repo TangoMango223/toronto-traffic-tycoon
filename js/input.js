@@ -64,11 +64,12 @@ function createInput() {
       timingButtons.forEach((button, i) => {
         button.setAttribute('aria-pressed', game.instructionTimes[i] === game.instructionTime);
       });
-      const hint = game.instructionTime ? 'Start early with Enter or Start now.' : 'Each round waits for Start now or Enter.';
+      const hint = game.instructionTime ? 'Start early with Enter or Start now.' : 'Press Enter or choose Start now to play.';
       $('timingStatus').textContent = hint + (sessionOnly ? ' This session only.' : '');
     }
-    function openSettings() {
+    function openSettings(continueButton) {
       syncTiming();
+      settings.onclose = () => continueButton.focus({ preventScroll: true });
       settings.showModal();
       timingButtons[game.instructionTimes.indexOf(game.instructionTime)].focus();
     }

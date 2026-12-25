@@ -130,9 +130,9 @@ function drawCoffeeHud(g, game, input, view, cornerButtons, touchPads) {
     letters(right, width - 13, y + 1, 1, gold, 1);
     text(c.server, y + 1, 1.12, mint, center, width - 150);
   }
-  if (input.touch && !done) {
-    touchPads(ready && c.tips ? c.controls.slice(0, 3) : c.controls);
-  }
+  // A premature Last Donut grab counts as a miss. Shuffles ignore early picks.
+  const canAct = ready ? CoffeeShop.canHoldEarly(c.kind) : !t.watch || c.kind === 'donut';
+  if (input.touch && !done && canAct) touchPads(c.controls);
   if (ready && s.rush) {
     banner(c.shift, middle + 53 * scale, 1.06, mint);
   }
