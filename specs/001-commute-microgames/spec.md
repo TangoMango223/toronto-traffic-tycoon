@@ -60,6 +60,8 @@ I want to play without a physical keyboard. On a touch display, only controls re
 - FR-02 / US2. Give each round a distinct scene, input rule, readable goal, timer, visual reaction and end condition. A held key cannot enter repeated coffee arrows.
 - FR-03 / US1, US2. Carry score, streak, coffee, costs and delays across rounds. Reaching zero coffee costs the remaining coffee bonus. It never skips a scene.
 - FR-04 / US3. Count each round once, including a timeout. Show a final card with a replay path and a fresh shuffle.
+- Camera feedback / US2. Label the last photo with its captured speed, target range and outcome while the dial tracks the next target. Show the four readings in order at the end. The flash fades after 0.18 seconds even on the final shot. Pause freezes it.
+- Results / US3. Show gameplay points, coffee and time bonuses, and the wallet adjustment where applicable. Keep the scoring formula. Enter and the Replay button retry the run. Space during play cannot dismiss the final card.
 - FR-05 / US4. Keep cues visible on desktop and portrait touch layouts. Reset input on pause, transition, or replay.
 - SC-01. A run with no inputs reaches the card in under 90 seconds without any Continue prompts.
 - SC-02. A scripted player can clear every round. Identical codes reproduce content in the same version.
@@ -73,9 +75,9 @@ These ideas are independent. Each fits inside the existing round and result cloc
 
 On code `500003`, coast through the first flash. The camera catches you at 77 in a 30–50 zone. The dial immediately switches to 60–80 and says **OK** while the game bills you $65. Both messages are accurate, but they refer to different moments.
 
-Use the current message area for a little bordered print marked **LAST PHOTO**. Show the recorded speed, the old band and the consequence together, for example **77 / 30–50 / $65 FINE**. Leave the live dial, countdown and next target in place. Give each outcome its own pixel picture and label, a ticket for speeding, a passing bicycle for crawling or a grinning driver for a clean shot.
+The readings and results strip are approved. A further proposal is to style the feedback as a little bordered print marked **LAST PHOTO**. Show the recorded speed, the old band and the consequence together, for example **77 / 30–50 / $65 FINE**. Leave the live dial, countdown and next target in place. Give each outcome its own pixel picture and label, a ticket for speeding, a passing bicycle for crawling or a grinning driver for a clean shot.
 
-On the result, line up all four prints in order below the dial. A player who scores 2/4 can see which two shots to fix. Keep the pass tally visible. Use a static strip with reduced motion.
+On the result, dress the four readings as prints in order below the dial. A player who scores 2/4 can see which two shots to fix. Keep the pass tally visible. Use a static strip with reduced motion.
 
 **Playtest** · After the first flash, ask which speed earned the fine and what to aim for next. After the fourth, ask which shot the player wants back.
 
@@ -100,7 +102,7 @@ Compare only consecutive completed attempts at the same daily code in this sessi
 Offline Chrome checks on `47e4c44` used a 960 × 600 desktop and a 390 × 844 emulated touch viewport. These are observations from scripted runs. The player questions above still need a human playtest.
 
 - **Floating antenna** · On the portrait 401 (`500007`) and camera (`500003`) skylines, a gap separates the CN Tower mast from the deck. In `js/sprites.js`, the mast is 42 pixels tall while the deck moves with sky height. Connect them using the deck position and check all three looks after rotating the screen.
-- **Lingering flash** · On `500003`, both a 1/4 miss and a 3/4 pass still showed a pale overlay 1.2 seconds after the final photo. `js/game.js` only counts down the flash during active play. Let the flash expire during results too, freeze it on pause and verify the result returns to full contrast after 0.18 seconds.
+- **Lingering flash (resolved in T022)** · On `500003`, both a 1/4 miss and a 3/4 pass still showed a pale overlay 1.2 seconds after the final photo. `js/game.js` only counts down the flash during active play. Let the flash expire during results too, freeze it on pause and verify the result returns to full contrast after 0.18 seconds.
 
 ## Future design decisions
 

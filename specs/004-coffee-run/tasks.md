@@ -14,6 +14,8 @@
 - [x] T07 [US1, US10] Inspect Greg and the challenge layouts in Chrome on desktop and at 320 and 390 px. Exercise No Tip via keyboard and emulated touch.
 - [x] T13 [US1, US9] Reduce repeated cues and show one coffee outcome at a time.
 
+- [ ] T15 (codex, in progress) [US2, US11] Accept continuous holds through READY and verify tap, release and pause behaviour.
+
 ## Open playtests
 
 - [ ] T08 [US1, US10] Try Greg’s manager and big-tip reactions. Confirm the badge, expressions and controls stay clear on a physical phone.

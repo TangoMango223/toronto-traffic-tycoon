@@ -36,6 +36,8 @@
 - [x] T014 [US4] Inspect a phone viewport, touch presses and pause.
 - [ ] T015 [US2] Collect first-player feedback about cue clarity and pace in `quickstart.md`.
 
+- [ ] T022 (codex, in progress) [US2, US3] Show camera readings and score components. Protect results from stray Space presses.
+
 ## Documentation
 
 - [x] T016 Align the commute guide with the five playable rounds and replay modes.
