@@ -105,6 +105,85 @@ test('a shuffle includes every scene once and replay keeps its order and seeds',
   game.retry();
   assert.deepEqual(state.playlist, first);
 });
+test('instructions allow ten seconds by default, freeze on pause and respect changes', () => {
+  const game = createGame({ reset() {}, down: () => false });
+  const s = game.state;
+  game.setInstructionTime(-5);
+  game.start(261224);
+  const full = s.remaining;
+  assert.equal(s.phaseTime, 10);
+  game.advance(9.75);
+  game.pause();
+  game.advance(60);
+  game.press('Enter');
+  assert.equal(s.phaseTime, 0.25);
+  game.pause();
+  game.advance(0.25);
+  assert.equal(s.phase, 'active');
+  game.pause();
+  game.setInstructionTime(30);
+  game.pause();
+  assert.equal(s.remaining, full);
+  assert.equal(s.elapsed, 0);
+  game.retry();
+  assert.equal(s.phaseTime, 30);
+  game.pause();
+  game.setInstructionTime(15);
+  game.pause();
+  game.advance(14);
+  assert.equal(s.phaseTime, 1);
+  game.advance(1);
+  assert.equal(s.phase, 'active');
+});
+
+test('Wait for me keeps every challenge still until confirmation', () => {
+  const events = new Set();
+  for (const code of [261224, 500000, 900023, 500003, 500005, 500017]) {
+    const { game, state } = run(code, 0);
+    events.add(state.event);
+    const before = JSON.stringify(state);
+    game.press('Space');
+    game.advance(120);
+    assert.equal(JSON.stringify(state), before);
+    game.press('Enter');
+    assert.equal(state.phase, 'active');
+    assert.equal(state.elapsed, 0);
+    assert.equal(state.hits + state.misses, 0);
+  }
+  assert.equal(events.size, 6);
+});
+
+test('reading time changes the wait at each stop without affecting replay results or ETA', () => {
+  function idle(seconds) {
+    const { game, state } = run(500227, seconds);
+    let frames = 0;
+    while (state.mode === 'play' && frames < 130 * 60) {
+      game.advance(1 / 60);
+      frames++;
+    }
+    assert.equal(state.mode, 'finish');
+    const result = [game.eta(), state.score, state.results, state.wallet.cash];
+    return { frames, result };
+  }
+  const quick = idle(2);
+  const normal = idle(10);
+  assert.deepEqual(normal.result, quick.result);
+  assert.ok(Math.abs(normal.frames - quick.frames - 40 * 60) <= 5);
+});
+
+test('Coffee Rush waits only on the first visit of each run, even with Wait for me', () => {
+  const { game, state } = run(900222, 0);
+  game.start(900222, false, true);
+  game.advance(60);
+  assert.equal(state.phase, 'ready');
+  game.startNow();
+  for (let i = 0; i < 900 && state.rush.visit === 1; i++) game.advance(1 / 60);
+  assert.equal(state.rush.visit, 2);
+  assert.equal(state.phase, 'active');
+  game.retry();
+  assert.equal(state.phase, 'ready');
+});
+
 test('two-second instructions reach the card in under 90s and a pause freezes the simulation', () => {
   const { game, state } = run(261224);
   for (let i = 0; i < 355; i++) game.advance(1 / 60);
