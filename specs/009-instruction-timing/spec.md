@@ -5,9 +5,12 @@
 Give players time to read the first action without making experienced players wait. The instruction clock is separate from the challenge clock.
 
 - **Settings → Instruction time** on the title and pause screens offers 2, 5, 10, 15 or 30 seconds and **Wait for me**. Save the choice on this device. If storage is blocked, keep it for the session.
+- Closing Settings puts keyboard focus on **Daily Commute** or **Resume** so Enter continues from that screen.
 - Start with a skippable 10 seconds. Show the countdown next to **Start now**. Enter or a click or tap starts play immediately. **Wait for me** requires the same confirmation with no countdown.
 - Pause freezes the countdown. Changing the setting while paused on instructions gives that screen the newly selected time. Changing it during a challenge leaves the current round alone.
 - Apply this to every stop, including practice and replay. In Coffee Rush only the first visit has instructions. Subsequent visits jump to the live cue. Keep observation phases, active timers, scores, costs and results unchanged. Reading time never affects ETA or replay codes.
+
+During Coffee Run and Rush, show touch buttons when their input counts. Keep continuous holds available during instructions. Reveal tap and choice buttons when play starts, or after the shuffle for Cup Swap and Heist. Keep the early-grab penalty and active controls for Last Donut.
 
 ## Timing checks
 
