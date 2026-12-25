@@ -66,3 +66,39 @@ test('Look follows the theme and stays usable after returning to the title', asy
   await page.getByRole('button', { name: 'TITLE', exact: true }).click();
   await expect(look).toHaveAccessibleName('LOOK Night Shift (T)');
 });
+
+test('a READY hold wins the wallet and stray Space leaves the scorecard open', async ({ page, hasTouch }) => {
+  await page.clock.install({ time: new Date('2026-12-24T12:00:00Z') });
+  await page.goto('/');
+  const button = name => page.getByRole('button', { name, exact: true });
+  await button('REPLAY CODES').click();
+  await page.locator('#code').fill('900023');
+  await page.clock.pauseAt(new Date('2026-12-24T12:01:00Z'));
+  await page.locator('#code').press('Enter');
+  await page.clock.runFor(1500);
+  // Playwright's tap releases immediately. Keep a finger down across the READY boundary.
+  const touch = hasTouch && await page.context().newCDPSession(page);
+  if (touch) {
+    const pad = await button('HOLD').boundingBox();
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: pad.x + pad.width / 2, y: pad.y + pad.height / 2 }],
+    });
+  } else {
+    await page.keyboard.down('Space');
+  }
+  await page.clock.runFor(1620);
+  if (touch) await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  else await page.keyboard.up('Space');
+  await page.clock.runFor(3300);
+  await expect(button('REPLAY')).toBeVisible();
+  await page.keyboard.press('Space');
+  await page.clock.runFor(100);
+  await expect(button('REPLAY')).toBeVisible();
+  await button('RECEIPT').click();
+  await expect(page.locator('#account')).toContainText(/PLAY [1-9]\d*\s+COFFEE \+300\s+TIME \+180/);
+  await button('BACK').click();
+  await button('REPLAY').press('Enter');
+  await page.clock.runFor(100);
+  await expect(button('Pause drive')).toBeVisible();
+});

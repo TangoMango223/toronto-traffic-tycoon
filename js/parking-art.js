@@ -3,6 +3,14 @@
 // Keep the aisle in Streets' central safe area. Gauges and signs use the
 // higher resolution display so they stay legible on a portrait phone.
 const ParkingArt = (() => {
+  function approach(t,bay) {
+    const dx = Math.sign(bay.column - t.column);
+    const c = t.current.crossing;
+    const crossing = c && t.age < c.end && (c.edge-t.column)*dx > 0 && (bay.column-c.edge)*dx > 0;
+    const steps = crossing ? Math.abs(c.edge-t.column)-.5 : Math.abs(bay.column-t.column);
+    return {dx, steps, crossing};
+  }
+
   // Use the same cue for the roof marker, aisle arrows and instruction strip.
   // Before a crossing, recommend the safe wait even if a quick player could beat it.
   function guide(t) {
@@ -10,11 +18,12 @@ const ParkingArt = (() => {
     const bays = l.bays.filter(b => !Parking.taken(t, b));
     const blocked = Parking.doubleParker(t);
     if (t.column === 0 && bays.length === 2) {
-      if (blocked) return { dx: -blocked, text: (blocked < 0 ? 'TAP RIGHT' : 'TAP LEFT') + ' OR WAIT' };
-      return { choice: true, text: l.time ? 'CHECK SIGNS / LEFT OR RIGHT' : 'LEFT OR RIGHT / PICK A SIDE' };
+      if (blocked) return { dx: -blocked, steps: 1, text: (blocked < 0 ? 'TAP RIGHT' : 'TAP LEFT') + ' OR WAIT' };
+      return { choice: true, routes: bays.map(b => approach(t,b)),
+        text: l.time ? 'CHECK SIGNS / LEFT OR RIGHT' : 'LEFT OR RIGHT / PICK A SIDE' };
     }
     const bay = bays.find(b => Math.sign(b.column) === Math.sign(t.column)) || bays[0];
-    const dx = Math.sign(bay.column - t.column);
+    const {dx, steps, crossing} = approach(t,bay);
     if (!dx) {
       if (bay.opens > t.age) return { pause: true, text: 'WAIT FOR SUV TO LEAVE' };
       const dir = bay.row < 0 ? 'UP' : 'DOWN';
@@ -22,11 +31,10 @@ const ParkingArt = (() => {
         'HOLD ' + dir + (bay.tight ? ' / STOP EARLY' : ' TO PARK');
       return { dy: bay.row, text, focus: bay };
     }
-    const crossing = c && t.age < c.end && (c.edge-t.column)*dx > 0 && (bay.column-c.edge)*dx > 0;
-    const steps = crossing ? Math.abs(c.edge-t.column)-.5 : Math.abs(bay.column-t.column);
-    if (!steps) return { pause: true, text: 'WAIT FOR ' + c.kind + ' TO PASS' };
+    if (!steps) return { pause: true, text: c.kind === 'GATE' ? 'WAIT FOR GATE TO OPEN' :
+      'WAIT FOR ' + c.kind + ' TO PASS' };
     const direction = dx < 0 ? 'LEFT' : 'RIGHT';
-    return { dx, text: 'TAP ' + direction + (steps > 1 ? ' X' + steps : '') +
+    return { dx, steps, text: 'TAP ' + direction + (steps > 1 ? ' X' + steps : '') +
       (crossing || bay.opens > t.age ? ' / THEN WAIT' : ' TO P') };
   }
 
@@ -38,7 +46,31 @@ const ParkingArt = (() => {
     }
   }
 
-  function surroundings(g, t, edge, bottom, sky) {
+  function raccoon(g,x,progress,dir) {
+    const { box, oval } = g;
+    const { ink, white } = g.palette;
+    const y = -dir * (13 - 15*Math.sin(progress*Math.PI));
+    const grey = '#adb0c4';
+    // Ringed tail, ears and mask.
+    for (let i=0;i<5;i++) oval(x-5-i,y+4-i*2,2,2,i%2 ? grey : ink);
+    for (const side of [-1,1]) {
+      oval(x+side*5,y-5,3,3,ink);
+      box(x+side*5-1,y-7,2,3,grey);
+    }
+    oval(x,y,8,7,ink);
+    oval(x,y,7,6,grey);
+    box(x-7,y-3,14,5,ink);
+    for (const dx of [-4,2]) box(x+dx,y-2,2,2,white);
+    oval(x,y+3,3,2,white);
+    box(x-1,y+1,3,2,ink);
+    // Pick it up on the way back.
+    const snack = progress < .5 ? 2*dir+5 : y+5;
+    oval(x+5,snack,4,4,ink);
+    oval(x+5,snack,3,3,'#ff93ab');
+    box(x+4,snack-1,2,2,ink);
+  }
+
+  function surroundings(g, t, edge, bottom, sky, wall) {
     const { box, panel, line, oval, look } = g;
     const { ink, white, gold } = g.palette;
     const width = edge*2;
@@ -85,7 +117,7 @@ const ParkingArt = (() => {
     }
     // Landscaped islands frame the playable aisle on wide screens.
     for (const side of [-1,1]) {
-      for (let i=157;i<edge+16;i+=46) {
+      for (let i=wall+45;i<edge+16;i+=46) {
         const x = side*i;
         panel(x-20,-61,40,122,look.verge[0],look.path);
         for (const y of [-39,0,39]) {
@@ -103,21 +135,25 @@ const ParkingArt = (() => {
     const snow = t.snow || g.look?.id === 'lake';
     const { box, panel, line, oval, letters } = g;
     const { ink, white, mint, gold } = g.palette;
-    const l = t.current, pitch = t.narrow ? 29 : 32;
+    const l = t.current, pitch = t.narrow ? 29 : 34;
     const blink = Math.floor(t.age * 6) % 2;
     const asphalt = snow ? '#8490ab' : g.look?.road[0] || '#413954';
-    surroundings(g,t,edge,bottom,sky);
-    const wall = 3.5*pitch;
+    const wall = (l.radius + .5)*pitch;
+    // Fit the full aisle on narrow desktops without shifting the vertical gauge posts.
+    const fit = Math.min(1, (edge-3)/(wall+5));
+    surroundings(g,t,edge,bottom,sky,wall*fit);
+    g.ctx.save();
+    g.ctx.scale(fit,1);
     const stripe = [mint, '#ff8972', gold][t.lot];
     box(-wall,-68,wall*2,136,asphalt);
     box(-wall,-22,wall*2,44,snow ? '#626480' : g.look.id === 'night' ? '#35385d' : '#554c68');
     for (let x=-wall;x<wall;x+=15) box(x,0,7,1,'#dfb39a');
     for (const row of [-1, 1]) {
       const y = row * 46;
-      box(-edge,row*69-2,edge*2,5,ink);
-      for (let x=-edge;x<edge;x+=16) box(x,row*69-2,9,4,snow ? white : stripe);
+      box(-edge/fit,row*69-2,edge*2/fit,5,ink);
+      for (let x=-edge/fit;x<edge/fit;x+=16) box(x,row*69-2,9,4,snow ? white : stripe);
       box(wall-1,y-21,2,42,snow ? white : '#c4a6ae');
-      for (let i = -3; i <= 3; i++) {
+      for (let i = -l.radius; i <= l.radius; i++) {
         const x = i * pitch;
         box(x - pitch / 2, y - 21, 2, 42, snow ? '#b9d3ed' : '#c4a6ae');
         if (snow) {
@@ -146,7 +182,11 @@ const ParkingArt = (() => {
               box(x - 10, y + row * 21 - 6, 20, 12, '#ffc844');
               letters('+40', x, y + 9, 1, white);
             }
-            letters('P', x, y - 7, 2, white, 0, .3);
+            if (t.target === b && !b.gold) {
+              const near = row * (17 + b.band[0]*42);
+              const far = row * (17 + b.band[1]*42);
+              for (let dx=-11;dx<=7;dx+=5) line(x+dx,near,x+dx+4,far,mint,2);
+            } else letters('P', x, y - 7, 2, white, 0, .3);
             if (b.tight) letters('> <', x, y - 17, 1, gold);
             if (b.claim && t.target !== b) {
               for (let n = 0; n < 48 * (1 - t.age / b.claim); n++) {
@@ -186,7 +226,7 @@ const ParkingArt = (() => {
       }
     }
     for (const side of [-1,1]) {
-      const x = side * (3.5*pitch + 13);
+      const x = side * (wall + 13);
       box(x-10,-68,20,136,ink);
       box(x-8,-66,16,132,t.paint);
       for (const y of [-49,0,46]) {
@@ -203,6 +243,14 @@ const ParkingArt = (() => {
     }
     const cue = !t.key && !t.wait && guide(t);
     if (cue) {
+      // One chevron per safe tap. The route ends on the near side of a warning.
+      for (const {dx,steps=0} of cue.routes || [cue]) {
+        for (let step=1;step<=steps;step++) {
+          const x = (t.column+step*dx)*pitch;
+          panel(x-8,-8,16,16,ink);
+          arrow(g,x,0,dx,0,gold);
+        }
+      }
       for (const b of l.bays) {
         if (Parking.taken(t,b) || b.column === t.column || b.opens > t.age) continue;
         const x = b.column*pitch;
@@ -226,7 +274,19 @@ const ParkingArt = (() => {
         for (let k = 0; k < 5; k++) box(x-k, (6-k)*c.dir, 1+2*k, 1, ink);
       }
       const y = (progress * 41 - 20) * c.dir;
-      if (c.kind === 'CART') {
+      if (c.kind === 'GATE') {
+        const length = Math.ceil(36*Math.min(1,(c.end-t.age)/.3));
+        const top = c.dir > 0 ? -18 : 18-length;
+        box(x-4,top,8,length,ink);
+        box(x-3,top,6,length,white);
+        for (let i=0;i<length-4;i+=8) line(x-3,top+i+2,x+1,top+i,'#eb4939',2);
+        panel(x-6,-17*c.dir-6,12,12,ink);
+        oval(x,-17*c.dir,4,4,blink ? gold : '#ff4939');
+      } else if (c.kind === 'RACCOON') {
+        // Keep the mask visible next to a car waiting at the line.
+        const beside = Math.abs(c.edge-t.column) === .5;
+        raccoon(g,x+(beside ? Math.sign(c.edge-t.column)*6 : 0),progress,c.dir);
+      } else if (c.kind === 'CART') {
         panel(x-8,y-6,16,11,ink,white,1);
         for (let k=-5;k<=5;k+=5) box(x+k,y-5,1,9,white);
         box(x-7,y-1,14,1,white);
@@ -254,10 +314,32 @@ const ParkingArt = (() => {
     car(x,y,0,t.row || -1);
     if (cue) {
       panel(x-8,y-7,16,14,ink);
-      if (cue.choice) letters('<>',x,y-3,1,white);
-      else if (cue.pause) {
+      if (cue.choice) {
+        for (const side of [-1,1]) {
+          line(x+side*6-1,y-1,x+side*2-1,y-5,white,2);
+          line(x+side*6-1,y-1,x+side*2-1,y+3,white,2);
+        }
+      } else if (cue.pause) {
         for (const d of [-5,2]) box(x+d,y-4,3,8,gold);
       } else arrow(g,x,y,cue.dx || 0,cue.dy || 0,white);
+    }
+    if (t.key && !t.wait && !t.rearm) {
+      const zone = Parking.stopZone(t);
+      const color = zone === 'early' ? gold : zone === 'inside' ? mint : '#ff8972';
+      panel(x-8,y-7,16,14,ink);
+      if (zone === 'early') arrow(g,x,y,0,t.row,color);
+      else if (zone === 'late') letters('X',x,y-4,1,color);
+      else {
+        line(x-5,y-1,x-2,y+2,mint,2);
+        line(x-2,y+2,x+4,y-4,mint,2);
+        // The car has cleared the centre of the aisle. Flash the cue behind it.
+        const cx = Math.sign(x)*Math.min(Math.abs(x)*fit,wall*fit-25);
+        g.ctx.save();
+        g.ctx.scale(1/fit,1);
+        panel(cx-25,-t.row*9-7,50,14,mint,ink);
+        letters('RELEASE',cx,-t.row*9-3,1,ink);
+        g.ctx.restore();
+      }
     }
     if (t.damage) {
       for (let k=0;k<8;k++) {
@@ -265,6 +347,7 @@ const ParkingArt = (() => {
         line(x+12*Math.cos(a),y+13*Math.sin(a),x+19*Math.cos(a),y+21*Math.sin(a),gold,2);
       }
     }
+    g.ctx.restore();
   }
 
   function hud(g, game, input, view, corners, pads, actionButton) {
@@ -341,13 +424,14 @@ const ParkingArt = (() => {
     } else if (s.phase==='result') {
       const result=s.results.at(-1);
       const offset = s.parkingMemory ? -17 : 0;
-      card(s.parkingMemory ? 102 : 70);
+      card(t.ticketSign ? 116 : s.parkingMemory ? 102 : 70);
       label((result.passed?'PARKED!':'STILL CIRCLING!')+'  '+s.hits+'/3',
         y+offset-12,1.8,result.passed?mint:orange);
       label(snow?'LINES ARE A SUGGESTION IN FEBRUARY.':s.hits===3?'FOUND PARKING BEFORE THE MALL OPENED.':
         '+'+result.points+' BONUS',y+offset+10,1.1);
+      if (t.ticketSign) label('$30 TICKET / NO PARKING '+t.ticketSign,y+10,1.2,gold);
       if(s.parkingMemory && s.phaseTime>game.resultSeconds-1) {
-        label('REMEMBER '+t.places[s.parkingMemory.answer],y+26,1.6,gold);
+        label('REMEMBER '+t.places[s.parkingMemory.answer],y+(t.ticketSign?34:26),1.6,gold);
       }
     } else {
       const fare = t.venue==='PEARSON GARAGE' ? '  $'+(s.wallet.parking/100+Math.floor(t.seconds+1e-6)) : '';
@@ -363,7 +447,8 @@ const ParkingArt = (() => {
       const seconds = end => (Math.ceil((end-t.age)*10)/10).toFixed(1)+'S';
       if (rival.claim && !t.key) cue.push(Parking.taken(t,rival) ? 'RIVAL TOOK P' :
         'RACE '+l.driver+' '+seconds(rival.claim));
-      if (c && t.age<c.end) cue.push(c.kind+(t.age<c.start?' IN '+seconds(c.start):' BLOCKS '+seconds(c.end)));
+      if (c?.kind==='GATE' && t.age<c.end) cue.push('GATE OPENS IN '+seconds(c.end));
+      else if (c && t.age<c.end) cue.push(c.kind+(t.age<c.start?' IN '+seconds(c.start):' BLOCKS '+seconds(c.end)));
       const suv=l.bays.find(b=>b.opens>t.age);
       if (suv) cue.push('SUV LEAVES IN '+seconds(suv.opens));
       const name=['UPPER DECK','FOOD COURT','LAST ENTRANCE'][t.lot];
@@ -371,7 +456,10 @@ const ParkingArt = (() => {
       const head=Math.max(30,top-51);
       panel(x-span/2,head,span,top-head,ink);
       label(title+(l.time?'  '+l.time:''),head+8,1.35,gold);
-      if (l.time && !t.key && !t.wait) {
+      const ticket = t.wait && t.parked && t.target.illegal;
+      if (ticket) {
+        label(t.message,(head+top)/2+7,1.5,gold);
+      } else if (l.time && !t.key && !t.wait) {
         box(x-1,head+15,2,top-head-18,white);
         for (const b of l.bays) {
           const left=b.column<0, cx=x+(left?-1:1)*span/4;
@@ -386,11 +474,12 @@ const ParkingArt = (() => {
       const foot = input.touch ? h-Math.min(h*.092,34)-5 : h-5;
       panel(x-span/2,bottom,span,Math.min(58,foot-bottom),ink);
       const zone = t.key && Parking.stopZone(t);
-      const line = t.wait ? t.parked ? 'SPACE SECURED' : t.damage ? 'REPAIR -$25' : 'MISSED / +2 MIN' :
+      const line = ticket ? 'PARKED / $30 TICKET' :
+        t.wait ? t.parked ? 'SPACE SECURED' : t.damage ? 'REPAIR -$25' : 'MISSED / +2 MIN' :
         t.rearm ? 'HOLD AGAIN' : t.key ?
         (zone==='late'?'TOO FAR!':zone==='inside'?'RELEASE!':'KEEP HOLDING') : route.text;
       const compact = foot-bottom < 37;
-      const color = t.wait ? (t.parked ? mint : orange) :
+      const color = ticket ? gold : t.wait ? (t.parked ? mint : orange) :
         route.pause || zone==='late' ? orange : zone==='inside' || route.focus ? mint : gold;
       const bandHeight = compact ? 13 : 18;
       box(x-span/2+2,bottom,span-4,bandHeight,color);

@@ -310,6 +310,18 @@ function createInterface(graphics, game, input, menus, looks) {
       region(state.event.name + key + caption, caption, x - w / 2, y, w, h, null, key);
     });
   }
+  function cameraResults(photos) {
+    const w = Math.min(83, (width - 10) / SpeedTrap.total);
+    const y = height - 53;
+    photos.forEach(({ speed, band, outcome }, i) => {
+      const x = center + (i - (photos.length - 1) / 2) * w;
+      const color = outcome === 'CLEAR' ? mint : '#ff957a';
+      panel(x - w / 2 + 2, y, w - 4, 46, ink, color, 1.5);
+      letters(speed + ' KM/H', x, y + 6, 1, white);
+      letters(band, x, y + 19, 1, gold);
+      letters(outcome, x, y + 32, 1, color);
+    });
+  }
   function hud() {
     if (state.event === GasRun) {
       cornerButtons();
@@ -386,6 +398,7 @@ function createInterface(graphics, game, input, menus, looks) {
       banner(result.passed ? event.win : event.lose, offset, 2, accent);
       const outcome = result.passed ? ' PASS  +' + result.points + ' PTS' : ' MISS';
       banner(result.hits + '/' + result.total + outcome, offset + 21, 1.2);
+      if (event === SpeedTrap) cameraResults(state.task.photos);
       return;
     }
     if (phase === 'ready') {
@@ -417,7 +430,14 @@ function createInterface(graphics, game, input, menus, looks) {
     if (input.touch) {
       touchPads();
     }
-    if (state.toastTime > 0) {
+    const photo = event === SpeedTrap && state.task.photos.at(-1);
+    if (photo) {
+      const caption = photo.outcome === 'TOO SLOW' ? state.toast.text : photo.outcome;
+      banner(
+        'LAST PHOTO  ' + photo.speed + ' KM/H  /  ' + photo.band + '  /  ' + caption,
+        offset + 24, 1.2, photo.outcome === 'CLEAR' ? mint : '#ff957a',
+      );
+    } else if (state.toastTime > 0) {
       banner(
         state.toast.text,
         Math.min(height * 0.8, footer - 14),
@@ -465,6 +485,7 @@ function createInterface(graphics, game, input, menus, looks) {
       }
       if (locked) add('small', 'Grey price = insufficient funds');
     } else {
+      add('p', state.score + ' PTS / ' + scoreLine());
       for (const entry of state.wallet.lines) {
         add('p', entry);
       }
@@ -478,10 +499,16 @@ function createInterface(graphics, game, input, menus, looks) {
   function replayLabel() {
     return (state.practice || state.rush ? '' : 'CODE ' + state.seed + ' / ') + looks.label;
   }
+  function scoreLine() {
+    const { play, coffee, time, wallet } = state.scoreParts;
+    const base = 'PLAY ' + play + '  COFFEE +' + coffee + '  TIME +' + time;
+    return state.wallet.solo ? base : base + '  WALLET ' + (wallet >= 0 ? '+' : '') + wallet;
+  }
   function receipt() {
     return [
       'TORONTO TRAFFIC TYCOON - ' + state.day,
       replayLabel() + ' / ' + state.score + ' PTS',
+      scoreLine(),
       ...state.results.map(
         (r) => r.name + ' ' + r.hits + '/' + r.total + (r.passed ? ' PASS' : ' MISS'),
       ),
@@ -508,7 +535,7 @@ function createInterface(graphics, game, input, menus, looks) {
     const w = Math.min(300, width - 14),
       h = state.mode === 'pause' ? 120
         : state.mode === 'help' ? 168
-        : state.event === GasRun ? 140 : shortRun ? 188 : 230,
+        : state.event === GasRun ? 140 : shortRun ? 206 : 248,
       x = center - w / 2,
       y = (height - h) / 2;
     panel(x - 2, y - 2, w + 4, h + 4, ink);
@@ -561,6 +588,7 @@ function createInterface(graphics, game, input, menus, looks) {
             1.1, result.passed ? mint : '#ff9c77', 1);
         });
       }
+      row(scoreLine(), h - 110, mint);
       const actions = y + h - 67;
       const totals = 'COFFEE ' + state.coffee + '%   ETA ' + game.eta() + ' MIN   ';
       row(totals + Wallet.money(state.wallet.net), h - 90, gold);

@@ -208,7 +208,8 @@ Show only the active card's controls. Catch Both gets two pads. Card Declined ge
 ## US11 · Fair play and replay · P1
 
 - The mode and code reproduce the employee, card, order, amounts, positions, variation and potential prize within a release. The Rush visit number determines its seed. Prior wins determine the shift and timing. Earlier mistakes never reroll a visit.
-- Pause or focus loss freezes the timer, motion and reaction. Clear held controls on pause, transition and replay. A stuck key or finger cannot complete a sequence.
+- Pause or focus loss freezes the timer, motion and reaction. Clear held controls on pause, between visits and on replay. A stuck key or finger cannot complete a sequence.
+- When READY ends, start a continuous hold if the player is still holding the matching key or pad for sugar, wallet, handoff, brace, machine or reverse. Count only active time. Ignore taps and choices made during READY. Check the wallet with `900023` and the five-tap reader with `900000`.
 - Open input only once the cue is readable. A legal action at the deadline counts once. Resolve the final landing or target check before declaring a timeout. A full 0.8 s reaction must fit after a last-instant response.
 - Clamp card difficulty to reachable motion and readable targets. Keep the commute moving without any confirmation dialog.
 
