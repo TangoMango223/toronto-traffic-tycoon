@@ -35,6 +35,43 @@ function createInput() {
     const { state } = game;
     const modes = $('modes');
     const codes = $('codes');
+    const settings = $('settings');
+    const timingKey = 'toronto-traffic-tycoon-instruction-time';
+    let sessionOnly = false;
+    try {
+      const saved = window.localStorage.getItem(timingKey);
+      if (saved && String(Number(saved)) === saved) game.setInstructionTime(Number(saved));
+    } catch {
+      sessionOnly = true;
+    }
+    const timingButtons = game.instructionTimes.map(seconds => {
+      const button = document.createElement('button');
+      button.textContent = seconds ? seconds + 's' : 'WAIT FOR ME';
+      button.setAttribute('aria-label', seconds ? seconds + ' seconds' : 'Wait for me');
+      button.onclick = () => {
+        game.setInstructionTime(seconds);
+        try {
+          window.localStorage.setItem(timingKey, String(seconds));
+        } catch {
+          sessionOnly = true;
+        }
+        syncTiming();
+      };
+      $('timingChoices').append(button);
+      return button;
+    });
+    function syncTiming() {
+      timingButtons.forEach((button, i) => {
+        button.setAttribute('aria-pressed', game.instructionTimes[i] === game.instructionTime);
+      });
+      const hint = game.instructionTime ? 'Start early with Enter or Start now.' : 'Each round waits for Start now or Enter.';
+      $('timingStatus').textContent = hint + (sessionOnly ? ' This session only.' : '');
+    }
+    function openSettings() {
+      syncTiming();
+      settings.showModal();
+      timingButtons[game.instructionTimes.indexOf(game.instructionTime)].focus();
+    }
 
     function choice(list, name, detail, badge, launch) {
       const button = document.createElement('button');
@@ -79,7 +116,7 @@ function createInput() {
     };
     const mapping = { KeyA: 'ArrowLeft', KeyD: 'ArrowRight', KeyW: 'ArrowUp', KeyS: 'ArrowDown' };
     addEventListener('keydown', (e) => {
-      if ($('account').open || $('lookPicker').open || codes.open) {
+      if ($('account').open || $('lookPicker').open || codes.open || settings.open) {
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey) {
@@ -164,7 +201,7 @@ function createInput() {
       }
     });
 
-    return { openCode, openModes: () => modes.showModal() };
+    return { openCode, openSettings, openModes: () => modes.showModal() };
   }
   return {
     reset,
