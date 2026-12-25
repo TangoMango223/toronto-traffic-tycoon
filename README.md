@@ -1,10 +1,26 @@
-# Toronto Traffic Tycoon
+# [![Toronto Traffic Tycoon](docs/images/banner.png)](https://toronto-traffic-tycoon.vercel.app/)
 
 Three hearts on the 401, one shot at the drive-thru and a backpack that takes up half the subway. I made this five-round pixel-art game for fun. It’s my personal hobby project about commuting in the Greater Toronto Area.
 
 **[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** on a laptop or desktop. Press **Enter** for today’s commute, or choose **Cheat Codes → Union** to start at Union Station.
 
 [Mobile play](specs/008-mobile-availability/spec.md) is paused on phones and tablets, both online and offline. Touchscreen laptops still work.
+
+## Screenshots
+
+Pick a round, enter its code under **Cheat Codes** and choose **Play Code** to start there.
+
+| 401 Express · `500007` | Parking · `500000` |
+| :---: | :---: |
+| ![A red car approaches the Kennedy exit in rush hour traffic on the 401.](docs/images/401-express.png) | ![Geese block the way to the last open spot at Downtown Green P.](docs/images/parking.png) |
+
+| Coffee Run · `900000` | Speed Camera Hell · `500003` |
+| :---: | :---: |
+| ![A raccoon at the drive-thru waits for five more taps after the card is declined.](docs/images/coffee-run.png) | ![The speedometer reads 41 km/h inside the green band, one second before the camera flashes.](docs/images/speed-camera-hell.png) |
+
+| TTC Sardines · `500005` | Union Sprint · `500017` |
+| :---: | :---: |
+| ![A commuter and backpack need to squeeze into two striped spaces on a packed train at Bloor-Yonge.](docs/images/ttc-sardines.png) | ![The board lights up for Barrie on platform 9 with eight seconds left to cross Union Station.](docs/images/union-sprint.png) |
 
 ## Play offline
 
