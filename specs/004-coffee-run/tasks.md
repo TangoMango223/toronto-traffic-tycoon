@@ -16,6 +16,7 @@
 - [x] T15 [US2, US11] Accept continuous holds through READY and verify tap, release and pause behaviour.
 
 - [x] T16 [US2, US5] Separate the coin puzzle from the $2 drink price and reconcile receipt points with the visit result.
+- [x] T17 [US9] Preserve the café streak across Replay and New Run if saving fails. Verify storage recovery and reload.
 
 - [x] T20 [US9] Connect Pick a Line, Pickup Scramble and Get Out. Test both routes across 250 seeds at 11 seconds, replay, chatter, pause, failed grabs and last-frame boarding. [Chromium](../../tests/browser/cafe.spec.cjs) catches the 504 with keyboard and emulated laptop touch.
 

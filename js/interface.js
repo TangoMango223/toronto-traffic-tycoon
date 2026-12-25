@@ -718,7 +718,8 @@ function createInterface(graphics, game, input, menus, looks) {
         row(label + (pb.sessionOnly ? ' / SESSION ONLY' : ''), 40, mint, 1.15);
       }
       if (state.rush) {
-        row('BEST STREAK ' + state.wallet.best + ' / RECORD ' + state.rush.record, 55, mint, 1.34);
+        const record = 'RECORD ' + state.rush.record + (state.rush.sessionOnly ? ' / SESSION ONLY' : '');
+        row('BEST STREAK ' + state.wallet.best + ' / ' + record, 55, mint, 1.34);
         row(state.rush.wins + '/' + state.results.length + ' STREETCARS CAUGHT', 75);
       } else if (solo) {
         const passed = state.results[0].passed;

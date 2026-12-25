@@ -176,6 +176,8 @@ A standalone code can add a matching rule variation to an eligible card. The cur
 
 **Coffee Rush** starts with three lives. Every failed visit costs one life. A success adds to the streak. A miss resets the streak. The third miss ends the session and shows the best streak, saved locally. Each visit is a [continuous café run](#coffee-rush-from-the-customer-side). Start at 15 seconds. Tighten the clock by one second every three total wins down to 11 seconds. Add a crossing group after three wins and on every tenth visit. Show one 0.7-second result before the next visit.
 
+Keep the highest valid streak across Replay and New Run. If storage is unavailable or full, retain the best streak in the current tab and mark it as session only on the result card.
+
 The [plan](plan.md#timing) explains card-specific timing. Both standalone modes use temporary funds. Neither changes garage savings, insurance, owned upgrades or the next commute’s balance.
 
 ## US10 · Read the window on a phone · P1
