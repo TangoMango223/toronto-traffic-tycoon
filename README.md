@@ -80,6 +80,12 @@ For other runs, enter up to six digits in **Cheat Codes** and choose **Play Code
 
 Press **Enter** on the results screen or choose **Replay** to keep the same mode. Entering a 401 practice code on the title screen starts a full Random Day. A Coffee Rush code starts a single Coffee Run.
 
+## Personal records
+
+Choose **Records** on the title screen to see your Daily Commute and Random Day bests, last 10 scores and replay codes, lifetime totals and three achievements. Every finished five-stop commute counts, including replays. Coffee Rush keeps its own streak record.
+
+Records stay in this browser on this site. Clearing site data erases them. If the browser blocks saving, new scores last until you reload. See the [solo records spec](specs/010-solo-records/spec.md) and [tracker](specs/010-solo-records/tasks.md).
+
 ## Wallet and scenery
 
 - **Wallet** · Use Left or Right for gas and insurance decisions. Space skips the gas stop. Check **Receipt** at the finish. Net earnings fund **Garage** upgrades in Random Day. Daily Commute always uses a stock car.
