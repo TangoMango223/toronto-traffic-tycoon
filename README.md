@@ -2,23 +2,23 @@
 
 Three hearts on the 401, one shot at the drive-thru and a backpack that takes up half the subway. I made this five-round pixel-art game for fun. It’s my personal hobby project about commuting in the Greater Toronto Area.
 
-**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** on a laptop or desktop. Press **Enter** for today’s commute, or choose **Cheat Codes → Union** to start at Union Station.
+**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** on a laptop or desktop. Press **Enter** for today’s commute, or choose **Game Modes → Union Sprint** to start at Union Station.
 
 [Mobile play](specs/008-mobile-availability/spec.md) is paused on phones and tablets, both online and offline. Touchscreen laptops still work.
 
 ## Screenshots
 
-Pick a round, enter its code under **Cheat Codes** and choose **Play Code** to start there.
+Choose any of these games under **Game Modes → Single Games**. Each plays on its own.
 
-| 401 Express · `500007` | Parking · `500000` |
+| 401 Express | Parking |
 | :---: | :---: |
 | ![A red car approaches the Kennedy exit in rush hour traffic on the 401.](docs/images/401-express.png) | ![Geese block the way to the last open spot at Downtown Green P.](docs/images/parking.png) |
 
-| Coffee Run · `900000` | Speed Camera Hell · `500003` |
+| Coffee Run | Speed Camera Hell |
 | :---: | :---: |
 | ![A raccoon at the drive-thru waits for five more taps after the card is declined.](docs/images/coffee-run.png) | ![The speedometer reads 41 km/h inside the green band, one second before the camera flashes.](docs/images/speed-camera-hell.png) |
 
-| TTC Sardines · `500005` | Union Sprint · `500017` |
+| TTC Sardines | Union Sprint |
 | :---: | :---: |
 | ![A commuter and backpack need to squeeze into two striped spaces on a packed train at Bloor-Yonge.](docs/images/ttc-sardines.png) | ![The board lights up for Barrie on platform 9 with eight seconds left to cross Union Station.](docs/images/union-sprint.png) |
 
@@ -36,7 +36,7 @@ Once downloaded, the game runs without a server, build step or internet connecti
 
 ## Choose a mode
 
-Start **Daily Commute** directly or open **Game Modes** to see all five options. Keyboard shortcuts also work from the title screen.
+Open **Game Modes** for two full commutes, Coffee Rush and seven single games. These shortcuts also work on the title screen.
 
 | Mode | Shortcut | What you get |
 | --- | --- | --- |
@@ -44,47 +44,93 @@ Start **Daily Commute** directly or open **Game Modes** to see all five options.
 | Random Day | R | Five shuffled stops with either TTC Sardines or Union Sprint |
 | Coffee Run | C | One surprise at the raccoon’s drive-thru |
 | Coffee Rush | H | Back-to-back challenges until you lose all three lives |
-| 401 Only | **Game Modes** → **401 Only** | One random stretch of highway to practise |
+| Gas Run | G | One shot to stop the pump at $20.00 |
+
+### [Gas Run](specs/002-driving/spec.md#us10--gas-prices-the-other-gta-sport-player-feedback-dec-24)
+
+![The pump display turns green at $20.00.](docs/images/gas-run.png)
+
+Press **G** to go straight to the pump. Choose **Start now** or wait for the countdown. Press **Space** or tap **Stop** when the total turns green at **$20.00**. A perfect fill earns 150 points. This game leaves your wallet alone.
 
 ## The five stops
 
-Daily Commute follows this order. Random Day shuffles the stops and gives you one transit round. Each round advances even if you miss. Build a streak for extra points and finish with time and coffee to spare.
+Daily Commute plays the first five games below in order. Random Day shuffles them and can swap Union Sprint in for TTC Sardines. A miss costs you your streak, but the commute continues.
 
-| Stop | How to pass |
-| --- | --- |
-| [401 Express](specs/002-driving/spec.md) | Cover 350 m in 16 seconds with at least one heart left. Follow your passenger’s exit number. Use Left/Right to change lanes and Up/Down for gas and brake. Watch for blinkers. Dodge a cut-in or honk with Space when prompted. |
-| [Parking](specs/003-parking/spec.md) | Park in two of three lots. Follow the arrow on your red car. Tap Left or Right to line up with a **P** and wait at crossings. Hold Up or Down toward the space, then release in the stripes. Tap once for a gold **P**. If the rival beats you, follow the arrow to the other space. Remember your pillar. |
-| [Coffee Run](specs/004-coffee-run/spec.md) | Follow the drive-thru cue to copy an order, count change or find the lowest tip. When **Watch** appears, follow the object. Choose when the prompt says **Pick**. |
-| Speed Camera Hell | Use Up and Down to hit the green band for three of four flashes. Check the new target after each photo. |
-| [TTC Sardines](specs/006-ttc-sardines/spec.md) | Fit yourself and your backpack on the striped squares. Rotate the bag with Space or Shift+Space, or tap **Turn**. |
+To try again right away, press **P** and choose **Restart**.
 
-### [Union Sprint](specs/007-union-sprint/spec.md) in Random Day
+### [401 Express](specs/002-driving/spec.md)
 
-Look for your yellow hat. You have 15 seconds to catch the train.
+**Drive 350 m in 16 seconds with at least one heart left.** The car accelerates on its own. Tap **← / →** to change lanes, hold **↑** for gas or **↓** to brake. Watch for a blinker before a car cuts in. Dodge it or press **Space** to honk when prompted.
 
-1. Hold a direction to run. Go left for food or right for PRESTO. Press **Space** to order or tap. If you walk away before pickup, you still pay.
-2. When the board flips, match the platform and destination. Press **Up** at the arrow, then alternate **Left** and **Right** on the stairs.
-3. Board with five seconds to spare for a window seat. A missed train adds 47 minutes and the day continues.
+Follow your passenger’s exit number at the split. A wrong exit adds three minutes. You can still pass the drive.
+
+### [Parking](specs/003-parking/spec.md)
+
+**Park in two of three lots.** Follow the arrow on your red car. Tap **← / →** to line up with a **P**, wait for the aisle to clear, then hold **↑** or **↓** toward the space. Release when the marker reaches the stripes. A gold **P** takes one tap.
+
+- **Lot 2** · If you see two signs, avoid the space where the posted ban covers the time on screen. The wrong space counts as a park but costs $30.
+- **Lot 3** · If the rival gets there first, follow the arrow to the other space. Remember the pillar from your last successful park for the trip back.
+
+### [Coffee Run](specs/004-coffee-run/spec.md)
+
+**Clear one drive-thru challenge before its timer runs out.** The same key can mean a tap, a hold or a release. During **Watch**, track the object and wait for **Pick** before choosing. See the [coffee replay examples](#share-or-replay-a-commute) for specific orders.
+
+For **Coffee Rush**, press **H** on the title screen. Each miss costs one life. The third ends the run. Your best streak counts consecutive wins.
+
+### [Speed Camera Hell](specs/001-commute-microgames/spec.md#us2--five-different-reflexes--p1)
+
+**Be in the green band for three of four flashes.** Hold **↓** to brake or **↑** to speed up. The camera fires every three seconds. Check the new target after each flash.
+
+The dial switches to the next target immediately. If you see a $65 ticket while the needle is green, the ticket is for the previous flash. Going too slowly also misses the shot.
+
+### [TTC Sardines](specs/006-ttc-sardines/spec.md)
+
+**Cover both striped squares at once before the 12-second door clock runs out.** Tap an arrow to move one square. **Space** swings the backpack clockwise and **Shift+Space** swings it back. On a touchscreen laptop, use the two **Turn** buttons. If you can’t fit through the door, turn the bag behind you first.
+
+If the PRESTO reader appears, press **Space** as the card crosses the middle of the bar. If you miss, the gate still opens. Space then controls the bag again.
+
+### [Union Sprint](specs/007-union-sprint/spec.md)
+
+**Catch your train in 15 seconds.** Look for your yellow hat and hold a direction to run.
+
+1. Go left for breakfast or right for PRESTO. Press **Space** to order or tap. Walk away before pickup and you still pay.
+2. Match the platform and destination when the board flips. At a wrong door, move away. Choosing **Board** there sends you on a 25-minute detour.
+3. Press **↑** at the correct arrow, then climb with four taps, **← → ← →**. Press **Space** if someone blocks the doorway.
+
+Board with five seconds to spare for a window seat and 100 extra points. A tie at zero counts. A missed train adds 47 minutes. If an inspector asks for proof of payment, use the arrows to search your pockets for a transfer.
 
 ## Share or replay a commute
 
-Choose **Copy Card** on the results screen to share your score and code. On the title screen, **Cheat Codes** shows today’s code and five featured challenges. Select **Declined** for a single Coffee Run. The other four buttons start a full Random Day with your choice first.
+Press **Enter** or choose **Replay** to repeat your run. **New Run** deals a fresh challenge in the same single game. **Copy Card** includes a replay number for Daily Commute, Random Day and Coffee Run.
 
-| Featured button | Code | First challenge |
+On the title screen, open **Replay Codes**. Enter a number or select an example, check the first game and number of stops, then choose **Play Code**. Numbers below 500000 follow Daily Commute order. Numbers from 500000 to 899999 replay five shuffled stops. Numbers from 900000 to 999999 replay one coffee order. Older 401 practice and Coffee Rush numbers still open Random Day and Coffee Run respectively.
+
+**Five-stop replays**
+
+| Code | First game | What to look for |
 | --- | --- | --- |
-| Parking | `500000` | Park at Downtown Green P on Boxing Day |
-| Bloor | `500005` | Board at Bloor–Yonge with your backpack |
-| Presto | `500006` | Time a PRESTO tap with Space at St George |
-| Union | `500017` | Catch the Barrie train in Union Sprint |
-| Declined | `900000` | Tap Space five times to pay |
+| `500000` | Parking | Downtown Green P on Boxing Day |
+| `500003` | Speed Camera Hell | Brake for 30–50 km/h, then accelerate for 60–80 |
+| `500005` | TTC Sardines | Board at Bloor–Yonge with your backpack |
+| `500006` | TTC Sardines | Time the PRESTO tap at St George |
+| `500007` | 401 Express | Watch for cut-ins |
+| `500014` | Parking | Look out for the reversing SUV at IKEA North York |
+| `500017` | Union Sprint | Catch the Barrie train |
+| `500029` | 401 Express | Choose Fast at Midnight Hike for the $20 pump |
+| `500644` | Union Sprint | Risk waiting for a hash brown before the Kitchener train |
 
-For other runs, enter up to six digits in **Cheat Codes** and choose **Play Code**. Try `500014` for a reversing SUV at IKEA North York or `500644` to risk waiting for a hash brown before the train to Kitchener.
+**Single Coffee Run replays**
 
-Press **Enter** on the results screen or choose **Replay** to keep the same mode. Entering a 401 practice code on the title screen starts a full Random Day. A Coffee Rush code starts a single Coffee Run.
+| Code | Challenge | What to do |
+| --- | --- | --- |
+| `900000` | Card Declined | Tap **Space** five times. Release between taps. |
+| `900009` | Exact Change | Pick two different coins that add up to the amount on the till. |
+| `900047` | Cup Swap | During **Watch**, follow the star through both swaps. When **Pick its cup** appears, choose the cup hiding it. |
+| `900052` | Back It Up | Hold **↓** to reverse. Let go on **Brake**, wait through **Stop**, then back up again. |
 
 ## Wallet and scenery
 
-- **Wallet** · Use Left or Right for gas and insurance decisions. Space skips the gas stop. Check **Receipt** at the finish. Net earnings fund **Garage** upgrades in Random Day. Daily Commute always uses a stock car.
+- **Wallet** · After a full-day drive, **Gas or Gamble** and **Midnight Hike** give you four seconds to choose **← Queue** or **→ Fast**. Check your cash after repairs. Press **Space** twice or tap **Skip** then **Confirm** to skip early. The first skip or unaffordable choice adds three seconds once. Running out of time skips gas. Check **Receipt** at the finish. Net earnings fund **Garage** upgrades in Random Day. Daily Commute always uses a stock car.
 - **Scenery** · The **Look** button shows the current skyline. Press **T** or select **Look** to preview [Retro Sunset, Night Shift and Lake Effect](specs/005-commute-themes/spec.md). Choose with Left/Right, then Enter to apply or Esc to cancel. **Auto** follows the Toronto date or run code.
 
 ## About this project

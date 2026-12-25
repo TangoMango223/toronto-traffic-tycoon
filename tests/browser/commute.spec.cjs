@@ -113,7 +113,7 @@ test('a READY hold wins the wallet and stray Space leaves the scorecard open', a
   await page.clock.install({ time: new Date('2026-12-24T12:00:00Z') });
   await page.goto('/');
   const button = name => page.getByRole('button', { name, exact: true });
-  await button('CHEAT CODES').click();
+  await button('REPLAY CODES').click();
   await page.locator('#code').fill('900023');
   await page.clock.pauseAt(new Date('2026-12-24T12:01:00Z'));
   await page.locator('#code').press('Enter');
