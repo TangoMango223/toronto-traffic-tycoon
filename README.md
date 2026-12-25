@@ -30,23 +30,57 @@ Start **Daily Commute** directly or open **Game Modes** to see all five options.
 
 ## The five stops
 
-Daily Commute follows this order. Random Day shuffles the stops and gives you one transit round. Each round advances even if you miss. Build a streak for extra points and finish with time and coffee to spare.
+Daily Commute plays the first five games below in order. Random Day shuffles them and can swap Union Sprint in for TTC Sardines. A miss costs you your streak, but the commute continues.
 
-| Stop | How to pass |
-| --- | --- |
-| [401 Express](specs/002-driving/spec.md) | Cover 350 m in 16 seconds with at least one heart left. Follow your passenger’s exit number. Use Left/Right to change lanes and Up/Down for gas and brake. Watch for blinkers. Dodge a cut-in or honk with Space when prompted. |
-| [Parking](specs/003-parking/spec.md) | Park in two of three lots. Follow the arrow on your red car. Tap Left or Right to line up with a **P** and wait at crossings. Hold Up or Down toward the space, then release in the stripes. Tap once for a gold **P**. If the rival beats you, follow the arrow to the other space. Remember your pillar. |
-| [Coffee Run](specs/004-coffee-run/spec.md) | Follow the drive-thru cue to copy an order, count change or find the lowest tip. If you see **Watch**, wait for **Pick Now** before choosing. |
-| Speed Camera Hell | Use Up and Down to hit the green band for three of four flashes. Check the new target after each photo. |
-| [TTC Sardines](specs/006-ttc-sardines/spec.md) | Fit yourself and your backpack on the striped squares. Rotate the bag with Space or Shift+Space, or tap **Turn**. |
+**Practise a game** by entering its code under **Cheat Codes → Play Code**. The `5` codes below put that game first in a full commute. The `9` codes give you one coffee challenge. To try again right away, press **P** and choose **Restart**.
 
-### [Union Sprint](specs/007-union-sprint/spec.md) in Random Day
+### [401 Express](specs/002-driving/spec.md) · `500007`
 
-Look for your yellow hat. You have 15 seconds to catch the train.
+**Drive 350 m in 16 seconds with at least one heart left.** The car accelerates on its own. Tap **← / →** to change lanes, hold **↑** for gas or **↓** to brake. Watch for a blinker before a car cuts in. Dodge it or press **Space** to honk when prompted.
 
-1. Hold a direction to run. Go left for food or right for PRESTO. Press **Space** to order or tap. If you walk away before pickup, you still pay.
-2. When the board flips, match the platform and destination. Press **Up** at the arrow, then alternate **Left** and **Right** on the stairs.
-3. Board with five seconds to spare for a window seat. A missed train adds 47 minutes and the day continues.
+Follow your passenger’s exit number at the split. A wrong exit adds three minutes. You can still pass the drive.
+
+### [Parking](specs/003-parking/spec.md) · `500000`
+
+**Park in two of three lots.** Follow the arrow on your red car. Tap **← / →** to line up with a **P**, wait for the aisle to clear, then hold **↑** or **↓** toward the space. Release when the marker reaches the stripes. A gold **P** takes one tap.
+
+- **Lot 2** · If you see two signs, avoid the space where the posted ban covers the time on screen. The wrong space counts as a park but costs $30.
+- **Lot 3** · If the rival gets there first, follow the arrow to the other space. Remember the pillar from your last successful park for the trip back.
+
+### [Coffee Run](specs/004-coffee-run/spec.md) · `900000`
+
+**Clear one drive-thru challenge before its timer runs out.** The same key can mean a tap, a hold or a release. Try these four orders to get the timing down.
+
+| Code | Challenge | What to do |
+| --- | --- | --- |
+| `900000` | Card Declined | Tap **Space** five times. Release between taps. |
+| `900009` | Exact Change | Pick two different coins that add up to the amount on the till. |
+| `900047` | Cup Swap | Follow the star through both swaps, then choose the cup hiding it. |
+| `900052` | Back It Up | Hold **↓** to reverse. Let go on **Brake**, wait through **Stop**, then back up again. |
+
+For **Coffee Rush**, press **H** on the title screen. Each miss costs one life. The third ends the run. Your best streak counts consecutive wins.
+
+### [Speed Camera Hell](specs/001-commute-microgames/spec.md#us2--five-different-reflexes--p1) · `500003`
+
+**Be in the green band for three of four flashes.** Hold **↓** to brake or **↑** to speed up. The camera fires every three seconds. On this code, brake for 30–50 km/h on the first flash, then accelerate for 60–80 on the second.
+
+The dial switches to the next target immediately. If you see a $65 ticket while the needle is green, the ticket is for the previous flash. Going too slowly also misses the shot.
+
+### [TTC Sardines](specs/006-ttc-sardines/spec.md) · `500005`
+
+**Cover both striped squares at once before the 12-second door clock runs out.** Tap an arrow to move one square. **Space** swings the backpack clockwise and **Shift+Space** swings it back. On a touchscreen laptop, use the two **Turn** buttons. If you can’t fit through the door, turn the bag behind you first.
+
+Try `500006` for the PRESTO reader at St George. Press **Space** as the card crosses the middle of the bar. If you miss, the gate still opens. Space then controls the bag again.
+
+### [Union Sprint](specs/007-union-sprint/spec.md) · `500017`
+
+**Catch your train in 15 seconds.** Look for your yellow hat and hold a direction to run.
+
+1. Go left for breakfast or right for PRESTO. Press **Space** to order or tap. Walk away before pickup and you still pay.
+2. Match the platform and destination when the board flips. At a wrong door, move away. Choosing **Board** there sends you on a 25-minute detour.
+3. Press **↑** at the correct arrow, then climb with four taps, **← → ← →**. Press **Space** if someone blocks the doorway.
+
+Board with five seconds to spare for a window seat and 100 extra points. A tie at zero counts. A missed train adds 47 minutes. If an inspector asks for proof of payment, use the arrows to search your pockets for a transfer.
 
 ## Share or replay a commute
 

@@ -24,6 +24,21 @@ Christine can ask either agent to take the other role. The same rules apply to b
 
 Update this index in the same PR that adds a spec or changes its status. Use the next number for new specs. Never renumber existing ones.
 
+## Playtest a minigame
+
+The [player guide](README.md#the-five-stops) covers all six games. Daily Commute ends with TTC Sardines. Random Day has one transit stop, either Sardines or Union Sprint. [Course.build](js/course.js) sets the order and round seeds. Use **Cheat Codes → Play Code** to start with a specific round, then **P → Restart** to repeat it.
+
+| Game | First-round code | What to check |
+| --- | --- | --- |
+| [401 Express](js/drive.js) | `500007` | Watch for two cut-ins. A wrong exit adds three minutes without costing a heart. Check the finish against distance, time and hearts. |
+| [Parking](js/parking.js) | `500000`, `500014` | At Green P, compare the sign with the clock and check the $30 charge for a restricted space. At IKEA, wait for the SUV. In lot three, let the rival park and follow the new arrow. |
+| [Coffee Run](js/coffee.js) | `900000`, `900052` | Check five distinct taps and a timed release while reversing. Launch Rush with **H** to check life loss and streaks separately. |
+| [Speed Camera Hell](js/cameras.js) | `500003` | Coast through the first flash. The $65 fine belongs to the 30–50 band even though the dial now shows 60–80. Three clean shots still pass. |
+| [TTC Sardines](js/sardines.js) | `500005`, `500006` | Compare boarding with and without the reader. Space switches from tapping to turning the bag. Both squares must be covered together. |
+| [Union Sprint](js/union.js) | `500017`, `500644` | Check the platform reveal and stair climb. Leave a paid sandwich behind on the second code and verify one charge and no boost. Inspection preserves the boarding time. |
+
+The [commute suite](tests/commute.test.cjs) covers driving, coffee and the full route. [Parking](tests/parking.test.cjs), [Sardines](tests/sardines.test.cjs) and [Union](tests/union.test.cjs) also have dedicated replay tests.
+
 ## GitHub access
 
 Christine authorizes agents to use the existing `TangoMango223` GitHub CLI login for `TangoMango223/toronto-traffic-tycoon`. Check branches and PRs, push your own task branches and open or update their PRs without asking again. Keep visibility and account settings unchanged.
