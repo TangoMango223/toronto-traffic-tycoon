@@ -23,6 +23,7 @@ Christine can ask either agent to take the other role. The same rules apply to b
 | [008 · Mobile availability](specs/008-mobile-availability/spec.md) | Mobile play paused | [Tasks](specs/008-mobile-availability/tasks.md) |
 | [009 · Instruction timing](specs/009-instruction-timing/spec.md) | Playtest | [Tasks](specs/009-instruction-timing/tasks.md) |
 | [010 · Solo records](specs/010-solo-records/spec.md) | Ready for playtest | [Tasks](specs/010-solo-records/tasks.md) |
+| [011 · Highway chaos and 407 detours](specs/011-highway-chaos/spec.md) | Playable, tuning open | [Tasks](specs/011-highway-chaos/tasks.md) |
 
 Update this index in the same PR that adds a spec or changes its status. Use the next number for new specs. Never renumber existing ones.
 
@@ -73,12 +74,14 @@ Christine authorizes agents to use the existing `TangoMango223` GitHub CLI login
 2. Aim to merge the same day. Before opening any PR, run `git fetch origin` and `git merge-base --is-ancestor origin/main HEAD` in your task worktree. If the branch is behind, merge `origin/main` into it or rebase unpublished commits onto `origin/main`. Verify the ancestry check passes.
 3. Review `git diff origin/main...HEAD` for unrelated changes, accidental reversions and restored code that was intentionally removed. Run `node --test tests/commute.test.cjs` before every PR. Fix failures or explain them in the PR. Failing tests block merge.
 4. Once checks pass, mark completed tasks `- [x]` and remove the claim.
-5. Push your `feature/` branch and open a PR against `main`, or update its existing PR. Use at most three lines for the change, relevant spec or workflow and test result.
+5. Push your `feature/` branch and open a draft PR against `main` with `gh pr create --draft`, or update its existing PR. Use at most three lines for the change, relevant spec or workflow and test result.
 6. Verify the PR head matches your local commit. Report the link, test result and any blockers. If access fails, keep your local commits and explain the error.
 
 The [Game checks workflow](.github/workflows/game.yml) runs on PRs to `main` and pushes to `main`. It checks syntax, runs the full Node.js suite, validates the built homepage and assets, and uses Chromium to test keyboard controls, an emulated touchscreen laptop and the mobile notice. See [local test commands](CONTRIBUTING.md#game-checks). Vercel reports deployment status separately.
 
 ## Merge and cleanup
+
+**Keep the PR in draft until all assigned work is done.** Use `gh pr ready` only when every change in scope is finished, the spec and tracker match the work, no blockers remain and the checks below pass on the final commit. A green check alone does not mean the work is complete. If work resumes on a ready PR, return it to draft with `gh pr ready --undo`.
 
 Before marking a PR ready and again immediately before merging, fetch and verify that the PR head matches your tested local commit and contains the latest `origin/main`. If either branch has moved, repeat the sync, diff review and tests above. Push any updates and wait for the `game` check to pass on the final PR commit. If you cannot verify these checks, report the blocker and leave the PR unmerged.
 

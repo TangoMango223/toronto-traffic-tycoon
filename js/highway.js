@@ -187,7 +187,6 @@ const Highway = (() => {
         traffic.push({ at: row.at, lane: row.gap, type: 'coffee' });
       }
     }
-    traffic.push({ type: 'toll', at: 339, lane: end.right });
     return {
       rows,
       traffic,
@@ -207,6 +206,81 @@ const Highway = (() => {
         : 'LANE ENDS! MERGE LEFT',
     };
   }
+  // Build a reachable line first. The lane we just left is the natural target
+  // for a cut-in. Incidents replace traffic instead of adding a second collision.
+  function daily(random, number) {
+    const pick = list => list[Math.floor(random() * list.length)];
+    const take = list => list.splice(Math.floor(random() * list.length), 1)[0];
+    const first = number === 1;
+    const width = first ? 3 : number === 2 ? pick([3, 4]) : pick([3, 4, 5]);
+    const left = -Math.floor(width / 2), right = left + width - 1;
+    const lanes = Array.from({ length: width }, (_, i) => left + i);
+    const rows = [], gates = [], traffic = [];
+    const target = pick(exits);
+    const gateIndex = pick([2, 4, 5]);
+    const incidents = ['EXIT', 'MATTRESS', 'JAM', 'WORK'];
+    const events = new Map();
+    if (!first) events.set(pick([1, 2]), take(incidents));
+    if (number === 3) events.set(pick([4, 5]), take(incidents));
+    const pool = first ? [1, 3, 6] : [0, 1, 2, 3, 4, 5, 6].filter(i => !events.has(i));
+    const cuts = new Set();
+    const count = first ? 1 : number === 2 ? pick([3, 4]) : 5;
+    for (const [i, kind] of events) if (kind === 'EXIT') cuts.add(i);
+    while (cuts.size < count) cuts.add(take(pool));
+
+    let previous = 0;
+    for (let i = 0; i < (first ? 8 : 7); i++) {
+      const at = first ? 62 + 35 * i : 38 + 29 * i;
+      const incident = events.get(i);
+      const adjacent = lanes.filter(l => Math.abs(l - previous) === 1);
+      const gap = first && (i === gateIndex + 1 || i === 7) && !cuts.has(i) ? previous : pick(adjacent);
+      const blocked = gap === previous ? pick(adjacent) : previous;
+      const items = [];
+      const car = lane => ({ at, lane, type: 'car', id: pick([1, 2, 3, 5, 6]) });
+      const item = car(blocked);
+      if (cuts.has(i)) {
+        // A last-second exit sweeps two lanes, always ending on the shoulder side.
+        let from = gap;
+        if (incident === 'EXIT') {
+          item.lane = gap > previous ? left : right;
+          from = item.lane + (item.lane === left ? 2 : -2);
+        }
+        Object.assign(item, { role: 'MERGE', from, signal: first ? 35 : 29, start: 22, end: 7 });
+      } else if (incident === 'MATTRESS') {
+        item.role = 'MATTRESS';
+        item.loose = true;
+      } else if (incident === 'WORK') {
+        item.type = 'cone';
+        item.merge = Math.sign(gap - blocked);
+      } else if (!incident) {
+        item.type = pick(['car', 'car', 'cone', 'hole']);
+      }
+      items.push(item);
+      if (incident === 'JAM' || incident === 'WORK') {
+        for (const lane of lanes) {
+          if (lane !== gap && lane !== blocked) items.push(incident === 'JAM' ? car(lane) : { at, lane, type: 'cone' });
+        }
+      } else if (!first && incident !== 'EXIT') {
+        const lane = pick(lanes.filter(l => l !== gap && l !== blocked));
+        items.push(car(lane));
+      }
+      if (incident === 'JAM') for (const o of items) o.jam = true;
+      const block = items.map(o => o.lane);
+      rows.push({ at, lanes, gap, block, free: lanes.filter(l => !block.includes(l)), items, incident });
+      traffic.push(...items);
+      if (first && i === gateIndex) {
+        const others = exits.filter(e => e !== target);
+        gates.push({ at: at + 6, lane: gap, lanes, signs: lanes.map(l => l === gap ? target : take(others)) });
+      }
+      if (first && i === 0) traffic.push({ at, lane: gap, type: 'coffee' });
+      previous = gap;
+    }
+    return {
+      rows, gates, traffic, target, width, start: { left, right }, end: { left, right },
+      change: Infinity, opening: true, hov: false,
+      report: ['MORNING RUSH', 'BACK ON THE 401', 'GTA APOCALYPSE'][number - 1],
+    };
+  }
   function laneOf(item, z) {
     if (item.from === undefined) {
       return item.lane;
@@ -214,5 +288,5 @@ const Highway = (() => {
     const progress = Math.max(0, Math.min(1, (item.start - z) / (item.start - item.end)));
     return item.from + (item.lane - item.from) * progress;
   }
-  return { build, bounds, laneOf };
+  return { build, daily, bounds, laneOf };
 })();

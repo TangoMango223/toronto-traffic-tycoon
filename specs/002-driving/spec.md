@@ -6,7 +6,7 @@ Choose **Game Modes → 401 Express** to practise a road or **Gas Run** for a st
 
 ## US1 · One life, three hits
 
-Reach the 350 m finish in 16 seconds with at least one heart left. Three full hearts represent a single life. Each obstacle collision empties one heart. The third immediately fails Driving, even if earlier gaps were cleared. Show “You’re taking the GO train.” The car limps on with hazard lights at up to 60 km/h until the finish or the deadline. Full commutes continue through the remaining stops. Timing out also fails Driving. A clean finish, coffee pickup or toll decision never restores a heart. Restarting the run restores all three.
+Reach 350 m in 16 seconds with at least one heart left. [Daily progression and 407 games](../011-highway-chaos/spec.md) override the standard road generation, clock and one-drive settlement below. Daily always starts gently. Return drives cover 230 m in 11 or 10 seconds. Three full hearts represent a single life. Each obstacle collision empties one heart. The third immediately fails Driving, even if earlier gaps were cleared. Show “You’re taking the GO train.” The car limps on with hazard lights at up to 60 km/h until the finish or the deadline. Full commutes continue through the remaining stops. Timing out also fails Driving. A clean finish, coffee pickup or toll decision never restores a heart. Restarting the run restores all three.
 
 Keep the gauges on the road. During a stop, show the decision, its costs and the controls for the current device. Group each Garage price with its effect and explain locked prices once.
 
@@ -37,7 +37,7 @@ Christine’s Dec 24 feedback was that the drive felt too easy and predictable. 
 | Leafs just got out | 9 | 16 |
 | One lane open. Probably. | 10 | 19 |
 
-Place the first hazard at 48 m or later, and the last by 305 m. Keep at least 25 m between rows. Preserve a reachable route at full speed. A forced move crosses at most one lane per row. No more than two consecutive rows can share a safe lane. Block the centre lane at least three times. Keep the right-hand 407 choice clear at 339 m. Avoiding the toll or taking it never counts as an impact. Once the car passes the toll point, replace the choice with the actual outcome. A paid crossing shows the charge and 12 minutes saved. Distinguish a locked lane from a chosen free route.
+Place the first hazard at 48 m or later, and the last by 305 m. Keep at least 25 m between rows. Preserve a reachable route at full speed. A forced move crosses at most one lane per row. No more than two consecutive rows can share a safe lane. Block the centre lane at least three times. Use a clear two-second ramp after a successful finish on the selected commute drive. Confirm in the right lane to take the 407. Practice has no toll. Avoiding the toll or taking it never counts as an impact. Once the car passes the toll point, replace the choice with the actual outcome. A paid crossing shows the charge and 12 minutes saved. Distinguish a locked lane from a chosen free route.
 
 ## US4 · Commentary on the whole commute
 
@@ -76,7 +76,7 @@ Place-name and landmark jokes should rotate through signs, commentary, intro car
 
 The initial lane count varies by code. Once per run, a new lane opens on the left or the right lane closes. Larger closures and exit-only conversions remain design ideas.
 
-- Each run draws a starting width of 2–5 lanes. Daily Commute fixes it for the day; Random Day draws fresh; replays reproduce it from the code.
+- Random Day and practice draw a starting width of 2–5 lanes. Daily starts with three lanes and can widen to four on drive two and five on drive three. Replays preserve the draw.
 - A warning announces a lane ending, an Express transfer or a faster HOV lane on the left. A four-to-two squeeze with construction barrels and a forced right-hand exit under a gantry are proposals.
 - Narrow roads (2 lanes) mean fewer escape routes but lighter traffic; wide roads (5 lanes) mean more traffic personalities and longer exit-panic crossings. Difficulty comes from the combination, not lane count alone.
 - Fairness rules carry over from US3 at every width: a reachable route always exists, a forced move crosses at most one lane per row, sign gantries show one panel per available lane group, and the road stays readable on phone-width screens (lanes narrow, cars do not shrink below legibility).

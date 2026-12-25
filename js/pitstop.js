@@ -10,13 +10,20 @@ const PitStop = (() => {
   }
   function start(s) {
     const t = s.task;
-    t.passed = t.hearts > 0 && s.distance >= 350;
+    t.passed = t.hearts > 0 && s.distance >= t.length;
+    const w = s.wallet;
+    w.repairs = (w.repairs || 0) + t.repairs;
+    w.impacts = (w.impacts || 0) + 3 - t.hearts;
+    if (t.drive.number === t.drive.count) {
+      t.repairs = w.repairs;
+      t.claimImpacts = w.impacts;
+    }
     s.braking = true;
 
     show(t, 'coast', 1.1);
   }
   function next(s) {
-    if (s.wallet.solo) {
+    if (s.wallet.solo || s.task.drive.number > 1) {
       return show(s.task, 'done', 0);
     }
     show(s.task, 'gas', 4);
@@ -165,7 +172,7 @@ const PitStop = (() => {
     }
     switch (p.kind) {
       case 'coast':
-        if (t.repairs && !s.wallet.solo) {
+        if (t.repairs && t.drive.number === t.drive.count && !s.wallet.solo) {
           show(t, 'claim', 3.5);
         } else {
           next(s);

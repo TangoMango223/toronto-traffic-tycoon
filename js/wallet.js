@@ -133,7 +133,7 @@ const Wallet = (() => {
   }
   function miracle(s) {
     const w = s.wallet;
-    if (w.tollPaid) {
+    if (w.tollPaid !== undefined) {
       const refund = Math.min(2500, w.tollPaid);
       post(s, 'HIGHWAY MIRACLE / 407 REFUND', refund);
       w.highwayCredit = 2500 - refund;
@@ -145,6 +145,7 @@ const Wallet = (() => {
   }
   function payToll(s) {
     const w = s.wallet;
+    if (w.tollPaid !== undefined) return;
     w.tollPaid = w.toll;
     if (w.highwayCredit) {
       note(s, 'HIGHWAY MIRACLE APPLIED ' + money(w.highwayCredit));
@@ -159,7 +160,7 @@ const Wallet = (() => {
   function claimTerms({ wallet: w, task: t }, insured) {
     const covered = insured ? t.repairs : 0;
     const reversal = Math.min(covered, w.credit);
-    const renewal = insured ? (3 - t.hearts) * 600 : 0;
+    const renewal = insured ? (t.claimImpacts ?? (3 - t.hearts)) * 600 : 0;
     return {
       cash: w.cash + covered - reversal,
       credit: w.credit - reversal,

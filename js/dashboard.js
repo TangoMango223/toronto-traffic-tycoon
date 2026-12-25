@@ -41,7 +41,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     if (t.deltaTime > 0) {
       letters('-' + t.delta, small ? 80 : 118, 11, 1.08, '#ff8a66', -1);
     }
-    letters(Math.floor(s.distance) + '/350M', span * 0.72, 12, small ? 0.8 : 1, white);
+    letters(Math.floor(s.distance) + '/' + t.length + 'M', span * 0.72, 12, small ? 0.8 : 1, white);
     letters(
       s.remaining.toFixed(1) + 'S',
       span + 1,
@@ -51,7 +51,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       1,
     );
     box(11, 23, span - 8, 3, '#57496b');
-    box(11, 23, ((span - 8) * s.distance) / 350, 3, mint);
+    box(11, 23, ((span - 8) * s.distance) / t.length, 3, mint);
     const y = input.touch ? height - Math.min(height * 0.092, 34) - 25 : height - 24;
     panel(6, y, width - 12, 19, ink);
     const balance = money(w.cash);
@@ -105,17 +105,20 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     } else if (t.tollResult) {
       if (t.tollResult === 'paid') {
         strip('407 PAID ' + money(w.tollPaid) + ' / SAVED 12 MIN', y, mint);
+        strip(t.expressResult, y + 18, gold, 1.5);
       } else {
         strip(t.tollResult === 'locked' ? '407 LOCKED / STAYED ON 401' : '401 / FREE ROUTE', y);
       }
-    } else if (s.distance >= 297) {
-      const locked = w.cash < w.toll;
-      strip('407 FAR RIGHT / ' + money(w.toll), y, locked ? '#c0b5cc' : gold, 1.25);
-      strip(
-        locked ? 'INSUFFICIENT FUNDS' : 'SAVE 12 MIN OR STAY LEFT',
-        y + 17,
-        locked ? '#c0b5cc' : mint,
-      );
+    } else if (row?.incident && ahead <= 29 && row.items.some(o => !o.yielded)) {
+      const cue = {
+        EXIT: 'LATE EXIT! BRAKE OR HONK',
+        JAM: 'PHANTOM JAM! BRAKE OR DODGE',
+        MATTRESS: 'LOOSE MATTRESS! DODGE',
+        WORK: 'ROADWORK / MERGE ' + (row.gap < t.lane ? '←' : row.gap > t.lane ? '→' : 'OK'),
+      };
+      strip(cue[row.incident], y, gold, 1.3);
+    } else if (t.drive.ramp && !row && t.hearts && !t.stop) {
+      strip('407 RIGHT / ' + money(w.toll), y, w.cash < w.toll ? white : mint);
     } else if (!t.changed && road.change - s.distance < 39) {
       strip(road.warning, y, gold, 1.3);
     } else if (warning && t.lane === merge.lane) {
@@ -149,6 +152,48 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
         }
       });
     }
+  }
+  function detour(d, w) {
+    const ramp = !d.game;
+    const left = ramp ? d.time : 6 - Math.max(0, d.time);
+    const span = width - 62;
+    panel(6, 6, span, 24, '#073582', white, 1);
+    line(ramp ? '407 ETR  ' + money(w.toll) : '407 / ' + d.game,
+      12, white, 1.25, span - 54, 6 + (span - 48) / 2);
+    line(left.toFixed(1) + 'S', 12, gold, 1.2, 40, span - 18);
+    box(8, 25, (span - 4) * left / (ramp ? 2 : 6), 3, mint);
+    const steer = [['ArrowLeft', '<'], ['ArrowRight', '>']];
+    let pads = steer;
+    let cue, detail;
+    if (ramp) {
+      const locked = w.cash < w.toll;
+      const positioned = Math.abs(s.position - d.right) < 0.5;
+      cue = locked ? 'INSUFFICIENT FUNDS' : positioned
+        ? input.touch ? 'TAP TAKE 407' : 'SPACE TO TAKE 407' : 'STEER TO FAR RIGHT →';
+      detail = locked ? 'STAY ON 401 / FREE' : 'SAVE 12 MIN / WAIT FOR FREE 401';
+      if (!locked) pads.push(['Space', 'TAKE 407']);
+    } else if (d.mode === 0) {
+      cue = 'FOLLOW THE GREEN LANE';
+      detail = d.hits + '/3 GATES / NEED 2';
+    } else if (d.mode === 1) {
+      const [low, high] = Express.band(d);
+      const speed = Math.round(s.speed);
+      cue = low + '-' + high + ' KM/H / ' + speed + ' NOW';
+      const instruction = speed < low ? '↑ GAS' : speed > high ? '↓ BRAKE' : 'COAST';
+      detail = instruction + ' / ' + Math.min(3, d.held).toFixed(1) + ' OF 3S';
+      if (d.time > 2 && d.time < 3) detail = 'SLOWER ZONE AHEAD';
+      pads = [['ArrowDown', 'BRAKE'], ['ArrowUp', 'GAS']];
+    } else if (d.mode === 2) {
+      cue = 'TAKE EXIT ' + d.signs[d.exit];
+      detail = 'MATCH THE NUMBER AT THE SPLIT';
+    } else {
+      cue = Express.flash(d) ? (input.touch ? 'HONK NOW!' : 'SPACE NOW!') : 'HONK WHEN SIGNS FLASH';
+      detail = d.hits + '/3 HONKS / NEED 2';
+      pads = [['Space', 'HONK']];
+    }
+    strip(cue, 39, gold, 1.5);
+    strip(detail, 58, white, 1.15);
+    if (input.touch && (ramp || d.time >= 0)) touchPads(pads);
   }
   function card(title, lines, fraction, color = gold) {
     const span = Math.min(width - 12, 355);
@@ -269,14 +314,15 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     }
     if (s.phase === 'ready') {
       card(
-        Drive.command,
+        t.drive.daily ? 'DRIVE ' + t.drive.number + ' OF ' + t.drive.count : Drive.command,
         [
           [input.touch ? '← → STEER' : '← → STEER   ↑ GAS   ↓ BRAKE', mint],
-          Drive.tip,
+          t.length + ' M IN ' + s.remaining + ' S / KEEP 1 HEART',
         ],
         s.phaseTime / game.readySeconds,
       );
-      strip(graphics.look.arrival || t.radio, 33, white, 1);
+      strip(t.drive.number === 2 ? 'RECALCULATING... BACK ON THE 401'
+        : t.drive.daily ? t.road.report : graphics.look.arrival || t.radio, 33, white, 1);
     } else if (s.phase === 'result') {
       const res = s.results.at(-1);
       card(
@@ -300,6 +346,8 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
         s.phaseTime / game.resultSeconds,
         res.passed ? mint : '#ff9776',
       );
+    } else if (t.detour) {
+      detour(t.detour, w);
     } else if (t.stop && t.stop.kind !== 'coast') {
       const pads = pit(t, w);
       if (input.touch && pads.length) {

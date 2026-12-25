@@ -28,14 +28,14 @@ git push -u origin HEAD
 Pushing updates an existing PR. Use `gh pr edit` to revise its description. For a new PR, replace the example title and three-line body below.
 
 ```sh
-gh pr create --base main --head "$(git branch --show-current)" \
+gh pr create --draft --base main --head "$(git branch --show-current)" \
   --title "Fix parking guidance" \
   --body "Clarify parking instructions.
 Spec 003, parking guidance.
 Commute tests passed."
 ```
 
-Compare `git rev-parse HEAD` with `gh pr view --json headRefOid,url`. Send Christine the PR link and test result. Wait for her to merge rule changes, deletions and edits to `AGENTS.md`.
+Compare `git rev-parse HEAD` with `gh pr view --json headRefOid,url`. Send Christine the PR link and test result. Keep the PR in draft until the work is complete and the [readiness checks](AGENTS.md#merge-and-cleanup) pass. Wait for her to merge rule changes, deletions and edits to `AGENTS.md`.
 
 ## After merge
 

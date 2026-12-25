@@ -9,6 +9,7 @@ const scripts = [
   'wallet',
   'pitstop',
   'gas-run',
+  'express',
   'drive',
   'parking',
   'coffee-deck',
@@ -537,6 +538,7 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
     changes = new Set();
   for (let code = 261001; code <= 262000; code++) {
     const { game, state: s, keys } = run(code);
+    game.start(code, Drive); // Practice retains the original variable-width highways.
     const t = s.task,
       r = t.road,
       rows = r.rows;
@@ -592,7 +594,9 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
 test('401 shortcuts, cut-ins and pickups vary without trapping the driver', () => {
   const directions = new Set(), signals = new Set(), pickups = new Set(), splits = new Set();
   for (let code = 261001; code <= 262000; code++) {
-    const { rows, gates, traffic } = run(code).state.task.road;
+    const { game, state } = run(code);
+    game.start(code, Drive);
+    const { rows, gates, traffic } = state.task.road;
     const coffee = traffic.find((o) => o.type === 'coffee');
     const pickup = rows.findIndex((r) => r.at === coffee.at);
     assert.equal(coffee.lane, rows[pickup].gap);
@@ -692,15 +696,18 @@ test('the toll decision stays settled after the crossing, even when the payment 
   for (const route of ['paid', 'locked', 'free']) {
     const { game, state: s } = run(261224);
     game.startNow();
-    const toll = s.traffic.find(item => item.type === 'toll');
-    s.task.road.rows.forEach(row => { row.done = true; });
-    s.task.gate = null;
-    s.traffic = [toll];
-    s.distance = toll.at - .05;
-    s.position = s.task.lane = toll.lane - Number(route === 'free');
+    const t = s.task;
+    t.road.rows.forEach(row => { row.done = true; });
+    t.gate = null;
+    s.traffic = [];
+    s.distance = t.length - .05;
+    s.position = t.lane = t.road.end.right;
     s.wallet.cash = route === 'locked' ? 0 : s.wallet.toll;
     game.advance(.01);
-    game.advance(.5);
+    assert.ok(t.detour);
+    assert.equal(s.wallet.tollPaid, undefined);
+    if (route !== 'free') game.press('Space');
+    for (let frame = 0; frame < 130; frame++) game.advance(1 / 60);
     assert.equal(s.task.tollResult, route);
     assert.equal(s.wallet.cash, route === 'free' ? s.wallet.toll : 0);
     assert.equal(s.minutes, route === 'paid' ? 13 : 25);
