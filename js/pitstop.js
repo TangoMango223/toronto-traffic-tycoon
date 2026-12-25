@@ -25,14 +25,15 @@ const PitStop = (() => {
     const t = s.task,
       w = s.wallet;
     if (insured) {
-      const reversal = Math.min(t.repairs, w.credit);
-      w.credit -= reversal;
+      const terms = Wallet.claimTerms(s, true);
+      const reversal = w.credit - terms.credit;
+      w.credit = terms.credit;
       if (reversal) {
         Wallet.note(s, 'INSURANCE PAID CARD ' + Wallet.money(reversal));
       }
-      Wallet.post(s, 'REPAIRS COVERED', t.repairs - reversal);
-      w.renewal = (3 - t.hearts) * 600;
-      Wallet.note(s, 'NEXT RANDOM DAY RENEWAL +' + Wallet.money(w.renewal));
+      Wallet.post(s, 'REPAIRS COVERED', terms.cash - w.cash);
+      w.renewal = terms.renewal;
+      Wallet.note(s, 'NEXT RANDOM DAY PREMIUM ' + Wallet.money(terms.premium));
     } else {
       Wallet.note(s, 'NO CLAIM. DEDUCTIBLE WINS.');
     }

@@ -238,9 +238,11 @@ const Drive = (() => {
       }
     } else if (took && w.cash >= w.toll) {
       Wallet.payToll(s);
+      t.tollResult = 'paid';
       Wallet.note(s, 'EXPRESS', -12);
       say(s, quip(t, 'toll'), true, 3);
     } else {
+      t.tollResult = took ? 'locked' : 'free';
       Wallet.note(s, took ? '407 LOCKED. INSUFFICIENT FUNDS.' : 'TOOK THE FREE ROUTE');
       say(s, took ? '407 LOCKED. ENJOY THE 401.' : quip(t, 'skip'), !took, 3);
     }
