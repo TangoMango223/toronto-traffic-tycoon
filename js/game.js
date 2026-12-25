@@ -157,7 +157,7 @@ function createGame(input) {
     if (driving) {
       Wallet.note(
         state,
-        '401 / ' + state.misses + ' IMPACTS / ' + hits + ' CLEAN / ' + t.wrong + ' WRONG EXITS',
+        '401 DRIVE ' + t.drive.number + ' / ' + state.misses + ' IMPACTS / ' + hits + ' CLEAN / ' + t.wrong + ' WRONG EXITS',
       );
     } else if (!w.solo) {
       Wallet.burn(state, 4);
@@ -185,7 +185,8 @@ function createGame(input) {
       r.record = Math.max(r.record, record(w.best));
     }
     state.results.push({
-      name: state.rush ? t.card.cue : event === Parking ? t.venue : event.name,
+      name: driving && t.drive.count > 1 ? '401 DRIVE ' + t.drive.number
+        : state.rush ? t.card.cue : event === Parking ? t.venue : event.name,
       hits,
       total: driving ? t.road.rows.length : event.total,
       passed,

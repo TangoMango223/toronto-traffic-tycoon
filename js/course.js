@@ -25,6 +25,12 @@ const Course = (() => {
       return n / 4294967296;
     };
   }
+  // Independent streams keep a detour or a new highway draw from rerolling another stop.
+  function draw(seed, stream) {
+    let n = Math.imul(seed ^ stream, 0x9e3779b1);
+    n = Math.imul(n ^ (n >>> 16), 0x85ebca6b);
+    return ((n ^ (n >>> 13)) >>> 0) / 4294967296;
+  }
   function build(seed) {
     const random = randomSource(seed);
     const roster = seed >= 900000 ? [CoffeeShop] : events;
@@ -44,6 +50,23 @@ const Course = (() => {
         transit.seed = Math.floor(random() * 4294967296);
       }
     }
+    if (seed < 500000) {
+      const roll = draw(seed, 401);
+      if (roll >= 0.30) rounds[3].event = Drive;
+      if (roll >= 0.75) rounds[1].event = Drive;
+    }
+    const drives = rounds.filter(r => r.event === Drive);
+    const ramp = Math.floor(draw(seed, 407) * drives.length);
+    drives.forEach((round, index) => {
+      round.drive = {
+        number: index + 1,
+        count: drives.length,
+        daily: seed < 500000,
+        ramp: index === ramp,
+        mode: draw(seed, 408),
+        bonusSeed: Math.floor(draw(seed, 409) * 4294967296),
+      };
+    });
     return rounds;
   }
   function coffeeCode(previous) {

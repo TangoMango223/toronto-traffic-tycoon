@@ -56,7 +56,9 @@ const Drive = (() => {
     s.toastTime = 1.08;
   }
   function init(s, random) {
-    const road = Highway.build(random);
+    const drive = s.playlist[s.stage].drive ?? { number: 1, count: 1 };
+    const road = drive.daily ? Highway.daily(random, drive.number) : Highway.build(random);
+    s.remaining = [16, 11, 10][drive.number - 1];
     Object.assign(s, {
       speed: 88,
       braking: false,
@@ -68,6 +70,8 @@ const Drive = (() => {
     const t = s.task;
     Object.assign(t, {
       road,
+      drive,
+      length: drive.number === 1 ? 350 : 230,
       hearts: 3,
       shield: 0,
       rage: 0,
@@ -119,8 +123,9 @@ const Drive = (() => {
       }
     }
   }
-  function press(s, key) {
+  function press(s, key, actions) {
     const t = s.task;
+    if (t.detour) return Express.press(s, key, actions);
     if (t.stop) {
       return PitStop.press(s, key);
     }
@@ -160,7 +165,7 @@ const Drive = (() => {
   function steer(s, dt, down) {
     const t = s.task,
       road = t.road;
-    const { left, right } = Highway.bounds(road, s.distance);
+    const { left, right } = Highway.bounds(t.detour?.game ? Express.road : road, s.distance);
     const axis = t.tap || Number(down('ArrowRight')) - Number(down('ArrowLeft'));
     t.repeat -= dt;
     if (axis && (t.tap || axis !== t.axis || t.repeat <= 0)) {
@@ -177,6 +182,12 @@ const Drive = (() => {
   function resolveRow(s, row, actions) {
     const t = s.task;
     row.done = true;
+    if (row.incident === 'JAM' || row.incident === 'EXIT') {
+      if (row.braked >= 0.25) {
+        for (const item of row.items) item.yielded = true;
+        say(s, 'NICE BRAKES. WHO TAUGHT YOU?', true, 3);
+      }
+    }
     const live = row.items.filter((o) => !o.yielded);
     for (const item of row.items) {
       item.done = true;
@@ -225,33 +236,20 @@ const Drive = (() => {
     g.done = true;
     t.gate = t.road.gates.find((o) => !o.done);
   }
-  function bonus(s, item) {
-    const t = s.task,
-      w = s.wallet;
+  function pickup(s, item) {
     item.done = true;
-    const took = Math.abs(s.position - item.lane) < 0.5;
-    if (item.type === 'coffee') {
-      if (took) {
-        s.score += 125;
-        s.coffee = Math.min(100, s.coffee + 18);
-        say(s, quip(t, 'coffee'), true, 3);
-      }
-    } else if (took && w.cash >= w.toll) {
-      Wallet.payToll(s);
-      t.tollResult = 'paid';
-      Wallet.note(s, 'EXPRESS', -12);
-      say(s, quip(t, 'toll'), true, 3);
-    } else {
-      t.tollResult = took ? 'locked' : 'free';
-      Wallet.note(s, took ? '407 LOCKED. INSUFFICIENT FUNDS.' : 'TOOK THE FREE ROUTE');
-      say(s, took ? '407 LOCKED. ENJOY THE 401.' : quip(t, 'skip'), !took, 3);
-    }
+    if (Math.abs(s.position - item.lane) >= 0.5) return;
+    s.score += 125;
+    s.coffee = Math.min(100, s.coffee + 18);
+    say(s, quip(s.task, 'coffee'), true, 3);
   }
   function update(s, dt, actions) {
     const t = s.task;
-    if (t.stop) {
-      return PitStop.update(s, dt);
+    if (t.detour) {
+      if (dt > 0) Express.update(s, dt, actions, steer);
+      return false;
     }
+    if (t.stop) return PitStop.update(s, dt);
     s.remaining = Math.max(0, s.remaining - dt);
     for (const name of ['shield', 'deltaTime', 'check']) {
       t[name] = Math.max(0, t[name] - dt);
@@ -290,9 +288,10 @@ const Drive = (() => {
               ? 112
               : 88;
     s.speed += Math.max(-94 * dt, Math.min(target - s.speed, (s.bump > 0 ? 12 : 44) * dt));
-    const travel = Math.min(350 - s.distance, (s.speed * dt) / 3.6);
+    const travel = Math.min(t.length - s.distance, (s.speed * dt) / 3.6);
     s.distance += travel;
-    Wallet.burn(s, (travel * 12) / 350);
+    const total = 350 + 230 * (t.drive.count - 1);
+    Wallet.burn(s, (travel * 12) / total);
     if (!t.changed && s.distance >= t.road.change) {
       t.changed = true;
       if (s.position > t.road.end.right + 0.5) {
@@ -303,18 +302,20 @@ const Drive = (() => {
       }
     }
     for (const row of t.road.rows) {
+      if (!row.done && row.incident && row.at - s.distance <= 29 && s.braking) {
+        row.braked = (row.braked || 0) + dt;
+      }
       if (!row.done && row.at <= s.distance) {
         resolveRow(s, row, actions);
       }
     }
     exit(s);
     for (const item of s.traffic) {
-      if (!item.done && item.at <= s.distance && ['coffee', 'toll'].includes(item.type)) {
-        bonus(s, item);
-      }
+      if (!item.done && item.at <= s.distance && item.type === 'coffee') pickup(s, item);
     }
-    if (s.distance >= 350 || !s.remaining) {
+    if (s.distance >= t.length || !s.remaining) {
       PitStop.start(s);
+      if (t.passed && t.drive.ramp) Express.offer(s, actions);
     }
     return false;
   }
