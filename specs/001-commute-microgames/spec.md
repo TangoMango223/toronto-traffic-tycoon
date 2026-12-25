@@ -46,6 +46,8 @@ Each commute gets one surprise. Press **C** for a single practice visit or **H**
 
 I want to be surprised on a second run. A fresh Random Day shuffles five stops with either TTC Sardines or [Union Sprint](../007-union-sprint/spec.md) as the transit stop. Replay and Restart preserve the mode and seed. Entering a code from the title screen restores the base schedule. Old practice road codes open Random Day and old Rush codes open one Coffee Run. Only Daily Commute, Random Day and Coffee Run display a number on their results and share cards. The disaster card shows the score and outcomes. The receipt itemizes costs and delays.
 
+The title screen features **Union Sprint** and **Coffee Rush**. Each shortcut starts the same game as its Game Modes entry, with no code required. Enter still starts **Daily Commute** when no button has focus.
+
 Start **Daily Commute** directly from the title screen. **Game Modes** groups the two commutes and Coffee Rush separately from seven single games. Play 401 Express, Parking, Coffee Run, Speed Camera Hell, TTC Sardines, Union Sprint or [Gas Run](../002-driving/spec.md#us10--gas-prices-the-other-gta-sport-player-feedback-dec-24) directly. New Run keeps the selected game. Gas Run has a fixed target and offers Replay. **Replay Codes** shows today's code, manual entry, examples and the first stop and length before launch. Back or Escape closes either menu without starting a run.
 
 The [featured codes](../006-ttc-sardines/spec.md#special-commute-codes-on-the-title-screen) fill the entry field. Select **Play Code** to launch. Try `500000` for Parking, `500005` for Bloor–Yonge, `500006` for a Presto tap, `500017` for Union Sprint or `900000` for Card Declined. Only the last one is a single visit.

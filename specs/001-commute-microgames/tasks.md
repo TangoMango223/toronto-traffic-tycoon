@@ -19,6 +19,7 @@
 - [x] T003 [US1] Manage previews, play, scores and transitions in `js/game.js`.
 - [x] T004 [US3] Offer both modes, code entry and per-round receipts in `js/interface.js` and `toronto-traffic-tycoon.html`.
 - [x] T020 [US3] Simplify the title screen and make modes and cheat codes easy to find.
+- [x] T028 [US3] Launch Union Sprint and Coffee Rush from the title with keyboard, mouse or touch.
 - [x] T025 [US3] Offer every game directly and audit replay codes, lengths and results.
 - [x] T026 Verify single games and Gas Run against spec 009 instruction timing.
 
