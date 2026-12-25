@@ -73,6 +73,9 @@ test('1,000 codes reproduce legal parks, the race and both fallback routes at 30
     levels[t.tier]++;
     if (t.lost) lost++;
     const [first,second,last]=t.lots;
+    const radii = new Set(t.lots.map(l => l.radius));
+    assert.deepEqual(radii, new Set(t.venue==='VAUGHAN MILLS' ? [3,4] : [2,3,4]));
+    assert.ok(Math.abs(last.bays[0].column-last.bays[1].column)<=6);
     if (!second.time) assert.notEqual(second.bays[0].column, first.bays[0].column);
     for (const lot of [second,last]) {
       const bay = lot.bays.at(-1);
@@ -99,7 +102,16 @@ test('1,000 codes reproduce legal parks, the race and both fallback routes at 30
     if(t.venue==='VAUGHAN MILLS') assert.ok(t.lots.every(l=>l.bays.every(b=>Math.abs(b.column)===3)));
     if(t.venue==='DOWNTOWN GREEN P') assert.ok(second.time);
     for (const l of t.lots) {
-      if (l.crossing) assert.ok(l.crossing.start>=.65);
+      assert.ok(l.bays.every(b=>Math.abs(b.column)>=2 && Math.abs(b.column)<=l.radius));
+      const c=l.crossing;
+      if (c) {
+        const approach=c.edge * Math.sign(l.bays.at(-1).column);
+        assert.ok(approach>0 && approach<Math.abs(l.bays.at(-1).column));
+        if (c.kind==='GATE') {
+          assert.equal(c.start,0);
+          assert.ok(c.end>=1 && c.end<=1.6);
+        } else assert.ok(c.start>=.65);
+      }
       if (l.fake) assert.ok(!l.bays.some(b=>b.tight && b.row===l.fake.row &&
         b.column-Math.sign(b.column)===l.fake.column));
     }
@@ -107,7 +119,7 @@ test('1,000 codes reproduce legal parks, the race and both fallback routes at 30
     replay.game.advance(.35);
     const a=first.bays[0];
     replay.press(move(a.column));
-    for (let j=0;j<46;j++) replay.game.advance(.01);
+    while (!replay.t.wait && replay.t.column!==a.column && replay.t.age<1) replay.game.advance(.01);
     if (!replay.t.wait) replay.press(enter(a));
     assert.equal(replay.s.misses,1);
     for(const hz of [30,60,120]){
@@ -132,9 +144,23 @@ test('1,000 codes reproduce legal parks, the race and both fallback routes at 30
   assert.deepEqual(longCrossings,new Set([1.5,2.5]));
   assert.equal(venues.size,7);
   assert.equal(drivers.size,3);
-  assert.equal(obstacles.size,7);
+  assert.deepEqual(obstacles,new Set(['GATE','CART','GEESE','RACCOON','SUV','SIGNS','RIVAL','HOG','X']));
   levels.forEach((n,i)=>assert.ok(Math.abs(n-[250,500,250][i])<=50));
   assert.ok(signs>150 && signs<250 && gold>80 && gold<170 && lost>60 && lost<140);
+});
+
+test('both ends of each aisle stop movement at the visible wall',()=>{
+  const {t,tap}=run();
+  for (let i=0;i<3;i++) {
+    Parking.begin(t,i);
+    t.age=2.2;
+    for (const dx of [-1,1]) {
+      for (let n=0;n<10;n++) tap(move(dx));
+      assert.equal(t.column,dx*t.current.radius);
+      tap(move(-dx));
+      assert.equal(t.column,dx*(t.current.radius-1));
+    }
+  }
 });
 
 test('the guide leads to a real park and reroutes after a lost race across 1,000 codes',()=>{
@@ -178,6 +204,25 @@ test('the guide leads to a real park and reroutes after a lost race across 1,000
   }
 });
 
+test('pavement arrows stop before the gate and the returning raccoon',()=>{
+  const {t}=run(500009);
+  for (const [i,kind] of ['GATE','RACCOON'].entries()) {
+    Parking.begin(t,i);
+    const {crossing:c,bays:[bay]}=t.current;
+    assert.equal(c.kind,kind);
+    const route=ParkingArt.guide(t);
+    assert.equal(route.steps,Math.abs(c.edge)-.5);
+    t.column=route.dx*route.steps;
+    for (const age of [0,c.start,c.end-.01]) {
+      t.age=age;
+      const cue=ParkingArt.guide(t);
+      assert.ok(cue.pause && cue.text.includes(kind));
+    }
+    t.age=c.end;
+    assert.equal(ParkingArt.guide(t).steps,Math.abs(bay.column-t.column));
+  }
+});
+
 test('guidance observes crossing edges, overshoots, the SUV and the exact rival deadline',()=>{
   const {t}=run();
   const cue=()=>ParkingArt.guide(t);
@@ -205,6 +250,9 @@ test('guidance observes crossing edges, overshoots, the SUV and the exact rival 
   assert.equal(cue().dx,Math.sign(backup.column));
   t.age=.55;
   assert.ok(cue().choice);
+  for (const {dx,steps} of cue().routes) {
+    assert.ok(t.current.bays.some(b=>dx*steps===b.column));
+  }
   t.column=rival.column;
   t.age=rival.claim-.001;
   assert.equal(cue().focus,rival);
@@ -251,7 +299,7 @@ test('both posts are inclusive, quick taps fail and pause resumes without a phan
 });
 
 test('crossing edges, reversing SUV, rival claim and timeout resolve once',()=>{
-  for(const kind of ['CART','GEESE']){
+  for(const kind of ['CART','GEESE','RACCOON','GATE']){
     for (const age of [.69,.70,1.29,1.30]){
       const {t,tap,s}=run();
       t.current.crossing={edge:1.5,start:.7,end:1.3,kind};
@@ -259,7 +307,7 @@ test('crossing edges, reversing SUV, rival claim and timeout resolve once',()=>{
       tap('ArrowRight');
       const blocked=age>=.70&&age<1.30;
       assert.equal(s.misses,Number(blocked));
-      assert.equal(s.cost,blocked&&kind==='CART'?25:0);
+      assert.equal(s.cost,blocked&&['CART','GATE'].includes(kind)?25:0);
       assert.equal(t.column,blocked?1:2);
     }
   }
@@ -310,9 +358,41 @@ test('parking fees, credit, validation, lost ticket and Sign Hell post once',()=
   game.advance(.8);
   release(enter(b));
   press('ArrowDown');
+  assert.equal(t.message,'NO PARKING 4-6 PM');
+  assert.equal(t.ticketSign,b.sign);
+  game.advance(.4);
+  assert.equal(t.lot,2);
+  assert.equal(t.ticketSign,b.sign);
   assert.equal(s.cost,30);
   assert.equal(s.hits,1);
   assert.equal(s.misses,0);
+});
+
+test('Sign Hell shows the restriction and ticket only for a completed illegal park', () => {
+  const noop = () => {};
+  for (const choice of ['legal', 'illegal', 'early']) {
+    const { game, t, press, release } = run();
+    Parking.begin(t, 1);
+    const bay = t.current.bays.find(b => b.illegal === (choice !== 'legal'));
+    t.column = bay.column;
+    press(enter(bay));
+    game.advance(choice === 'early' ? .1 : .8);
+    release(enter(bay));
+    function labels() {
+      const lines = [];
+      const g = { palette: {}, box: noop, panel: noop, line: noop, letters: text => lines.push(text) };
+      ParkingArt.hud(g, game, {}, { width: 360, height: 270, center: 180 }, noop);
+      return lines;
+    }
+    const feedback = labels();
+    assert.equal(feedback.includes('PARKED / $30 TICKET'), choice === 'illegal');
+    assert.equal(feedback.includes('SPACE SECURED'), choice === 'legal');
+    assert.equal(feedback.includes('NO PARKING ' + bay.sign), choice === 'illegal');
+    game.advance(.4);
+    game.advance(t.current.limit);
+    game.advance(.4);
+    assert.equal(labels().includes('$30 TICKET / NO PARKING ' + bay.sign), choice === 'illegal');
+  }
 });
 
 test('two parks pass, one fails, recall scores once and idle goes straight to the receipt',()=>{

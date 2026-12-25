@@ -322,6 +322,15 @@ const CoffeeShop = (() => {
     }
     return false;
   }
+  function beginPlay(s, actions) {
+    // Preserve a live grip, including pointer capture. Never turn a preview tap into a press.
+    const { kind } = s.task.card;
+    if (['sugar', 'wallet', 'pass', 'brace'].includes(kind) && actions.down(space)) {
+      press(s, space, actions);
+    } else if (kind !== 'machine' && kind !== 'reverse') {
+      actions.reset();
+    }
+  }
   function suspend(t) {
     // A focus change is never a release. Require a fresh grip to continue.
     if (t.outcome === null && t.holding) {
@@ -340,6 +349,7 @@ const CoffeeShop = (() => {
     goal: 1,
     total: 1,
     init,
+    beginPlay,
     press,
     update,
     draw,
