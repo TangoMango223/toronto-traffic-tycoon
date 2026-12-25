@@ -2,6 +2,7 @@
 
 function createGame(input) {
   const state = { mode: 'title', seed: Course.dailyCode(), position: 0, distance: 0 };
+  const records = createRecords();
   const readySeconds = 2,
     resultSeconds = 1.65,
     pushSeconds = 2.2;
@@ -48,6 +49,7 @@ function createGame(input) {
       results: [],
       score: 0,
       scoreParts: null,
+      personalBest: null,
       streak: 0,
       cost: 0,
       minutes: 25,
@@ -250,6 +252,7 @@ function createGame(input) {
         Wallet.close(state, eta());
         // Include the actual wallet adjustment after the zero-point floor.
         state.scoreParts = { play, coffee, time, wallet: state.score - play - coffee - time };
+        state.personalBest = records.finish(state);
         changeMode('finish');
       } else {
         state.stage++;
@@ -286,6 +289,7 @@ function createGame(input) {
   }
   return {
     state,
+    records,
     start,
     practice: () => start(Course.randomCode(state.seed), true),
     coffeeRun,

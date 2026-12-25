@@ -17,6 +17,7 @@ const scripts = [
   'sardines',
   'union',
   'course',
+  'records',
   'game',
 ];
 const {
