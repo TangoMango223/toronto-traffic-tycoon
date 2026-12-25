@@ -22,6 +22,7 @@
 - [x] T13 [US11] First playable economy with starting wallet tiers, earnings/payday/rent, dynamic prices, insufficient-funds lockouts, credit-card debt, insurance premiums, between-day upgrades, bank-statement receipt.
 - [x] T20 [US11] Preserve saved upgrades and earnings across tabs and show when Garage changes last only until reload.
 - [x] T19 [US4, US11] Confirm the 407 outcome and show the cash, debt and premium for both insurance choices.
+- [ ] T21 (codex, in progress) [US3, US7, US11] Integrate [011](../011-highway-chaos/tasks.md) driving progression and optional 407 games.
 - [x] T16 [US3, US7] Make 401 traffic harder and less predictable while keeping a clean route for every code.
 - [x] T17 [US1, US10, US11] Trim 401 cards, pump prompts and Garage copy.
 - [x] T18 [US10] Add standalone Gas Run, separate modes from replay codes and make gas skips deliberate.
