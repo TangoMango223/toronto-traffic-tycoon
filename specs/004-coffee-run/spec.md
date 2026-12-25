@@ -172,6 +172,8 @@ A standalone code can add a matching rule variation to an eligible card. The cur
 
 **Coffee Rush** starts with three lives. Every failed visit costs one life. A success adds to the streak. A miss resets the streak. The third miss ends the session and shows the best streak, saved locally. Use total successes to set the next difficulty band. Every tenth visit is a special event. Avoid consecutive identical challenges.
 
+Keep the highest valid streak across Replay and New Run. If storage is unavailable or full, retain the best streak in the current tab and mark it as session only on the result card.
+
 Rush speeds up after every three wins, even if a miss interrupted the streak. The shift determines how far each card moves from its opening time toward its fastest time.
 
 | Wins | Shift | Time for Catch Both |
