@@ -29,11 +29,11 @@ const Drive = (() => {
     gps: ['RECALCULATING... GIVING UP.', 'GPS HAS LEFT THE CHAT.'],
 
     radio: [
-      '401 EAST SLOW. DVP HAS GIVEN UP.',
-      'GARDINER CLOSED FOR EMOTIONAL REPAIRS.',
-      'QEW CRAWLING. 400 COTTAGES MOVING.',
-      '427 TO PEARSON? FLY INSTEAD.',
-      '404 JAMMED. HWY 7 STILL LOADING.',
+      '401 SLOW. DVP STUCK.',
+      'GARDINER ON BREAK.',
+      'QEW CRAWLING. 400 TOO.',
+      '427? FLY INSTEAD.',
+      '404 AND HWY 7 JAMMED.',
     ],
     message: [
       'COLLISION AT YONGE. IT IS YOU.',
@@ -319,7 +319,7 @@ const Drive = (() => {
   return {
     name: '401 EXPRESS',
     command: 'DODGE TRAFFIC!',
-    tip: '3 HEARTS / 350 M / 16 SEC',
+    tip: '350 M IN 16 S / KEEP 1 HEART',
     duration: 16,
     win: 'YOU BEAT THE 401!',
     lose: 'TIME UP. STILL ON THE 401.',

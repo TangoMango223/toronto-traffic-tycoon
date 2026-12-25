@@ -2,8 +2,7 @@
 
 const SpeedTrap = {
   name: 'SPEED CAMERA HELL',
-  command: 'BEAT THE FLASH!',
-  tip: 'STAY IN GREEN FOR 3 FLASHES',
+  command: 'HIT GREEN ON 3 OF 4 FLASHES',
   duration: 12,
   goal: 3,
   total: 4,
@@ -18,7 +17,7 @@ const SpeedTrap = {
     Object.assign(t, { speed: 72, photo: 0, countdown: 3, travel: 0 });
   },
   hint() {
-    return 'DOWN TO BRAKE / UP FOR GAS';
+    return '↓ BRAKE    ↑ GAS';
   },
   update(state, dt, actions) {
     const t = state.task;
