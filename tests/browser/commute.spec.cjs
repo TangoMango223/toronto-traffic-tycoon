@@ -83,7 +83,7 @@ test('coffee accepts taps after Start and cup picks after the shuffle', async ({
   await page.goto('/');
   await page.clock.pauseAt(new Date('2026-12-24T12:01:00Z'));
   async function visit(code) {
-    await choose('CHEAT CODES');
+    await choose('REPLAY CODES');
     await page.locator('#code').fill(code);
     await page.locator('#code').press('Enter');
     await page.clock.runFor(48);
