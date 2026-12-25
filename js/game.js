@@ -46,7 +46,8 @@ function createGame(input) {
   function start(seed = Course.dailyCode(), practice = false, rush = false) {
     if (practice === true) practice = Drive;
     // Pick the game explicitly. A shuffled day can leave out either transit game.
-    const playlist = practice ? [{ event: practice, seed: Course.randomSource(seed)() * 4294967296 }]
+    const playlist = rush ? [{ event: CoffeeRush, seed }]
+      : practice ? [{ event: practice, seed: Course.randomSource(seed)() * 4294967296 }]
       : Course.build(seed);
     const day = rush ? 'COFFEE RUSH' : practice ? practice.name
       : seed >= 900000 ? 'COFFEE RUN' : seed >= 500000 ? 'RANDOM DAY' : 'DAILY COMMUTE';
@@ -169,7 +170,7 @@ function createGame(input) {
     state.score += points;
     if (event === CoffeeShop) CoffeeTill.finishVisit(state, points);
     if (!passed) {
-      if (event !== CoffeeShop && event !== Union) {
+      if (!state.rush && event !== CoffeeShop && event !== Union) {
         state.minutes += 4;
       }
       state.streak = 0;
@@ -181,11 +182,10 @@ function createGame(input) {
       } else {
         r.lives--;
       }
-      r.last = t.card.kind;
       r.record = Math.max(r.record, record(w.best));
     }
     state.results.push({
-      name: state.rush ? t.card.cue : event === Parking ? t.venue : event.name,
+      name: state.rush ? t.result : event === Parking ? t.venue : event.name,
       hits,
       total: driving ? t.road.rows.length : event.total,
       passed,
@@ -215,7 +215,7 @@ function createGame(input) {
     if (state.mode !== 'play' || state.phase !== 'ready') return;
     if (state.event === CoffeeShop) {
       CoffeeShop.beginPlay(state, actions);
-    } else if (state.event === Parking || state.event === Union) {
+    } else if (state.rush || state.event === Parking || state.event === Union) {
       input.reset();
     }
     state.phaseTime = 0;
