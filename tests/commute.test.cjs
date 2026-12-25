@@ -13,6 +13,7 @@ const scripts = [
   'coffee-deck',
   'coffee-till',
   'coffee',
+  'coffee-hud',
   'cameras',
   'sardines',
   'union',
@@ -29,13 +30,14 @@ const {
   Parking,
   CoffeeShop,
   CoffeeDeck,
+  coffeePrompt,
   SpeedTrap,
   Sardines,
 } = vm.runInNewContext(
   scripts
     .map((name) => readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8'))
     .join('\n') +
-    '\n;({Highway,Wallet,PitStop,Course,createGame,Drive,Parking,CoffeeShop,CoffeeDeck,SpeedTrap,Sardines})',
+    '\n;({Highway,Wallet,PitStop,Course,createGame,Drive,Parking,CoffeeShop,CoffeeDeck,coffeePrompt,SpeedTrap,Sardines})',
 );
 function run(seed) {
   const keys = new Set();
@@ -320,6 +322,61 @@ test('all five games can be cleared with player inputs in either order', () => {
     for (const r of sim.state.results) assert.equal(r.hits, r.total, r.name);
   }
 });
+test('coffee prompts follow a grip, pause, release window and payoff', () => {
+  for (const code of [900023, 900987]) {
+    const { game, state, keys } = run(code);
+    const t = state.task;
+    assert.equal(coffeePrompt(t, false)[0], 'HOLD SPACE');
+    assert.equal(coffeePrompt(t, true)[0], 'PRESS AND HOLD');
+    game.advance(game.readySeconds);
+    game.press('Space');
+    keys.add('Space');
+    game.advance(0.1);
+    assert.equal(coffeePrompt(t, false)[0], 'RELEASE IN STRIPES');
+    game.pause();
+    game.pause();
+    assert.equal(coffeePrompt(t, false)[0], 'HOLD SPACE');
+    game.press('Space');
+    keys.add('Space');
+    for (let frame = 0; frame < 240 && coffeePrompt(t, false)[0] !== 'LET GO!'; frame++) {
+      game.advance(1 / 60);
+    }
+    assert.equal(coffeePrompt(t, true)[0], 'LET GO!');
+    keys.clear();
+    game.advance(1 / 60);
+    assert.equal(t.outcome, true);
+    assert.deepEqual([...coffeePrompt(t, false)], [t.punch, t.receipt]);
+  }
+});
+
+test('watch prompts switch to picking only when the choice opens', () => {
+  for (const code of [901431, 900099]) {
+    const { game, state } = run(code);
+    const t = state.task;
+    game.advance(game.readySeconds);
+    game.advance(t.watch - 0.01);
+    assert.match(coffeePrompt(t, false)[0], /^(FOLLOW|WAIT)/);
+    game.advance(0.02);
+    assert.match(coffeePrompt(t, true)[0], /^PICK/);
+    game.press(t.card.answer);
+    assert.equal(t.outcome, true);
+  }
+});
+
+test('reverse prompts match all four phases on keyboard and touch', () => {
+  const { game, state } = run(900248);
+  const t = state.task;
+  game.advance(game.readySeconds);
+  assert.equal(coffeePrompt(t, false)[0], 'HOLD ↓');
+  assert.equal(coffeePrompt(t, true)[0], 'HOLD BACK');
+  game.advance(t.card.stopAt * t.card.seconds - 0.2);
+  assert.equal(coffeePrompt(t, false)[0], 'LET GO!');
+  game.advance(0.21);
+  assert.equal(coffeePrompt(t, true)[0], 'WAIT');
+  game.advance(t.card.seconds * 0.14);
+  assert.deepEqual([...coffeePrompt(t, false)], ['HOLD ↓', '']);
+});
+
 test('1,000 Quick Coffee visits replay identically and have a winning input path', () => {
   const seen = new Set(),
     prizes = new Set(),
@@ -330,6 +387,10 @@ test('1,000 Quick Coffee visits replay identically and have a winning input path
       { game, state: s } = sim,
       c = s.task.card;
     seen.add(c.kind);
+    const [keyboard] = coffeePrompt(s.task, false);
+    const [touch] = coffeePrompt(s.task, true);
+    assert.ok(keyboard && touch, c.kind);
+    assert.doesNotMatch(touch, /SPACE/);
     if (c.prize) prizes.add(c.prize);
     if (c.variant) variants.add(c.variant);
     if (c.total) {

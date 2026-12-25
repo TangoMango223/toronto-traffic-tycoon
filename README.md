@@ -71,7 +71,7 @@ Follow your passenger’s exit number at the split. A wrong exit adds three minu
 | --- | --- | --- |
 | `900000` | Card Declined | Tap **Space** five times. Release between taps. |
 | `900009` | Exact Change | Pick two different coins that add up to the amount on the till. |
-| `900047` | Cup Swap | Follow the star through both swaps, then choose the cup hiding it. |
+| `900047` | Cup Swap | During **Watch**, follow the star through both swaps. When **Pick its cup** appears, choose the cup hiding it. |
 | `900052` | Back It Up | Hold **↓** to reverse. Let go on **Brake**, wait through **Stop**, then back up again. |
 
 For **Coffee Rush**, press **H** on the title screen. Each miss costs one life. The third ends the run. Your best streak counts consecutive wins.

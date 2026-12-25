@@ -19,7 +19,7 @@ const Looks = (() => {
     road: ['#252947','#222540'], shoulder: ['#191d50','#1a244d'], rail: ['#545a9b','#db82ff'],
     verge: ['#142843','#20445c'], trees: ['#102439','#296e88'], lawn: ['#253962','#2a4068'],
     path: '#625987', wall: '#363f85', brick: '#202c57', stripe: '#177895',
-    arrival: 'EVEN THE RACCOONS WORK NIGHTS.', clean: 'GREEN LIGHTS ALL THE WAY HOME.',
+    arrival: 'RACCOONS ON DUTY.', clean: 'GREEN LIGHTS ALL THE WAY HOME.',
     delay: 'LAST TRAIN LEFT WITHOUT YOU.'
   };
   const lake = {
@@ -30,7 +30,7 @@ const Looks = (() => {
     road: ['#41566d','#3b5067'], shoulder: ['#55718e','#607e97'], rail: ['#7d9db9','#d8faff'],
     verge: ['#abcce1','#eefbff'], trees: ['#45698a','#edf9ff'], lawn: ['#dbeaf7','#e8f4fa'],
     path: '#93afca', wall: '#749bb1', brick: '#476b88', stripe: '#3786a0',
-    arrival: 'THE PLOW JUST DID YOUR DRIVEWAY. AGAIN.',
+    arrival: 'PLOW\'S BACK. AGAIN.',
     clean: 'BEAT THE SALT TRUCK.', delay: 'STILL DIGGING OUT.'
   };
   const choices = [sunset, night, lake];

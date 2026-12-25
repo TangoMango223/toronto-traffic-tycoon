@@ -148,6 +148,10 @@ function createGraphics(world, display) {
     '<': [2, 4, 8, 16, 8, 4, 2],
     '>': [8, 4, 2, 1, 2, 4, 8],
     ',': [0, 0, 0, 0, 0, 4, 8],
+    '←': [0, 4, 8, 31, 8, 4, 0],
+    '→': [0, 4, 2, 31, 2, 4, 0],
+    '↑': [4, 14, 21, 4, 4, 4, 4],
+    '↓': [4, 4, 4, 4, 21, 14, 4],
   };
   function letters(s, x, y, size, c = white, align = 0, weight = 0) {
     s = String(s).toUpperCase();
