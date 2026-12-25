@@ -4,8 +4,8 @@
 
 ## Design and road cues
 
-- [ ] T01 (codex, in progress) Write the Daily Commute progression, 407 rules and acceptance checks for review.
-- [ ] T02 (codex, in progress) Remove floating traffic labels. Check blinkers, brake lights, hazards, cargo and lane warnings in the playable game.
+- [x] T01 Write the Daily Commute progression, 407 rules and acceptance checks for review.
+- [x] T02 Remove floating traffic labels. Check blinkers, brake lights, hazards, cargo and lane warnings in the playable game. Checked replay `500007` in Chromium, including the cut-in at 190 m.
 
 ## Proposed implementation after design review
 
