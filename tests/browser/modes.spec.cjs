@@ -40,22 +40,26 @@ test('codes preview the run before launch, even for a featured example', async (
 });
 
 test('Gas Run has a working stop control, replay and title', async ({ page, hasTouch }) => {
+  await page.clock.install({ time: new Date('2026-12-24T12:00:00Z') });
   await page.goto('/');
   const button = name => page.getByRole('button', { name, exact: true });
   await expect(button('GAME MODES')).toBeVisible();
+  await page.clock.pauseAt(new Date('2026-12-24T12:01:00Z'));
   await page.keyboard.press('g');
+  await page.clock.runFor(4000);
   if (hasTouch) await button('STOP').tap();
-  else {
-    await page.waitForTimeout(2400);
-    await page.keyboard.press('Space');
-  }
-  await expect(button('REPLAY')).toBeVisible({ timeout: 1800 });
+  else await page.keyboard.press('Space');
+  await page.clock.runFor(50);
+  await expect(button('REPLAY')).toBeVisible();
   await expect(button('COPY CARD')).toHaveCount(0);
   await page.keyboard.press('Space');
   await expect(button('REPLAY')).toBeVisible();
   await page.keyboard.press('Enter');
+  await page.clock.runFor(50);
   await expect(button('Pause drive')).toBeVisible();
   await button('Pause drive').click();
+  await page.clock.runFor(50);
   await button('TITLE').click();
+  await page.clock.runFor(50);
   await expect(button('GAME MODES')).toBeVisible();
 });
