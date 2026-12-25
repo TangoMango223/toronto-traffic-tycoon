@@ -902,6 +902,38 @@ test('both routes reach the 504 at the fastest shift across seeded queues and cr
   assert.ok(deals.size >= 16);
 });
 
+test('Rush chatter replays without affecting traffic and a missed ride forfeits the donut', () => {
+  const sim = cafe(900006), { game, state: s } = sim;
+  function visit() {
+    game.startNow();
+    const t = s.task;
+    walkCafe(sim, 'x', 3);
+    walkCafe(sim, 'y', 3);
+    assert.ok(t.aside);
+    game.advance(1.5);
+    game.press('Space');
+    walkCafe(sim, 'x', 0);
+    walkCafe(sim, 'y', 1);
+    game.press('Space');
+    assert.equal(t.donut, true);
+    const people = CoffeeRush.crowd(t);
+    game.advance(s.remaining);
+    assert.equal(s.rush.lives, 2);
+    assert.equal(s.score, 0);
+    assert.equal(t.result, 'LEFT YOUR COFFEE');
+    assert.equal(s.wallet.lines.includes('LAST DONUT +100 PTS'), false);
+    return [t.said, people];
+  }
+  const first = visit();
+  game.retry();
+  assert.deepEqual(visit(), first);
+  game.retry();
+  s.rush.previous = first[0];
+  const [lines, people] = visit();
+  assert.ok(lines.every(line => !first[0].includes(line)));
+  assert.deepEqual(people, first[1]);
+});
+
 test('Rush allows switching, freezes brewing and rejects early and wrong grabs', () => {
   const sim = cafe(900023), {game, state:s, keys} = sim, t = s.task;
   game.startNow();

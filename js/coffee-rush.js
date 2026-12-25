@@ -65,14 +65,15 @@ const CoffeeRush = (() => {
     const add = (x, y, kind) => {
       if (x >= 0 && x <= 12) people.push({ x, y, kind });
     };
-    const walk = (time, speed) => Math.max(0, Math.floor(time * speed + 1e-7));
+    const walk = (time, speed) => Math.max(0, time * speed);
     const other = 12 - t.pickup;
     const steps = walk(p - 1, 4);
     if (steps <= 2) add(other, 3 - steps, 'chris');
-    else add(other + steps - 3, 2, 'chris');
+    else if (steps < 5) add(other, 1 + Math.max(0, steps - 4), 'chris');
+    else add(other + steps - 5, 2, 'chris');
     const rival = Math.max(0, 8 - walk(p, 8 / 2.65));
     if (p < 2.65) add(rival, 3, 'donut');
-    else add(walk(p - 2.65, 3), 4, 'rival');
+    else add(walk(p - 3.15, 3), Math.min(4, 3 + (p - 2.65) * 2), 'rival');
     // Keep crossing traffic in the exit aisle even when Chris has left.
     const commuter = 13 - (walk(p, 2.5) + (t.crowdSeed + 5)) % 16;
     add(commuter, 1, 'commuter');
@@ -156,7 +157,7 @@ const CoffeeRush = (() => {
         break;
       case 'GRAB':
         if (t.x !== t.pickup && brew(t) >= 1) {
-          message(t, "THAT'S CHRIS'S!");
+          message(t, brew(t) < 2 ? "THAT'S CHRIS'S!" : 'CHRIS TOOK THAT ONE!');
           say(s, 'wrong', 'chris');
         } else if (!ready(t)) message(t, 'STILL BREWING!');
         else {
@@ -177,11 +178,11 @@ const CoffeeRush = (() => {
         directions.findIndex(key => actions.down(key));
       if (d >= 0) step(s, d);
       if (t.ordered !== null && !t.result && t.age >= t.immune) {
-        const person = crowd(t).find(p => p.x === t.x && p.y === t.y);
+        const person = crowd(t).find(p => Math.round(p.x) === t.x && Math.round(p.y) === t.y);
         if (person) {
           t.next = t.age + 0.25;
           t.immune = t.next + 1;
-          message(t, 'OOPS!');
+          message(t, person.kind === 'bag' ? 'TRIPPED ON A BAG!' : 'BUMP!');
           say(s, 'bump', person.kind);
         }
       }
