@@ -22,6 +22,7 @@
 - [x] T13 [US11] First playable economy with starting wallet tiers, earnings/payday/rent, dynamic prices, insufficient-funds lockouts, credit-card debt, insurance premiums, between-day upgrades, bank-statement receipt.
 - [x] T16 [US3, US7] Make 401 traffic harder and less predictable while keeping a clean route for every code.
 - [x] T17 [US1, US10, US11] Trim 401 cards, pump prompts and Garage copy.
+- [ ] T18 (codex, in progress) [US10] Add standalone Gas Run, separate modes from replay codes and make gas skips deliberate.
 
 ## Documentation
 
