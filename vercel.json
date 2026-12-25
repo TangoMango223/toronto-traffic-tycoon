@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
   "buildCommand": "mkdir -p dist && cp toronto-traffic-tycoon.html dist/index.html && cp -R game.css js dist/",
   "outputDirectory": "dist",
   "redirects": [
