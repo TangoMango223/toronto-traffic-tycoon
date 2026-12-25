@@ -70,7 +70,7 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
   let hint = t.announced ? 'DODGE THE CROWD. HOLD TO RUN.' : 'HOLD TO RUN. WATCH THE BOARD.';
   let color = gold, meter = false;
   if (ready) {
-    headline = (s.stage + 1) + '/5  UNION SPRINT';
+    headline = (s.stage + 1) + '/' + s.playlist.length + '  UNION SPRINT';
     hint = 'CATCH THE TRAIN. YELLOW HAT IS YOU.';
   } else if (t.inspection) {
     headline = 'PROOF OF PAYMENT! ' + t.inspection.toFixed(1) + 'S';

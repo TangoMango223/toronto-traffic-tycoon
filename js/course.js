@@ -54,7 +54,7 @@ const Course = (() => {
     { code: 500000, label: 'PARKING', title: 'Boxing Day at Downtown Green P' },
     { code: 500005, label: 'BLOOR', title: 'TTC Sardines at Bloor-Yonge' },
     { code: 500006, label: 'PRESTO', title: 'Presto tap at St George' },
-    { code: 500017, label: 'UNION', title: 'Catch your train in Union Sprint' },
+    { code: 500017, label: 'UNION', title: 'Union Sprint to the Barrie train' },
     { code: 900000, label: 'DECLINED', title: 'Card declined at Coffee Run' },
   ];
   return { coffeeCode, build, randomSource, dailyCode, randomCode, featured };

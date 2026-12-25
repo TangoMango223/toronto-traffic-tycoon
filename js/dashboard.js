@@ -179,25 +179,29 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     if (k === 'gas') {
       const prices = PitStop.prices(w);
       const outOfBudget = prices.every(({ cost }) => w.cash < cost);
-      const options = outOfBudget ? [['INSUFFICIENT FUNDS', '#c0b5cc']] : prices.map(({ rate, cost, delay }, i) => {
+      const skip = p.confirmSkip ? 'CONFIRM' : 'SKIP';
+      const instruction = input.touch
+        ? p.confirmSkip ? 'CONFIRM TO SKIP' : 'TAP SKIP TWICE'
+        : p.confirmSkip ? 'SPACE AGAIN TO SKIP' : 'SPACE TWICE TO SKIP';
+      const options = outOfBudget ? [['NEED ' + money(prices[0].cost) + ' FOR GAS', '#ffad8c']] : prices.map(({ rate, cost, delay }, i) => {
         const prefix = i ? 'FAST >' : w.owned.includes('costco') ? '< COSTCO ' + w.city : '< QUEUE';
         return w.cash < cost
           ? [prefix + ' / INSUFFICIENT FUNDS', '#9185a1']
           : [prefix + ' ' + rate + ' / ' + money(cost) + ' / ' + delay + ' MIN', i ? mint : gold];
       });
       card(
-        w.hike ? 'MIDNIGHT HIKE!' : 'GAS OR GAMBLE?',
+        w.hike ? 'GAS / MIDNIGHT HIKE!' : 'GAS OR GAMBLE?',
         [
           '12 L / ' + money(w.cash) + ' CASH / ' + Math.ceil(w.range) + ' KM LEFT',
           ...options,
-          [input.touch ? 'SKIP RISKS A WALK' : 'SPACE TO SKIP / RISK A WALK', '#ffad8c'],
+          [instruction + ' / AUTO-SKIP IN ' + Math.ceil(p.time) + 'S', '#ffad8c'],
         ],
         meter,
       );
-      if (outOfBudget) return [['Space', 'SKIP']];
+      if (outOfBudget) return [['Space', skip]];
       return [
         ['ArrowLeft', 'QUEUE'],
-        ['Space', 'SKIP'],
+        ['Space', skip],
         [w.cash >= prices[1].cost ? 'ArrowRight' : null, 'FAST'],
       ];
     }
@@ -236,7 +240,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       return [['Space', 'NO THANKS']];
     }
     if (k === 'stop') {
-      const dollars = Math.abs(p.time - 1) <= 0.16 ? 2000 : Math.round((3 - p.time) * 1000);
+      const dollars = PitStop.pumpCents(p.time);
       card(
         input.touch ? 'STOP AT $20.00!' : 'SPACE AT $20.00!',
         [[money(dollars), dollars === 2000 ? mint : gold]],

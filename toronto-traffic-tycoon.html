@@ -9,6 +9,7 @@
     <script defer src="js/highway.js"></script>
     <script defer src="js/wallet.js"></script>
     <script defer src="js/pitstop.js"></script>
+    <script defer src="js/gas-run.js"></script>
     <script defer src="js/drive.js"></script>
     <script defer src="js/parking.js"></script>
     <script defer src="js/parking-art.js"></script>
@@ -65,29 +66,33 @@
         <h2 id="modeTitle">GAME MODES</h2>
         <button>BACK</button>
       </form>
+      <h3>COMMUTES &amp; STREAKS</h3>
       <div class="choices" id="modeChoices"></div>
+      <h3>SINGLE GAMES</h3>
+      <div class="choices" id="singleChoices"></div>
     </dialog>
     <dialog id="codes" class="titleMenu" aria-labelledby="codeTitle">
       <form method="dialog">
-        <h2 id="codeTitle">CHEAT CODES</h2>
+        <h2 id="codeTitle">REPLAY CODES</h2>
         <button>BACK</button>
       </form>
       <form id="codeForm">
-        <label for="code">Commute code</label>
+        <label for="code">Replay code</label>
         <span>Today <strong id="todayCode"></strong></span>
         <input
           id="code"
           type="text"
           inputmode="numeric"
           placeholder="1–6 digits"
-          pattern="[0-9]{1,6}"
+          pattern="0*[1-9][0-9]*"
           required
           maxlength="6"
           autocomplete="off"
         />
         <button type="submit">PLAY CODE</button>
+        <small id="codeSummary" aria-live="polite"></small>
       </form>
-      <h3>FEATURED CODES</h3>
+      <h3>TRY A CODE</h3>
       <div class="choices" id="codeChoices"></div>
     </dialog>
   </body>

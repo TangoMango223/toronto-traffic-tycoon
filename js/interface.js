@@ -157,7 +157,7 @@ function createInterface(graphics, game, input, menus, looks) {
     box(x - w / 2 + 2, y + 2, w - 4, 1.5, primary ? '#fff79a' : '#665783');
     box(x - w / 2 + 2, y + h - 5, w - 4, 3, primary ? '#f48b23' : '#27203f');
     // Match the two side-by-side title buttons to the longer caption.
-    const length = id === 'modes' ? 'CHEAT CODES'.length : name.length;
+    const length = id === 'modes' ? 'REPLAY CODES'.length : name.length;
     const cells = length * 6 + (primary ? 10 : 0);
     let size = Math.min((w - 12) / cells, h * 0.061);
     if (state.mode === 'title') {
@@ -279,7 +279,7 @@ function createInterface(graphics, game, input, menus, looks) {
     const row = height - 10 * u - secondary;
     actionButton('daily', 'DAILY COMMUTE', center, row - primary - 5 * u, 224 * u, primary, game.start, true);
     actionButton('modes', 'GAME MODES', center - 58 * u, row, 108 * u, secondary, menus.openModes);
-    actionButton('codes', 'CHEAT CODES', center + 58 * u, row, 108 * u, secondary, menus.openCode);
+    actionButton('codes', 'REPLAY CODES', center + 58 * u, row, 108 * u, secondary, menus.openCode);
     cornerButtons();
     actionButton('garage', 'GARAGE', width - 80, 8, 58, 21, () => account(true));
   }
@@ -311,6 +311,18 @@ function createInterface(graphics, game, input, menus, looks) {
     });
   }
   function hud() {
+    if (state.event === GasRun) {
+      cornerButtons();
+      const ready = state.phase === 'ready';
+      const cue = ready ? 'STOP AT $20.00' : input.touch ? 'TAP STOP AT $20.00' : 'SPACE AT $20.00';
+      banner(cue, height * 0.12, 1.8, gold);
+      if (ready) {
+        banner('PUMP STARTS IN ' + Math.ceil(state.phaseTime), height * 0.83, 1.4);
+      } else if (input.touch) {
+        touchPads([['Space', 'STOP']]);
+      }
+      return;
+    }
     if (state.phase === 'push') {
       const progress = state.wallet.pushes;
       const y = height * 0.4;
@@ -463,10 +475,13 @@ function createInterface(graphics, game, input, menus, looks) {
       dialog.scrollTop = 0;
     }
   }
+  function replayLabel() {
+    return (state.practice || state.rush ? '' : 'CODE ' + state.seed + ' / ') + looks.label;
+  }
   function receipt() {
     return [
       'TORONTO TRAFFIC TYCOON - ' + state.day,
-      'CODE ' + state.seed + ' / ' + looks.label + ' / ' + state.score + ' PTS',
+      replayLabel() + ' / ' + state.score + ' PTS',
       ...state.results.map(
         (r) => r.name + ' ' + r.hits + '/' + r.total + (r.passed ? ' PASS' : ' MISS'),
       ),
@@ -493,7 +508,7 @@ function createInterface(graphics, game, input, menus, looks) {
     const w = Math.min(300, width - 14),
       h = state.mode === 'pause' ? 120
         : state.mode === 'help' ? 168
-        : shortRun ? 188 : 230,
+        : state.event === GasRun ? 140 : shortRun ? 188 : 230,
       x = center - w / 2,
       y = (height - h) / 2;
     panel(x - 2, y - 2, w + 4, h + 4, ink);
@@ -515,10 +530,18 @@ function createInterface(graphics, game, input, menus, looks) {
       actionButton('begin', 'DAILY', center - 51, y + 105, 100, 28, game.start, true);
       actionButton('back', 'BACK', center + 59, y + 105, 86, 28, home);
       row('UNOFFICIAL HOBBY GAME - MADE FOR FUN', 148, white, 1);
+    } else if (state.event === GasRun) {
+      const { passed, cents } = state.results[0];
+      row('GAS RUN', 14, gold, 2);
+      row(Wallet.money(cents), 38, passed ? mint : '#ff9c77', 2.4);
+      const feedback = cents < 2000 ? 'TOO EARLY!' : cents === 3000 ? 'TIME UP!' : 'TOO LATE!';
+      row(passed ? 'PUMP HERO! +150 PTS' : feedback + ' AIM FOR $20.00', 69);
+      actionButton('again', 'REPLAY', center - 54, y + 96, 102, 28, game.retry, true);
+      actionButton('home', 'TITLE', center + 54, y + 96, 102, 28, home);
     } else {
       const solo = state.event === CoffeeShop && shortRun;
       row(state.day + '  /  ' + state.score + ' PTS', 12, gold, 1.7);
-      row('CODE ' + state.seed + '  /  ' + looks.label, 32, graphics.look.accent);
+      row(replayLabel(), 32, graphics.look.accent);
       if (state.rush) {
         row('BEST STREAK ' + state.wallet.best + ' / RECORD ' + state.rush.record, 55, mint, 1.34);
         row(state.rush.wins + '/' + state.results.length + ' SERVED', 75);
@@ -554,7 +577,7 @@ function createInterface(graphics, game, input, menus, looks) {
           : solo
             ? game.coffeeRun
             : state.practice
-              ? game.practice
+              ? () => game.practice(state.practice)
               : game.randomDay,
       );
       actionButton(
