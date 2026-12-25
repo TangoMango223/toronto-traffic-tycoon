@@ -18,11 +18,12 @@ function createGraphics(world, display) {
   // Fractional scene scales put even integer coordinates between pixels.
   // Read the canvas transform once per change, not once per glyph dot.
   function pixelLayer(context, canvas) {
-    let sx, sy, tx, ty, dirty = true;
+    let sx, sy, tx, ty, axisAligned, dirty = true;
     function sync() {
       dirty = false;
       const { a, b, c, d, e, f } = context.getTransform();
-      if (Math.abs(b) < 1e-6 && Math.abs(c) < 1e-6) {
+      axisAligned = Math.abs(b) < 1e-6 && Math.abs(c) < 1e-6;
+      if (axisAligned) {
         [sx, sy, tx, ty] = [a, d, e, f];
       } else if (Math.abs(a) < 1e-6 && Math.abs(d) < 1e-6) {
         // A quarter-turn swaps the axes of the coffee arrows.
@@ -44,7 +45,20 @@ function createGraphics(world, display) {
       translate(x, y) { context.translate(x, y); dirty = true; },
       scale(x, y) { context.scale(x, y); dirty = true; },
       rotate(angle) { context.rotate(angle); dirty = true; },
-      drawImage: context.drawImage.bind(context),
+      drawImage(sprite, x, y, w = sprite.width, h = sprite.height) {
+        if (dirty) sync();
+        if (!axisAligned || sx <= 0 || sy <= 0) {
+          // Preserve steering rotation and any reflections.
+          context.drawImage(sprite, round(x), round(y), round(w), round(h));
+          return;
+        }
+        // Snap once in backing pixels. Fractional bounds can blend sprite
+        // edges even with image smoothing off. Keep size stable in motion.
+        context.save();
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.drawImage(sprite, round(x * sx + tx), round(y * sy + ty), round(w * sx), round(h * sy));
+        context.restore();
+      },
       fill(x, y, w, h) {
         if (dirty) sync();
         // Snap both edges in canvas pixels, then map back for fillRect.
@@ -94,7 +108,8 @@ function createGraphics(world, display) {
     return cv;
   }
   function draw(sprite, x, y, w, h = (w * sprite.height) / sprite.width) {
-    pen.drawImage(sprite, round(x - w / 2), round(y - h), round(w), round(h));
+    const layer = pen === ctx ? scene : pen === ui ? hud : pen;
+    layer.drawImage(sprite, x - w / 2, y - h, w, h);
   }
   // Five by seven bitmap lettering. Each row is stored as five bits.
   const glyphs = {

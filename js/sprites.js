@@ -316,35 +316,33 @@ function createSprites(graphics) {
     oval(12, 20, 6, 6, white);
     letters('+', 12, 17, 1, red);
   });
-  const signCache = new Map();
-  function signSprite(name) {
-    if (!signCache.has(name)) {
-      signCache.set(
-        name,
-        offscreen(109, 51, () => {
-          box(0, 0, 109, 51, ink);
-          box(2, 2, 105, 46, '#127669');
-          box(3, 3, 103, 44, white);
-          box(5, 5, 99, 40, '#11715f');
-          box(10, 11, 28, 20, white);
-          trap(23, 30, 13, 1, 7, white);
-          for (let j = 0; j < 5; j++) {
-            box(10 + j * 6, 9, 4, 2, white);
-          }
-          box(11, 14, 26, 2, '#212340');
-          letters(name === '407' ? '407' : '401', 24, 19, 1.42, ink, 0, 0.22);
-          letters('EAST', 62, 10, 1.38, white, 0, 0.18);
-          letters(name === '407' ? '$179' : 'TORONTO', 72, 22, 1.29, white, 0, 0.2);
-          for (const a of [54, 87]) {
-            box(a, 33, 2, 8, white);
-            line(a - 4, 36, a, 40, white, 2);
-            line(a, 40, a + 4, 36, white, 2);
-          }
-        }),
-      );
+
+  // Draw glyphs at their final scale so shrinking a cached bitmap never drops strokes.
+  function drawSign(name, x, bottom, width) {
+    const scale = width / 109;
+    graphics.ctx.save();
+    graphics.ctx.translate(x - width / 2, bottom - 51 * scale);
+    graphics.ctx.scale(scale, scale);
+    box(0, 0, 109, 51, ink);
+    box(2, 2, 105, 46, '#127669');
+    box(3, 3, 103, 44, white);
+    box(5, 5, 99, 40, '#11715f');
+    box(10, 11, 28, 20, white);
+    trap(23, 30, 13, 1, 7, white);
+    for (let j = 0; j < 5; j++) {
+      box(10 + j * 6, 9, 4, 2, white);
     }
-    return signCache.get(name);
+    box(11, 14, 26, 2, '#212340');
+    letters(name, 24, 19, 1.42, ink, 0, 0.22);
+    letters('EAST', 62, 10, 1.38, white, 0, 0.18);
+    letters(name === '407' ? '$179' : 'TORONTO', 72, 22, 1.4, white, 0, 0.12);
+    for (const a of [54, 87]) {
+      box(a, 33, 2, 8, white);
+      line(a - 4, 36, a, 40, white, 2);
+      line(a, 40, a + 4, 36, white, 2);
+    }
+    graphics.ctx.restore();
   }
 
-  return { makeSky, cars, cone, goose, cup, signSprite };
+  return { makeSky, cars, cone, goose, cup, drawSign };
 }

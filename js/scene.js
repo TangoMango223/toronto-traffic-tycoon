@@ -4,7 +4,7 @@ function createScene(graphics, sprites, state) {
   const { ctx, box, line, oval, letters, label, draw } = graphics;
   const { ink, gold, mint } = graphics.palette;
   const { round, floor } = Math;
-  const { cars, cone, cup, signSprite } = sprites;
+  const { cars, cone, cup, drawSign } = sprites;
   let width, height, center, horizon, wide, laneWidth, depth, sky, curve, time;
   const streets = createStreets(graphics, sprites, state);
   let viewport, route, camera, look;
@@ -188,7 +188,7 @@ function createScene(graphics, sprites, state) {
           '#bb99a4',
         );
       }
-      draw(signSprite(state.mode === 'title' ? '401' : '407'), x, bottom, signWidth);
+      drawSign(title ? '401' : '407', x, bottom, signWidth);
     }
   }
   function shadow(x, y, w) {
