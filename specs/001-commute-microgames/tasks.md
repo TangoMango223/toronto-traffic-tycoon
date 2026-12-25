@@ -37,6 +37,7 @@
 - [x] T014 [US4] Inspect a phone viewport, touch presses and pause.
 - [x] T021 [US2] Shorten How to Play, round previews and live prompts. Check keyboard and touch cues.
 - [ ] T015 [US2] Collect first-player feedback about cue clarity and pace in `quickstart.md`.
+- [ ] T027 (codex, in progress) [US2] Show camera cash in dollars and cents, including after a ticket.
 - [x] T022 [US2, US3] Show camera readings and score components. Protect results from stray Space presses.
 
 ## Documentation
