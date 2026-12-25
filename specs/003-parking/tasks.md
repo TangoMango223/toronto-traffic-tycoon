@@ -33,6 +33,10 @@ Scripted Chrome runs on **500000** (Downtown Green P, Boxing Day) scored 3/3 wit
 | --- | --- | --- | --- | --- | --- |
 | | | | | | |
 
+## Ticket feedback
+
+- [x] T14 · US6 · Highlight the ticket and restricted hours on a successful illegal park.
+
 ## Documentation
 
 - [x] T10 Check the sign windows, validation priority and last successful pillar against the current parking rules.

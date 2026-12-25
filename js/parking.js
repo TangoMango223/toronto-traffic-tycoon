@@ -153,7 +153,8 @@ const Parking = {
       s.score += extra;
       if (b.illegal) {
         Wallet.post(s, 'THE SIGN WAS RIGHT THERE. ALL THREE OF THEM.', -3000);
-        t.message = 'PARKED! WRONG SIGN -$30';
+        t.ticketSign = b.sign;
+        t.message = 'NO PARKING ' + b.sign;
       }
       s.parkingMemory = { choices: t.places, answer: t.locations[t.lot] };
     } else {

@@ -15,7 +15,7 @@ const SpeedTrap = {
   ],
   init({ task: t }, random) {
     t.limits = [40, 80, 50, 90].map((limit) => limit + (random() < 0.5 ? 0 : 10));
-    Object.assign(t, { speed: 72, photo: 0, countdown: 3, travel: 0 });
+    Object.assign(t, { speed: 72, photos: [], countdown: 3, travel: 0 });
   },
   hint() {
     return 'DOWN TO BRAKE / UP FOR GAS';
@@ -30,22 +30,28 @@ const SpeedTrap = {
       return false;
     }
     state.flash = 0.18;
-    const limit = t.limits[t.photo++];
+    const limit = t.limits[t.photos.length];
     const speed = Math.round(t.speed);
+    const band = (limit - 20) + '-' + limit;
+    let outcome;
     t.countdown = 3;
     if (speed > limit) {
+      outcome = '$65 FINE';
       actions.miss(speed + ' KM/H! PAY $65', 65, 0);
     } else if (speed < limit - 20) {
+      outcome = 'TOO SLOW';
       actions.miss('A BIKE PASSED YOU!', 0, 0);
     } else {
+      outcome = 'CLEAR';
       actions.hit(speed + ' KM/H! NO TICKET!');
     }
-    return t.photo === this.total;
+    t.photos.push({ speed, band, outcome });
+    return t.photos.length === this.total;
   },
   draw({ g, t, edge, bottom, sky, clock }) {
     const { box, oval, line, draw, panel, letters } = g;
     const { white, gold, ink, red, mint } = g.palette;
-    const limit = t.limits[Math.min(3, t.photo)],
+    const limit = t.limits[Math.min(this.total - 1, t.photos.length)],
       speed = Math.round(t.speed);
     const safe = speed <= limit && speed >= limit - 20;
     draw(sky, 0, 5, edge * 2, bottom + 5);
@@ -83,7 +89,7 @@ const SpeedTrap = {
     oval(0, 43, 5, 5, gold);
     panel(-30, 49, 60, 18, ink);
     letters(speed + ' KM/H', 0, 54, 1.18, safe ? mint : '#ff9579');
-    const finished = t.photo === this.total;
+    const finished = t.photos.length === this.total;
     panel(-117, -24, 46, finished ? 31 : 62, white, ink);
     letters('TARGET', -94, -17, 1, ink);
     letters(limit - 20 + '-' + limit, -94, -3, 1.05, ink);

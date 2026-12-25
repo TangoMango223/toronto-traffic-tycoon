@@ -115,6 +115,76 @@ test('idle play reaches the card in under 90s and a pause freezes the simulation
   for (let i = 355; i < 5400 && state.mode === 'play'; i++) game.advance(1 / 60);
   assert.equal(state.mode, 'finish');
   assert.equal(state.results.length, 5);
+  const { play, coffee, time, wallet } = state.scoreParts;
+  assert.equal(play + coffee + time + wallet, state.score);
+  assert.equal(wallet, Math.max(-play - coffee - time, Math.round(state.wallet.net / 50)));
+});
+
+test('READY accepts an ongoing wallet hold but ignores stale taps and cancelled grips', () => {
+  const { game, state, keys } = run(900023);
+  function hold() {
+    keys.add('Space');
+    game.press('Space');
+  }
+  hold();
+  game.advance(2);
+  assert.equal(state.task.held, 0);
+  game.advance(1.1);
+  keys.clear();
+  game.advance(.01);
+  assert.equal(state.task.outcome, true);
+  game.retry();
+  hold();
+  keys.clear();
+  game.advance(2);
+  game.advance(.1);
+  assert.equal(state.task.holding, false);
+  game.retry();
+  hold();
+  game.pause();
+  game.pause();
+  game.advance(2);
+  assert.equal(state.task.holding, false);
+  game.start(900000);
+  hold();
+  game.advance(2);
+  game.advance(.2);
+  assert.equal(state.task.count, 0);
+  assert.equal(keys.size, 0);
+});
+
+test('a missed standalone coffee shows zero play points and both finish bonuses', () => {
+  const { game, state } = run(900023);
+  for (let i = 0; i < 500; i++) game.advance(1 / 60);
+  assert.equal(state.score, 468);
+  assert.deepEqual({ ...state.scoreParts }, { play: 0, coffee: 300, time: 168, wallet: 0 });
+  game.retry();
+  assert.equal(state.scoreParts, null);
+});
+
+test('camera readings keep their original target and the last flash expires after pause', () => {
+  const { game, state } = run(500003);
+  game.advance(2);
+  const t = state.task;
+  game.advance(3);
+  assert.deepEqual({ ...t.photos[0] }, { speed: 77, band: '30-50', outcome: '$65 FINE' });
+  t.speed = 39;
+  game.advance(3);
+  assert.deepEqual({ ...t.photos[1] }, { speed: 44, band: '60-80', outcome: 'TOO SLOW' });
+  game.advance(3);
+  t.speed = 85;
+  game.advance(3);
+  assert.equal(t.photos.length, 4);
+  assert.equal(t.photos[3].outcome, 'CLEAR');
+  assert.equal(state.hits, 2);
+  assert.equal(state.cost, 65);
+  assert.equal(state.phase, 'result');
+  game.pause();
+  game.advance(1);
+  assert.equal(state.flash, .18);
+  game.pause();
+  game.advance(.18);
+  assert.equal(state.flash, 0);
 });
 
 function respond({ keys, game, state }) {
@@ -148,7 +218,7 @@ function respond({ keys, game, state }) {
       break;
     }
     case SpeedTrap: {
-      const diff = t.limits[t.photo] - 10 - t.speed;
+      const diff = t.limits[t.photos.length] - 10 - t.speed;
       if (Math.abs(diff) > 2) keys.add(diff > 0 ? 'ArrowUp' : 'ArrowDown');
       break;
     }

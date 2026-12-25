@@ -310,9 +310,41 @@ test('parking fees, credit, validation, lost ticket and Sign Hell post once',()=
   game.advance(.8);
   release(enter(b));
   press('ArrowDown');
+  assert.equal(t.message,'NO PARKING 4-6 PM');
+  assert.equal(t.ticketSign,b.sign);
+  game.advance(.4);
+  assert.equal(t.lot,2);
+  assert.equal(t.ticketSign,b.sign);
   assert.equal(s.cost,30);
   assert.equal(s.hits,1);
   assert.equal(s.misses,0);
+});
+
+test('Sign Hell shows the restriction and ticket only for a completed illegal park', () => {
+  const noop = () => {};
+  for (const choice of ['legal', 'illegal', 'early']) {
+    const { game, t, press, release } = run();
+    Parking.begin(t, 1);
+    const bay = t.current.bays.find(b => b.illegal === (choice !== 'legal'));
+    t.column = bay.column;
+    press(enter(bay));
+    game.advance(choice === 'early' ? .1 : .8);
+    release(enter(bay));
+    function labels() {
+      const lines = [];
+      const g = { palette: {}, box: noop, panel: noop, line: noop, letters: text => lines.push(text) };
+      ParkingArt.hud(g, game, {}, { width: 360, height: 270, center: 180 }, noop);
+      return lines;
+    }
+    const feedback = labels();
+    assert.equal(feedback.includes('PARKED / $30 TICKET'), choice === 'illegal');
+    assert.equal(feedback.includes('SPACE SECURED'), choice === 'legal');
+    assert.equal(feedback.includes('NO PARKING ' + bay.sign), choice === 'illegal');
+    game.advance(.4);
+    game.advance(t.current.limit);
+    game.advance(.4);
+    assert.equal(labels().includes('$30 TICKET / NO PARKING ' + bay.sign), choice === 'illegal');
+  }
 });
 
 test('two parks pass, one fails, recall scores once and idle goes straight to the receipt',()=>{
