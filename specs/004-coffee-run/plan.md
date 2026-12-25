@@ -14,7 +14,7 @@
 
 The `budgets` table in [coffee-deck.js](../../js/coffee-deck.js) gives each card an opening time and a minimum. Rush closes a quarter of that gap every three wins, reaching the minimum at 12 wins. The commute and Quick Coffee use the code to choose one of the three middle settings. For example, Last Donut ranges from 1.08 to 0.72 seconds of input time, while Broken Machine ranges from 3.95 to 3.40 seconds.
 
-The first preview lasts 2 seconds. Subsequent Rush previews last 1.15 seconds. The result lasts 1.65 seconds in a single visit or commute and 0.7 seconds in Rush. Pausing clears held inputs. A suspended grip gets a short chance to re-engage.
+The first preview follows [Instruction time](../009-instruction-timing/spec.md) and can be skipped. Subsequent Rush visits start directly at the live cue. The result lasts 1.65 seconds in a single visit or commute and 0.7 seconds in Rush. Pausing clears held inputs. A suspended grip gets a short chance to re-engage.
 
 ## Money and records
 
