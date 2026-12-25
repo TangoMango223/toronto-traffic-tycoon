@@ -23,7 +23,8 @@ function createScene(graphics, sprites, state) {
   function render(seconds) {
     if (look !== graphics.look) resize(viewport);
     time = seconds;
-    route = state.event === Drive ? state.task?.road : null;
+    const detour = state.event === Drive && state.task?.detour;
+    route = detour?.game ? Express.road : state.event === Drive ? state.task?.road : null;
     const limits = boundsAt(state.distance);
     const lanes = route ? Math.max(route.width, route.end.right - route.end.left + 1) : 3;
     laneWidth = Math.min(viewport.laneWidth, width / (lanes + 0.35));
@@ -36,6 +37,7 @@ function createScene(graphics, sprites, state) {
         2;
     }
     curve = Math.sin(state.distance * 0.016) * Math.min(laneWidth * 0.28, 24);
+    if (detour?.game) curve = Math.max(0, -detour.time) * laneWidth * 0.85;
     graphics.beginScene();
     if (state.event?.draw) {
       streets.render(viewport, sky, time);
@@ -46,7 +48,8 @@ function createScene(graphics, sprites, state) {
       titleTraffic();
       vehicle(center, height * 0.753, laneWidth * 0.92, 0, Math.sin(time * 2) > 0.82);
     } else {
-      objectsOnRoad();
+      if (detour) Express.draw(graphics, state, project, laneWidth);
+      else objectsOnRoad();
       drawPlayer(project(0, state.position));
     }
   }
@@ -60,7 +63,8 @@ function createScene(graphics, sprites, state) {
     };
   }
   function road() {
-    const travel = state.mode === 'title' ? time * 21 : state.distance;
+    const detour = route && state.task.detour;
+    const travel = state.mode === 'title' ? time * 21 : state.distance + (detour?.travel || 0);
     ctx.drawImage(sky, round(-40 + curve * 0.68 - state.position * 5), 0);
     if (look === Looks.lake) {
       const drift = reduced.matches ? 0 : time;
@@ -94,6 +98,12 @@ function createScene(graphics, sprites, state) {
       }
       const { left, right } = boundsAt(d);
       box(m + b * (left - 0.75), y, b * (right - left + 1.5), 1, look.road[stripe ? 0 : 1]);
+      if (detour) {
+        const lane = detour.game ? detour.lanes[detour.index] : detour.right;
+        if (!detour.game || (detour.mode === 0 && lane !== undefined)) {
+          box(m + (lane - 0.45) * b, y, b * 0.9, 1, detour.game ? '#23898a' : '#125dad');
+        }
+      }
       if (d % 13 < 6.5) {
         for (let lane = left; lane < right; lane++) {
           box(m + (lane + 0.475) * b, y, b * 0.05, 1, '#fff1d9');
@@ -109,7 +119,7 @@ function createScene(graphics, sprites, state) {
           box(side < 0 ? 0 : bank, y, side < 0 ? bank : width - bank, 1, d % 7 < 1 ? '#bbd5e8' : '#eaf8ff');
         }
         const u = edge - b * 0.065;
-        box(u, y, b * 0.13, 1, stripe ? '#fff1cc' : '#ed5750');
+        box(u, y, b * 0.13, 1, stripe ? '#fff1cc' : detour?.game ? '#208cff' : '#ed5750');
         box(
           m + edgeAt(d, side, 0.53) * b,
           y,
@@ -290,16 +300,20 @@ function createScene(graphics, sprites, state) {
       switch (item.type) {
         case 'car':
         case 'truck':
-          vehicle(
-            x,
-            y,
-            w,
-            item.id,
-            item.z < (item.role === 'STUDENT' ? 45 : 16) || state.task?.check > 0,
-          );
+          const dropped = item.loose && item.z < 24;
+          if (dropped) {
+            const p = project(item.z + (24 - item.z) * 1.8, item.lane);
+            vehicle(p.x, p.y, laneWidth * p.s * 0.72, item.id, false);
+            shadow(x, y, w * 0.54);
+          } else {
+            vehicle(x, y, w, item.id,
+              item.z < (item.role === 'STUDENT' ? 45 : 16) ||
+              (item.jam && item.z < 32 - Math.abs(item.lane) * 5) || state.task?.check > 0);
+          }
           if (item.role === 'MATTRESS') {
-            box(x - 0.47 * w, y - 0.76 * w, 0.94 * w, 0.15 * w, '#fff6d4');
-            for (const side of [-1, 1]) {
+            const lift = dropped ? 0.16 + Math.abs(Math.sin(item.z * 0.32)) * item.z / 48 : 0.76;
+            box(x - 0.47 * w, y - lift * w, 0.94 * w, 0.15 * w, '#fff6d4');
+            if (!dropped) for (const side of [-1, 1]) {
               box(x + side * w * 0.23, y - 0.77 * w, w * 0.05, w * 0.2, ink);
             }
           }
