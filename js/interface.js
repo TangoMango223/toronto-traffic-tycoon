@@ -273,15 +273,73 @@ function createInterface(graphics, game, input, menus, looks) {
       }
     }
   }
+  function featuredGame(id, name, x, y, u, stacked, play) {
+    const train = id === 'union';
+    const accent = train ? mint : '#ffad62';
+    const w = (stacked ? 108 : 74) * u, h = (stacked ? 36 : 61) * u;
+    const left = x - w / 2;
+    panel(left, y + 2, w, h, ink);
+    panel(left, y, w, h, hover === id ? '#484062' : '#241f3e', accent, 1.5 * u);
+
+    // Front of a commuter train or a steaming takeaway cup.
+    const icon = train ? [
+      '  aaaaaaaa  ',
+      ' awkkggkkwa ',
+      ' aaaaaaaaaa ',
+      ' akkkaakkka ',
+      ' akbbaabbka ',
+      ' akbbaabbka ',
+      ' aaaaaaaaaa ',
+      ' wggwwwwggw ',
+      '  kkkkkkkk  ',
+      '   w    w   ',
+      '  wwwwwwww  ',
+      ' w        w ',
+    ] : [
+      '    w   w   ',
+      '   w   w    ',
+      '    w   w   ',
+      '  wwwwwwww  ',
+      ' wwwwwwwwww ',
+      '  aaaaaaaa  ',
+      '  aaawwaaa  ',
+      '  aawwwwaa  ',
+      '   aawwaa   ',
+      '   aaaaaa   ',
+      '   wwwwww   ',
+      '   wwwwww   ',
+    ];
+    const colors = { a: accent, w: white, k: ink, g: gold, b: '#76b4ef' };
+    const cx = stacked ? left + 20 * u : x;
+    const cy = y + (stacked ? 18 : 17) * u;
+    icon.forEach((line, j) => {
+      for (let i = 0; i < line.length; i++) {
+        const color = colors[line[i]];
+        if (color) box(cx + (i - 6) * 2 * u, cy + (j - 6) * 2 * u, 2 * u, 2 * u, color);
+      }
+    });
+    const size = Math.max(1.45 * u, Math.floor(1.8 * u * viewport.uiScale) / viewport.uiScale);
+    const mid = y + (stacked ? 18 : 44) * u;
+    name.split(' ').forEach((word, i) => {
+      letters(word, stacked ? x + 15 * u : x, mid + (i * 9 - 8) * size, size, i ? accent : white);
+    });
+    region(id, name, left, y, w, h, play);
+  }
   function drawTitle() {
     logo();
-    const u = Math.min(width / 248, height / 270, 1.32);
-    const primary = (wide ? 31 : 38) * u;
-    const secondary = (wide ? 25 : 34) * u;
-    const row = height - 10 * u - secondary;
+    const stacked = width < height;
+    const u = stacked ? Math.min(width / 248, height / 400, 1.32)
+      : Math.min(width / 394, height / 270, 1.32);
+    const primary = 31 * u;
+    const secondary = 25 * u;
+    const row = height - (stacked ? 51 : 10) * u - secondary;
     actionButton('daily', 'DAILY COMMUTE', center, row - primary - 5 * u, 224 * u, primary, game.start, true);
     actionButton('modes', 'GAME MODES', center - 58 * u, row, 108 * u, secondary, menus.openModes);
     actionButton('codes', 'REPLAY CODES', center + 58 * u, row, 108 * u, secondary, menus.openCode);
+    const offset = (stacked ? 58 : 157) * u;
+    const top = stacked ? height - 46 * u : row - primary - 5 * u;
+    featuredGame('union', Union.name, center - offset, top, u, stacked, () => game.practice(Union));
+    featuredGame('rush', 'COFFEE RUSH', center + offset, top, u, stacked, game.coffeeRush);
     cornerButtons();
     const compact = width < 320;
     actionButton('settings', 'SETTINGS', width - (compact ? 134 : 150), 8, compact ? 58 : 72, 21, menus.openSettings);
