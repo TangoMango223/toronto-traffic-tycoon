@@ -38,11 +38,11 @@ const Parking = {
     const signs = venue === 'DOWNTOWN GREEN P' || (!costco && !ikea && random() < .10);
     const standard = [[.60, 1], [.65, .95], [.70, .90]][tier];
     const tight = [.50, .78];
-    const bay = (dir, distant = false) => ({
-      column: dir * (far || distant ? 3 : pick([2, 3])), row: side(), band: standard, opens: 0,
+    const bay = (dir, distance) => ({
+      column: dir * distance, row: side(), band: standard, opens: 0,
     });
-    function lot(index, bays) {
-      return { limit: index === 2 ? 4.6 : 3.6, bays, obstacles: [] };
+    function lot(radius, bays, limit = 3.6) {
+      return { radius, limit, bays, obstacles: [] };
     }
     // On the opening approach a held direction reaches the third column at
     // 0.79 s after a 0.35 s reaction. The warning leaves time to let go.
@@ -52,9 +52,14 @@ const Parking = {
         b.opens = range(100, 160);
         return;
       }
-      const start = first ? range(65, 76) : range(65, 105);
-      const end = Number((start + (kind === 'CART' ? range(45, 70) : range(75, 105))).toFixed(2));
-      const edge = Math.sign(b.column) * (first ? 2.5 : Math.abs(b.column) - .5);
+      const gate = kind === 'GATE';
+      const start = gate ? 0 : range(65, first ? 76 : 105);
+      const duration = gate ? range(100, 160) : kind === 'CART' ? range(45, 70) : range(75, 105);
+      const end = Number((start + duration).toFixed(2));
+      const distance = Math.abs(b.column);
+      const offset = first && !gate ? 2.5 :
+        distance > 2 && random() < .5 ? distance - 1.5 : distance - .5;
+      const edge = Math.sign(b.column) * offset;
       l.crossing = {kind, edge, start, end, dir: side()};
     }
     function fake(l, b) {
@@ -67,17 +72,23 @@ const Parking = {
       b.tight = true;
       l.obstacles.push('HOG');
     }
-    const mobile = ['CART', 'GEESE', 'SUV'];
+    const mobile = ['CART', 'RACCOON', 'GEESE', 'GATE', 'SUV'];
     const opening = costco ? 'CART' : pick(mobile);
-    const a = bay(side(), opening !== 'SUV');
-    const first = lot(0, [a]);
+    // A timed crossing needs three approach steps. A closed gate or SUV
+    // can teach waiting even on a compact deck.
+    const sizes = [2, 3, 4];
+    const upper = far ? pick([3, 4]) : ['GATE', 'SUV'].includes(opening) ? pick(sizes) : 3;
+    const a = bay(side(), far ? 3 : upper);
+    const first = lot(upper, [a]);
     moving(first, a, opening, true);
 
-    const b = bay(side());
+    const middle = far ? (upper === 3 ? 4 : 3) : pick(sizes.filter(n => n !== upper));
+    const lower = far ? upper : sizes.find(n => n !== upper && n !== middle);
+    const b = bay(side(), far ? 3 : middle);
     if (!signs && b.column === a.column) b.column *= -1;
-    const second = lot(1, [b]);
+    const second = lot(middle, [b]);
     if (signs) {
-      const other = bay(-Math.sign(b.column));
+      const other = bay(-Math.sign(b.column), far ? 3 : pick(sizes.filter(n => n <= middle)));
       second.bays.push(other);
       const afternoon = random() < .5;
       second.time = pick(['MON', 'FRI', 'SAT']) + (afternoon ? ' 5 PM' : ' 8 AM');
@@ -94,20 +105,22 @@ const Parking = {
       if (tier === 2 || (tier === 1 && !second.fake)) hog(second, b);
     }
 
-    const rival = bay(side()), backup = bay(-Math.sign(rival.column));
+    // Cap the trip from the spent ring to the fallback at six moves.
+    const rival = bay(side(), far ? 3 : lower === 3 ? pick([2, 3]) : 2);
+    const backup = bay(-Math.sign(rival.column), far ? 3 : lower);
     if (signs && second.bays.some(p => p.column === rival.column && p.row === rival.row)) {
       rival.row *= -1;
     }
-    const last = lot(2, [rival, backup]);
+    const last = lot(lower, [rival, backup], 4.6);
     last.obstacles.push('RIVAL');
     last.driver = pick(tier === 2 ? ['BMW', 'HAZARDS', 'GRANDMA'] : ['HAZARDS', 'GRANDMA']);
     rival.claim = last.driver === 'BMW' ? range(115, 180) : range(145, 210);
     backup.gold = random() < .125;
     // The rival side stays traversable until the ring expires. The other
     // side always clears by 2.10 s, even after a missed race across six bays.
-    const kinds = backup.gold ? ['CART', 'GEESE'] : mobile;
-    const distinct = costco ? ['CART'] : kinds.filter(k => k !== opening || !signs);
-    moving(last, backup, pick(distinct));
+    const remaining = mobile.filter(k => k !== opening && !second.obstacles.includes(k) &&
+      !(backup.gold && k === 'SUV'));
+    moving(last, backup, costco ? 'CART' : pick(remaining));
     if (tier === 2 || (tier === 1 && random() < (narrow ? .9 : .45))) {
       hog(last, backup.gold || random() < .5 ? rival : backup);
     }
@@ -123,11 +136,6 @@ const Parking = {
       places: places.slice(shift).concat(places.slice(0, shift)),
       locations: [pick([0,1,2]), pick([0,1,2]), pick([0,1,2])],
     });
-    // Draw extra layout variation last so existing codes keep their deals and timers.
-    for (const l of [second, last]) {
-      const c = l.crossing;
-      if (c && Math.abs(c.edge) === 2.5 && random() < .5) c.edge = Math.sign(c.edge) * 1.5;
-    }
     this.begin(t, 0);
   },
   begin(t, index) {
@@ -170,11 +178,12 @@ const Parking = {
   step(s, dx, actions) {
     const t = s.task, l = t.current, c = l.crossing;
     const next = t.column + dx;
-    if (Math.abs(next) > 3) return;
+    if (Math.abs(next) > l.radius) return;
     if (c && t.column + dx / 2 === c.edge && t.age >= c.start && t.age < c.end) {
-      return c.kind === 'CART'
-        ? this.resolve(s, actions, false, 'CART KEPT THE LOONIE!', 25)
-        : this.resolve(s, actions, false, 'GEESE HAVE RIGHT OF WAY!');
+      if (c.kind === 'GATE') return this.resolve(s, actions, false, 'GATE STILL DOWN!', 25);
+      if (c.kind === 'CART') return this.resolve(s, actions, false, 'CART KEPT THE LOONIE!', 25);
+      return this.resolve(s, actions, false, c.kind === 'RACCOON' ?
+        'RACCOON GOT THE DOUGHNUT!' : 'GEESE HAVE RIGHT OF WAY!');
     }
     if (next === this.doubleParker(t)) return;
     t.column = next;
