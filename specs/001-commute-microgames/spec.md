@@ -20,7 +20,7 @@ I want to race a friend through the same ridiculous day. This gives us a fair co
 
 - Start with Enter or Daily Commute. On the same Toronto calendar day, two new runs have identical lane gaps, parking spaces, orders, camera targets and boarding layouts.
 - The next Toronto midnight changes the next daily code. An existing run and its replay keep the original code.
-- Finish all five scenes in the order below. Even a player who misses every prompt gets all five and an honest result.
+- Use the [Daily schedule](../011-highway-chaos/spec.md) for five stops. A second 401 replaces cameras, and a third replaces Parking with an earlier return drive. Coffee and TTC keep their slots. Even a player who misses every prompt gets all five and an honest result.
 
 ### US2 · Five different reflexes · P1
 
@@ -28,7 +28,7 @@ I want each cut to make me react differently. Test each challenge by trying the 
 
 | Round | Player action | Clock | Pass | What goes wrong |
 | --- | --- | --- | --- | --- |
-| [401 Express](../002-driving/spec.md) | Steer, brake, honk and follow the passenger’s exit number. | 16 s | Reach 350 m with at least one of three hearts | Speed loss, repairs or a scenic detour |
+| [401 Express](../002-driving/spec.md) | Steer, brake, honk and follow the passenger’s exit number. | 16 s, then 11 or 10 s | Reach 350 m (230 m on return drives) with a heart left | Speed loss, repairs or a scenic detour |
 | [Parking](../003-parking/spec.md) | Line up with a P, hold Up or Down, then release inside the stripes. | 13 s overall | 2 of 3 lots | A reversing SUV, a rival or a ticket |
 | [Coffee Run](../004-coffee-run/spec.md) | React to one of 20 challenges or five special events. | Varies by card | Clear the one prompt | A lap latte, accidental gravy or a 900% tip |
 | Speed Camera Hell | Use gas and brake to keep the dial in the marked band at each flash. | 12 s | 3 of 4 photos | A speeding fine or an angry queue for crawling |

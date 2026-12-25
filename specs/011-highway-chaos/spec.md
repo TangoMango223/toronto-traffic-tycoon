@@ -1,12 +1,12 @@
 # 011 · Back on the 401
 
-**Design for review** · [Tasks](tasks.md) · [Daily Commute](../001-commute-microgames/spec.md) · [Driving and wallet](../002-driving/spec.md) · [Game](../../toronto-traffic-tycoon.html)
+**In development** · [Tasks](tasks.md) · [Daily Commute](../001-commute-microgames/spec.md) · [Driving and wallet](../002-driving/spec.md) · [Game](../../toronto-traffic-tycoon.html)
 
 **Christine’s direction** · A Daily Commute can put you back on the highway up to three times. The first drive is always normal or easy. Later drives can get chaotic. Taking the 407 should put you on a different road with a surprise game. Never put names or captions over traffic.
 
-**Playable in this PR** · Vehicles communicate through their lights, position, cargo and movement. The strip above the road still warns about cut-ins. The current schedule and toll rules in 001 and 002 stay in effect while the following design is under review.
+**Playable in this PR** · Vehicles communicate through their lights, position, cargo and movement. The strip above the road still warns about cut-ins. This playtest uses the following schedule and toll rules in place of the fixed Daily order and automatic toll.
 
-## Proposed Daily Commute
+## Daily Commute
 
 “You made it off the 401. Your GPS has other plans.”
 
@@ -22,7 +22,7 @@ On a three-drive day, missing the first turn is the joke even if you drove perfe
 
 Keep Random Day’s existing shuffle, transit choice, practice modes and featured replay openings. Random Day can also take the new 407 ramp on its one drive. A 407 detour belongs to its parent drive and never consumes an extra stop.
 
-## Proposed driving progression
+## Driving progression
 
 | Drive | Road and clock | What the player sees |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ An incident can replace an ordinary traffic row. Never stack two required reacti
 
 **No car labels** · No floating role, brand, speed, arrow text or punchline attached to a vehicle. Keep brake lights, blinkers, hazards, mattress straps and lateral motion. Use the lane strip for directional warnings, signs for destinations and the existing message area for jokes. Keep warnings readable with reduced motion and without relying on colour alone.
 
-## Proposed 407 · Pay to escape, then drive it
+## 407 · Pay to escape, then drive it
 
 On one randomly chosen drive per full commute, replace the current automatic toll at 339 m with a blue **407 ETR** split. All other drives finish on the 401 without a toll gate. Once the chosen drive clears its finish line, give two seconds of unobstructed steering with the price and **SAVE 12 MIN** on the sign. Keep a free lane open and clear of forced merges. Light the ramp when the player enters the right lane. Require a fresh **Space** press or **TAKE 407** tap in that lane. Default to the free road on a held horn, a timeout, insufficient cash or a skipped ramp. Do not open the ramp after the drive has failed.
 
@@ -58,7 +58,7 @@ Commit the toll only when the player confirms. Show the car peel up the ramp, th
 
 Each game takes six seconds of actual driving with its own timer. Start with neutral controls and clear any horn cooldown. Keep the first-drive version forgiving, with adjacent targets, wide bands and longer previews. No new hazards or heart loss on the 407. Award 150 points for a clear, zero for a miss. Both outcomes keep the advertised time saving. Rejoin the normal post-drive sequence automatically and show the game, result, toll and minutes on the receipt.
 
-## Proposed state and replay checks
+## State and replay checks
 
 - Use separate deterministic draws for the schedule, each drive, incidents, ramp position and 407 game. Keep unchanged stops’ original seeds. Taking or declining the ramp cannot reroll later stops. Pause, tab blur, touch and Replay preserve the chosen road and follow [instruction timing](../009-instruction-timing/spec.md).
 - Settle the original 401 distance, clock and hearts before starting the bonus. Freeze the parent clock. Record one driving result and at most one charge and time saving. The detour adds no extra life, stop, fuel bill, commute record or achievement. Do not grant the finish bonus twice.
