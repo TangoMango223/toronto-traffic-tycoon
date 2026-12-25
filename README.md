@@ -54,7 +54,7 @@ Daily Commute follows this order. Random Day shuffles the stops and gives you on
 | --- | --- |
 | [401 Express](specs/002-driving/spec.md) | Cover 350 m in 16 seconds with at least one heart left. Follow your passenger’s exit number. Use Left/Right to change lanes and Up/Down for gas and brake. Watch for blinkers. Dodge a cut-in or honk with Space when prompted. |
 | [Parking](specs/003-parking/spec.md) | Park in two of three lots. Follow the arrow on your red car. Tap Left or Right to line up with a **P** and wait at crossings. Hold Up or Down toward the space, then release in the stripes. Tap once for a gold **P**. If the rival beats you, follow the arrow to the other space. Remember your pillar. |
-| [Coffee Run](specs/004-coffee-run/spec.md) | Follow the drive-thru cue to copy an order, count change or find the lowest tip. If you see **Watch**, wait for **Pick Now** before choosing. |
+| [Coffee Run](specs/004-coffee-run/spec.md) | Follow the drive-thru cue to copy an order, count change or find the lowest tip. When **Watch** appears, follow the object. Choose when the prompt says **Pick**. |
 | Speed Camera Hell | Use Up and Down to hit the green band for three of four flashes. Check the new target after each photo. |
 | [TTC Sardines](specs/006-ttc-sardines/spec.md) | Fit yourself and your backpack on the striped squares. Rotate the bag with Space or Shift+Space, or tap **Turn**. |
 

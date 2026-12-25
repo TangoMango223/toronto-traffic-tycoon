@@ -20,12 +20,12 @@ const ParkingArt = (() => {
     if (t.column === 0 && bays.length === 2) {
       if (blocked) return { dx: -blocked, steps: 1, text: (blocked < 0 ? 'TAP RIGHT' : 'TAP LEFT') + ' OR WAIT' };
       return { choice: true, routes: bays.map(b => approach(t,b)),
-        text: l.time ? 'CHECK SIGNS / LEFT OR RIGHT' : 'LEFT OR RIGHT / PICK A SIDE' };
+        text: l.time ? 'CHECK SIGNS / ← OR →' : 'PICK ← OR →' };
     }
     const bay = bays.find(b => Math.sign(b.column) === Math.sign(t.column)) || bays[0];
     const {dx, steps, crossing} = approach(t,bay);
     if (!dx) {
-      if (bay.opens > t.age) return { pause: true, text: 'WAIT FOR SUV TO LEAVE' };
+      if (bay.opens > t.age) return { pause: true, text: 'WAIT FOR SUV' };
       const dir = bay.row < 0 ? 'UP' : 'DOWN';
       const text = bay.gold ? 'TAP ' + dir + ' / GOLD +40' :
         'HOLD ' + dir + (bay.tight ? ' / STOP EARLY' : ' TO PARK');
@@ -412,15 +412,14 @@ const ParkingArt = (() => {
     const l=t.current;
     if (s.phase==='ready') {
       const time = t.lots[1].time;
-      card(time ? 150 : 132);
-      label(t.crowd+' / '+t.venue,y-53,1.45,gold);
-      label(t.rule,y-39,1.15,mint);
-      label('PARK TWICE',y-20,2);
-      label('1  MOVE LEFT OR RIGHT TO P',y-2,1.35);
-      label('2  HOLD UP OR DOWN TOWARD P',y+13,1.35);
-      label('3  RELEASE IN THE STRIPES',y+28,1.35,gold);
-      meter(y+47,t.standard,.8);
-      if (time) label('LOT 2 / '+time+' / NO PERMIT',y+64,1.1);
+      card(144);
+      label('PARK TWICE',y-53,2,gold);
+      label('← →  LINE UP WITH P',y-32,1.55);
+      label('HOLD ↑ OR ↓ TOWARD P',y-15,1.55);
+      label('RELEASE IN STRIPES',y+2,1.55,mint);
+      meter(y+23,t.standard,.8);
+      label(t.venue+' / '+t.crowd,y+42,1.15);
+      label(t.rule+(time?' / LOT 2 '+time:''),y+56,1.15,gold);
     } else if (s.phase==='result') {
       const result=s.results.at(-1);
       const offset = s.parkingMemory ? -17 : 0;
@@ -468,7 +467,7 @@ const ParkingArt = (() => {
         }
       } else {
         const hint=t.wait?t.message:t.rearm?'HOLD '+(t.row===1?'DOWN':'UP')+' AGAIN':
-          t.key?'RELEASE IN THE STRIPES':cue.join(' / ') || (l.fake?'AVOID THE X':'ALL CLEAR');
+          t.key?'RELEASE IN STRIPES':cue.join(' / ') || (l.fake?'AVOID THE X':'ALL CLEAR');
         label(hint,(head+top)/2+7,1.5,t.wait&&!t.parked?orange:mint);
       }
       const foot = input.touch ? h-Math.min(h*.092,34)-5 : h-5;

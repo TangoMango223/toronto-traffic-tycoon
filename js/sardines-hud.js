@@ -32,20 +32,19 @@ function drawSardinesHud(g, game, input, view, cornerButtons, touchPads) {
   const header = last ? 'DOORS CLOSE IN ' + Math.ceil(s.remaining) :
     t.stalled ? 'SORRY. SIGNAL PROBLEMS.' : ready ? 'GET IN!  ' + name : name;
   sign(header, Math.max(41, top - 18), last ? 2.25 : 1.68, last ? '#ff967c' : gold);
-  // Use the extra wall on tall displays for a station map and a permanent objective.
+  // Keep the boarding goal with the controls, even on tall displays.
   if (top > 117) {
     const mapY = (top + 6) / 2;
     const stops = ['UNION', 'ST GEORGE', 'BLOOR-YONGE', 'EGLINTON'];
     const active = stops.indexOf(t.station);
-    panel(center - 104, mapY - 21, 208, 42, ink);
-    box(center - 84, mapY - 11, 168, 3, gold);
+    panel(center - 104, mapY - 11, 208, 22, ink);
+    box(center - 84, mapY - 1, 168, 3, gold);
     for (let i = 0; i < 4; i++) {
       const x = center - 84 + i * 56;
       const r = i === active ? 5 : 3;
-      box(x - r, mapY - 10 - r, r * 2 + 1, r * 2 + 1, i === active ? mint : white);
-      box(x - 1, mapY - 11, 3, 3, ink);
+      box(x - r, mapY - r, r * 2 + 1, r * 2 + 1, i === active ? mint : white);
+      box(x - 1, mapY - 1, 3, 3, ink);
     }
-    text(t.bus ? 'NO TRAIN. TAKE THE BUS!' : 'YOU + BAG ON THE STRIPES', center, mapY + 7, 1.17);
   }
   const pads = ready ? height - 32 : input.touch ? height - Math.min(34, height * 0.092) - 4 : height;
   const y = (pads + floor) / 2;
@@ -59,11 +58,11 @@ function drawSardinesHud(g, game, input, view, cornerButtons, touchPads) {
     return;
   }
   if (t.reader) {
-    const issue = { LOW: 'LOW FUNDS / PAY $3.25 OR WAIT', DOUBLE: 'DOUBLE FARE / $6.50',
+    const issue = { LOW: '$3.25 OR WAIT', DOUBLE: 'DOUBLE FARE / $6.50',
       ERROR: 'READER OFFLINE', INSPECTOR: 'INSPECTOR', TAP: 'PRESTO' };
     const c = t.reader === 'TAP' ? mint : '#ff9b80';
     const label = input.touch ? 'TAP' : 'SPACE';
-    sign(issue[t.reader] + ' - ' + label, y - 9, 1.2, c);
+    sign(issue[t.reader] + ' / ' + label + ' IN CENTRE', y - 9, 1.2, c);
     panel(center - 84, y + 1, 168, 15, ink);
     box(center - 80, y + 7, 160, 2, white);
     box(center - 32, y + 3, 64, 11, c);
@@ -75,20 +74,21 @@ function drawSardinesHud(g, game, input, view, cornerButtons, touchPads) {
   }
   if (t.jammed) {
     sign(t.caption + ' - WAIT!', y - 8, 1.45, '#ff9478');
-    sign('GATE OPENS AUTOMATICALLY', y + 10, 1.1);
+    sign('GATE OPENS SOON', y + 10, 1.1);
     return;
   }
   const prompt = t.age < t.captionUntil ? t.caption :
     t.bounce >= 0 && t.age < t.bounceUntil ? 'NO ROOM! TURN OR MOVE' :
     Sardines.covered(t) ? 'ONE MORE SQUARE!' :
     t.warning ? (t.station === 'UNION' ? 'STROLLER RETURNING!' : 'BAG RETURNING!') :
-    t.bus ? 'BOARD THE SHUTTLE ON THE STRIPES' : 'FIT BOTH ON THE STRIPES';
+    'YOU + BAG ON THE STRIPES';
   sign(prompt, y - 9, 1.42, mint);
   if (prompt === 'TAP OK!') {
     line(center - 44, y - 9, center - 41, y - 6, mint, 2);
     line(center - 41, y - 6, center - 35, y - 13, mint, 2);
   }
-  sign(input.touch ? 'TURN SWINGS YOUR BAG' : 'ARROWS / SPACE TO TURN / SHIFT+SPACE BACK', y + 10, 1.06);
+  const turn = t.bounce >= 0 ? 'SHIFT+SPACE TURNS BACK' : 'ARROWS MOVE   SPACE TURNS BAG';
+  sign(input.touch ? 'TURN ROTATES BAG' : turn, y + 10, 1.16);
   if (input.touch && !ready) {
     touchPads();
     const w = Math.min((width - 10) / 6, 70);

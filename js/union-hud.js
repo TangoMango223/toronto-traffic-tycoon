@@ -66,15 +66,14 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
   const space = input.touch ? '' : 'SPACE ';
   const [food, price, wait, effect] = Union.menu[t.food];
   const message = t.age < t.messageUntil ? t.message : '';
-  let headline = t.announced ? 'UP AT PLATFORM ' + platform : 'FOOD LEFT / PRESTO RIGHT';
-  let hint = t.announced ? 'DODGE THE CROWD. HOLD TO RUN.' : 'HOLD TO RUN. WATCH THE BOARD.';
+  let headline = t.announced ? '↑ ENTER PLATFORM ' + platform : 'WATCH THE BOARD';
+  let hint = 'HOLD ARROWS TO RUN';
   let color = gold, meter = false;
   if (ready) {
     headline = (s.stage + 1) + '/5  UNION SPRINT';
-    hint = 'CATCH THE TRAIN. YELLOW HAT IS YOU.';
   } else if (t.inspection) {
     headline = 'PROOF OF PAYMENT! ' + t.inspection.toFixed(1) + 'S';
-    hint = message || 'SEARCH POCKETS WITH DIRECTIONS!';
+    hint = message || 'TAP ARROWS TO SEARCH';
     color = coral;
   } else if (t.result) {
     headline = t.outcome;
@@ -86,8 +85,8 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
     const c = t.climb;
     headline = c.squeeze ? 'HE LIVES HERE NOW.' : 'STAIRS   ' + c.steps + '/4';
     hint = c.squeeze ? space + 'SQUEEZE!' : message.startsWith('TRIPPED') ? message :
-      c.last === undefined ? 'ALTERNATE LEFT AND RIGHT!' :
-        c.last ? '< LEFT NEXT' : 'RIGHT NEXT >';
+      c.last === undefined ? 'TAP ← → ← →' :
+        c.last ? 'TAP ←' : 'TAP →';
   } else if (t.detour) {
     headline = 'WRONG TRAIN! +25 MIN';
     hint = verb ? 'MOVE AWAY OR ' + space + verb : 'MOVE AWAY FROM ' + t.signs[t.wrong];

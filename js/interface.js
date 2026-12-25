@@ -395,10 +395,9 @@ function createInterface(graphics, game, input, menus, looks) {
     }
     if (phase === 'ready') {
       banner(event.command, offset, 2, gold);
-      banner(event.tip, offset + 21, 1.2);
     }
     if (!input.touch) {
-      banner(event.hint(), phase === 'ready' ? offset + 38 : offset, 1.2, gold);
+      banner(event.hint(), phase === 'ready' ? offset + 23 : offset, 1.45, white);
     }
     if (phase === 'ready') {
       if (input.touch) touchPads();
@@ -562,12 +561,12 @@ function createInterface(graphics, game, input, menus, looks) {
       actionButton('settings', 'SETTINGS', center, y + 114, 204, 25, menus.openSettings);
     } else if (state.mode === 'help') {
       row('HOW TO PLAY', 14, gold, 2.2);
-      row('FIVE STOPS. FOLLOW EACH CUE.', 44, mint, 1.3);
-      row(input.touch ? 'TAP THE ON-SCREEN BUTTONS' : 'MOVE WITH ARROWS OR WASD', 65, white, 1.2);
-      row(input.touch ? 'PAUSE AT TOP RIGHT' : 'SPACE TO ACT   P OR ESC TO PAUSE', 82, white, 1.2);
+      row('5 STOPS. BEAT THE CLOCK.', 44, mint, 1.3);
+      row(input.touch ? 'TAP THE BUTTONS' : 'MOVE  ← ↑ ↓ →  OR WASD', 65, white, 1.2);
+      row(input.touch ? 'PAUSE  TOP RIGHT' : 'ACT  SPACE     PAUSE  P / ESC', 82, white, 1.2);
       actionButton('begin', 'DAILY', center - 51, y + 105, 100, 28, game.start, true);
       actionButton('back', 'BACK', center + 59, y + 105, 86, 28, home);
-      row('UNOFFICIAL HOBBY GAME - MADE FOR FUN', 148, white, 1);
+      row('UNOFFICIAL HOBBY GAME', 148, white, 1);
     } else {
       const solo = state.event === CoffeeShop && shortRun;
       row(state.day + '  /  ' + state.score + ' PTS', 12, gold, 1.7);
