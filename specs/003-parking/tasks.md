@@ -22,7 +22,6 @@
 - [x] T09 · Publish final controls and measured results in the README and this tracker.
 - [x] T11 · US1, US6 · Trim parking cards and simplify the pillar choices.
 - [x] T12 · US1–3 · Make available spaces and the approach easier to read, vary the lots and verify replay and reachability.
-- [x] T13 · US6 · Highlight the ticket and restricted hours on a successful illegal park.
 
 ## Playtest log
 
@@ -33,6 +32,10 @@ Scripted Chrome runs on **500000** (Downtown Green P, Boxing Day) scored 3/3 wit
 | Code / level | Device | First parks / 3 | Replay parks / 3 | Final route | Cause of misses / change to try |
 | --- | --- | --- | --- | --- | --- |
 | | | | | | |
+
+## Ticket feedback
+
+- [x] T14 · US6 · Highlight the ticket and restricted hours on a successful illegal park.
 
 ## Documentation
 
