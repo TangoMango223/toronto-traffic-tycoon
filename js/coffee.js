@@ -322,12 +322,17 @@ const CoffeeShop = (() => {
     }
     return false;
   }
+  const grips = new Set(['sugar', 'wallet', 'pass', 'brace']);
+  const continuous = new Set(['machine', 'reverse']);
+  function canHoldEarly(kind) {
+    return grips.has(kind) || continuous.has(kind);
+  }
   function beginPlay(s, actions) {
     // Preserve a live grip, including pointer capture. Never turn a preview tap into a press.
     const { kind } = s.task.card;
-    if (['sugar', 'wallet', 'pass', 'brace'].includes(kind) && actions.down(space)) {
+    if (grips.has(kind) && actions.down(space)) {
       press(s, space, actions);
-    } else if (kind !== 'machine' && kind !== 'reverse') {
+    } else if (!continuous.has(kind)) {
       actions.reset();
     }
   }
@@ -350,6 +355,7 @@ const CoffeeShop = (() => {
     total: 1,
     init,
     beginPlay,
+    canHoldEarly,
     press,
     update,
     draw,

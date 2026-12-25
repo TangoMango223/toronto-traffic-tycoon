@@ -284,7 +284,8 @@ function createInterface(graphics, game, input, menus, looks) {
     actionButton('codes', 'CHEAT CODES', center + 58 * u, row, 108 * u, secondary, menus.openCode);
     cornerButtons();
     const compact = width < 320;
-    actionButton('settings', 'SETTINGS', width - (compact ? 134 : 150), 8, compact ? 58 : 72, 21, menus.openSettings);
+    actionButton('settings', 'SETTINGS', width - (compact ? 134 : 150), 8, compact ? 58 : 72, 21,
+      () => menus.openSettings(buttons.daily));
     actionButton('garage', 'GARAGE', width - (compact ? 76 : 80), 8, compact ? 49 : 58, 21, () => account(true));
   }
   function banner(text, y, maxSize, color = white) {
@@ -519,7 +520,8 @@ function createInterface(graphics, game, input, menus, looks) {
   }
   function instructionBar() {
     // Keep the coffee hold and camera pads available during the countdown.
-    const pads = input.touch && (state.event === CoffeeShop || state.event === SpeedTrap);
+    const pads = input.touch && (state.event === SpeedTrap ||
+      (state.event === CoffeeShop && CoffeeShop.canHoldEarly(state.task.card.kind)));
     const y = height - 31 - (pads ? Math.min(height * 0.092, 34) + 3 : 0);
     const timed = game.instructionTime > 0;
     const extra = (timed ? 76 : 0) + (input.touch ? 0 : 52);
@@ -558,7 +560,7 @@ function createInterface(graphics, game, input, menus, looks) {
       actionButton('resume', 'RESUME', center, y + 42, 136, 28, game.pause, true);
       actionButton('restart', 'RESTART', center - 54, y + 80, 96, 25, game.retry);
       actionButton('home', 'TITLE', center + 54, y + 80, 96, 25, home);
-      actionButton('settings', 'SETTINGS', center, y + 114, 204, 25, menus.openSettings);
+      actionButton('settings', 'SETTINGS', center, y + 114, 204, 25, () => menus.openSettings(buttons.resume));
     } else if (state.mode === 'help') {
       row('HOW TO PLAY', 14, gold, 2.2);
       row('5 STOPS. BEAT THE CLOCK.', 44, mint, 1.3);
