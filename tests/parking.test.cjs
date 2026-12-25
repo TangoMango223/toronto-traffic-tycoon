@@ -310,6 +310,11 @@ test('parking fees, credit, validation, lost ticket and Sign Hell post once',()=
   game.advance(.8);
   release(enter(b));
   press('ArrowDown');
+  assert.equal(t.message,'NO PARKING 4-6 PM');
+  assert.equal(t.ticketSign,b.sign);
+  game.advance(.4);
+  assert.equal(t.lot,2);
+  assert.equal(t.ticketSign,b.sign);
   assert.equal(s.cost,30);
   assert.equal(s.hits,1);
   assert.equal(s.misses,0);

@@ -341,13 +341,14 @@ const ParkingArt = (() => {
     } else if (s.phase==='result') {
       const result=s.results.at(-1);
       const offset = s.parkingMemory ? -17 : 0;
-      card(s.parkingMemory ? 102 : 70);
+      card(t.ticketSign ? 116 : s.parkingMemory ? 102 : 70);
       label((result.passed?'PARKED!':'STILL CIRCLING!')+'  '+s.hits+'/3',
         y+offset-12,1.8,result.passed?mint:orange);
       label(snow?'LINES ARE A SUGGESTION IN FEBRUARY.':s.hits===3?'FOUND PARKING BEFORE THE MALL OPENED.':
         '+'+result.points+' BONUS',y+offset+10,1.1);
+      if (t.ticketSign) label('$30 TICKET / NO PARKING '+t.ticketSign,y+10,1.2,gold);
       if(s.parkingMemory && s.phaseTime>game.resultSeconds-1) {
-        label('REMEMBER '+t.places[s.parkingMemory.answer],y+26,1.6,gold);
+        label('REMEMBER '+t.places[s.parkingMemory.answer],y+(t.ticketSign?34:26),1.6,gold);
       }
     } else {
       const fare = t.venue==='PEARSON GARAGE' ? '  $'+(s.wallet.parking/100+Math.floor(t.seconds+1e-6)) : '';
@@ -371,7 +372,10 @@ const ParkingArt = (() => {
       const head=Math.max(30,top-51);
       panel(x-span/2,head,span,top-head,ink);
       label(title+(l.time?'  '+l.time:''),head+8,1.35,gold);
-      if (l.time && !t.key && !t.wait) {
+      const ticket = t.wait && t.parked && t.target.illegal;
+      if (ticket) {
+        label(t.message,(head+top)/2+7,1.5,gold);
+      } else if (l.time && !t.key && !t.wait) {
         box(x-1,head+15,2,top-head-18,white);
         for (const b of l.bays) {
           const left=b.column<0, cx=x+(left?-1:1)*span/4;
@@ -386,11 +390,12 @@ const ParkingArt = (() => {
       const foot = input.touch ? h-Math.min(h*.092,34)-5 : h-5;
       panel(x-span/2,bottom,span,Math.min(58,foot-bottom),ink);
       const zone = t.key && Parking.stopZone(t);
-      const line = t.wait ? t.parked ? 'SPACE SECURED' : t.damage ? 'REPAIR -$25' : 'MISSED / +2 MIN' :
+      const line = ticket ? 'PARKED / $30 TICKET' :
+        t.wait ? t.parked ? 'SPACE SECURED' : t.damage ? 'REPAIR -$25' : 'MISSED / +2 MIN' :
         t.rearm ? 'HOLD AGAIN' : t.key ?
         (zone==='late'?'TOO FAR!':zone==='inside'?'RELEASE!':'KEEP HOLDING') : route.text;
       const compact = foot-bottom < 37;
-      const color = t.wait ? (t.parked ? mint : orange) :
+      const color = ticket ? gold : t.wait ? (t.parked ? mint : orange) :
         route.pause || zone==='late' ? orange : zone==='inside' || route.focus ? mint : gold;
       const bandHeight = compact ? 13 : 18;
       box(x-span/2+2,bottom,span-4,bandHeight,color);
