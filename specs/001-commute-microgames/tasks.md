@@ -35,8 +35,7 @@
 - [x] T013 [US3] Check both modes, transition timing, score card and replay in Chrome.
 - [x] T014 [US4] Inspect a phone viewport, touch presses and pause.
 - [ ] T015 [US2] Collect first-player feedback about cue clarity and pace in `quickstart.md`.
-
-- [ ] T022 (codex, in progress) [US2, US3] Show camera readings and score components. Protect results from stray Space presses.
+- [x] T022 [US2, US3] Show camera readings and score components. Protect results from stray Space presses.
 
 ## Documentation
 

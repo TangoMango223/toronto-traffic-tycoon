@@ -33,16 +33,19 @@ const SpeedTrap = {
     const limit = t.limits[t.photos.length];
     const speed = Math.round(t.speed);
     const band = (limit - 20) + '-' + limit;
-    const outcome = speed > limit ? '$65 FINE' : speed < limit - 20 ? 'TOO SLOW' : 'CLEAR';
-    t.photos.push({ speed, band, outcome });
+    let outcome;
     t.countdown = 3;
     if (speed > limit) {
+      outcome = '$65 FINE';
       actions.miss(speed + ' KM/H! PAY $65', 65, 0);
     } else if (speed < limit - 20) {
+      outcome = 'TOO SLOW';
       actions.miss('A BIKE PASSED YOU!', 0, 0);
     } else {
+      outcome = 'CLEAR';
       actions.hit(speed + ' KM/H! NO TICKET!');
     }
+    t.photos.push({ speed, band, outcome });
     return t.photos.length === this.total;
   },
   draw({ g, t, edge, bottom, sky, clock }) {

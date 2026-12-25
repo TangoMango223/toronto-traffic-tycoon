@@ -314,7 +314,7 @@ function createInterface(graphics, game, input, menus, looks) {
     const w = Math.min(83, (width - 10) / SpeedTrap.total);
     const y = height - 53;
     photos.forEach(({ speed, band, outcome }, i) => {
-      const x = center + (i - 1.5) * w;
+      const x = center + (i - (photos.length - 1) / 2) * w;
       const color = outcome === 'CLEAR' ? mint : '#ff957a';
       panel(x - w / 2 + 2, y, w - 4, 46, ink, color, 1.5);
       letters(speed + ' KM/H', x, y + 6, 1, white);
@@ -420,8 +420,9 @@ function createInterface(graphics, game, input, menus, looks) {
     }
     const photo = event === SpeedTrap && state.task.photos.at(-1);
     if (photo) {
+      const caption = photo.outcome === 'TOO SLOW' ? state.toast.text : photo.outcome;
       banner(
-        'LAST PHOTO  ' + photo.speed + ' KM/H  /  ' + photo.band + '  /  ' + photo.outcome,
+        'LAST PHOTO  ' + photo.speed + ' KM/H  /  ' + photo.band + '  /  ' + caption,
         offset + 24, 1.2, photo.outcome === 'CLEAR' ? mint : '#ff957a',
       );
     } else if (state.toastTime > 0) {
