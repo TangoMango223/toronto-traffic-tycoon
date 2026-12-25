@@ -10,9 +10,6 @@ const CoffeeShop = (() => {
   function init(s, random) {
     const card = CoffeeDeck.deal(s, random);
     s.remaining = card.seconds;
-    if (s.rush && s.rush.visit > 1) {
-      s.phaseTime = 1.15;
-    }
     s.task.preview = s.phaseTime;
     Object.assign(s.task, {
       card,

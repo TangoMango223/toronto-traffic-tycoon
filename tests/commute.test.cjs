@@ -37,9 +37,10 @@ const {
     .join('\n') +
     '\n;({Highway,Wallet,PitStop,Course,createGame,Drive,Parking,CoffeeShop,CoffeeDeck,SpeedTrap,Sardines})',
 );
-function run(seed) {
+function run(seed, readingTime = 2) {
   const keys = new Set();
   const game = createGame({ reset: () => keys.clear(), down: (key) => keys.has(key) });
+  game.setInstructionTime(readingTime);
   game.start(seed);
   return { game, state: game.state, keys };
 }
@@ -104,7 +105,7 @@ test('a shuffle includes every scene once and replay keeps its order and seeds',
   game.retry();
   assert.deepEqual(state.playlist, first);
 });
-test('idle play reaches the card in under 90s and a pause freezes the simulation', () => {
+test('two-second instructions reach the card in under 90s and a pause freezes the simulation', () => {
   const { game, state } = run(261224);
   for (let i = 0; i < 355; i++) game.advance(1 / 60);
   game.pause();
@@ -544,6 +545,7 @@ test('Rush cadence, replay, shift floors, strikes and isolated finances', () => 
   const first = s.task.card;
   for (let i = 0; i < 24; i++) {
     const c = s.task.card;
+    assert.equal(s.phase, i ? 'active' : 'ready');
     assert.equal(c.special, (i + 1) % 10 === 0);
     assert.notEqual(s.rush.last, c.kind);
     const [opening, floor] = CoffeeDeck.budgets[c.kind];

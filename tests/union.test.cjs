@@ -14,6 +14,7 @@ const [L, R, U, D] = Union.directions;
 function start(code = 500017) {
   const keys = new Set();
   const game = createGame({ reset: () => keys.clear(), down: k => keys.has(k) });
+  game.setInstructionTime(2);
   game.start(code);
   const s = game.state;
   assert.equal(s.event, Union);
@@ -70,7 +71,7 @@ test('1,000 repeatable Random Days have a no-purchase route after the announceme
   assert.ok(reveals.has(8) && reveals.has(12) && margin > 0);
   console.log({ count, longest, margin });
 });
-test('the five-stop idle commute stays under 90 seconds, even with an empty tank', () => {
+test('two-second instructions keep a five-stop idle commute under 90s even with an empty tank', () => {
   for (const code of [500017, 500227, 500644]) {
     const { game, s } = start(code);
     let frames = game.readySeconds * 60;

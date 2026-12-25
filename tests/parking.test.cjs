@@ -19,7 +19,7 @@ function run(seed=500000) {
   const game = createGame({down: key => held.has(key), reset: () => held.clear()});
   game.start(seed);
   const s=game.state;
-  game.advance(2);
+  game.advance(game.readySeconds);
   const press = key => {held.add(key); game.press(key)};
   const release = key => {held.delete(key); game.release(key)};
   const tap = key => {press(key); release(key)};
