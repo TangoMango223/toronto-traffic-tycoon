@@ -26,10 +26,11 @@ Update this index in the same PR that adds a spec or changes its status. Use the
 
 ## Playtest a minigame
 
-The [player guide](README.md#the-five-stops) covers all six games. Daily Commute ends with TTC Sardines. Random Day has one transit stop, either Sardines or Union Sprint. [Course.build](js/course.js) sets the order and round seeds. Use **Cheat Codes → Play Code** to start with a specific round, then **P → Restart** to repeat it.
+The [player guide](README.md#the-five-stops) covers the commute games and [Gas Run](README.md#gas-run). Daily Commute ends with TTC Sardines. Random Day has one transit stop, either Sardines or Union Sprint. [Course.build](js/course.js) sets the order and round seeds. Use **Game Modes → Single Games** for practice. To check a seeded run, enter the number under **Replay Codes → Play Code** and verify the first stop and run length.
 
-| Game | First-round code | What to check |
+| Game | Replay or shortcut | What to check |
 | --- | --- | --- |
+| [Gas Run](js/gas-run.js) | G | Stop at $20 for 150 points. Check early, late and timeout results. In a commute, try `500029` and confirm one Space still lets you buy gas at Midnight Hike. |
 | [401 Express](js/drive.js) | `500007` | Watch for two cut-ins. A wrong exit adds three minutes without costing a heart. Check the finish against distance, time and hearts. |
 | [Parking](js/parking.js) | `500000`, `500014` | At Green P, compare the sign with the clock and check the $30 charge for a restricted space. At IKEA, wait for the SUV. In lot three, let the rival park and follow the new arrow. |
 | [Coffee Run](js/coffee.js) | `900000`, `900052` | Check five distinct taps and a timed release while reversing. Launch Rush with **H** to check life loss and streaks separately. |

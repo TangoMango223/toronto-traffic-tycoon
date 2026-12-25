@@ -25,7 +25,7 @@
 - [ ] T11 Compare 9, 10 and 12 seconds with first-time players before shortening the clock.
 - [x] T12 Show the four special commute codes on the title screen and verify each shortcut.
 - [x] T14 Group the featured shortcuts with manual entry and verify each launch.
-- [ ] T15 (codex, in progress) Separate all single games from the replay menu and audit example codes.
+- [x] T15 Separate all single games from the replay menu and audit example codes.
 
 ## Verification · December 24
 
