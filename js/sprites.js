@@ -333,9 +333,9 @@ function createSprites(graphics) {
       box(10 + j * 6, 9, 4, 2, white);
     }
     box(11, 14, 26, 2, '#212340');
-    letters(name, 24, 19, 1.42, ink, 0, 0.22);
-    letters('EAST', 62, 10, 1.38, white, 0, 0.18);
-    letters(name === '407' ? '$179' : 'TORONTO', 72, 22, 1.4, white, 0, 0.12);
+    letters(name, 24, 19, 1.4, ink);
+    letters('EAST', 62, 10, 1.4, white);
+    letters(name === '407' ? '$179' : 'TORONTO', 72, 22, 1.4, white);
     for (const a of [54, 87]) {
       box(a, 33, 2, 8, white);
       line(a - 4, 36, a, 40, white, 2);
