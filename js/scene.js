@@ -317,25 +317,6 @@ function createScene(graphics, sprites, state) {
               gold,
             );
           }
-          if (item.role && item.z <= (item.signal ?? 44) && w > 20) {
-            const tag =
-              item.role === 'MERGE'
-                ? item.z > item.end
-                  ? item.destination > item.from
-                    ? 'MERGE >'
-                    : '< MERGE'
-                  : 'OOPS'
-                : item.role;
-            const size = Math.min(1.03, w / (tag.length * 5));
-            box(
-              x - tag.length * 3 * size - 2,
-              y - w * 0.87 - 2,
-              tag.length * 6 * size + 4,
-              7 * size + 4,
-              ink,
-            );
-            letters(tag, x, y - w * 0.87, size, gold);
-          }
           break;
         case 'cone':
           for (const a of [-0.21, 0.21]) {
