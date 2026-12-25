@@ -139,7 +139,7 @@ function createInput() {
     };
     const mapping = { KeyA: 'ArrowLeft', KeyD: 'ArrowRight', KeyW: 'ArrowUp', KeyS: 'ArrowDown' };
     addEventListener('keydown', (e) => {
-      if ($('account').open || $('lookPicker').open || codes.open || settings.open) {
+      if ($('records').open || $('account').open || $('lookPicker').open || codes.open || settings.open) {
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey) {

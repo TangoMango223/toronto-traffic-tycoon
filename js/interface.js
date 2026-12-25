@@ -11,11 +11,12 @@ function createInterface(graphics, game, input, menus, looks) {
   let hover = '',
     frame = 0;
   const dashboard = createDashboard(graphics, game, input, cornerButtons, touchPads);
-  let width, height, center, wide, viewport, lastTitle;
+  let width, height, center, wide, viewport, lastTitle, stackRecords;
   function resize(view) {
     viewport = view;
     lastTitle = null;
     ({ width, height, center, wide } = view);
+    stackRecords = width < 390;
   }
   function render() {
     // The road moves behind a static title. Repaint the large overlay only on changes.
@@ -55,7 +56,7 @@ function createInterface(graphics, game, input, menus, looks) {
       Y: [231, 231, 231, 126, 60, 60, 60, 60, 60],
     };
     const u = Math.min(height / 306, width / (wide ? 392 : 325)),
-      y = Math.max(38, height * (wide ? 0.05 : 0.097));
+      y = Math.max(stackRecords ? 64 : 38, height * (wide ? 0.05 : 0.097));
     function word(str, top, sx, sy, first) {
       const left = center - ((str.length * 9 - 1) * sx) / 2;
       for (let pass = 0; pass < 4; pass++) {
@@ -283,6 +284,7 @@ function createInterface(graphics, game, input, menus, looks) {
     actionButton('modes', 'GAME MODES', center - 58 * u, row, 108 * u, secondary, menus.openModes);
     actionButton('codes', 'REPLAY CODES', center + 58 * u, row, 108 * u, secondary, menus.openCode);
     cornerButtons();
+    actionButton('records', 'RECORDS', width - (stackRecords ? 82 : 222), stackRecords ? 34 : 8, 62, 21, openRecords);
     const compact = width < 320;
     actionButton('settings', 'SETTINGS', width - (compact ? 134 : 150), 8, compact ? 58 : 72, 21, menus.openSettings);
     actionButton('garage', 'GARAGE', width - (compact ? 76 : 80), 8, compact ? 49 : 58, 21, () => account(true));
@@ -450,6 +452,52 @@ function createInterface(graphics, game, input, menus, looks) {
       );
     }
   }
+  function openRecords() {
+    const stats = game.records.read();
+    const dialog = document.getElementById('records');
+    const points = n => n === null ? '—' : n.toLocaleString('en-CA') + ' pts';
+    document.getElementById('dailyBest').textContent = points(stats.daily);
+    document.getElementById('randomBest').textContent = points(stats.random);
+    document.getElementById('recordStatus').textContent = game.records.sessionOnly
+      ? 'Storage unavailable. New scores last until you reload.'
+      : 'Personal bests on this browser';
+    document.getElementById('recordTotals').textContent = [
+      stats.trips + (stats.trips === 1 ? ' commute' : ' commutes'),
+      stats.passed + ' stops passed',
+      points(stats.points),
+    ].join(' · ');
+
+    const achievements = document.getElementById('achievements');
+    achievements.replaceChildren();
+    for (const [label, earned] of [
+      ['Finish both modes', stats.daily !== null && stats.random !== null],
+      ['Pass all five stops in one commute', stats.sweeps > 0],
+      ['Finish 10 commutes', stats.trips >= 10],
+    ]) {
+      const item = document.createElement('li');
+      item.textContent = label;
+      const status = document.createElement('span');
+      status.textContent = earned ? 'Earned' : 'Locked';
+      if (earned) status.className = 'earned';
+      item.append(status);
+      achievements.append(item);
+    }
+
+    const history = document.getElementById('history');
+    history.hidden = !stats.trips;
+    document.getElementById('noRuns').hidden = !!stats.trips;
+    const body = history.tBodies[0];
+    body.replaceChildren();
+    for (const run of stats.recent) {
+      const row = body.insertRow();
+      row.insertCell().textContent = run.seed < 500000 ? 'Daily' : 'Random';
+      row.insertCell().textContent = String(run.seed).padStart(6, '0');
+      row.insertCell().textContent = run.passed + '/5';
+      row.insertCell().textContent = run.score.toLocaleString('en-CA');
+    }
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
   function account(garage) {
     const dialog = document.getElementById('account');
     dialog.replaceChildren();
@@ -590,7 +638,12 @@ function createInterface(graphics, game, input, menus, looks) {
     } else {
       const solo = state.event === CoffeeShop && shortRun;
       row(state.day + '  /  ' + state.score + ' PTS', 12, gold, 1.7);
-      row(replayLabel(), 32, graphics.look.accent);
+      const pb = state.personalBest;
+      row(replayLabel(), pb ? 28 : 32, graphics.look.accent);
+      if (pb) {
+        const label = pb.improved ? 'NEW PERSONAL BEST!' : 'PERSONAL BEST ' + pb.best + ' PTS';
+        row(label + (pb.sessionOnly ? ' / SESSION ONLY' : ''), 40, mint, 1.15);
+      }
       if (state.rush) {
         row('BEST STREAK ' + state.wallet.best + ' / RECORD ' + state.rush.record, 55, mint, 1.34);
         row(state.rush.wins + '/' + state.results.length + ' SERVED', 75);
@@ -601,7 +654,7 @@ function createInterface(graphics, game, input, menus, looks) {
         row(state.task.receipt, 75);
       } else {
         state.results.forEach((result, i) => {
-          const at = y + (shortRun ? 62 : 53) + i * 15;
+          const at = y + (shortRun ? 62 : 56) + i * 15;
           letters(result.name, x + 14, at, 1.1, white, -1);
           const tally = result.impacts === undefined
             ? result.hits + '/' + result.total
