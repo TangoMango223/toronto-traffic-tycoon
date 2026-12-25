@@ -47,7 +47,7 @@ function drawSardinesHud(g, game, input, view, cornerButtons, touchPads) {
     }
     text(t.bus ? 'NO TRAIN. TAKE THE BUS!' : 'YOU + BAG ON THE STRIPES', center, mapY + 7, 1.17);
   }
-  const pads = input.touch ? height - Math.min(34, height * 0.092) - 4 : height;
+  const pads = ready ? height - 32 : input.touch ? height - Math.min(34, height * 0.092) - 4 : height;
   const y = (pads + floor) / 2;
   if (t.outcome) {
     const win = s.hits === 1;
@@ -70,7 +70,7 @@ function drawSardinesHud(g, game, input, view, cornerButtons, touchPads) {
     text('>     <', center, y + 8, 1, ink);
     const x = center - 80 + 160 * t.age / 1.5;
     panel(x - 6, y, 12, 17, gold);
-    if (input.touch) touchPads([['Space', 'TAP']]);
+    if (input.touch && !ready) touchPads([['Space', 'TAP']]);
     return;
   }
   if (t.jammed) {
@@ -89,7 +89,7 @@ function drawSardinesHud(g, game, input, view, cornerButtons, touchPads) {
     line(center - 41, y - 6, center - 35, y - 13, mint, 2);
   }
   sign(input.touch ? 'TURN SWINGS YOUR BAG' : 'ARROWS / SPACE TO TURN / SHIFT+SPACE BACK', y + 10, 1.06);
-  if (input.touch) {
+  if (input.touch && !ready) {
     touchPads();
     const w = Math.min((width - 10) / 6, 70);
     for (const side of [-1, 1]) {

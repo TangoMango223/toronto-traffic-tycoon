@@ -60,7 +60,7 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
     text('GATE', X(6), Y(1) - 12 * scale, scale, 28 * scale, mint);
   }
   const floor = Y(7) + (pitch / 2 + 3) * scale;
-  const padTop = input.touch ? height - Math.min(34, height * 0.092) - 4 : height;
+  const padTop = ready ? height - 32 : input.touch ? height - Math.min(34, height * 0.092) - 4 : height;
   const mid = (floor + padTop) / 2;
   const span = Math.min(width - 8, 404);
   const space = input.touch ? '' : 'SPACE ';
@@ -128,7 +128,7 @@ function drawUnionHud(g, game, input, view, cornerButtons, touchPads) {
     box(center + (half - 8) * 0.3, b - 4, (half - 8) * 0.4, 8, mint);
     panel(center + (half - 8) * Union.card(t) - 3, b - 6, 7, 12, gold, ink, 1);
   }
-  if (input.touch && (!t.result || t.inspection)) {
+  if (!ready && input.touch && (!t.result || t.inspection)) {
     const pads = Union.directions.map((key, i) => [key, ['<', '>', 'UP', 'DOWN'][i]]);
     // Keep the four direction pads stationary when walking past a reader.
     pads.push([verb ? 'Space' : null, t.detour ? 'BOARD' : verb]);

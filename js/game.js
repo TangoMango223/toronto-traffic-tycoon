@@ -206,9 +206,13 @@ function createGame(input) {
   }
   function startNow() {
     if (state.mode !== 'play' || state.phase !== 'ready') return;
-    // Use the same input handoff as a timed start.
+    if (state.event === CoffeeShop) {
+      CoffeeShop.beginPlay(state, actions);
+    } else if (state.event === Parking || state.event === Union) {
+      input.reset();
+    }
     state.phaseTime = 0;
-    advance(0);
+    state.phase = 'active';
   }
   function press(key) {
     if (key === 'Enter' && state.phase === 'ready') return startNow();
@@ -237,7 +241,7 @@ function createGame(input) {
     }
     state.flash = Math.max(0, state.flash - dt);
     if (state.phase !== 'active') {
-      if (state.phase === 'ready' && !instructionTime && state.phaseTime > 0) return;
+      if (state.phase === 'ready' && !instructionTime) return;
       state.phaseTime -= dt;
       if (state.phaseTime > 0) {
         return;
@@ -246,12 +250,7 @@ function createGame(input) {
         showResult();
         input.reset();
       } else if (state.phase === 'ready') {
-        if (state.event === CoffeeShop) {
-          CoffeeShop.beginPlay(state, actions);
-        } else if (state.event === Parking || state.event === Union) {
-          input.reset();
-        }
-        state.phase = 'active';
+        startNow();
       } else if (state.rush?.lives > 0) {
         state.rush.visit++;
         startRound();

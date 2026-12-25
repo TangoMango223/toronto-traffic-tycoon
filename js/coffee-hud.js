@@ -83,34 +83,36 @@ function drawCoffeeHud(g, game, input, view, cornerButtons, touchPads) {
     return;
   }
   const bottom = input.touch ? height - Math.min(height * 0.092, 34) - 25 : height - 25;
-  panel(6, bottom, width - 12, 20, ink);
-  const x = 19,
-    y = bottom + 5;
-  panel(x - 6, y - 1, 12, 12, white, white, 1);
-  box(x - 5, y, 10, 10, ink);
-  if (s.coffee > 0) {
-    const fill = Math.ceil(s.coffee / 10);
-    box(x - 5, y + 10 - fill, 10, fill, '#db8750');
-    if (s.coffee <= 50) {
-      box(x - 6, y - 1, 12, 2, '#9f5034');
-    }
-    if (s.coffee > 75) {
-      for (let i = -1; i < 2; i++) {
-        box(x + 3 * i, y - 4 + Math.sin(t.age * 8 + i), 1, 3, white);
+  if (!ready) {
+    panel(6, bottom, width - 12, 20, ink);
+    const x = 19,
+      y = bottom + 5;
+    panel(x - 6, y - 1, 12, 12, white, white, 1);
+    box(x - 5, y, 10, 10, ink);
+    if (s.coffee > 0) {
+      const fill = Math.ceil(s.coffee / 10);
+      box(x - 5, y + 10 - fill, 10, fill, '#db8750');
+      if (s.coffee <= 50) {
+        box(x - 6, y - 1, 12, 2, '#9f5034');
       }
+      if (s.coffee > 75) {
+        for (let i = -1; i < 2; i++) {
+          box(x + 3 * i, y - 4 + Math.sin(t.age * 8 + i), 1, 3, white);
+        }
+      }
+    } else {
+      letters('X', x, y + 1, 1, red);
     }
-  } else {
-    letters('X', x, y + 1, 1, red);
+    const info = s.coffee ? s.coffee + '%' : '0% ZZZ';
+    letters(info, 30, y + 1, 1.1, white, -1);
+    const right = s.rush ? Wallet.money(s.wallet.cash) : s.score + ' PTS';
+    letters(right, width - 13, y + 1, 1, gold, 1);
+    text(c.server, y + 1, 1.12, mint, center, width - 150);
   }
-  const info = s.coffee ? s.coffee + '%' : '0% ZZZ';
-  letters(info, 30, y + 1, 1.1, white, -1);
-  const right = s.rush ? Wallet.money(s.wallet.cash) : s.score + ' PTS';
-  letters(right, width - 13, y + 1, 1, gold, 1);
-  text(c.server, y + 1, 1.12, mint, center, width - 150);
   if (!input.touch && !done) {
     const keys = c.controls.map(([key]) => key.replace('Arrow', '').toUpperCase());
     if (!keys.every(key => sub.includes(key))) {
-      banner(keys.join('  '), Math.min(bottom - 15, middle + 86 * scale), 1.04, gold);
+      banner(keys.join('  '), Math.min(bottom - 20, middle + 86 * scale), 1.04, gold);
     }
   }
   if (input.touch && !done) {
