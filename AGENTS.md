@@ -70,8 +70,8 @@ Christine authorizes agents to use the existing `TangoMango223` GitHub CLI login
 ## Test and open a PR
 
 1. Check that the spec, tracker and game agree and that no review page changed. Leave unfinished tasks claimed with a note about where work stopped.
-2. Aim to merge the same day. If the branch is more than a day old, merge or rebase from `main` before opening the PR.
-3. Run `node --test tests/commute.test.cjs` before every PR. Fix failures or explain them in the PR. Failing tests block merge.
+2. Aim to merge the same day. Before opening any PR, run `git fetch origin` and `git merge-base --is-ancestor origin/main HEAD` in your task worktree. If the branch is behind, merge `origin/main` into it or rebase unpublished commits onto `origin/main`. Verify the ancestry check passes.
+3. Review `git diff origin/main...HEAD` for unrelated changes, accidental reversions and restored code that was intentionally removed. Run `node --test tests/commute.test.cjs` before every PR. Fix failures or explain them in the PR. Failing tests block merge.
 4. Once checks pass, mark completed tasks `- [x]` and remove the claim.
 5. Push your `feature/` branch and open a PR against `main`, or update its existing PR. Use at most three lines for the change, relevant spec or workflow and test result.
 6. Verify the PR head matches your local commit. Report the link, test result and any blockers. If access fails, keep your local commits and explain the error.
@@ -79,6 +79,8 @@ Christine authorizes agents to use the existing `TangoMango223` GitHub CLI login
 The [Game checks workflow](.github/workflows/game.yml) runs on PRs to `main` and pushes to `main`. It checks syntax, runs the full Node.js suite, validates the built homepage and assets, and uses Chromium to test keyboard controls, an emulated touchscreen laptop and the mobile notice. See [local test commands](CONTRIBUTING.md#game-checks). Vercel reports deployment status separately.
 
 ## Merge and cleanup
+
+Before marking a PR ready and again immediately before merging, fetch and verify that the PR head matches your tested local commit and contains the latest `origin/main`. If either branch has moved, repeat the sync, diff review and tests above. Push any updates and wait for the `game` check to pass on the final PR commit. If you cannot verify these checks, report the blocker and leave the PR unmerged.
 
 **Wait for Christine** if the PR changes game rules, deletes files or sections, or touches `AGENTS.md`. Other docs-only or spec-only PRs may auto-merge once tests pass.
 
