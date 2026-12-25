@@ -62,17 +62,60 @@ test('instruction settings persist and can be changed while paused', async ({ pa
   await choose('SETTINGS');
   await expect(button('Wait for me')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
-  await choose('DAILY COMMUTE');
+  await expect(button('DAILY COMMUTE')).toBeFocused();
+  await page.keyboard.press('Enter');
   await page.keyboard.press('Space');
   await expect(button('START NOW')).toBeVisible();
   await choose('Pause drive');
   await choose('SETTINGS');
   await choose('30 seconds');
   await choose('DONE');
-  await expect(button('RESUME')).toBeVisible();
-  await choose('RESUME');
+  await expect(button('RESUME')).toBeFocused();
+  await page.keyboard.press('Enter');
   await choose('START NOW');
   await expect(button('START NOW')).toBeHidden();
+});
+
+test('coffee accepts taps after Start and cup picks after the shuffle', async ({ page, hasTouch }) => {
+  const button = name => page.getByRole('button', { name, exact: true });
+  const choose = name => hasTouch ? button(name).tap() : button(name).click();
+  await page.clock.install({ time: new Date('2026-12-24T12:00:00Z') });
+  await page.goto('/');
+  await page.clock.pauseAt(new Date('2026-12-24T12:01:00Z'));
+  async function visit(code) {
+    await choose('CHEAT CODES');
+    await page.locator('#code').fill(code);
+    await page.locator('#code').press('Enter');
+    await page.clock.runFor(48);
+    await expect(button('START NOW')).toBeVisible();
+  }
+  async function checkWin(message) {
+    await page.clock.runFor(2800);
+    await choose('RECEIPT');
+    await expect(page.locator('#account')).toContainText(message);
+    await choose('BACK');
+  }
+  await visit('900000');
+  await expect(button('TAP')).toBeHidden();
+  await choose('START NOW');
+  await page.clock.runFor(48);
+  for (let i = 0; i < 5; i++) {
+    if (hasTouch) await button('TAP').tap();
+    else await page.keyboard.press('Space');
+  }
+  await checkWin('THE BANK CAVED!');
+  await choose('TITLE');
+  await page.clock.runFor(48);
+  await visit('900047');
+  await expect(button('>')).toBeHidden();
+  await choose('START NOW');
+  await page.clock.runFor(2000);
+  await expect(button('>')).toBeHidden();
+  await page.keyboard.press('ArrowLeft'); // Too early to count.
+  await page.clock.runFor(500);
+  if (hasTouch) await button('>').tap();
+  else await page.keyboard.press('ArrowRight');
+  await checkWin('FOUND YOUR CAFFEINE!');
 });
 
 test('settings still work for this session when storage is unavailable', async ({ page }) => {
