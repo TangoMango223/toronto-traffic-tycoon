@@ -43,7 +43,7 @@ Open **Game Modes** for two full commutes, Coffee Rush and seven single games. T
 | Daily Commute | Enter | Five stops in order, with a new challenge at Toronto midnight |
 | Random Day | R | Five shuffled stops with either TTC Sardines or Union Sprint |
 | Coffee Run | C | One surprise at the raccoon’s drive-thru |
-| Coffee Rush | H | Back-to-back challenges until you lose all three lives |
+| Coffee Rush | H | Pick a line, grab your drink and catch the streetcar |
 | Gas Run | G | One shot to stop the pump at $20.00 |
 
 ### [Gas Run](specs/002-driving/spec.md#us10--gas-prices-the-other-gta-sport-player-feedback-dec-24)
@@ -75,7 +75,15 @@ Follow your passenger’s exit number at the split. A wrong exit adds three minu
 
 **Clear one drive-thru challenge before its timer runs out.** The same key can mean a tap, a hold or a release. During **Watch**, track the object and wait for **Pick** before choosing. See the [coffee replay examples](#share-or-replay-a-commute) for specific orders.
 
-For **Coffee Rush**, press **H** on the title screen. Each miss costs one life. The third ends the run. Your best streak counts consecutive wins.
+### [Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side)
+
+Press **H** for a morning at the café. You have 15 seconds to get your double double onto the 504. Each miss costs a life. Three misses end the run.
+
+1. **Pick a Line.** Hold arrows or WASD to run to the footprints. Three identical coffees can beat one office order. Step sideways to change queues. Press **Space** at the till to order for $2.
+2. **Pickup Scramble.** Watch for **CHRISTINE**, then press **Space** at the striped mat. Chris ordered the iced coffee. For an extra 100 points, grab the last donut on the left while your coffee brews and make it out in time.
+3. **Get Out.** Run through the exit on the right. Watch for the trailing suitcase. Every three wins shave a second off the next clock, down to 11 seconds.
+
+On touchscreen laptops, use the arrows and the action pad. [Playtest tracker](specs/004-coffee-run/tasks.md)
 
 ### [Speed Camera Hell](specs/001-commute-microgames/spec.md#us2--five-different-reflexes--p1)
 

@@ -16,6 +16,7 @@ const scripts = [
   'coffee-till',
   'coffee',
   'coffee-hud',
+  'coffee-rush',
   'cameras',
   'sardines',
   'union',
@@ -33,6 +34,7 @@ const {
   Parking,
   CoffeeShop,
   CoffeeDeck,
+  CoffeeRush,
   coffeePrompt,
   SpeedTrap,
   Union,
@@ -41,7 +43,7 @@ const {
   scripts
     .map((name) => readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8'))
     .join('\n') +
-    '\n;({Highway,Wallet,PitStop,Course,createGame,Drive,Parking,CoffeeShop,CoffeeDeck,coffeePrompt,SpeedTrap,Union,Sardines})',
+    '\n;({Highway,Wallet,PitStop,Course,createGame,Drive,Parking,CoffeeShop,CoffeeDeck,CoffeeRush,coffeePrompt,SpeedTrap,Union,Sardines})',
 );
 function run(seed, readingTime = 2) {
   const keys = new Set();
@@ -185,7 +187,7 @@ test('Coffee Rush waits only on the first visit of each run, even with Wait for 
   game.advance(60);
   assert.equal(state.phase, 'ready');
   game.startNow();
-  for (let i = 0; i < 900 && state.rush.visit === 1; i++) game.advance(1 / 60);
+  for (let i = 0; i < 960 && state.rush.visit === 1; i++) game.advance(1 / 60);
   assert.equal(state.rush.visit, 2);
   assert.equal(state.phase, 'active');
   game.retry();
@@ -822,35 +824,159 @@ test('all wallet tiers reach the receipt, even without any inputs', () => {
   assert.equal(tiers.size, 3);
 });
 
+function cafe(seed) {
+  const sim = run(seed);
+  sim.game.start(seed, false, true);
+  return sim;
+}
+function walkCafe({game, state: s}, axis, target) {
+  const t = s.task;
+  const positive = t[axis] < target;
+  const key = axis === 'x' ? positive ? 'ArrowRight' : 'ArrowLeft' : positive ? 'ArrowDown' : 'ArrowUp';
+  for (let j = 0; j < 30 && t[axis] !== target && s.phase === 'active'; j++) {
+    game.press(key);
+    game.advance(0.2);
+  }
+  assert.equal(t[axis], target);
+}
+function catchStreetcar(sim, donut) {
+  const {game, state: s} = sim, t = s.task;
+  game.startNow();
+  const line = t.lines.findIndex(q => q.seconds === 2);
+  walkCafe(sim, 'x', CoffeeRush.tills[line]);
+  walkCafe(sim, 'y', t.lines[line].drinks.length);
+  assert.equal(t.line, line);
+  game.advance(2 - t.age);
+  assert.equal(CoffeeRush.action(t), 'ORDER');
+  const cost = s.cost, lines = s.wallet.lines.length;
+  game.press('Space');
+  game.press('Space');
+  assert.equal(s.cost, cost + 2);
+  if (donut) {
+    walkCafe(sim, 'x', 0);
+    walkCafe(sim, 'y', 1);
+    game.press('Space');
+    assert.ok(t.donut);
+    walkCafe(sim, 'y', 0);
+  }
+  walkCafe(sim, 'x', t.pickup);
+  if (!CoffeeRush.ready(t)) game.advance(3 - CoffeeRush.brew(t));
+  game.press('Space');
+  assert.ok(t.cup);
+  walkCafe(sim, 'y', 1);
+  walkCafe(sim, 'x', 12);
+  assert.equal(s.phase, 'result');
+  assert.equal(s.hits, 1);
+  assert.equal(s.wallet.lines.slice(lines).includes('LAST DONUT +100 PTS'), donut);
+}
+
 test('Rush cadence, replay, shift floors, strikes and isolated finances', () => {
-  const before = JSON.stringify(Wallet.profile),
-    sim = run(900222);
-  const { game, state: s } = sim;
-  game.start(900222, false, true);
-  const first = s.task.card;
+  const before = JSON.stringify(Wallet.profile);
+  const sim = cafe(900222), { game, state: s } = sim;
+  const deal = t => [t.lines, t.pickup, t.crowdSeed];
+  const first = deal(s.task);
   for (let i = 0; i < 24; i++) {
-    const c = s.task.card;
     assert.equal(s.phase, i ? 'active' : 'ready');
-    assert.equal(c.special, (i + 1) % 10 === 0);
-    assert.notEqual(s.rush.last, c.kind);
-    const [opening, floor] = CoffeeDeck.budgets[c.kind];
-    const expected = opening - ((opening - floor) * Math.min(4, Math.floor(i / 3))) / 4;
-    assert.ok(Math.abs(c.seconds - expected) < 1e-6 && c.seconds >= floor - 1e-6);
-    for (let j = 0; j < 900 && s.task.card === c; j++) {
-      respond(sim);
-      game.advance(1 / 60);
-    }
-    assert.equal(s.rush.wins, i + 1, c.kind);
+    assert.equal(s.remaining, 15 - Math.min(4, Math.floor(i / 3)));
+    assert.equal(s.task.group, i >= 3 || (i + 1) % 10 === 0);
+    catchStreetcar(sim, i % 2 === 0);
+    assert.equal(s.rush.wins, i + 1);
+    game.advance(0.71);
   }
   for (let i = 0; i < 3300 && s.mode === 'play'; i++) game.advance(1 / 60);
   assert.equal(s.mode, 'finish');
   assert.equal(s.rush.lives, 0);
-  assert.ok(s.rush.record >= 24);
+  assert.equal(s.rush.record, 24);
+  assert.equal(s.streak, 0);
   assert.equal(JSON.stringify(Wallet.profile), before);
   game.retry();
-  assert.deepEqual(s.task.card, first);
+  assert.deepEqual(deal(s.task), first);
   assert.equal(s.rush.lives, 3);
 });
+
+test('both routes reach the 504 at the fastest shift across seeded queues and crowds', () => {
+  const deals = new Set();
+  for (let seed = 900000; seed < 900250; seed++) {
+    for (const donut of [false, true]) {
+      const sim = cafe(seed), s = sim.state;
+      s.rush.wins = 12;
+      CoffeeRush.init(s, Course.randomSource(seed));
+      deals.add(s.task.lines.map(q => q.cue).join('/') + s.task.pickup);
+      assert.equal(s.remaining, 11);
+      catchStreetcar(sim, donut);
+    }
+  }
+  assert.ok(deals.size >= 16);
+});
+
+test('Rush chatter replays without affecting traffic and a missed ride forfeits the donut', () => {
+  const sim = cafe(900006), { game, state: s } = sim;
+  function visit() {
+    game.startNow();
+    const t = s.task;
+    walkCafe(sim, 'x', 3);
+    walkCafe(sim, 'y', 3);
+    assert.ok(t.aside);
+    game.advance(1.5);
+    game.press('Space');
+    walkCafe(sim, 'x', 0);
+    walkCafe(sim, 'y', 1);
+    game.press('Space');
+    assert.equal(t.donut, true);
+    const people = CoffeeRush.crowd(t);
+    game.advance(s.remaining);
+    assert.equal(s.rush.lives, 2);
+    assert.equal(s.score, 0);
+    assert.equal(t.result, 'LEFT YOUR COFFEE');
+    assert.equal(s.wallet.lines.includes('LAST DONUT +100 PTS'), false);
+    return [t.said, people];
+  }
+  const first = visit();
+  game.retry();
+  assert.deepEqual(visit(), first);
+  game.retry();
+  s.rush.previous = first[0];
+  const [lines, people] = visit();
+  assert.ok(lines.every(line => !first[0].includes(line)));
+  assert.deepEqual(people, first[1]);
+});
+
+test('Rush allows switching, freezes brewing and rejects early and wrong grabs', () => {
+  const sim = cafe(900023), {game, state:s, keys} = sim, t = s.task;
+  game.startNow();
+  const slow = t.lines.findIndex(q => q.seconds === 6);
+  walkCafe(sim, 'x', CoffeeRush.tills[slow]);
+  walkCafe(sim, 'y', t.lines[slow].drinks.length);
+  assert.equal(t.line, slow);
+  walkCafe(sim, 'x', CoffeeRush.tills[1 - slow]);
+  walkCafe(sim, 'y', 0);
+  game.press('Space');
+  walkCafe(sim, 'x', t.pickup);
+  game.press('Space');
+  keys.add('Space');
+  assert.equal(t.cup, false);
+  game.pause();
+  const age = t.age;
+  game.advance(15);
+  assert.equal(t.age, age);
+  game.pause();
+  game.advance(3);
+  assert.equal(t.cup, false);
+  walkCafe(sim, 'x', 12 - t.pickup);
+  game.press('Space');
+  assert.equal(t.cup, false);
+  assert.match(t.notice, /CHRIS/);
+  walkCafe(sim, 'x', t.pickup);
+  game.press('Space');
+  assert.equal(t.cup, true);
+  walkCafe(sim, 'x', 12);
+  keys.add('ArrowDown');
+  game.advance(s.remaining);
+  assert.equal(s.remaining, 0);
+  assert.equal(s.rush.wins, 1);
+  assert.equal(s.rush.lives, 3);
+});
+
 test('terminal charges exactly the chosen tip and ignores extra presses during the payoff', () => {
   for (const percent of [18, 900, 0]) {
     let sim;
