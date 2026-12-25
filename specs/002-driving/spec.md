@@ -2,7 +2,7 @@
 
 **In progress** · [Play offline](../../toronto-traffic-tycoon.html) · [Plan](plan.md) · [Tasks](tasks.md) · [Commute](../001-commute-microgames/spec.md)
 
-Choose **401 Only** to practise a road. Start a full commute for insurance, fuel and the shared wallet. The [original sketch](review.html) preserves the early design. The [plan](plan.md) identifies what is playable and which ideas still need work.
+Choose **Game Modes → 401 Express** to practise a road or **Gas Run** for a standalone fill. Start a full commute for insurance, fuel and the shared wallet. The [original sketch](review.html) preserves the early design. The [plan](plan.md) identifies what is playable and which ideas still need work.
 
 ## US1 · One life, three hits
 
@@ -103,7 +103,7 @@ A lot of GTA drivers watch gas prices like a stock ticker and will cross town to
 - **Costco gas queue** as the boss version: cheapest price in the GTA, longest line, hose-reach puzzle (your tank is on the wrong side), and one driver who leaves to get a hot dog. Vaughan and Markham locations name-dropped in commentary.
 - **Pump micro-prompts** (reuse Coffee Run inputs): stop the pump at exactly $20.00, decline the car-wash upsell three times, pick regular when the car clearly does not need premium, squeegee the windshield before the light changes.
 - **Gas Run.** Choose Game Modes → Gas Run or press G to go straight to the pump. Stop at $20.00 with Space or the Stop button for 150 points. Use the same three-second meter and timing window as the commute. Show the amount and outcome, with replay and title actions. This standalone game needs no code, drive, upgrade or cash. It leaves the wallet and five-stop schedules alone.
-- **Station choice.** After a full-day drive, Gas or Gamble and Midnight Hike offer the same choice. Give the player seven seconds, show when the stop will be skipped and ask for a second Space or Skip tap before skipping early. Either affordable station still works after the first tap. Explain when neither is affordable. A timeout skips without buying anything.
+- **Station choice.** After a full-day drive, Gas or Gamble and Midnight Hike offer the same choice. Show a four-second countdown. Add three seconds once if the player tries to skip or chooses a station they cannot afford. Require a second Space or Skip tap before skipping early. Either affordable station still works after the first tap. Explain when neither is affordable. A timeout skips without buying anything.
 - **Replay Codes.** Keep numeric runs separate from Game Modes. Identify each replay as a five-stop commute or a single coffee visit before play. Keep existing codes and their round order.
 - **Midnight prices.** Filling before a predicted hike adds “Beat the hike. Smug.” to the receipt. A hike that changes future prices remains a proposal.
 - Running dry never ends the day: hazards on, push the car, CAA jokes on the receipt, big minute penalty. Gas station detours never cost a heart.
