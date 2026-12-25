@@ -225,7 +225,7 @@ const Highway = (() => {
     const pool = first ? [1, 3, 6] : [0, 1, 2, 3, 4, 5, 6].filter(i => !events.has(i));
     const cuts = new Set();
     const count = first ? 1 : number === 2 ? pick([3, 4]) : 5;
-    if ([...events.values()].includes('EXIT')) cuts.add([...events.keys()].find(i => events.get(i) === 'EXIT'));
+    for (const [i, kind] of events) if (kind === 'EXIT') cuts.add(i);
     while (cuts.size < count) cuts.add(take(pool));
 
     let previous = 0;
@@ -240,15 +240,18 @@ const Highway = (() => {
       const item = car(blocked);
       if (cuts.has(i)) {
         // A last-second exit sweeps two lanes, always ending on the shoulder side.
-        const far = incident === 'EXIT' && (gap > previous ? left : right);
-        if (incident === 'EXIT') item.lane = far;
-        const from = incident === 'EXIT' ? far + (far === left ? 2 : -2) : gap;
+        let from = gap;
+        if (incident === 'EXIT') {
+          item.lane = gap > previous ? left : right;
+          from = item.lane + (item.lane === left ? 2 : -2);
+        }
         Object.assign(item, { role: 'MERGE', from, signal: first ? 35 : 29, start: 22, end: 7 });
       } else if (incident === 'MATTRESS') {
         item.role = 'MATTRESS';
         item.loose = true;
       } else if (incident === 'WORK') {
         item.type = 'cone';
+        item.merge = Math.sign(gap - blocked);
       } else if (!incident) {
         item.type = pick(['car', 'car', 'cone', 'hole']);
       }

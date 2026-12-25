@@ -29,12 +29,14 @@ const Express = (() => {
     const side = random() < 0.5 ? -1 : 1;
     const gentle = t.drive.number === 1;
     const lanes = gentle ? [side, 0, -side] : [side, -side, 0];
-    const exit = Math.floor(random() * 3);
+    const exit = random() < 0.5 ? 0 : 2;
     const signs = ['91', '92', '93'];
     Object.assign(d, {
-      game: names[mode], mode, gentle, lanes, exit, signs, side,
-      time: -1.2, hits: 0, index: 0, held: 0, approach: s.position,
+      game: names[mode], mode, gentle, lanes, exit, signs,
+      time: -1.2, hits: 0, index: 0, held: 0,
     });
+    s.position = 1;
+    t.lane = 0;
     s.speed = 90;
   }
   function band(d) {
@@ -90,10 +92,10 @@ const Express = (() => {
     }
     d.time += dt;
     if (d.time < 0) {
-      s.position = d.approach * (-d.time / 1.2);
-      t.lane = 0;
+      s.position = -d.time / 1.2;
       return;
     }
+    if (d.time < dt) s.position = 0;
     const elapsed = Math.min(dt, d.time);
     if (d.mode === 0 || d.mode === 2) steer(s, dt, actions.down);
     if (d.mode === 0 && d.index < 3 && d.time >= times[d.index]) {
@@ -104,7 +106,7 @@ const Express = (() => {
       s.braking = axis < 0;
       s.speed = Math.min(145, Math.max(45, s.speed + 50 * axis * elapsed));
       const [low, high] = band(d);
-      if (s.speed >= low && s.speed <= high) d.held += elapsed;
+      if (Math.round(s.speed) >= low && Math.round(s.speed) <= high) d.held += elapsed;
     } else if (d.mode === 3 && d.index < 3 && d.time > times[d.index] && !flash(d)) {
       d.index++;
     }

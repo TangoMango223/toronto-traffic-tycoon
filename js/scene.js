@@ -333,6 +333,21 @@ function createScene(graphics, sprites, state) {
           }
           break;
         case 'cone':
+          if (item.merge && item.z < 50) {
+            const dir = item.merge;
+            for (let i = 1; i <= 4; i++) {
+              const p = project(item.z + i * 2, item.lane - dir * i * 0.12);
+              draw(cone, p.x, p.y, laneWidth * p.s * 0.26);
+            }
+            box(x - b * 0.32, y - b * 0.67, b * 0.64, b * 0.38, ink);
+            const light = reduced.matches || Math.sin(time * 10) > 0 ? gold : '#f58931';
+            for (const offset of [-0.14, 0.1]) {
+              for (const side of [-1, 1]) {
+                line(x + b * dir * (offset + 0.1), y - b * 0.48,
+                  x + b * dir * (offset - 0.05), y - b * (0.48 + side * 0.12), light, b * 0.055);
+              }
+            }
+          }
           for (const a of [-0.21, 0.21]) {
             shadow(x + b * a, y, b * 0.3);
             draw(cone, x + b * a, y, b * 0.31);

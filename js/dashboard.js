@@ -109,7 +109,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       } else {
         strip(t.tollResult === 'locked' ? '407 LOCKED / STAYED ON 401' : '401 / FREE ROUTE', y);
       }
-    } else if (row?.incident && ahead <= 29) {
+    } else if (row?.incident && ahead <= 29 && row.items.some(o => !o.yielded)) {
       const cue = {
         EXIT: 'LATE EXIT! BRAKE OR HONK',
         JAM: 'PHANTOM JAM! BRAKE OR DODGE',
@@ -174,12 +174,12 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       if (!locked) pads.push(['Space', 'TAKE 407']);
     } else if (d.mode === 0) {
       cue = 'FOLLOW THE GREEN LANE';
-      detail = d.hits + '/2 GATES CLEARED';
+      detail = d.hits + '/3 GATES / NEED 2';
     } else if (d.mode === 1) {
       const [low, high] = Express.band(d);
       const speed = Math.round(s.speed);
       cue = low + '-' + high + ' KM/H / ' + speed + ' NOW';
-      const instruction = s.speed < low ? '↑ GAS' : s.speed > high ? '↓ BRAKE' : 'COAST';
+      const instruction = speed < low ? '↑ GAS' : speed > high ? '↓ BRAKE' : 'COAST';
       detail = instruction + ' / ' + Math.min(3, d.held).toFixed(1) + ' OF 3S';
       if (d.time > 2 && d.time < 3) detail = 'SLOWER ZONE AHEAD';
       pads = [['ArrowDown', 'BRAKE'], ['ArrowUp', 'GAS']];
@@ -188,7 +188,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       detail = 'MATCH THE NUMBER AT THE SPLIT';
     } else {
       cue = Express.flash(d) ? (input.touch ? 'HONK NOW!' : 'SPACE NOW!') : 'HONK WHEN SIGNS FLASH';
-      detail = d.hits + '/2 HONKS';
+      detail = d.hits + '/3 HONKS / NEED 2';
       pads = [['Space', 'HONK']];
     }
     strip(cue, 39, gold, 1.5);

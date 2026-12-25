@@ -1,0 +1,187 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { runInNewContext } = require('node:vm');
+
+const read = file => readFileSync(join(__dirname, '..', file), 'utf8');
+const scripts = [...read('toronto-traffic-tycoon.html').matchAll(/<script defer src="([^"]+)"/g)]
+  .map(m => m[1]).filter(file => file !== 'js/main.js');
+const { Course, Drive, CoffeeShop, Sardines, Parking, SpeedTrap, Wallet, Highway, Express, createGame } =
+  runInNewContext(scripts.map(read).join('\n') +
+    '\n;({Course,Drive,CoffeeShop,Sardines,Parking,SpeedTrap,Wallet,Highway,Express,createGame})');
+
+function start(seed, seconds = 2) {
+  const keys = new Set();
+  const game = createGame({ reset: () => keys.clear(), down: k => keys.has(k) });
+  game.setInstructionTime(seconds);
+  game.start(seed);
+  return { game, s: game.state, keys };
+}
+const dt = 1 / 60;
+const step = (game, from, to) => {
+  if (from !== to) game.press(from < to ? 'ArrowRight' : 'ArrowLeft');
+};
+
+test('1,000 daily schedules replay with a coasting opener and reachable free roads', () => {
+  const counts = new Set(), ramps = new Set(), incidents = new Set();
+  for (let code = 261001; code <= 262000; code++) {
+    const { game, s, keys } = start(code);
+    assert.deepEqual(s.playlist, Course.build(code));
+    const drives = s.playlist.filter(r => r.event === Drive);
+    counts.add(drives.length);
+    assert.equal(drives.filter(r => r.drive.ramp).length, 1);
+    ramps.add(drives.find(r => r.drive.ramp).drive.number);
+    assert.equal(s.playlist.length, 5);
+    assert.equal(s.playlist[1].event, drives.length === 3 ? Drive : Parking);
+    assert.equal(s.playlist[2].event, CoffeeShop);
+    assert.equal(s.playlist[3].event, drives.length > 1 ? Drive : SpeedTrap);
+    assert.equal(s.playlist[4].event, Sardines);
+    const random = Course.randomSource(code);
+    for (const r of s.playlist) assert.equal(r.seed, Math.floor(random() * 4294967296));
+    let reaction = 0, previous, visited = 0;
+    for (let frame = 0; frame < 5400 && s.mode === 'play'; frame++) {
+      const t = s.task;
+      if (s.event === Drive && s.phase === 'ready') {
+        visited++;
+        assert.equal(t.drive.number, visited);
+        assert.equal(t.hearts, 3);
+        const { rows, traffic } = t.road;
+        const cuts = traffic.filter(o => o.role === 'MERGE');
+        assert.ok([[1], [3, 4], [5]][visited - 1].includes(cuts.length));
+        const events = rows.filter(r => r.incident).map(r => r.incident);
+        events.forEach(event => incidents.add(event));
+        assert.equal(new Set(events).size, visited - 1);
+        if (visited === 1) assert.ok(rows[0].at >= 60);
+        else keys.add('ArrowUp');
+        for (const cut of cuts) {
+          assert.ok(cut.signal / (138 / 3.6) >= 0.7);
+          assert.equal(Highway.laneOf(cut, 0), cut.lane);
+        }
+        game.startNow();
+      }
+      if (s.event === Drive && s.phase === 'active' && !t.stop) {
+        const row = t.road.rows.find(r => !r.done);
+        if (row !== previous) { previous = row; reaction = 0; }
+        if (row && (!t.gate || row.at < t.gate.at) && row.at - s.distance <= 29) {
+          if (++reaction === 16) step(game, t.lane, row.gap);
+        }
+      }
+      game.advance(dt);
+    }
+    assert.equal(s.mode, 'finish', String(code));
+    assert.equal(visited, drives.length);
+    assert.equal(s.results.length, 5);
+    assert.equal(s.wallet.tollPaid, undefined);
+    for (const result of s.results.filter(r => r.impacts !== undefined)) {
+      assert.ok(result.passed && !result.impacts && result.hits === result.total, String(code));
+    }
+  }
+  assert.deepEqual([...counts].sort(), [1, 2, 3]);
+  assert.deepEqual([...ramps].sort(), [1, 2, 3]);
+  assert.deepEqual([...incidents].sort(), ['EXIT', 'JAM', 'MATTRESS', 'WORK']);
+});
+
+function approach(code) {
+  const sim = start(code);
+  const { game, s } = sim;
+  game.startNow();
+  const t = s.task;
+  for (let i = 0; i < 1000 && !t.stop; i++) {
+    const row = t.road.rows.find(r => !r.done);
+    if (row && row.at - s.distance < 23) step(game, t.lane, row.gap);
+    game.advance(dt);
+  }
+  assert.ok(t.detour);
+  for (let i = 0; i < 40; i++) {
+    step(game, t.lane, t.detour.right);
+    game.advance(dt);
+  }
+  return sim;
+}
+
+test('all four 407 games can be won or missed without a second toll or stop', () => {
+  for (const [mode, code] of [261011, 261025, 261224, 261114].entries()) {
+    for (const win of [true, false]) {
+      const { game, s, keys } = approach(code);
+      const { task: t, wallet: w, score, minutes, remaining } = s;
+      const { cash, range } = w;
+      game.press('Space');
+      game.press('Space');
+      const d = t.detour;
+      assert.equal(d.mode, mode);
+      assert.equal(w.cash, cash - w.toll);
+      assert.equal(s.minutes, minutes - 12);
+      game.pause();
+      game.advance(4);
+      assert.equal(d.time, -1.2);
+      game.pause();
+      for (let frame = 0; frame < 500 && t.detour; frame++) {
+        keys.clear();
+        if (win && d.time >= 0) {
+          if (mode === 0 && d.index < 3) step(game, t.lane, d.lanes[d.index]);
+          if (mode === 1) {
+            const [low, high] = Express.band(d);
+            if (s.speed < low) keys.add('ArrowUp');
+            if (s.speed > high) keys.add('ArrowDown');
+          }
+          if (mode === 2) step(game, t.lane, d.exit - 1);
+          if (mode === 3 && Express.flash(d)) game.press('Space');
+        }
+        game.advance(dt);
+      }
+      assert.equal(t.detour, null);
+      assert.equal(s.score, score + (win ? 150 : 0), String(code));
+      assert.equal(s.remaining, remaining);
+      assert.equal(w.range, range);
+      assert.equal(t.hearts, 3);
+      assert.equal(w.lines.filter(l => l.startsWith('407 ETR')).length, 1);
+      assert.equal(w.lines.filter(l => l.startsWith('407 /')).length, 1);
+      for (let i = 0; i < 6000 && s.mode === 'play'; i++) game.advance(dt);
+      assert.equal(s.results.length, 5);
+      assert.equal(game.records.read().trips, 1);
+      game.retry();
+      assert.equal(s.wallet.tollPaid, undefined);
+      assert.equal(s.task.drive.bonusSeed, t.drive.bonusSeed);
+    }
+  }
+});
+
+test('a fully credited ramp still enters once, and steering alone stays on the 401', () => {
+  for (const confirm of [true, false]) {
+    const { game, s, keys } = approach(261011);
+    s.wallet.toll = 1950;
+    Wallet.miracle(s);
+    assert.equal(s.wallet.toll, 0);
+    keys.add('Space');
+    if (confirm) game.press('Space');
+    for (let i = 0; i < 130; i++) game.advance(dt);
+    assert.equal(s.task.tollResult, confirm ? 'paid' : 'free');
+    assert.equal(s.wallet.tollPaid, confirm ? 0 : undefined);
+  }
+});
+
+test('idle three-drive days settle repairs once, offer one fill and respect timing', () => {
+  for (const seconds of [2, 10]) {
+    const { game, s } = start(261226, seconds);
+    const seen = new Set(), stops = [];
+    for (let frame = 0; frame < (90 + (seconds - 2) * 5) * 60 && s.mode === 'play'; frame++) {
+      const p = s.task.stop;
+      if (s.event === Drive && p && !seen.has(p)) {
+        seen.add(p);
+        if (p.kind === 'claim' || p.kind === 'gas') stops.push([s.stage, p.kind]);
+        if (p.kind === 'claim') {
+          assert.equal(s.task.repairs, s.wallet.repairs);
+          assert.equal(s.task.claimImpacts, s.wallet.impacts);
+          assert.ok(s.task.claimImpacts > 3);
+        }
+      }
+      game.advance(dt);
+    }
+    assert.equal(s.mode, 'finish');
+    assert.deepEqual(stops, [[0, 'gas'], [3, 'claim']]);
+    assert.equal(s.results.length, 5);
+    assert.equal(s.parkingMemory, null);
+    assert.equal(s.wallet.tollPaid, undefined);
+  }
+});

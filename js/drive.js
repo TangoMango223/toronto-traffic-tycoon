@@ -182,12 +182,6 @@ const Drive = (() => {
   function resolveRow(s, row, actions) {
     const t = s.task;
     row.done = true;
-    if (row.incident === 'JAM' || row.incident === 'EXIT') {
-      if (row.braked >= 0.25) {
-        for (const item of row.items) item.yielded = true;
-        say(s, 'NICE BRAKES. WHO TAUGHT YOU?', true, 3);
-      }
-    }
     const live = row.items.filter((o) => !o.yielded);
     for (const item of row.items) {
       item.done = true;
@@ -302,8 +296,15 @@ const Drive = (() => {
       }
     }
     for (const row of t.road.rows) {
-      if (!row.done && row.incident && row.at - s.distance <= 29 && s.braking) {
+      if (!row.done && (row.incident === 'JAM' || row.incident === 'EXIT') &&
+          row.at - s.distance <= 29 && s.braking && !row.items[0].yielded) {
         row.braked = (row.braked || 0) + dt;
+        if (row.braked >= 0.25) {
+          for (const item of row.items) {
+            Object.assign(item, { yielded: true, done: true, yieldAt: s.distance });
+          }
+          say(s, 'NICE BRAKES. WHO TAUGHT YOU?', true, 3);
+        }
       }
       if (!row.done && row.at <= s.distance) {
         resolveRow(s, row, actions);
