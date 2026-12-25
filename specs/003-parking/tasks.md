@@ -22,8 +22,13 @@
 - [x] T09 · Publish final controls and measured results in the README and this tracker.
 - [x] T11 · US1, US6 · Trim parking cards and simplify the pillar choices.
 - [x] T12 · US1–3 · Make available spaces and the approach easier to read, vary the lots and verify replay and reachability.
+- [x] T13 · US1–3 · Vary lot sizes and obstacles, make parking easier to read in play and verify routes.
 
 ## Playtest log
+
+**T13** · All 10 parking tests passed in the 49-test suite. The scripted driver cleared 1,000 codes at 30, 60 and 120 Hz on both final routes, including a late recovery. All six browser checks passed. Scripted Chromium runs scored 3/3 with arrows on **500061** (Pearson gate, raccoon and cart), WASD on **500000** at 360 × 640 (legal sign and late fallback) and emulated touchscreen laptop controls on **500009** at 1280 × 720 (beat the rival). First-time player feedback is still open.
+
+**T12**
 
 All eight parking tests passed in the 46-test suite. Across 1,000 codes at 30, 60 and 120 Hz, the scripted driver cleared all three lots and could still park after losing the race. A separate test followed the new directions across 1,000 codes, choosing the legal sign and taking the fallback after the rival parked.
 
