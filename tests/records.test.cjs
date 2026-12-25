@@ -20,7 +20,7 @@ function load(localStorage) {
   return vm.runInNewContext(source, { window: { localStorage } });
 }
 function idle(game) {
-  for (let i = 0; i < 7200 && game.state.mode === 'play'; i++) game.advance(1 / 60);
+  for (let i = 0; i < 10800 && game.state.mode === 'play'; i++) game.advance(1 / 60);
   assert.equal(game.state.mode, 'finish');
 }
 function trip(seed, score, passed) {

@@ -8,6 +8,7 @@
 - [x] D002 Document implementation options and replay constraints in `plan.md`.
 - [x] D003 Record the player’s direction for a single randomized drive-thru gag in `spec.md`.
 - [x] D004 Review the playable commute and propose visual feedback and replay ideas for Christine.
+- [x] D005 Review the round instructions against the first action in each game.
 
 **Status** · Playable. Cue clarity across the full route still needs a first-time playtest.
 
@@ -34,6 +35,7 @@
 - [x] T012 [US1] Check dates, timeouts and repeatable results in `tests/commute.test.cjs`.
 - [x] T013 [US3] Check both modes, transition timing, score card and replay in Chrome.
 - [x] T014 [US4] Inspect a phone viewport, touch presses and pause.
+- [x] T021 [US2] Shorten How to Play, round previews and live prompts. Check keyboard and touch cues.
 - [ ] T015 [US2] Collect first-player feedback about cue clarity and pace in `quickstart.md`.
 - [x] T022 [US2, US3] Show camera readings and score components. Protect results from stray Space presses.
 

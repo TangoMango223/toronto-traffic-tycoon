@@ -71,163 +71,163 @@ const CoffeeDeck = (() => {
   const cards = {
     order: [
       'ORDER UP!',
-      'COPY FAST! ARROWS FADE',
+      'COPY THE ARROWS FAST',
       'THEY SPEAK DRIVE-THRU!',
       'GRAVY IN A CUP.',
       'wrong',
     ],
     tip: [
       'TIP THE LEAST!',
-      '',
+      'PICK LOWEST TIP',
       'RENT MONEY SAVED!',
       'THE CASHIER RETIRED.',
       'delay',
     ],
-    catch: ['CATCH BOTH!', 'STEER TO EACH SHADOW', 'STICK THE LANDING!', 'LAP LATTE!', 'spill'],
+    catch: ['CATCH BOTH!', '← → AIM FOR SHADOWS', 'STICK THE LANDING!', 'LAP LATTE!', 'spill'],
     brake: [
       'BRAKE!',
-      'SPACE IN THE BOX',
+      'SPACE IN STRIPES',
       'PERFECTLY PARALLEL!',
       'BUMPER ESPRESSO!',
       'disaster',
     ],
     pay: [
       'CARD DECLINED!',
-      'TAP SPACE 5 TIMES',
+      'TAP SPACE X5',
       'THE BANK CAVED!',
       'TERMINAL ATE YOUR CARD.',
       'delay',
     ],
     reverse: [
       'BACK IT UP!',
-      'HOLD DOWN / LET GO ON BRAKE!',
+      'HOLD ↓',
       'CLEAR BY A BAGEL!',
       'MINIVAN KISS!',
       'disaster',
     ],
     lid: [
       "WHERE'S MY LID?",
-      'SPACE WHEN THE LID LINES UP',
+      'SPACE IN STRIPES',
       'SEALED WITH A CLICK!',
       'COFFEE FOUNTAIN!',
       'spill',
     ],
     match: [
       "THAT'S NOT MINE!",
-      'MATCH THE DRINK ON THE SLIP',
+      'MATCH THE DRINK',
       'THAT ONE IS YOURS!',
       "SOMEONE ELSE'S DECAF.",
       'wrong',
     ],
     upsell: [
       'DECLINE THE UPSELL!',
-      'FOLLOW EACH NO ARROW',
+      'COPY EACH NO ARROW',
       'NOT EVEN A HASH BROWN!',
       'BREAKFAST FOR TWELVE.',
       'wrong',
     ],
     coins: [
       'EXACT CHANGE!',
-      'MATCH THE TOTAL WITH 2 COINS',
+      'MAKE TOTAL WITH 2 COINS',
       'EXACTLY CANADIAN!',
       'COUNTING OUT NICKELS...',
       'delay',
     ],
-    rim: ['ROLL THE RIM!', 'SPACE IN THE STRIPES', 'WINNER!', 'PLEASE BUY AGAIN.', 'prize'],
+    rim: ['ROLL THE RIM!', 'SPACE IN STRIPES', 'WINNER!', 'PLEASE BUY AGAIN.', 'prize'],
     balance: [
       'BALANCE IT!',
-      'STAY BETWEEN THE RAILS',
+      '← → CENTRE THE NEEDLE',
       'STEADY',
       'FOUR DRINKS. ONE LAP.',
       'disaster',
     ],
     sugar: [
       'TOO MUCH SUGAR!',
-      'HOLD SPACE. RELEASE IN THE BAND',
+      'HOLD SPACE',
       'JUST SIX SUGARS!',
       'SUGAR WITH A HINT OF COFFEE.',
       'wrong',
     ],
     stir: [
       'STIR IT!',
-      'ALTERNATE LEFT / RIGHT 6 TIMES',
+      'TAP ← → ← → ← →',
       'WHIRLPOOL APPROVED!',
       'SUGAR ICEBERG.',
       'wrong',
     ],
     swap: [
       'CUP SWAP!',
-      'TRACK THE STAR FOR 2 SWAPS',
+      'FOLLOW THE STAR',
       'FOUND YOUR CAFFEINE!',
       'DECAF. AGAIN.',
       'wrong',
     ],
     brace: [
       'BRACE!',
-      'HOLD SPACE ACROSS THE POTHOLE',
+      'HOLD SPACE',
       'SUSPENSION OPTIONAL!',
       'WINDSHIELD LATTE!',
       'spill',
     ],
     pass: [
       'PASS THE COFFEE!',
-      'HOLD SPACE. RELEASE AT THE HAND',
+      'HOLD SPACE',
       'HANDOFF COMPLETE!',
       'PASSENGER WEARS IT.',
       'spill',
     ],
     wallet: [
       'SAVE YOUR WALLET!',
-      'HOLD SPACE. RELEASE AS THE PAW MOVES',
+      'HOLD SPACE',
       'PAWS OFF MY PAYCHEQUE!',
       'RACCOON POCKETS $2.',
       'theft',
     ],
     dodge: [
       'DODGE THE RECEIPT!',
-      'STEER INTO EACH OPEN LANE',
+      '← → FIND THE GAP',
       'PAPERLESS AT LAST!',
       'BURIED IN PAPERWORK.',
       'delay',
     ],
     donut: [
       'LAST DONUT!',
-      'WAIT FOR OPEN. MATCH THE BOX ARROW',
+      'WAIT FOR OPEN',
       'THE LAST ONE IS YOURS!',
       'HE ATE IT. FULL EYE CONTACT.',
       'wrong',
     ],
     heist: [
       'RACCOON HEIST!',
-      'TRACK THE WALLET THROUGH TWO SWAPS',
+      'FOLLOW THE WALLET',
       'WALLET RECOVERED!',
       'THE PERFECT CRIME.',
       'theft',
     ],
     office: [
       'OFFICE ORDER!',
-      'BALANCE FOUR CUPS OVER THE BUMP',
+      '← → CENTRE THE NEEDLE',
       'STEADY',
       'HR WOULD LIKE A WORD.',
       'disaster',
     ],
     goose: [
       'THE GOOSE!',
-      'SPACE AT THE STRIPE',
+      'SPACE IN STRIPES',
       'HONK DENIED!',
       'HONK IF YOU LOVE LAUNDRY.',
       'spill',
     ],
     mobile: [
       'MOBILE ORDER!',
-      'BUY NOW OR WAIT',
+      '← BUY   → WAIT',
       'YOUR ORDER IS HERE!',
       '',
       'delay',
     ],
     machine: [
       'BROKEN MACHINE!',
-      'HOLD SPACE TO FILL. RELEASE TO VENT',
+      'HOLD SPACE TO FILL',
       'PRESSURE UNDER CONTROL!',
       'HALF A COFFEE. FULL PRICE.',
       'wrong',
@@ -303,15 +303,15 @@ const CoffeeDeck = (() => {
         server === 'GREG'
           ? pick([
               'WE ARE ONE EMPLOYEE.',
-              'PLEASE DO NOT COUNT GREG.',
-              'GREG HAS WORKED HERE FOR YEARS.',
+              'DO NOT COUNT US.',
+              'GREG IS A PRO.',
             ])
           : 'NEXT IN LINE!',
     };
     const choices = directions.slice(0, 3);
     const sides = [directions[0], directions[2]];
     const pads = (keys) => keys.map((k) => [k, ['<', 'UP', '>', 'DOWN'][directions.indexOf(k)]]);
-    c.controls = [['Space', 'SPACE']];
+    c.controls = [['Space', 'TAP']];
     if (['catch', 'balance', 'office', 'stir', 'dodge', 'mobile'].includes(kind)) {
       c.controls = pads(sides);
     }
@@ -328,7 +328,7 @@ const CoffeeDeck = (() => {
         c.fade = 1.12 - band * 0.065;
         c.controls = pads(directions);
         if (variant) {
-          c.hint = 'HOCKEY TEAM! COPY THE EXTRA ARROW';
+          c.hint = 'COPY ALL 5 ARROWS';
         }
         break;
       }
@@ -338,7 +338,7 @@ const CoffeeDeck = (() => {
           c.max = pick([300, 400, 500]);
           c.target = 0.3;
           c.radius = 0.078;
-          c.hint = 'SPACE IN THE LOW TIP BAND';
+          c.hint = 'SPACE IN STRIPES';
           c.controls = [['Space', 'STOP']];
         } else {
           c.tips = shuffle(
@@ -368,7 +368,7 @@ const CoffeeDeck = (() => {
         c.size = pick([13, 17, 21]);
         c.drift = variant ? pick([-1, 1]) * 0.21 : 0;
         if (variant) {
-          c.hint = 'DRIFT ' + (c.drift > 0 ? 'RIGHT' : 'LEFT') + ' / CATCH BOTH SHADOWS';
+          c.detail = 'DRIFT ' + (c.drift > 0 ? '→' : '←');
         }
         break;
       case 'reverse':
@@ -376,9 +376,6 @@ const CoffeeDeck = (() => {
         c.distance = pick([10, 11, 12]);
         c.stopAt = pick([0.35, 0.41, 0.46]);
         c.controls = [['ArrowDown', 'BACK']];
-        break;
-      case 'pay':
-        c.controls = [['Space', 'TAP']];
         break;
       case 'match':
         c.drinks = shuffle(['ICED', 'HOT', 'DECAF']);
@@ -415,7 +412,7 @@ const CoffeeDeck = (() => {
         c.food =
           kind === 'office' ? 'OFFICE / FOUR COFFEES' : pick(['47 DONUT HOLES', 'FOUR COFFEES']);
         if (variant) {
-          c.hint = 'GIFT ON ' + (c.wind > 0 ? 'RIGHT' : 'LEFT') + ' / KEEP NEEDLE CENTRED';
+          c.detail = 'GIFT PULLS ' + (c.wind > 0 ? '→' : '←');
         }
         break;
       case 'dodge':
@@ -435,12 +432,7 @@ const CoffeeDeck = (() => {
       case 'pass':
       case 'sugar':
         c.controls = [['Space', 'HOLD']];
-        if (variant === 'night') {
-          c.hint = 'SLEEPY HAND! RELEASE ON OVERLAP';
-        }
-        if (variant === 'summer') {
-          c.hint = 'MELTING! RELEASE IN THE MOVING BAND';
-        }
+        c.detail = variant === 'night' ? 'SLOW HAND' : variant === 'summer' ? 'MOVING TARGET' : '';
         c.target = kind === 'wallet' ? 0.57 : kind === 'pass' ? 0.65 : pick([0.45, 0.58, 0.7]);
         c.radius = kind === 'wallet' ? 0.088 : 0.066;
         if (kind === 'wallet') {
@@ -457,7 +449,7 @@ const CoffeeDeck = (() => {
       case 'brake':
         c.slide = variant ? 0.17 : 0.035;
         if (variant) {
-          c.hint = 'ICE! BRAKE FOR THE PROJECTED STOP';
+          c.detail = 'ICE / LONGER STOP';
         }
         break;
     }

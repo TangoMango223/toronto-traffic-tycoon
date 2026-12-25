@@ -115,7 +115,7 @@ function drawCoffeeBoard(g, s) {
         } else {
           txt('*', x, y - 8, 1.2, white);
         }
-        txt(kind === 'heist' ? 'WALLET' : 'STAR', x, y - 26, 1.03, ink);
+        if (s.phase !== 'ready') txt(kind === 'heist' ? 'WALLET' : 'STAR', x, y - 26, 1.03, ink);
         if (kind === 'swap') {
           for (let j = 0; j < 5; j++) {
             line(
@@ -155,20 +155,22 @@ function drawCoffeeBoard(g, s) {
     return;
   }
   if (s.phase === 'ready') {
-    txt(c.special ? 'SPECIAL EVENT' : c.variant || 'ORDER SLIP', 0, -36, 1.24, coffee);
-    snack(0, 10);
-    txt(c.kind === 'match' ? 'SURPRISE DRINK' : c.food, 0, 14, 1.12);
-    txt(
-      c.server === 'GREG'
-        ? c.speech
-        : c.kind === 'tip' && c.custom
-          ? 'MAX ' + money(c.max)
-          : 'COFFEE / $2.00',
-      0,
-      29,
-      1.08,
-      coffee,
-    );
+    txt(c.tips ? 'TIP JAR' : c.cue, 0, -36, 1.24, coffee);
+    // Illustrate the gesture without showing a dealt target or winning key.
+    if (c.radius) {
+      meter(0.5, 0.5, 0.1, -7);
+    } else if (kind === 'swap' || kind === 'heist') {
+      icon(c.index, 0, 4);
+    } else if (kind === 'donut') {
+      donut(0, 0, 15);
+    } else if (c.controls.length === 3 || c.tips) {
+      for (let i = 0; i < 3; i++) arrow(controls[i], loc(i), 0, false, 13);
+    } else {
+      snack(0, 10);
+    }
+    const note = c.custom ? 'MAX ' + money(c.max) :
+      c.detail || (c.server === 'GREG' ? c.speech : c.variant) || (c.special ? 'SPECIAL EVENT' : '$2.00');
+    txt(note, 0, 23, 1.18, coffee);
     return;
   }
   const u = CoffeeShop.marker(t),
@@ -280,12 +282,7 @@ function drawCoffeeBoard(g, s) {
     case 'reverse': {
       const signal = CoffeeShop.reverseSignal(t);
       panel(-52, -40, 104, 20, signal === 'BACK!' ? mint : signal === 'STOP!' ? red : gold);
-      txt(
-        signal === 'BRAKE!' ? 'BRAKE! LET GO' : signal === 'BACK!' ? 'BACK! HOLD' : 'STOP! WAIT',
-        0,
-        -36,
-        1.38,
-      );
+      if (t.outcome === null) txt(signal, 0, -36, 1.38);
 
       const distance = Math.min(1, t.travel / c.distance);
       for (let i = 0; i < 2; i++) {
@@ -319,9 +316,6 @@ function drawCoffeeBoard(g, s) {
         if (!t.watch) {
           arrow(controls[i], loc(i), 29, t.chosen === i);
         }
-      }
-      if (t.watch) {
-        txt('WATCH!', 0, 31, 1.1);
       }
       break;
     }
@@ -390,7 +384,7 @@ function drawCoffeeBoard(g, s) {
       txt('FILL ' + Math.min(100, Math.floor(t.fill * 100)) + '%', 0, -36);
       panel(-63, -21, 126, 14, ink);
       box(-61, -19, 122 * Math.min(1, t.fill), 10, blue);
-      txt('HEAT / VENT AT STRIPE', 0, 3, 1);
+      txt('HEAT', 0, 3, 1);
       panel(-63, 17, 126, 15, ink);
       box(-61, 19, 122 * Math.min(1, t.pressure), 11, t.pressure > 0.78 ? red : gold);
       for (let j = 0; j < 3; j++) {
@@ -398,7 +392,6 @@ function drawCoffeeBoard(g, s) {
       }
       break;
     case 'brace':
-      txt(p < 0.43 ? 'GRAB NOW!' : p < 0.72 ? 'HOLD!' : 'CLEAR!', 0, -36, 1.35);
       oval(10, 9, 20, 7, ink);
       box(-9, 1, 36, 2, red);
       panel(-64 + p * 128, -13, 17, 17, plum);
@@ -423,12 +416,6 @@ function drawCoffeeBoard(g, s) {
             : x(goal),
           -15,
         );
-        txt(
-          wallet ? (u < goal - c.radius ? 'WAIT FOR PAW' : 'LET GO!') : 'MATCH THE HAND',
-          0,
-          -38,
-          1.04,
-        );
       } else if (kind === 'lid') {
         cup(x(goal), -6, 0.78);
         panel(x(u) - 10, -27, 20, 5, white, ink, 1);
@@ -450,19 +437,10 @@ function drawCoffeeBoard(g, s) {
         oval(v + 8, -10, 4, 4, ink);
         line(x(p), -6, x(u), -6, coffee, 2);
       } else {
-        txt('ROLL TO WIN!', 0, -32, 1.5);
+        txt('ROLL THE RIM', 0, -32, 1.5);
       }
       meter(u, goal, c.radius, 9);
-      txt(
-        kind === 'brake'
-          ? 'PROJECTED STOP'
-          : kind === 'wallet' || kind === 'pass' || kind === 'sugar'
-            ? 'RELEASE IN STRIPES'
-            : 'SPACE IN STRIPES',
-        0,
-        30,
-        1.04,
-      );
+      if (kind === 'brake') txt('PROJECTED STOP', 0, 30, 1.04);
       break;
     }
   }

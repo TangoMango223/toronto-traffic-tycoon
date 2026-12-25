@@ -11,11 +11,12 @@ function createInterface(graphics, game, input, menus, looks) {
   let hover = '',
     frame = 0;
   const dashboard = createDashboard(graphics, game, input, cornerButtons, touchPads);
-  let width, height, center, wide, viewport, lastTitle;
+  let width, height, center, wide, viewport, lastTitle, stackRecords;
   function resize(view) {
     viewport = view;
     lastTitle = null;
     ({ width, height, center, wide } = view);
+    stackRecords = width < 390;
   }
   function render() {
     // The road moves behind a static title. Repaint the large overlay only on changes.
@@ -55,7 +56,7 @@ function createInterface(graphics, game, input, menus, looks) {
       Y: [231, 231, 231, 126, 60, 60, 60, 60, 60],
     };
     const u = Math.min(height / 306, width / (wide ? 392 : 325)),
-      y = Math.max(width < 310 ? 64 : 38, height * (wide ? 0.05 : 0.097));
+      y = Math.max(stackRecords ? 64 : 38, height * (wide ? 0.05 : 0.097));
     function word(str, top, sx, sy, first) {
       const left = center - ((str.length * 9 - 1) * sx) / 2;
       for (let pass = 0; pass < 4; pass++) {
@@ -190,7 +191,7 @@ function createInterface(graphics, game, input, menus, looks) {
   function lookButton() {
     const look = graphics.look;
     const hot = hover === 'look';
-    const x = 9, y = 6, w = 121, h = 25;
+    const x = 9, y = 6, w = width < 320 ? 64 : 121, h = 25;
     panel(x, y + 2, w, h, ink);
     panel(x, y, w, h, hot ? '#484062' : '#29213f', hot ? white : look.accent, 1);
 
@@ -224,10 +225,12 @@ function createInterface(graphics, game, input, menus, looks) {
     box(left + 7, top + 8, 5, 2, ink);
     box(left + 8, top + 10, 3, 1, ink);
     box(left + 9, top + 2, 1, 1, red);
-    letters('LOOK', x + 35, y + 4, 0.93, look.accent, -1, 0.12);
-    letters(look.name, x + 35, y + 13, 1, white, -1, 0.17);
-    for (let i = 0; i < 4; i++) {
-      box(x + w - 11 + i, y + 11 + i, 7 - 2 * i, 1, look.accent);
+    letters('LOOK', x + 35, y + (width < 320 ? 9 : 4), 0.93, look.accent, -1, 0.12);
+    if (width >= 320) {
+      letters(look.name, x + 35, y + 13, 1, white, -1, 0.17);
+      for (let i = 0; i < 4; i++) {
+        box(x + w - 11 + i, y + 11 + i, 7 - 2 * i, 1, look.accent);
+      }
     }
     region('look', 'LOOK (T)', x, y, w, h, looks.open);
     const caption = 'LOOK ' + look.name;
@@ -281,9 +284,10 @@ function createInterface(graphics, game, input, menus, looks) {
     actionButton('modes', 'GAME MODES', center - 58 * u, row, 108 * u, secondary, menus.openModes);
     actionButton('codes', 'CHEAT CODES', center + 58 * u, row, 108 * u, secondary, menus.openCode);
     cornerButtons();
-    const narrow = width < 310;
-    actionButton('records', 'RECORDS', width - (narrow ? 80 : 145), narrow ? 34 : 8, 62, 21, openRecords);
-    actionButton('garage', 'GARAGE', width - 80, 8, 58, 21, () => account(true));
+    actionButton('records', 'RECORDS', width - (stackRecords ? 82 : 222), stackRecords ? 34 : 8, 62, 21, openRecords);
+    const compact = width < 320;
+    actionButton('settings', 'SETTINGS', width - (compact ? 134 : 150), 8, compact ? 58 : 72, 21, menus.openSettings);
+    actionButton('garage', 'GARAGE', width - (compact ? 76 : 80), 8, compact ? 49 : 58, 21, () => account(true));
   }
   function banner(text, y, maxSize, color = white) {
     const size = Math.min(maxSize, (width - 24) / (6 * text.length));
@@ -393,10 +397,13 @@ function createInterface(graphics, game, input, menus, looks) {
     }
     if (phase === 'ready') {
       banner(event.command, offset, 2, gold);
-      banner(event.tip, offset + 21, 1.2);
     }
     if (!input.touch) {
-      banner(event.hint(), phase === 'ready' ? offset + 38 : offset, 1.2, gold);
+      banner(event.hint(), phase === 'ready' ? offset + 23 : offset, 1.45, white);
+    }
+    if (phase === 'ready') {
+      if (input.touch) touchPads();
+      return;
     }
     const footer = input.touch ? height - Math.min(height * 0.092, 34) - 21 : height - 26;
     const line = 'COFFEE ' + state.coffee + '%';
@@ -558,15 +565,32 @@ function createInterface(graphics, game, input, menus, looks) {
       window.prompt('Copy your disaster card', receipt());
     }
   }
+  function instructionBar() {
+    // Keep the coffee hold and camera pads available during the countdown.
+    const pads = input.touch && (state.event === CoffeeShop || state.event === SpeedTrap);
+    const y = height - 31 - (pads ? Math.min(height * 0.092, 34) + 3 : 0);
+    const timed = game.instructionTime > 0;
+    const extra = (timed ? 76 : 0) + (input.touch ? 0 : 52);
+    const left = center - (extra + 105) / 2;
+    panel(left, y, extra + 105, 26, ink);
+    if (timed) {
+      letters('AUTO ' + Math.ceil(state.phaseTime) + 'S', left + 38, y + 8, 1.32, mint);
+      box(left + 5, y + 21, 66 * state.phaseTime / game.readySeconds, 2, mint);
+    }
+    const x = left + (timed ? 76 : 0);
+    actionButton('startNow', 'START NOW', x + 52.5, y, 105, 26, game.startNow, true);
+    if (!input.touch) letters('ENTER', x + 131, y + 9, 1.22, white);
+  }
   function overlay() {
     if (state.mode === 'play') {
       hud();
+      if (state.phase === 'ready') instructionBar();
       return;
     }
     box(0, 0, width, height, '#18112c99');
     const shortRun = state.playlist?.length === 1;
     const w = Math.min(300, width - 14),
-      h = state.mode === 'pause' ? 120
+      h = state.mode === 'pause' ? 154
         : state.mode === 'help' ? 168
         : shortRun ? 206 : 248,
       x = center - w / 2,
@@ -582,14 +606,15 @@ function createInterface(graphics, game, input, menus, looks) {
       actionButton('resume', 'RESUME', center, y + 42, 136, 28, game.pause, true);
       actionButton('restart', 'RESTART', center - 54, y + 80, 96, 25, game.retry);
       actionButton('home', 'TITLE', center + 54, y + 80, 96, 25, home);
+      actionButton('settings', 'SETTINGS', center, y + 114, 204, 25, menus.openSettings);
     } else if (state.mode === 'help') {
       row('HOW TO PLAY', 14, gold, 2.2);
-      row('FIVE STOPS. FOLLOW EACH CUE.', 44, mint, 1.3);
-      row(input.touch ? 'TAP THE ON-SCREEN BUTTONS' : 'MOVE WITH ARROWS OR WASD', 65, white, 1.2);
-      row(input.touch ? 'PAUSE AT TOP RIGHT' : 'SPACE TO ACT   P OR ESC TO PAUSE', 82, white, 1.2);
+      row('5 STOPS. BEAT THE CLOCK.', 44, mint, 1.3);
+      row(input.touch ? 'TAP THE BUTTONS' : 'MOVE  ← ↑ ↓ →  OR WASD', 65, white, 1.2);
+      row(input.touch ? 'PAUSE  TOP RIGHT' : 'ACT  SPACE     PAUSE  P / ESC', 82, white, 1.2);
       actionButton('begin', 'DAILY', center - 51, y + 105, 100, 28, game.start, true);
       actionButton('back', 'BACK', center + 59, y + 105, 86, 28, home);
-      row('UNOFFICIAL HOBBY GAME - MADE FOR FUN', 148, white, 1);
+      row('UNOFFICIAL HOBBY GAME', 148, white, 1);
     } else {
       const solo = state.event === CoffeeShop && shortRun;
       row(state.day + '  /  ' + state.score + ' PTS', 12, gold, 1.7);

@@ -16,7 +16,7 @@ test('Records shows completed commutes after reload and keeps shortcuts inside t
     const game = createGame({ reset() {}, down: () => false });
     for (const code of [261224, 500017]) {
       game.start(code);
-      for (let i = 0; i < 7200 && game.state.mode === 'play'; i++) game.advance(1 / 60);
+      for (let i = 0; i < 10800 && game.state.mode === 'play'; i++) game.advance(1 / 60);
       if (game.state.mode !== 'finish') throw Error('Run did not finish');
     }
     return game.records.read().daily;
