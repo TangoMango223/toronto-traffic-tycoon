@@ -8,6 +8,7 @@ const scripts = [
   'highway',
   'wallet',
   'pitstop',
+  'gas-run',
   'drive',
   'parking',
   'coffee-deck',
@@ -30,12 +31,13 @@ const {
   CoffeeShop,
   CoffeeDeck,
   SpeedTrap,
+  Union,
   Sardines,
 } = vm.runInNewContext(
   scripts
     .map((name) => readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8'))
     .join('\n') +
-    '\n;({Highway,Wallet,PitStop,Course,createGame,Drive,Parking,CoffeeShop,CoffeeDeck,SpeedTrap,Sardines})',
+    '\n;({Highway,Wallet,PitStop,Course,createGame,Drive,Parking,CoffeeShop,CoffeeDeck,SpeedTrap,Union,Sardines})',
 );
 function run(seed) {
   const keys = new Set();
@@ -76,14 +78,15 @@ test('every title code starts its advertised challenge and run length', () => {
     const { state: s } = run(code);
     const t = s.task;
     const first = s.event === Parking ? [t.venue, t.crowd] :
-      s.event === Sardines ? [t.station, t.reader] : [t.card?.kind];
+      s.event === Sardines ? [t.station, t.reader] :
+      s.event === Union ? [t.signs[t.target]] : [t.card?.kind];
     return [code, label, s.playlist.length, s.event.name, ...first];
   });
   assert.deepEqual(Array.from(featured), [
     [500000, 'PARKING', 5, 'PARKING', 'DOWNTOWN GREEN P', 'BOXING DAY'],
     [500005, 'BLOOR', 5, 'TTC SARDINES', 'BLOOR-YONGE', null],
     [500006, 'PRESTO', 5, 'TTC SARDINES', 'ST GEORGE', 'TAP'],
-    [500017, 'UNION', 5, 'UNION SPRINT', undefined],
+    [500017, 'UNION', 5, 'UNION SPRINT', 'BARRIE'],
     [900000, 'DECLINED', 1, 'COFFEE RUN', 'pay'],
   ]);
 });
@@ -514,6 +517,9 @@ test('gas, credit, pump prompts and memberships affect the statement', () => {
   assert.equal(s.task.stop.kind, 'gas');
   w.range = 5;
   PitStop.press(s, 'Space');
+  assert.equal(s.task.stop.kind, 'gas');
+  assert.equal(w.range, 5);
+  PitStop.press(s, 'Space');
   assert.equal(s.task.hearts, 3);
   assert.equal(s.minutes, 84);
   Wallet.close(s, 84);
@@ -630,4 +636,73 @@ test('a parked tray, one sidestep or holding reverse all the way now fails', () 
     checked.add(c.kind);
   }
   assert.equal(checked.size, 3);
+});
+
+test('single games replay their own round without changing garage savings', () => {
+  const before = JSON.stringify(Wallet.profile);
+  const { game, state: s } = run(500000);
+  for (const event of [Drive, Parking, SpeedTrap, Sardines, Union, CoffeeShop]) {
+    if (event === CoffeeShop) game.coffeeRun();
+    else game.practice(event);
+    const first = s.playlist;
+    assert.equal(first.length, 1);
+    assert.equal(s.event, event);
+    assert.equal(s.wallet.solo, true);
+    for (let i = 0; i < 1800 && s.mode === 'play'; i++) game.advance(1 / 60);
+    assert.equal(s.mode, 'finish', event.name);
+    assert.equal(s.results.length, 1);
+    game.retry();
+    assert.deepEqual(s.playlist, first);
+    assert.equal(s.event, event);
+    assert.equal(s.results.length, 0);
+  }
+  assert.equal(JSON.stringify(Wallet.profile), before);
+});
+
+test('Gas Run freezes the displayed amount, replays and times out without a wallet', () => {
+  const { game, state: s } = run(500000);
+  game.gasRun();
+  assert.equal(s.day, 'GAS RUN');
+  assert.equal(s.wallet, null);
+  for (const [elapsed, cents] of [[1, 1000], [2, 2000], [2.5, 2500], [3, 3000]]) {
+    game.advance(game.readySeconds);
+    game.pause();
+    game.advance(4);
+    game.pause();
+    game.advance(elapsed);
+    if (elapsed < 3) game.press('Space');
+    game.advance(.1);
+    assert.equal(s.mode, 'finish');
+    assert.equal(s.results[0].cents, cents);
+    assert.equal(s.score, cents === 2000 ? 150 : 0);
+    game.retry();
+  }
+  game.start(500000);
+  assert.equal(s.playlist.length, 5);
+  assert.ok(s.wallet);
+});
+
+test('Midnight Hike gives a second chance to buy, or times out without a purchase', () => {
+  for (const buy of [true, false]) {
+    const { game, state: s } = run(500029);
+    assert.equal(s.wallet.hike, true);
+    for (let i = 0; i < 1500 && s.task.stop?.kind !== 'gas'; i++) game.advance(1 / 60);
+    assert.equal(s.task.stop.kind, 'gas');
+    const cash = s.wallet.cash;
+    game.press('Space');
+    game.advance(4.1);
+    assert.equal(s.task.stop.kind, 'gas');
+    if (buy) {
+      game.press('ArrowRight');
+      assert.equal(s.task.stop.kind, 'stop');
+      game.advance(2);
+      game.press('Space');
+      assert.ok(s.task.stop.ok);
+      assert.equal(s.wallet.cash, cash - PitStop.prices(s.wallet)[1].cost);
+    } else {
+      game.advance(3);
+      assert.equal(s.wallet.cash, cash);
+      assert.equal(s.wallet.lines.filter(line => line.includes('SKIPPED GAS')).length, 1);
+    }
+  }
 });
