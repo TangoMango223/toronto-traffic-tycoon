@@ -22,6 +22,7 @@
 - [x] T09 · Publish final controls and measured results in the README and this tracker.
 - [x] T11 · US1, US6 · Trim parking cards and simplify the pillar choices.
 - [x] T12 · US1–3 · Make available spaces and the approach easier to read, vary the lots and verify replay and reachability.
+- [ ] T13 (codex, in progress) · US1–3 · Vary lot sizes and obstacles, make parking easier to read in play and verify routes.
 
 ## Playtest log
 
