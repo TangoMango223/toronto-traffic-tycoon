@@ -101,6 +101,8 @@ Under a winter theme, snow covers the bay lines: the striped band is partially b
 
 ## US6 · Sign hell and finding the car again · P2
 
+**Ticket feedback.** After a successful illegal park, keep the park credit and show a yellow “PARKED / $30 TICKET” banner with the chosen sign’s restricted hours above the lot. Keep ordinary legal parks green.
+
 **Sign Hell.** Lot 2 always uses signs at Downtown Green P. It has a 10% chance at each venue except Downtown Green P, Costco and IKEA. Try featured code `500000`. Compare the displayed time of 8 AM or 5 PM with the two no-parking windows, 7–9 AM and 4–6 PM. Exactly one bay is legal. Permit, snow-route and two-hour signs remain proposals. Park in it with the normal gauge. Choosing the illegal bay parks cleanly and earns a $30 ticket on the receipt: “The sign was right there. All three of them.” The signs must be legible at phone size and the correct answer must follow from the previewed time alone.
 
 **Find your car.** After the final park, flash the location for one second: “P2 · BLUE PILLAR.” At the end of the commute, before the disaster card, ask “Where did you park?” with three choices. Tap a location directly or use Left, Up or Right. Show the correct location with the outcome. Correct: +50 points, “You took a photo. Smart.” Wrong: +4 minutes wandering, “Level 4 forever.” This never changes the parking pass, streak or charges; it is a memory callback, not a fourth lot.
