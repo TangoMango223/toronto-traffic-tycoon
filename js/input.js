@@ -84,27 +84,50 @@ function createInput() {
         button.append(tag);
       }
       button.onclick = () => {
-        list.closest('dialog').close();
+        if (list.closest('dialog') === modes) modes.close();
         launch();
       };
       list.append(button);
     }
 
-    const shortcuts = { KeyR: game.randomDay, KeyC: game.coffeeRun, KeyH: game.coffeeRush };
+    const shortcuts = { KeyR: game.randomDay, KeyC: game.coffeeRun, KeyH: game.coffeeRush, KeyG: game.gasRun };
     const modeList = $('modeChoices');
-    choice(modeList, 'DAILY COMMUTE', "Today's five stops in order", 'Enter', game.start);
-    choice(modeList, 'RANDOM DAY', 'Five stops in a new order', 'R', shortcuts.KeyR);
-    choice(modeList, '401 ONLY', 'Practise one highway drive', '', game.practice);
-    choice(modeList, 'COFFEE RUN', 'One drive-thru challenge', 'C', shortcuts.KeyC);
-    choice(modeList, 'COFFEE RUSH', 'Three lives to build a streak', 'H', shortcuts.KeyH);
+    choice(modeList, 'DAILY COMMUTE', "Today’s five stops", 'Enter', game.start);
+    choice(modeList, 'RANDOM DAY', 'Five shuffled stops', 'R', shortcuts.KeyR);
+    choice(modeList, 'COFFEE RUSH', 'Three lives, one streak', 'H', shortcuts.KeyH);
     modeList.firstElementChild.autofocus = true;
 
-    for (const { code, label, title } of Course.featured) {
-      choice($('codeChoices'), label, title, code, () => game.start(code));
+    const singles = $('singleChoices');
+    choice(singles, Drive.name, 'Dodge traffic for 350 m', '', () => game.practice(Drive));
+    choice(singles, Parking.name, 'Park in two of three lots', '', () => game.practice(Parking));
+    choice(singles, CoffeeShop.name, 'One drive-thru order', 'C', shortcuts.KeyC);
+    choice(singles, SpeedTrap.name, 'Beat three of four flashes', '', () => game.practice(SpeedTrap));
+    choice(singles, Sardines.name, 'Fit your backpack on board', '', () => game.practice(Sardines));
+    choice(singles, Union.name, 'Catch the train', '', () => game.practice(Union));
+    choice(singles, GasRun.name, 'Stop the pump at $20.00', 'G', shortcuts.KeyG);
+
+    for (const { code, title } of Course.featured) {
+      const count = Course.build(code).length;
+      choice($('codeChoices'), String(code), title, count === 1 ? '1 stop' : count + ' stops', () => {
+        $('code').value = code;
+        describeCode();
+        $('codeForm').querySelector('button').focus();
+      });
     }
+    function describeCode() {
+      const field = $('code');
+      const code = Number(field.value);
+      const rounds = Course.build(code);
+      const mode = rounds.length === 1 ? 'Coffee Run · 1 stop'
+        : (code < 500000 ? 'Daily Commute' : 'Random Day') + ' · 5 stops · ' + rounds[0].event.name + ' first';
+      $('codeSummary').textContent = field.validity.valid ? mode
+        : field.value ? 'Use a number from 1 to 999999.' : 'Enter a code to see what it replays.';
+    }
+    $('code').oninput = describeCode;
     function openCode() {
       $('todayCode').textContent = String(Course.dailyCode()).padStart(6, '0');
       $('codeForm').reset();
+      describeCode();
       codes.showModal();
       // Keep the featured codes visible until a touch player requests the keyboard.
       if (!touch) $('code').focus();
@@ -112,7 +135,7 @@ function createInput() {
     $('codeForm').onsubmit = (e) => {
       e.preventDefault();
       codes.close();
-      game.start(Number($('code').value) || 1);
+      game.start(Number($('code').value));
     };
     const mapping = { KeyA: 'ArrowLeft', KeyD: 'ArrowRight', KeyW: 'ArrowUp', KeyS: 'ArrowDown' };
     addEventListener('keydown', (e) => {

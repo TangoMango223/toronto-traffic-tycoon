@@ -90,6 +90,10 @@ const PitStop = (() => {
       delay: i ? 0 : member ? 34 : 22,
     }));
   }
+  // Both the display and the stop input use the same forgiving $20 window.
+  function pumpCents(time) {
+    return Math.abs(time - 1) <= 0.16 ? 2000 : Math.round((3 - time) * 1000);
+  }
   function pumped(s, ok) {
     const t = s.task;
     if (ok) {
@@ -117,7 +121,17 @@ const PitStop = (() => {
         }
         break;
       case 'gas':
-        fuel(s, key);
+        if (key === space && !p.confirmSkip) {
+          p.confirmSkip = true;
+        } else {
+          fuel(s, key);
+        }
+        // A stray skip or an unaffordable choice buys time once. Idle runs stay short.
+        if (s.task.stop === p && !p.extended) {
+          p.extended = true;
+          p.duration += 3;
+          p.time += 3;
+        }
         break;
       case 'grade':
         if (key !== space) {
@@ -126,7 +140,7 @@ const PitStop = (() => {
         break;
       case 'stop':
         if (key === space) {
-          pumped(s, Math.abs(p.time - 1) <= 0.16);
+          pumped(s, pumpCents(p.time) === 2000);
         }
         break;
       case 'wash':
@@ -171,5 +185,5 @@ const PitStop = (() => {
     }
     return t.stop.kind === 'done';
   }
-  return { start, prices, press, update };
+  return { start, prices, press, update, pumpCents };
 })();

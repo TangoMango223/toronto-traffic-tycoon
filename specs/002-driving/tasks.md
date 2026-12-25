@@ -23,6 +23,7 @@
 - [ ] T19 (codex, in progress) [US4, US11] Confirm the 407 outcome and show the cash, debt and premium for both insurance choices.
 - [x] T16 [US3, US7] Make 401 traffic harder and less predictable while keeping a clean route for every code.
 - [x] T17 [US1, US10, US11] Trim 401 cards, pump prompts and Garage copy.
+- [x] T18 [US10] Add standalone Gas Run, separate modes from replay codes and make gas skips deliberate.
 
 ## Documentation
 

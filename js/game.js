@@ -43,20 +43,18 @@ function createGame(input) {
     }
   }
   function start(seed = Course.dailyCode(), practice = false, rush = false) {
+    if (practice === true) practice = Drive;
+    // Pick the game explicitly. A shuffled day can leave out either transit game.
+    const playlist = practice ? [{ event: practice, seed: Course.randomSource(seed)() * 4294967296 }]
+      : Course.build(seed);
+    const day = rush ? 'COFFEE RUSH' : practice ? practice.name
+      : seed >= 900000 ? 'COFFEE RUN' : seed >= 500000 ? 'RANDOM DAY' : 'DAILY COMMUTE';
     Object.assign(state, {
       seed,
       rush: rush ? { lives: 3, wins: 0, visit: 1, record: record() } : null,
       practice,
-      playlist: Course.build(seed).filter((r) => !practice || r.event === Drive),
-      day: rush
-        ? 'COFFEE RUSH'
-        : practice
-          ? '401 PRACTICE'
-          : seed >= 900000
-            ? 'COFFEE RUN'
-            : seed >= 500000
-              ? 'RANDOM DAY'
-              : 'DAILY COMMUTE',
+      playlist,
+      day,
       stage: 0,
       results: [],
       score: 0,
@@ -69,7 +67,8 @@ function createGame(input) {
       cardCopied: false,
       parkingMemory: null,
     });
-    Wallet.open(state);
+    if (practice?.standalone) state.wallet = null;
+    else Wallet.open(state);
     changeMode('play');
     startRound();
   }
@@ -146,6 +145,11 @@ function createGame(input) {
   function endRound() {
     const { event, hits } = state;
     const { task: t, wallet: w } = state;
+    if (event.standalone) {
+      state.results.push(event.finish(state));
+      changeMode('finish');
+      return;
+    }
     const driving = event === Drive;
     const passed = driving ? t.passed : hits >= event.goal;
     if (driving) {
@@ -309,8 +313,9 @@ function createGame(input) {
   return {
     state,
     start,
-    practice: () => start(Course.randomCode(state.seed), true),
+    practice: (event = Drive) => start(Course.randomCode(state.seed), event),
     coffeeRun,
+    gasRun: () => start(Course.dailyCode(), GasRun),
     coffeeRush: () => start(Course.coffeeCode(state.seed), false, true),
     retry,
     randomDay,

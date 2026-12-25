@@ -8,6 +8,7 @@ const scripts = [
   'highway',
   'wallet',
   'pitstop',
+  'gas-run',
   'drive',
   'parking',
   'coffee-deck',
@@ -32,12 +33,13 @@ const {
   CoffeeDeck,
   coffeePrompt,
   SpeedTrap,
+  Union,
   Sardines,
 } = vm.runInNewContext(
   scripts
     .map((name) => readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8'))
     .join('\n') +
-    '\n;({Highway,Wallet,PitStop,Course,createGame,Drive,Parking,CoffeeShop,CoffeeDeck,coffeePrompt,SpeedTrap,Sardines})',
+    '\n;({Highway,Wallet,PitStop,Course,createGame,Drive,Parking,CoffeeShop,CoffeeDeck,coffeePrompt,SpeedTrap,Union,Sardines})',
 );
 function run(seed, readingTime = 2) {
   const keys = new Set();
@@ -75,19 +77,20 @@ test('Toronto Traffic Tycoon reads earlier saves and prefers newer progress', ()
   assert.equal(next.record, 44);
 });
 test('every title code starts its advertised challenge and run length', () => {
-  const featured = Course.featured.map(({ code, label }) => {
+  const featured = Course.featured.map(({ code }) => {
     const { state: s } = run(code);
     const t = s.task;
     const first = s.event === Parking ? [t.venue, t.crowd] :
-      s.event === Sardines ? [t.station, t.reader] : [t.card?.kind];
-    return [code, label, s.playlist.length, s.event.name, ...first];
+      s.event === Sardines ? [t.station, t.reader] :
+      s.event === Union ? [t.signs[t.target]] : [t.card?.kind];
+    return [code, s.playlist.length, s.event.name, ...first];
   });
   assert.deepEqual(Array.from(featured), [
-    [500000, 'PARKING', 5, 'PARKING', 'DOWNTOWN GREEN P', 'BOXING DAY'],
-    [500005, 'BLOOR', 5, 'TTC SARDINES', 'BLOOR-YONGE', null],
-    [500006, 'PRESTO', 5, 'TTC SARDINES', 'ST GEORGE', 'TAP'],
-    [500017, 'UNION', 5, 'UNION SPRINT', undefined],
-    [900000, 'DECLINED', 1, 'COFFEE RUN', 'pay'],
+    [500000, 5, 'PARKING', 'DOWNTOWN GREEN P', 'BOXING DAY'],
+    [500005, 5, 'TTC SARDINES', 'BLOOR-YONGE', null],
+    [500006, 5, 'TTC SARDINES', 'ST GEORGE', 'TAP'],
+    [500017, 5, 'UNION SPRINT', 'BARRIE'],
+    [900000, 1, 'COFFEE RUN', 'pay'],
   ]);
 });
 test('Toronto midnight changes the next daily challenge', () => {
@@ -140,8 +143,9 @@ test('instructions allow ten seconds by default, freeze on pause and respect cha
 
 test('Wait for me keeps every challenge still until confirmation', () => {
   const events = new Set();
-  for (const code of [261224, 500000, 900023, 500003, 500005, 500017]) {
-    const { game, state } = run(code, 0);
+  for (const code of [261224, 500000, 900023, 500003, 500005, 500017, null]) {
+    const { game, state } = run(code ?? 261224, 0);
+    if (code === null) game.gasRun();
     events.add(state.event);
     const before = JSON.stringify(state);
     game.press('Space');
@@ -152,7 +156,7 @@ test('Wait for me keeps every challenge still until confirmation', () => {
     assert.equal(state.elapsed, 0);
     assert.equal(state.hits + state.misses, 0);
   }
-  assert.equal(events.size, 6);
+  assert.equal(events.size, 7);
 });
 
 test('reading time changes the wait at each stop without affecting replay results or ETA', () => {
@@ -778,10 +782,15 @@ test('gas, credit, pump prompts and memberships affect the statement', () => {
   for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight']) PitStop.press(s, key);
   assert.ok(s.task.stop.ok);
   Wallet.post(s, 'TEST FINE', -50000);
-  s.task.stop = { kind: 'gas' };
+  s.task.stop = { kind: 'gas', time: 4, duration: 4 };
   PitStop.press(s, 'ArrowRight');
+  assert.equal(s.task.stop.time, 7);
   assert.equal(s.task.stop.kind, 'gas');
   w.range = 5;
+  PitStop.press(s, 'Space');
+  assert.equal(s.task.stop.kind, 'gas');
+  assert.equal(w.range, 5);
+  assert.equal(s.task.stop.time, 7);
   PitStop.press(s, 'Space');
   assert.equal(s.task.hearts, 3);
   assert.equal(s.minutes, 84);
@@ -900,4 +909,92 @@ test('a parked tray, one sidestep or holding reverse all the way now fails', () 
     checked.add(c.kind);
   }
   assert.equal(checked.size, 3);
+});
+
+test('single games replay their own round without changing garage savings', () => {
+  const before = JSON.stringify(Wallet.profile);
+  const { game, state: s } = run(500000);
+  for (const event of [Drive, Parking, SpeedTrap, Sardines, Union, CoffeeShop]) {
+    if (event === CoffeeShop) game.coffeeRun();
+    else game.practice(event);
+    const first = s.playlist;
+    assert.equal(first.length, 1);
+    assert.equal(s.event, event);
+    assert.equal(s.wallet.solo, true);
+    for (let i = 0; i < 1800 && s.mode === 'play'; i++) game.advance(1 / 60);
+    assert.equal(s.mode, 'finish', event.name);
+    assert.equal(s.results.length, 1);
+    game.retry();
+    assert.deepEqual(s.playlist, first);
+    assert.equal(s.event, event);
+    assert.equal(s.results.length, 0);
+  }
+  assert.equal(JSON.stringify(Wallet.profile), before);
+});
+
+test('Gas Run freezes the displayed amount, replays and times out without a wallet', () => {
+  const { game, state: s } = run(500000);
+  game.gasRun();
+  assert.equal(s.day, 'GAS RUN');
+  assert.equal(s.wallet, null);
+  for (const [elapsed, cents] of [[1, 1000], [2, 2000], [2.5, 2500], [3, 3000]]) {
+    game.advance(game.readySeconds);
+    game.pause();
+    game.advance(4);
+    game.pause();
+    game.advance(elapsed);
+    if (elapsed < 3) game.press('Space');
+    game.advance(.1);
+    assert.equal(s.mode, 'finish');
+    assert.equal(s.results[0].cents, cents);
+    assert.equal(s.score, cents === 2000 ? 150 : 0);
+    game.retry();
+  }
+  game.start(500000);
+  assert.equal(s.playlist.length, 5);
+  assert.ok(s.wallet);
+});
+
+test('Midnight Hike gives a second chance to buy, or times out without a purchase', () => {
+  for (const buy of [true, false]) {
+    const { game, state: s } = run(500029);
+    assert.equal(s.wallet.hike, true);
+    for (let i = 0; i < 1500 && s.task.stop?.kind !== 'gas'; i++) game.advance(1 / 60);
+    assert.equal(s.task.stop.kind, 'gas');
+    const cash = s.wallet.cash;
+    game.press('Space');
+    game.advance(4.1);
+    assert.equal(s.task.stop.kind, 'gas');
+    if (buy) {
+      game.press('ArrowRight');
+      assert.equal(s.task.stop.kind, 'stop');
+      game.advance(2);
+      game.press('Space');
+      assert.ok(s.task.stop.ok);
+      assert.equal(s.wallet.cash, cash - PitStop.prices(s.wallet)[1].cost);
+    } else {
+      game.advance(3);
+      assert.equal(s.wallet.cash, cash);
+      assert.equal(s.wallet.lines.filter(line => line.includes('SKIPPED GAS')).length, 1);
+    }
+  }
+});
+
+test('the remaining guide codes still match the listed openings', () => {
+  const opening = code => {
+    const { state } = run(code);
+    assert.equal(state.playlist.length, code >= 900000 ? 1 : 5);
+    return state.task;
+  };
+  assert.deepEqual(Array.from(opening(500003).limits.slice(0, 2)), [50, 80]);
+  assert.equal(run(500007).state.event, Drive);
+  const ikea = opening(500014);
+  assert.equal(ikea.venue, 'IKEA NORTH YORK');
+  assert.ok(ikea.lots[0].bays[0].opens > 0);
+  const train = opening(500644);
+  assert.equal(train.signs[train.target], 'KITCHENER');
+  assert.equal(train.complication, 'HASH BROWN');
+  for (const [code, kind] of [[900009, 'coins'], [900047, 'swap'], [900052, 'reverse']]) {
+    assert.equal(opening(code).card.kind, kind);
+  }
 });
