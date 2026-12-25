@@ -200,6 +200,29 @@ button:focus-visible {
   font-weight: normal;
 }
 .titleMenu strong { color: #ffdc47 }
+#records { text-align: left }
+#records .bests {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  text-align: center;
+}
+#records .bests div {
+  padding: 10px 2px;
+  background: #332d50;
+  border: 2px solid #665781;
+}
+#records strong { display: block; font-size: 1.3em; margin-top: 4px }
+#records p { text-align: center; color: #dfd8f4; margin: 8px 0 }
+#records p, #recordTotals, #achievements, #history { font-size: 0.88em }
+#achievements { list-style: none; margin: 0; padding: 0 }
+#achievements li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0 }
+#achievements span, #history th { color: #c5bbda }
+#achievements .earned { color: #6af2bd }
+#history { width: 100%; border-collapse: collapse; text-align: right }
+#history :is(td, th) { padding: 4px 0; border-bottom: 1px dashed #675479 }
+#history :is(td, th):first-child { text-align: left }
+#history td:nth-child(2) { user-select: text; -webkit-user-select: text }
 #codeForm {
   display: grid;
   grid-template-columns: 1fr auto;

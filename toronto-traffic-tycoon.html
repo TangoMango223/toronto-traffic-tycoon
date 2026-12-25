@@ -60,6 +60,29 @@
         <button id="lookApply">APPLY</button>
       </div>
     </dialog>
+    <dialog id="records" class="titleMenu" aria-labelledby="recordsTitle">
+      <form method="dialog">
+        <h2 id="recordsTitle">MY RECORDS</h2>
+        <button>BACK</button>
+      </form>
+      <div class="bests">
+        <div>Daily Commute<strong id="dailyBest"></strong></div>
+        <div>Random Day<strong id="randomBest"></strong></div>
+      </div>
+      <p id="recordStatus"></p>
+      <h3>LIFETIME</h3>
+      <div id="recordTotals"></div>
+      <h3>ACHIEVEMENTS</h3>
+      <ul id="achievements"></ul>
+      <h3>LAST 10 COMMUTES</h3>
+      <p id="noRuns">Finish a Daily Commute or Random Day to log your first score.</p>
+      <table id="history">
+        <thead>
+          <tr><th>Mode</th><th>Code</th><th>Passed</th><th>Points</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </dialog>
     <dialog id="account" aria-labelledby="accountTitle"></dialog>
     <dialog id="modes" class="titleMenu" aria-labelledby="modeTitle">
       <form method="dialog">
