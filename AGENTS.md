@@ -82,6 +82,7 @@ If either branch moved, repeat the sync, diff review and tests above. Push updat
 | [010 · Solo records](specs/010-solo-records/spec.md) | Ready for playtest | [Tasks](specs/010-solo-records/tasks.md) |
 | [011 · Highway chaos and 407 detours](specs/011-highway-chaos/spec.md) | Playable, tuning open | [Tasks](specs/011-highway-chaos/tasks.md) |
 | [012 · Three-game focus](specs/012-three-game-focus/spec.md) | Active for playtesting | [Tasks](specs/012-three-game-focus/tasks.md) |
+| [013 · Speed Camera Hell](specs/013-speed-camera-hell/spec.md) | Playable, tuning open | [Tasks](specs/013-speed-camera-hell/tasks.md) |
 
 Use the next number for new specs. Never renumber existing ones. Update this index in the PR that adds a spec or changes its status.
 
@@ -95,7 +96,7 @@ Use **Game Modes → Single Games** for practice. For [seeded replays](README.md
 | [401 Express](js/drive.js) | `500007`, `261226` | Check cut-ins and a wrong exit (+3 minutes, no heart lost). On `261226`, check all three drives and the optional 407 ramp. |
 | [Parking](js/parking.js) | `500000`, `500014` | Check Green P’s sign, clock and $30 fine, IKEA’s SUV and the arrow after the rival parks. |
 | [Coffee Run](js/coffee.js) | `900000`, `900052` | Test five distinct taps and a timed release in reverse. Press H separately for [Rush](js/coffee-rush.js) lives and streaks. |
-| [Speed Camera Hell](js/cameras.js) | `500003` | Coast through flash one. The $65 fine is for 30–50 even as 60–80 appears. Three clean shots pass. |
+| [Speed Camera Hell](js/cameras.js) | `500003` | In focus mode, clear 9/12. Check School Zone, Spadina Streetcar and Don Valley Dip, then the [POLICE bonus](js/police.js) after photo 12. With focus off, coasting earns a $65 fine for 30–50 as 60–80 appears. |
 | [TTC Sardines](js/sardines.js) | `500005`, `500006` | Board with and without PRESTO. Space turns the bag after tapping. Cover both squares together. |
 | [Union Sprint](js/union.js) | `500017`, `500644` | Check the reveal, stairs and boarding time after inspection. On `500644`, leave a paid order behind and verify one charge and no boost. |
 

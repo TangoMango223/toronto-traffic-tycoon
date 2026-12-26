@@ -131,8 +131,8 @@ function createInput() {
       const games = [
         [Drive, 'drive', Drive.metres + ' M IN ' + Drive.duration + ' SECONDS', 500007,
           'Practise lane changes in the same traffic on the way to Markham Rd.'],
-        [SpeedTrap, 'camera', 'HIT GREEN 3 OF 4', 500003,
-          'Time your braking and acceleration against the same speed targets.'],
+        [SpeedTrap, 'camera', 'CLEAR 75% OF FLASHES', 500003,
+          'Practise all three rounds with the same speed targets and events.'],
         [CoffeeRush, 'rush', 'GRAB CUP. CATCH 504', 900006,
           'Start in the fast left line, pick up on the left and race for the 504.'],
       ];

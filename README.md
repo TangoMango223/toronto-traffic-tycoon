@@ -7,12 +7,16 @@ Dodge traffic on the 401, beat the speed cameras or catch the 504 with a double 
 | Game | Key | First move |
 | --- | --- | --- |
 | 401 Express | 1 | Tap ← or → to change lanes. Reach 750 m in 33 seconds with a heart left. |
-| Speed Camera Hell | 2 | Hold ↓ to brake or ↑ to accelerate. Hit the green band on three of four flashes. |
+| Speed Camera Hell | 2 | Hold ↓ to brake or ↑ to accelerate. Clear 75% of flashes across up to three rounds. |
 | Coffee Rush | 3 or H | Follow the footprints and press Space to order. Grab your cup at the striped mat and run right for the streetcar. |
 
 Press **1** to drive up to three rounds. **Next Drive** gives you a new road and three fresh hearts. **Replay** repeats the current round. Daily Commute always moves on to cameras after one drive.
 
 On the 401, check the overhead signs for your exit. Follow the green arrows through the last stretch. [Driving tips](#401-express)
+
+Press **2** for [Speed Camera Hell](specs/013-speed-camera-hell/spec.md). Each round gives you four flashes with tighter targets and less time. Standalone always plays three rounds. Daily draws one to three. Hold your speed for the last 0.6 seconds in a school zone, release both pedals for the last 0.3 seconds by the streetcar and watch for downhill acceleration on the Don Valley Dip.
+
+After the twelfth flash, **POLICE** pulls you over even if you drove perfectly. Hold **↓** when the marker reaches the stripes. Find your licence and insurance with the arrows and **Space**, then use the arrow beside each reply to earn three smiles. On a touchscreen laptop, hold the brake pad and tap your picks. Each successful part earns 150 points, plus 50 for finishing. Try **Cheat Codes → 500003** to practise with the same officer.
 
 We’re [focusing on these three games](specs/012-three-game-focus/spec.md) for now. Random Day, other games, replay codes, Records and Garage are paused. Your saves stay in this browser. [Playtest tracker](specs/012-three-game-focus/tasks.md)
 
@@ -193,6 +197,8 @@ This is an unofficial, independent game. The City of Toronto, the TTC, Metrolinx
 The fares, fines, traffic rules and raccoon running the drive-thru are fictional. For real trips, follow posted signs and official travel information.
 
 ## Contributing
+
+The [Speed Camera Hell spec](specs/013-speed-camera-hell/spec.md) and [tracker](specs/013-speed-camera-hell/tasks.md) cover the three camera events and the [POLICE encounter](specs/013-speed-camera-hell/spec.md#police--round-three-boss).
 
 The [highway spec](specs/011-highway-chaos/spec.md) and [tracker](specs/011-highway-chaos/tasks.md) cover repeat 401 drives and playable 407 detours.
 
