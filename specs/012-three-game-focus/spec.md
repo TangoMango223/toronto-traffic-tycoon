@@ -12,7 +12,9 @@ Christine wants to improve the instructions and feel of three games before reope
 
 ## Standalone 401 Express
 
-Start with one drive. After a pass or miss, choose **Next Drive** for a fresh road, **Replay** to repeat this round, or **Title** to leave. After drive three, **New Run** starts again at one. Show the drive number and passes so far. Each drive scores separately with three fresh hearts. Keep only the earlier roads and pass tally for the current series. The ready card, results and receipt show the same round number. Restart and Replay keep the round, road and exit challenge. Use the same stock car, time, traffic and [optional exit rules](../002-driving/spec.md#last-chance-to-exit) as Daily. Skip the 407 and fuel stops.
+Start with one drive. After a pass or miss, choose **Next Drive** for a fresh road, **Replay** to repeat this round, or **Title** to leave. After drive three, **New Run** starts again at one. Show the drive number and passes so far. Each drive scores separately with three fresh hearts. Keep only the earlier roads and pass tally for the current series. The ready card, results and receipt show the same round number. Restart and Replay keep the round, road and exit challenge. Use the same stock car, time and traffic as Daily. Skip the 407 and fuel stops.
+
+Daily and standalone drives one and two have a 70% chance of a [final exit challenge](../002-driving/spec.md#last-chance-to-exit). Announce the boss before drive three. Reaching that exit with a heart left always triggers one random boss, even after two misses. Replay keeps that boss.
 
 ## Daily Commute
 
@@ -32,4 +34,4 @@ Set `threeGameFocus` to `false` in [main.js](../../js/main.js) and reload the lo
 
 ## Decisions for review
 
-Christine approved a temporary feature flag for 401 Express, Speed Camera Hell and Coffee Rush. Christine confirmed Daily Commute stays available with only these three games. The order and single café visit are starting points for playtesting. Christine wants up to three standalone drives and consistent highway rules across modes. Christine decides when to restore other modes.
+Christine approved a temporary feature flag for 401 Express, Speed Camera Hell and Coffee Rush. Christine confirmed Daily Commute stays available with only these three games. The order and single café visit are starting points for playtesting. Christine wants up to three standalone drives and consistent highway rules across modes. She requested one exception for the third standalone drive, which always has an exit boss. Christine decides when to restore other modes.

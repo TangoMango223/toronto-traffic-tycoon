@@ -10,7 +10,7 @@ Dodge traffic on the 401, beat the speed cameras or catch the 504 with a double 
 | Speed Camera Hell | 2 | Hold ↓ to brake or ↑ to accelerate. Hit the green band on three of four flashes. |
 | Coffee Rush | 3 or H | Follow the footprints and press Space to order. Grab your cup at the striped mat and run right for the streetcar. |
 
-Press **1** to drive up to three rounds. **Next Drive** gives you a new road and three fresh hearts. **Replay** repeats the current round. Daily Commute always moves on to cameras after one drive.
+Press **1** to drive up to three rounds. **Next Drive** gives you a new road and three fresh hearts. **Replay** repeats the current round. Reach the end of drive three with a heart left and you’ll always face an exit boss. Daily Commute always moves on to cameras after one drive.
 
 On the 401, watch for a final exit sign. Move all the way right and follow the prompt to signal, dim your mirror or honk. [Exit controls](#401-express)
 

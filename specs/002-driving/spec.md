@@ -2,7 +2,7 @@
 
 **In progress** · [Play offline](../../toronto-traffic-tycoon.html) · [Plan](plan.md) · [Tasks](tasks.md) · [Commute](../001-commute-microgames/spec.md)
 
-Press **1** for up to three standalone drives or **Enter** for one drive followed by cameras and Coffee Rush. Both use the same rules during the [three-game playtest](../012-three-game-focus/spec.md). The full lineup adds Gas Run, insurance and the shared wallet. The [original sketch](review.html) preserves the early design. The [plan](plan.md) identifies what is playable and which ideas still need work.
+Press **1** for up to three standalone drives or **Enter** for one drive followed by cameras and Coffee Rush. Both share traffic rules during the [three-game playtest](../012-three-game-focus/spec.md). The full lineup adds Gas Run, insurance and the shared wallet. The [original sketch](review.html) preserves the early design. The [plan](plan.md) identifies what is playable and which ideas still need work.
 
 ## US1 · One life, three hits
 
@@ -46,7 +46,7 @@ Use [Toronto 401 interchange numbers](https://www.thekingshighway.ca/MILEAGE/Hwy
 
 ### Last chance to exit
 
-After a successful 750 m drive, a seeded draw gives 70% of free 401 finishes one challenge, split evenly among the three below. The other 30% coast normally. A paid 407 trip replaces the exit challenge. Resolve the 407 choice first and keep the saved 401 clock, fuel, hearts and result intact. Replays keep the same destination and challenge.
+After a successful 750 m drive, draw one challenge on 70% of free 401 finishes. The other 30% coast normally. Standalone drive three always draws a challenge when the player reaches the exit with a heart left, regardless of either previous result. Choose evenly among the three below. A failed drive skips the exit. A paid 407 trip replaces the exit challenge. Resolve the 407 choice first and keep the saved 401 clock, fuel, hearts and result intact. Replays keep the same destination and challenge.
 
 Give the player six seconds to clear the obstruction and steer into the rightmost lane. Keep steering active throughout. Show the actual exit number and destination, a countdown, a short instruction and a visible gap. No labels over cars.
 
@@ -174,7 +174,7 @@ In Chromium, the standalone 401 button led to each challenge with a fixed test s
 
 ## Decisions for review
 
-**Exit bosses.** Christine chose Blinker Tax, Blinding Lights and Canadian Standoff. Try the 70% draw and six-second window with keyboard and touchscreen controls.
+**Exit bosses.** Christine chose Blinker Tax, Blinding Lights and Canadian Standoff. Christine requested a guaranteed boss on the third standalone drive. Keep the 70% draw for earlier drives and Daily. Try the six-second window with keyboard and touchscreen controls.
 
 **Approved direction · Dec 25.** Christine wants longer drives with 2–7 lanes, more random obstacles, no labels over drivers and no Daily difficulty ramp for now. Christine found the 450 m pass too short. Try 750 m with a 33-second deadline, keeping the spacing and adding more traffic. The three-second cap on driving after the last heart is a playtest setting to keep idle commutes short.
 

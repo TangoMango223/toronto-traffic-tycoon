@@ -26,6 +26,7 @@
 - [x] T22 [US3, US7, US8] Extend each drive, vary traffic across 2–7 lanes and keep driver labels off.
 - [x] T23 [US5] Draw real Toronto exits and one of three surprise exit challenges.
 - [x] T24 [US3] Extend the 450 m playtest to 750 m with traffic across the full drive.
+- [ ] T25 (codex, in progress) [US5] Guarantee a random boss at the third standalone exit and keep it on replay.
 - [x] T16 [US3, US7] Make 401 traffic harder and less predictable while keeping a clean route for every code.
 - [x] T17 [US1, US10, US11] Trim 401 cards, pump prompts and Garage copy.
 - [x] T18 [US10] Add standalone Gas Run, separate modes from replay codes and make gas skips deliberate.
