@@ -2,7 +2,7 @@
 
 **In progress** · [Play offline](../../toronto-traffic-tycoon.html) · [Plan](plan.md) · [Tasks](tasks.md) · [Commute](../001-commute-microgames/spec.md)
 
-Choose **Game Modes → 401 Express** to practise a road or **Gas Run** for a standalone fill. Start a full commute for insurance, fuel and the shared wallet. The [original sketch](review.html) preserves the early design. The [plan](plan.md) identifies what is playable and which ideas still need work.
+Press **1** for up to three standalone drives or **Enter** for one drive followed by cameras and Coffee Rush. Both use the same rules during the [three-game playtest](../012-three-game-focus/spec.md). The full lineup adds Gas Run, insurance and the shared wallet. The [original sketch](review.html) preserves the early design. The [plan](plan.md) identifies what is playable and which ideas still need work.
 
 ## US1 · One life, three hits
 
