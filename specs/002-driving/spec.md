@@ -159,10 +159,22 @@ All 447 first impacts in the middle run came on the first row after a split. At 
 
 **450 m retest.** Repeating the 400 ms test after the split on the same 1,000 seeds produced 1,000 clean finishes with both exits. The shortest gap after an exit is now 27 m, about 0.70 s at full speed. In that version, replay `500007` started with six lanes, opened a seventh and included a phantom jam at 104 m and a loose mattress at 282 m.
 
+### 750 m playtest
+
+For codes 261001 through 262000, a simulated player waited 400 ms after seeing each row or cut-in signal and held the chosen lane through each split. All 1,000 roads had a clean route through both splits at cruising speed and again at full throttle. These timings exclude the instruction card and exit challenge.
+
+| Input | Median drive | Observed range |
+| --- | --- | --- |
+| Steer only | 30.55 s | 28.63–30.68 s |
+| Hold gas and steer | 19.78 s | 19.78–19.90 s |
+
+The same 1,000 seeds drew 234 Blinker Tax, 243 Blinding Lights, 226 Canadian Standoff and 297 ordinary finishes. These counts describe the sample. The game draws independently for each road.
+
+In Chromium, the standalone 401 button led to each challenge with a fixed test seed. Keyboard controls cleared the mirror at Morningside. Touchscreen controls opened Warden with a honk and Keele with a held signal. A separate test covered crossing five lanes to reach the ramp before Daily continued to cameras. The [highway tests](../../tests/highway-chaos.test.cjs) also check missed actions, wrong lanes, pause and one-time penalties.
+
 ## Decisions for review
 
 **Exit bosses.** Christine chose Blinker Tax, Blinding Lights and Canadian Standoff. Try the 70% draw and six-second window with keyboard and touchscreen controls.
-
 
 **Approved direction · Dec 25.** Christine wants longer drives with 2–7 lanes, more random obstacles, no labels over drivers and no Daily difficulty ramp for now. Christine found the 450 m pass too short. Try 750 m with a 33-second deadline, keeping the spacing and adding more traffic. The three-second cap on driving after the last heart is a playtest setting to keep idle commutes short.
 

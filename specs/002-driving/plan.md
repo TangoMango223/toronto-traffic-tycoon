@@ -5,9 +5,10 @@
 ## Driving
 
 - `js/highway.js` generates 19–21 rows across 2–7 lanes, two splits and one width change. It searches for adjacent reachable gaps while rejecting any three consecutive rows with a common safe lane. The search tracks the fewest lane changes needed to reach each open lane so a shortcut cannot bypass most of the traffic. The correct gantry lane matches a reachable gap seven metres before the split. The 800 m and 400 m markers exaggerate the short course for the joke.
-- `js/drive.js` handles steering, braking, speed loss, recovery, horn, drafting, exit choices and commentary. One tap moves one lane. Hold to repeat. At zero hearts the round is lost immediately. The car keeps moving at up to 60 km/h for up to three seconds or until the drive ends. The other four games continue.
+- `js/drive.js` handles steering, braking, speed loss, recovery, horn, drafting, exit choices and commentary. One tap moves one lane. Hold to repeat. At zero hearts the round is lost immediately. The car keeps moving at up to 60 km/h for up to three seconds or until the drive ends. The remaining commute stops continue.
 - `js/scene.js` projects the road and cars. `js/dashboard.js` shows damage, rage, lane occupancy, passenger directions and timed decisions. The gold underline marks the current lane. An X marks a blocker. A merging car signals once, then the lane strip shows its destination and frees the lane it leaves. Follow the exact route number as well as the name.
-- **401 Express** in Single Games draws one practice road. It skips insurance and gas stops and leaves garage savings alone.
+- **401 Express** draws one practice road at a time. In `js/game.js`, Next Drive carries forward only the previous seeds and pass results. Replay keeps that history and the current seed. After three drives New Run clears the history. The [active Daily lineup](../012-three-game-focus/spec.md) always goes from its single drive to cameras and the café. Both modes skip tolls, insurance and fuel stops and leave savings alone.
+- `js/drive.js` draws the final exit independently from traffic. It keeps the normal driving timer frozen during the six-second challenge. A missed dim attempt locks that button for 320 ms. Canadian Standoff accepts a honk after one second. Blinker Tax resets the signal timer on early release. The [driving spec](spec.md#last-chance-to-exit) covers controls, the turn and scoring.
 
 ## Full-day economy
 

@@ -85,7 +85,7 @@ Follow your passenger’s exit number at the split. A wrong exit adds three minu
 - **Blinding Lights** — Press **↓** or **Dim** when the mirror pointer reaches the marked band.
 - **Canadian Standoff** — Once both drivers stop, press **Space** or **Honk** to break the tie.
 
-To try each one, enter `500021` for Blinker Tax, `500015` for Blinding Lights or `500009` for Canadian Standoff. Finish the first drive with a heart left and let the 407 offer expire. A missed ramp adds three minutes and leaves your hearts alone.
+When the full lineup is enabled, enter `500021` for Blinker Tax, `500015` for Blinding Lights or `500009` for Canadian Standoff. Finish the first drive with a heart left and let the 407 offer expire. A missed ramp adds three minutes and leaves your hearts alone.
 
 **Back on the 401?** You get three fresh hearts each time. Roads vary from two to seven lanes. Watch for bouncing tires and sudden cut-ins. Brake for a phantom jam or a last-second exit. Watch for loose mattresses and merge where the roadwork arrows point.
 
@@ -154,7 +154,7 @@ On the title screen, open **Replay Codes**. Enter a number or select an example,
 | `500003` | Speed Camera Hell | Brake for 30–50 km/h, then accelerate for 60–80 |
 | `500005` | TTC Sardines | Board at Bloor–Yonge with your backpack |
 | `500006` | TTC Sardines | Time the PRESTO tap at St George |
-| `500007` | 401 Express | Go from six lanes to seven. Dodge four cut-ins and a loose mattress. |
+| `500007` | 401 Express | Go from six lanes to seven. Watch for a phantom jam at 111 m and a loose mattress at 697 m. |
 | `500014` | Parking | Look out for the reversing SUV at IKEA North York |
 | `500017` | Union Sprint | Catch the Barrie train |
 | `500029` | 401 Express | Choose Fast at Midnight Hike for the $20 pump |

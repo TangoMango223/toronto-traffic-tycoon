@@ -6,7 +6,7 @@
 
 The README and **How to Play** identify the game as an unofficial hobby project. The README also explains that the organizations mentioned have no affiliation with the game and that its prices and rules are fictional.
 
-Start with **Enter** for the daily route or **R** for a shuffle. Both modes have five stops. A bad round adds consequences to the receipt and the day continues.
+During the [three-game playtest](../012-three-game-focus/spec.md), **Enter** starts one drive, cameras and a café visit. **1** starts up to three standalone drives. The five-stop Daily Commute and **R** shuffle below apply to the full lineup. A bad round adds consequences to the receipt and the day continues.
 
 ![Original commute storyboard](storyboard.png)
 

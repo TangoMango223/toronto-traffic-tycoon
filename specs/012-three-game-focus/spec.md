@@ -12,7 +12,7 @@ Christine wants to improve the instructions and feel of three games before reope
 
 ## Standalone 401 Express
 
-Start with one drive. After a pass or miss, choose **Next Drive** for a fresh road, **Replay** to repeat this round, or **Title** to leave. After drive three, **New Run** starts again at one. Show the drive number and passes so far. Each drive scores separately with three fresh hearts. Restart and Replay keep the round, road and exit challenge. Use the same stock car, time, traffic and optional exit rules as Daily. Skip the 407 and fuel stops.
+Start with one drive. After a pass or miss, choose **Next Drive** for a fresh road, **Replay** to repeat this round, or **Title** to leave. After drive three, **New Run** starts again at one. Show the drive number and passes so far. Each drive scores separately with three fresh hearts. Keep only the earlier roads and pass tally for the current series. The ready card, results and receipt show the same round number. Restart and Replay keep the round, road and exit challenge. Use the same stock car, time, traffic and [optional exit rules](../002-driving/spec.md#last-chance-to-exit) as Daily. Skip the 407 and fuel stops.
 
 ## Daily Commute
 
