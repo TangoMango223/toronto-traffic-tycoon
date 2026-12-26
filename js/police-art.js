@@ -214,10 +214,11 @@ function drawPoliceHud(g, view, game, region, touch) {
     text('STOP IN THE STRIPES', 0, 33, 1.2);
     panel(-39, 161, 78, 22, ink);
     text(Math.round(p.speed * 3.6) + ' KM/H', 0, 167, 1.45, white);
-    const h = 35;
-    panel(-59, 190, 118, h, ready ? mint : gold);
-    text(touch ? 'BRAKE' : '↓ BRAKE', 0, 201, 1.8, ink);
-    control('brake', 'BRAKE', 0, 190, 118, h, 'ArrowDown', true);
+    if (!view.target) {
+      panel(-59, 190, 118, 35, ready ? mint : gold);
+      text(touch ? 'BRAKE' : '↓ BRAKE', 0, 201, 1.8, ink);
+      control('brake', 'BRAKE', 0, 190, 118, 35, 'ArrowDown', true);
+    }
   } else if (p.phase === 'glove') {
     panel(-half, 0, w, 233, '#282341', ink);
     text('FIND LICENCE + INSURANCE', 0, 10, 1.45, gold);
@@ -244,12 +245,22 @@ function drawPoliceHud(g, view, game, region, touch) {
     speech(asking ? q.ask : p.reply, 20, !asking && p.gain > 0);
     if (asking) {
       q.choices.forEach(({ text: label }, i) => {
+        const id = 'answer' + p.index + '-' + i;
+        if (view.target > 34 * u) {
+          const col = Math.min(width / (2 * u) - 10, 270);
+          const x = (i % 2 ? 1 : -1) * (col + 4) / 2;
+          const y = 88 + Math.floor(i / 2) * 72;
+          panel(x - col / 2, y, col, 66, purple, ink, 2);
+          text(label, x, y + 28, 1.5, white, col - 12);
+          control(id, label, x, y, col, 66, Police.directions[i]);
+          return;
+        }
         const y = 86 + i * 38;
         panel(-half, y, w, 34, purple, ink, 2);
         panel(-half + 4, y + 4, 26, 26, gold);
         text('↑→↓←'[i], -half + 17, y + 10, 1.8, ink);
         text(label, 15, y + 12, 1.32, white, w - 40);
-        control('answer' + p.index + '-' + i, label, 0, y, w, 34, Police.directions[i]);
+        control(id, label, 0, y, w, 34, Police.directions[i]);
       });
     } else {
       text('+' + p.gain + (p.gain === 1 ? ' SMILE' : ' SMILES'), 0, 120, 2, p.gain ? mint : peach);

@@ -2,20 +2,21 @@
 
 // Classic deferred scripts let the game run directly from a local file.
 (() => {
-  // Temporary mobile pause. Check the device once, before binding any game controls.
-  const mobilePlayPaused = true;
-  const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  // Specs 012, 015 and 016. The full lineup still uses the mobile notice.
+  const threeGameFocus = true;
+  const android = navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator.userAgent);
   const iPadDesktopMode = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  const apple = iPadDesktopMode || /iPhone|iPad/i.test(navigator.userAgent);
+  const mobilePlay = threeGameFocus && (android || apple);
+  const otherMobile = navigator.userAgentData?.mobile || /iPod|Mobile/i.test(navigator.userAgent);
   const smallTouchScreen = matchMedia('(pointer: coarse) and (hover: none)').matches &&
     Math.min(screen.width, screen.height) <= 600;
-  if (mobilePlayPaused && (mobile || iPadDesktopMode || smallTouchScreen)) {
+  if (!mobilePlay && (android || apple || otherMobile || smallTouchScreen)) {
     document.body.replaceChildren(document.getElementById('mobileNotice').content);
     return;
   }
 
-  const input = createInput();
-  // Spec 012. Set to false to restore the full lineup, menus and replay codes.
-  const threeGameFocus = true;
+  const input = createInput(mobilePlay);
   const game = createGame(input, { threeGameFocus });
   const menus = input.bind(game);
   const graphics = createGraphics(
@@ -28,11 +29,14 @@
   const scene = createScene(graphics, sprites, game.state);
   const hud = createInterface(graphics, game, input, menus, looks);
 
-  let title, density;
+  const field = document.getElementById('playfield');
+  const mobileScreen = mobilePlay ? bindMobileScreen(game, apple) : null;
+  let title, density, resizePending = false;
   function resize() {
     title = game.state.mode === 'title';
     density = devicePixelRatio;
-    const view = graphics.resize(title, density);
+    resizePending = false;
+    const view = graphics.resize(title, density, mobilePlay ? field : null);
     scene.resize(view);
     hud.resize(view);
   }
@@ -42,6 +46,10 @@
   function loop(now) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    if (mobileScreen?.blocked) {
+      requestAnimationFrame(loop);
+      return;
+    }
     if (game.state.mode !== 'pause') {
       animationTime += dt;
     }
@@ -51,14 +59,26 @@
       }
     }
     looks.sync();
-    if (title !== (game.state.mode === 'title') || (title && density !== devicePixelRatio)) {
+    if (resizePending || title !== (game.state.mode === 'title') || (title && density !== devicePixelRatio)) {
       resize();
     }
     scene.render(animationTime);
     hud.render();
     requestAnimationFrame(loop);
   }
-  addEventListener('resize', resize);
-  resize();
+  if (mobileScreen) {
+    // Changing canvas dimensions clears both layers. Resize with the next paint
+    // so moving Safari bars never leave an empty frame between draws.
+    function requestResize() {
+      mobileScreen.update();
+      resizePending = true;
+    }
+    new ResizeObserver(requestResize).observe(field);
+    addEventListener('resize', requestResize);
+    requestResize();
+  } else {
+    addEventListener('resize', resize);
+    resize();
+  }
   requestAnimationFrame(loop);
 })();

@@ -1,5 +1,6 @@
-const { defineConfig } = require('@playwright/test');
+const { defineConfig, devices } = require('@playwright/test');
 
+const mobileTests = ['mobile.spec.cjs', 'android.spec.cjs', 'apple.spec.cjs'];
 const baseURL = 'http://127.0.0.1:4173';
 module.exports = defineConfig({
   webServer: {
@@ -10,8 +11,18 @@ module.exports = defineConfig({
   reporter: process.env.CI ? [['list'], ['junit', { outputFile: 'test-results/results.xml' }]] : 'list',
   use: { baseURL, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
-    { name: 'desktop', testIgnore: 'mobile.spec.cjs' },
-    { name: 'touch desktop', testIgnore: 'mobile.spec.cjs', use: { hasTouch: true } },
+    { name: 'desktop', testIgnore: mobileTests },
+    { name: 'touch desktop', testIgnore: mobileTests, use: { hasTouch: true } },
+    {
+      name: 'android',
+      testMatch: ['android.spec.cjs', 'offline.spec.cjs'],
+      use: { ...devices['Galaxy S24 landscape'], deviceScaleFactor: 1 },
+    },
+    {
+      name: 'iphone',
+      testMatch: ['apple.spec.cjs', 'offline.spec.cjs'],
+      use: { ...devices['iPhone 14 landscape'], browserName: 'chromium', deviceScaleFactor: 1 },
+    },
     {
       name: 'mobile',
       testMatch: 'mobile.spec.cjs',

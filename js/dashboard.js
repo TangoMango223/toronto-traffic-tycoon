@@ -4,8 +4,9 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
   const { box, panel, letters } = graphics;
   const { gold, red, mint, white, ink } = graphics.palette;
   const s = game.state;
+  const pedals = Drive.controls.filter(([key]) => key === 'ArrowUp' || key === 'ArrowDown');
   const money = Wallet.money;
-  let width, height, center, scale, horizon;
+  let width, height, center, scale, horizon, padHeight;
   function line(text, y, color = white, size = 1.2, span = width - 20, x = center) {
     const k = Math.min(size * scale, span / (text.length * 6));
     letters(text, x, y, k, color, 0, k * 0.14);
@@ -16,7 +17,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     panel(center - w / 2, y - 3, w, k * 7 + 7, ink);
     line(text, y, color, size);
   }
-  function gauges(t, w) {
+  function gauges(t, w, { actionWidth, buttonWidth }) {
     const small = width < 350;
     const span = width - 62;
     panel(7, 6, span, 23, ink);
@@ -52,24 +53,27 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     );
     box(11, 23, span - 8, 3, '#57496b');
     box(11, 23, ((span - 8) * s.distance) / t.length, 3, mint);
-    const y = input.touch ? height - Math.min(height * 0.092, 34) - 25 : height - 24;
-    panel(6, y, width - 12, 19, ink);
     const balance = money(w.cash);
     const km = w.range > 21 ? 62 : Math.ceil(w.range);
-    line(balance, y + 5, mint, 1.1, width * 0.23, width * 0.15);
-    line(km + ' KM GAS', y + 5, km <= 21 ? gold : white, 1, width * 0.23, width * 0.395);
-    line(
-      t.hearts ? 'X' + Math.min(4, Math.max(1, t.combo)) + ' CLEAN' : 'LIMP 60',
-      y + 5,
-      t.hearts ? white : gold,
-      1,
-      width * 0.21,
-      width * 0.625,
-    );
-    const x = width * 0.76;
+    const combo = t.hearts ? 'X' + Math.min(4, Math.max(1, t.combo)) + ' CLEAN' : 'LIMP 60';
+    if (input.mobile && !input.swipes) {
+      // Use the gap between steering and pedals so the HUD never hides the car.
+      const mid = center - buttonWidth / 2;
+      panel(mid - 64, height - 38, 128, 34, ink);
+      line(balance + '   ' + km + ' KM GAS', height - 32, mint, 1, 120, mid);
+      line(combo + '   RAGE ' + Math.round(t.rage) + '%', height - 18, white, 1, 120, mid);
+      return;
+    }
+    const room = input.swipes ? width - 2 * actionWidth - 14 : width;
+    const y = input.touch && !input.swipes ? height - padHeight - 25 : height - 24;
+    panel(6, y, room - 12, 19, ink);
+    line(balance, y + 5, mint, 1.1, room * 0.23, room * 0.15);
+    line(km + ' KM GAS', y + 5, km <= 21 ? gold : white, 1, room * 0.23, room * 0.395);
+    line(combo, y + 5, t.hearts ? white : gold, 1, room * 0.21, room * 0.625);
+    const x = room * 0.76;
     letters('RAGE', x, y + 6, 0.9, white, -1);
-    box(x + 25, y + 6, width * 0.2 - 25, 6, '#514664');
-    box(x + 25, y + 6, ((width * 0.2 - 25) * t.rage) / 100, 6, t.rage + Drive.honkRage >= 100 ? red : gold);
+    box(x + 25, y + 6, room * 0.2 - 25, 6, '#514664');
+    box(x + 25, y + 6, ((room * 0.2 - 25) * t.rage) / 100, 6, t.rage + Drive.honkRage >= 100 ? red : gold);
   }
   function signs(t, w) {
     const road = t.road,
@@ -162,7 +166,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     } else if (t.draft) {
       strip('DRAFT BOOST! DODGE THE GRAVEL!', y, mint);
     } else if (s.distance < 46) {
-      strip(input.touch ? 'TAP ← → TO STEER' : '← → STEER   SPACE HONKS', y, white);
+      strip(input.swipes ? 'SWIPE TO STEER / TAP TO HONK' : input.touch ? 'TAP ← → TO STEER' : '← → STEER   SPACE HONKS', y, white);
     } else {
       strip(t.landmark + ' / ' + t.message, y, gold, 1);
     }
@@ -369,7 +373,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     return [];
   }
   return function render(view) {
-    ({ width, height, center, horizon } = view);
+    ({ width, height, center, horizon, padHeight } = view);
     scale = Math.min(1.16, width / 265);
     const t = s.task,
       w = s.wallet;
@@ -382,7 +386,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
           : s.driveLabel ? s.driveLabel + '  401 EXPRESS'
           : t.drive.daily ? 'DRIVE ' + t.drive.number + ' OF ' + t.drive.count : Drive.command,
         [
-          [input.touch ? '← → STEER' : '← → STEER   ↑ GAS   ↓ BRAKE', mint],
+          [input.swipes ? 'SWIPE TO STEER / TAP ROAD TO HONK' : input.touch ? '← → STEER' : '← → STEER   ↑ GAS   ↓ BRAKE', mint],
           t.length + ' M IN ' + s.remaining + ' S / KEEP 1 HEART',
         ],
         s.phaseTime / game.readySeconds,
@@ -420,10 +424,10 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
         touchPads(pads);
       }
     } else {
-      gauges(t, w);
+      gauges(t, w, view);
       signs(t, w);
       if (input.touch && !t.stop) {
-        touchPads();
+        touchPads(input.swipes ? pedals : Drive.controls);
       }
     }
     cornerButtons();

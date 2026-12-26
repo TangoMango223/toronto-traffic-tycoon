@@ -6,6 +6,17 @@
 
 No player-facing changes yet.
 
+## 2026-12-26 · Mobile support for Android, iPhone and iPad
+
+### Added
+
+- **Mobile support** — Turn your Android device, iPhone or iPad sideways to play Daily Commute, 401 Express, Speed Camera Hell or Coffee Rush. Swipe to steer or walk, or choose **Settings → Movement → Buttons**.
+- **Screen options** — Tap the fullscreen icon where available, or launch from the Home Screen on iPhone and iPad. Turning upright or switching apps pauses the run. Tap **Resume** to continue.
+
+### Changed
+
+- **Game Modes** — Look for the yellow car, flashing camera and steaming coffee cup. On mobile, the red Brake and green Gas pedals light up when held.
+
 ## 2026-12-26 · Nine lanes and twelve flashes
 
 ### Added
