@@ -43,18 +43,33 @@ Run `git fetch origin --prune` and `git branch --merged origin/develop`. If your
 
 ## Code map
 
-The HTML loads classic scripts in order with `defer`. Keep that order when adding dependencies. `js/main.js` connects input, game state and rendering in the animation loop.
+[The playable HTML](toronto-traffic-tycoon.html) lists the scripts in load order. Add new scripts with `defer` before their first caller. The [build](scripts/build.cjs) and [Node test loader](tests/load-game.cjs) read that list. The build recreates `dist/` with the page, stylesheet and listed scripts. The retired High Park game stays in `js/crossing.js` for a historical review page.
+
+[Game assets](js/assets/) use plain JavaScript data so the game opens directly from disk. Keep screenshots for the README in [docs/images](docs/images/). When editing dialogue, keep each reply with its question and preserve the order of choices for seeded replays. To try the officer dialogue, play code `500003` through the twelfth flash.
+
+| Asset | What to edit |
+| --- | --- |
+| [police-dialogue.js](js/assets/police-dialogue.js) | Officer introductions, glove box labels, questions, responses and verdicts |
+| [drive-lines.js](js/assets/drive-lines.js) | Highway jokes, radio reports and landmarks |
+| [cafe-chatter.js](js/assets/cafe-chatter.js) | Coffee Rush customer dialogue |
+| [coffee-lines.js](js/assets/coffee-lines.js) | Coffee Run menu, prizes, prompts and punchlines |
+| [menu-art.js](js/assets/menu-art.js) | Title lettering and game icons |
+
+`js/main.js` connects input, game state and rendering in the animation loop.
 
 | File | What to edit |
 | --- | --- |
 | `js/course.js`, `js/game.js` | Commute codes, round order, transitions and scoring |
 | `js/input.js`, `js/interface.js`, `game.css` | Keyboard and touch input, menus, layout and results |
+| `js/reports.js`, `js/records.js` | Garage, receipts, shared cards and personal records |
 | `js/drive.js`, `js/highway.js`, `js/dashboard.js` | Driving rules, road layout, signs and dashboard |
 | `js/wallet.js`, `js/pitstop.js` | Money, upgrades, insurance and fuel stops |
 | `js/parking.js`, `js/parking-art.js` | Lots, parking timing, art and pillar recall |
 | `js/coffee.js`, `js/coffee-deck.js`, `js/coffee-till.js` | Drive-thru challenges, controls and payouts |
 | `js/coffee-window.js`, `js/coffee-board.js`, `js/coffee-hud.js` | Drive-thru art and prompts |
+| `js/coffee-rush.js`, `js/coffee-rush-art.js` | Café queues, pickup and streetcar timing |
 | `js/cameras.js` | Speed targets, flash timing and gauge |
+| `js/police.js`, `js/police-art.js` | Roadside encounter, scoring and illustrations |
 | `js/sardines.js`, `js/sardines-scene.js`, `js/sardines-hud.js` | Boarding puzzle, crowd and Presto reader |
 | `js/union.js`, `js/union-scene.js`, `js/union-hud.js` | Union Sprint crowd, ticket, food, PRESTO and boarding |
 | `js/graphics.js`, `js/looks.js`, `js/sprites.js`, `js/scene.js`, `js/streets.js` | Canvas drawing, themes, sprites and scenery |
