@@ -52,12 +52,11 @@ function run(seed, readingTime = 2) {
   game.start(seed);
   return { game, state: game.state, keys };
 }
-test('three-game focus rejects commute codes and paused modes before touching a run', () => {
+test('three-game focus rejects Random Day and Coffee Run codes and paused modes before touching a run', () => {
   const game = createGame({ reset() {}, down: () => false }, { threeGameFocus: true });
   const s = game.state;
   function tryPausedGames() {
-    game.start();
-    for (const code of [261226, 500003, 900000]) game.start(code);
+    for (const code of [500003, 900000]) game.start(code);
     for (const event of [Parking, CoffeeShop, Union, Sardines]) game.practice(event);
     game.randomDay();
     game.coffeeRun();
@@ -85,6 +84,43 @@ test('three-game focus rejects commute codes and paused modes before touching a 
   }
 });
 
+test('focused Daily always plays one 401, camera and café visit, even on repeat-drive days', () => {
+  const game = createGame({ reset() {}, down: () => false }, { threeGameFocus: true });
+  const s = game.state;
+  game.start();
+  assert.equal(s.seed, Course.dailyCode());
+  for (const seed of [261011, 261225, 261226]) {
+    game.start(seed);
+    const route = s.playlist;
+    assert.deepEqual(Array.from(route, r => r.event), [Drive, SpeedTrap, CoffeeRush]);
+    assert.equal(s.day, 'DAILY COMMUTE');
+    assert.equal(s.task.drive.ramp, false);
+    assert.equal(s.wallet.solo, true);
+    for (let i = 0; i < 4000 && s.stage < 2; i++) {
+      if (s.phase === 'ready') game.startNow();
+      game.advance(1 / 60);
+      if (s.task.stop) assert.ok(['coast', 'done'].includes(s.task.stop.kind));
+    }
+    assert.equal(s.event, CoffeeRush);
+    assert.equal(s.phase, 'ready');
+    assert.equal(s.remaining, 15);
+    assert.equal(s.rush, null);
+    catchStreetcar({ game, state: s }, false);
+    game.advance(game.resultSeconds);
+    assert.equal(s.mode, 'finish');
+    assert.equal(s.results.length, 3);
+    assert.equal(s.results[2].passed, true);
+    assert.equal(s.personalBest, null);
+    game.retry();
+    assert.deepEqual(s.playlist, route);
+    assert.equal(s.event, Drive);
+    for (let i = 0; i < 5400 && s.mode === 'play'; i++) game.advance(1 / 60);
+    assert.equal(s.mode, 'finish');
+    assert.equal(s.results.length, 3);
+    assert.equal(s.results[2].passed, false);
+  }
+});
+
 test('restoring all modes finds the same commute, garage and Rush saves', () => {
   const data = new Map();
   const localStorage = {
@@ -108,6 +144,8 @@ test('restoring all modes finds the same commute, garage and Rush saves', () => 
   data.set('toronto-traffic-tycoon-rush-best', '8');
   const saved = new Map(data);
   const focus = load(true);
+  focus.game.start();
+  finish(focus.game);
   for (const event of [focus.Drive, focus.SpeedTrap]) {
     focus.game.practice(event);
     finish(focus.game);
