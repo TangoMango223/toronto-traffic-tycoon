@@ -6,9 +6,9 @@ const cameraEvents = {
   hold: { name: 'SCHOOL ZONE', seconds: 0.6, cue: 'HOLD RANGE', live: 'HOLD RANGE' },
 };
 
-function cameraCourse(random) {
+function cameraCourse(random, standalone) {
   const roll = random();
-  const count = roll < 0.5 ? 3 : roll < 5 / 6 ? 2 : 1;
+  const count = standalone || roll < 0.5 ? 3 : roll < 5 / 6 ? 2 : 1;
   const take = list => list.splice(Math.floor(random() * list.length), 1)[0];
   const events = Object.keys(cameraEvents);
   const shots = [];
@@ -63,7 +63,7 @@ const SpeedTrap = {
   init(state, random) {
     const t = state.task;
     if (state.threeGameFocus) {
-      t.shots = cameraCourse(random);
+      t.shots = cameraCourse(random, state.practice === SpeedTrap);
       t.cameraRounds = Array(t.shots.length / 4).fill(0);
       t.resultSeconds = 3;
     } else {
@@ -79,7 +79,9 @@ const SpeedTrap = {
   hint() {
     return '↓ BRAKE    ↑ GAS';
   },
-  press({ task: t }, key) {
+  press(state, key, actions) {
+    const t = state.task;
+    if (t.police) return Police.press(state, key, actions);
     // A quick tap can start and end between animation frames.
     if ((key === 'ArrowUp' || key === 'ArrowDown') &&
         t.shots[t.photos.length]?.event === 'coast' && t.countdown <= cameraEvents.coast.seconds + 1e-8) {
@@ -88,6 +90,7 @@ const SpeedTrap = {
   },
   update(state, dt, actions) {
     const t = state.task;
+    if (t.police) return Police.update(state, dt, actions);
     const gas = actions.down('ArrowUp'), brake = actions.down('ArrowDown');
     const direction = Number(gas) - Number(brake);
     // Split a frame at each marked interval and flash, carrying leftover time forward.
@@ -131,13 +134,19 @@ const SpeedTrap = {
       t.failure = null;
       if (t.photos.length === t.shots.length) {
         state.remaining = 0;
+        if (t.cameraRounds?.length === 3) {
+          Police.start(state, actions);
+          return false;
+        }
         return true;
       }
       t.countdown = t.shots[t.photos.length].seconds;
     }
     return false;
   },
-  draw({ g, t, edge, bottom, sky, clock }) {
+  draw(view) {
+    const { g, state, t, edge, bottom, sky, clock } = view;
+    if (state.phase === 'active' && t.police) return drawPoliceRoad(view);
     const { box, oval, line, draw, panel, letters } = g;
     const { white, gold, ink, red, mint } = g.palette;
     const shot = t.shots[t.photos.length] || t.shots.at(-1);

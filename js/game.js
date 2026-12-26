@@ -166,6 +166,7 @@ function createGame(input, { threeGameFocus = false } = {}) {
     const driving = event === Drive;
     const passed = driving ? t.passed : hits >= (t.cameraRounds ? t.cameraRounds.length * 3 : event.goal);
     if (t.cameraRounds) {
+      if (t.police) Wallet.note(state, 'POLICE / +' + t.police.points + ' PTS');
       Wallet.note(state, 'CAMERAS / ' + t.cameraRounds.map(n => n + '/4').join('  '));
     }
     if (driving) {
@@ -202,7 +203,7 @@ function createGame(input, { threeGameFocus = false } = {}) {
         : state.rush ? t.result : event === Parking ? t.venue : event.name,
       hits,
       total: driving ? t.road.rows.length : t.cameraRounds ? t.shots.length : event.total,
-      ...(t.cameraRounds && { cameraRounds: t.cameraRounds }),
+      ...(t.cameraRounds && { cameraRounds: t.cameraRounds, policePoints: t.police?.points }),
       passed,
       points,
       impacts: driving ? state.misses : undefined,
@@ -304,7 +305,8 @@ function createGame(input, { threeGameFocus = false } = {}) {
     if (state.event === Parking && state.task.rearm) {
       return;
     }
-    state.elapsed += dt;
+    // The roadside bonus has its own timers and never affects commute ETA.
+    if (!state.task.police) state.elapsed += dt;
     const ownsClock = state.event === Drive || state.event === CoffeeShop || state.event.ownsClock;
     if (!ownsClock) {
       state.remaining = Math.max(0, state.remaining - dt);

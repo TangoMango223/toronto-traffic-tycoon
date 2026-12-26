@@ -484,6 +484,11 @@ function createInterface(graphics, game, input, menus, looks) {
   }
 
   function hud() {
+    if (state.phase === 'active' && state.task.police) {
+      drawPoliceHud(graphics, viewport, game, region, input.touch);
+      cornerButtons();
+      return;
+    }
     if (state.event === GasRun) {
       cornerButtons();
       const cue = input.touch ? 'TAP STOP AT $20.00' : 'SPACE AT $20.00';
@@ -854,7 +859,10 @@ function createInterface(graphics, game, input, menus, looks) {
         });
       }
       const cameras = state.results.find(result => result.cameraRounds);
-      if (cameras) row(cameraTally(cameras.cameraRounds), shortRun ? 78 : 108, gold);
+      if (cameras) {
+        const bonus = cameras.policePoints ? ' / POLICE +' + cameras.policePoints : '';
+        row(cameraTally(cameras.cameraRounds) + bonus, shortRun ? 78 : 108, gold);
+      }
       row(scoreLine(), h - 110, mint);
       const actions = y + h - 67;
       const totals = 'COFFEE ' + state.coffee + '%   ETA ' + game.eta() + ' MIN   ';
