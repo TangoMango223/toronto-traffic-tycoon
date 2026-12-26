@@ -83,7 +83,7 @@ const Wallet = (() => {
     const daily = s.seed < 500000,
       // A temporary wallet also skips insurance, fuel stops and garage deposits.
       solo = s.playlist.length === 1 || !!s.focusDaily;
-    const owned = daily ? [] : profile.owned.slice();
+    const owned = daily || s.previousDrives ? [] : profile.owned.slice();
     const [tier, start] = pick(tiers);
     const code = daily ? s.seed : Course.dailyCode();
     const day = code % 100;

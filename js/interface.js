@@ -387,7 +387,7 @@ function createInterface(graphics, game, input, menus, looks) {
     actionButton('modes', 'GAME MODES', center - offset, menuY, 102 * u, 30 * u, menus.openModes);
     actionButton('codes', 'CHEAT CODES', center + offset, menuY, 102 * u, 30 * u, menus.openCode);
     buttons.daily.setAttribute('aria-description', 'Play all three games in order');
-    card(1, 'drive', Drive.name, '350 M IN 16 SECONDS', gold, () => game.practice(Drive));
+    card(1, 'drive', Drive.name, Drive.metres + ' M IN ' + Drive.duration + ' SECONDS', gold, () => game.practice(Drive));
     card(2, 'camera', SpeedTrap.name, 'HIT GREEN 3 OF 4', mint, () => game.practice(SpeedTrap));
     card(3, 'rush', CoffeeRush.name, 'GRAB CUP. CATCH 504', '#ffad62', game.coffeeRush);
     cornerButtons();
@@ -690,6 +690,10 @@ function createInterface(graphics, game, input, menus, looks) {
   }
   function replayLabel() {
     if (state.focusDaily) return '3 STOPS / ' + looks.label;
+    if (state.previousDrives) {
+      const passed = state.previousDrives.filter(d => d.passed).length + Number(state.results[0].passed);
+      return state.driveLabel + '  /  ' + passed + ' PASSED  /  ' + looks.label;
+    }
     return (state.practice || state.rush ? '' : 'CODE ' + state.seed + ' / ') + looks.label;
   }
   function scoreLine() {
@@ -764,7 +768,7 @@ function createInterface(graphics, game, input, menus, looks) {
     } else if (state.mode === 'help') {
       row('HOW TO PLAY', 14, gold, 2.2);
       if (game.threeGameFocus) {
-        row('401  /  DODGE TRAFFIC FOR 350 M', 42, gold, 1.2);
+        row('401  /  DODGE TRAFFIC FOR ' + Drive.metres + ' M', 42, gold, 1.2);
         row('CAMERA  /  HIT GREEN ON 3 OF 4 FLASHES', 60, mint, 1.2);
         row('RUSH  /  ORDER, GRAB YOUR CUP AND RUN', 78, '#ffad62', 1.2);
         row(input.touch ? 'USE THE BUTTONS. PAUSE AT TOP RIGHT.' : 'ARROWS OR WASD   SPACE TO ACT   P TO PAUSE', 101);
@@ -820,6 +824,9 @@ function createInterface(graphics, game, input, menus, looks) {
       row(totals + Wallet.money(state.wallet.net), h - 90, gold);
       if (state.focusDaily) {
         actionButton('again', 'REPLAY', center, actions, 204, 26, game.retry, true);
+      } else if (game.canContinueDrive()) {
+        actionButton('again', 'REPLAY', center - 54, actions, 102, 26, game.retry, true);
+        actionButton('new', 'NEXT DRIVE', center + 54, actions, 102, 26, game.nextDrive);
       } else {
         actionButton('again', 'REPLAY', center - 54, actions, 102, 26, game.retry, true);
         actionButton(

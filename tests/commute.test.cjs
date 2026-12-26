@@ -512,7 +512,7 @@ function playCoffee(game, s, keys) {
 test('all five games can be cleared with player inputs in either order', () => {
   for (const code of [261224, 261225, 610213, 753624]) {
     const sim = run(code);
-    for (let frame = 0; frame < 5400 && sim.state.mode === 'play'; frame++) {
+    for (let frame = 0; frame < 10800 && sim.state.mode === 'play'; frame++) {
       if (frame % 6 === 0) respond(sim);
       sim.game.advance(1 / 60);
     }
@@ -648,21 +648,28 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
     changes = new Set();
   for (let code = 261001; code <= 262000; code++) {
     const { game, state: s, keys } = run(code);
-    game.start(code, Drive); // Practice retains the original variable-width highways.
+    const dailyRoad = s.task.road;
+    game.start(code, Drive);
+    assert.deepEqual(s.task.road, dailyRoad);
+    assert.equal(s.remaining, 33);
+    assert.equal(s.task.length, 750);
     const t = s.task,
       r = t.road,
       rows = r.rows;
     widths.add(r.width);
     counts.add(rows.length);
+    assert.ok(r.report?.length);
     changes.add(r.opening);
     assert.deepEqual(Highway.build(Course.randomSource(s.playlist[0].seed)), r);
-    assert.ok(rows[0].at >= 48 && rows.at(-1).at <= 305);
+    assert.ok(rows[0].at >= 48 && rows.at(-1).at <= 710 && rows.at(-1).at >= 680);
     assert.ok(rows.filter((row) => row.block.includes(0)).length >= 3);
     let prev = 0;
     for (const [i, row] of rows.entries()) {
-      assert.ok(row.block.length >= 1 && row.block.length <= 2 && row.free.includes(row.gap));
+      assert.ok(row.lanes.length >= 2 && row.lanes.length <= 7);
+      assert.ok(row.block.length >= 1 && row.free.includes(row.gap));
+      assert.deepEqual(row.items.map(o => o.lane), row.block);
       assert.ok(Math.abs(row.gap - prev) <= 1);
-      if (i) assert.ok(row.at - rows[i - 1].at >= 25);
+      if (i) assert.ok(row.at - rows[i - 1].at >= 27);
       if (i > 1)
         assert.ok(
           !row.free.some((l) => rows[i - 1].free.includes(l) && rows[i - 2].free.includes(l)),
@@ -670,6 +677,8 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
       prev = row.gap;
     }
     for (const g of r.gates) {
+      assert.ok(rows.find(row => row.at > g.at).at - g.at >= 27);
+      assert.equal(g.signs.length, g.lanes.length);
       assert.equal(g.signs.filter((sign) => String(sign) === String(r.target)).length, 1);
       assert.equal(g.signs[g.lanes.indexOf(g.lane)], r.target);
       assert.equal(new Set(g.signs.map((sign) => sign[1])).size, g.signs.length);
@@ -677,9 +686,9 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
     game.advance(2.1);
     keys.add('ArrowUp');
     let previousRow, reaction;
-    for (let frame = 0; !t.stop && frame < 1000; frame++) {
+    for (let frame = 0; !t.stop && frame < Drive.duration * 60; frame++) {
       const row = rows.find((row) => !row.done);
-      // Stay through the split, then allow 250 ms to react to the next row
+      // Stay through the split, then allow 400 ms to react to the next row
       // or its turn signal, whichever appears later.
       if (row !== previousRow) {
         previousRow = row;
@@ -688,7 +697,7 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
       if (row && (!t.gate || row.at < t.gate.at)) {
         const merge = row.items.find((o) => o.role === 'MERGE');
         if (row.at - s.distance <= (merge?.signal ?? 54)) reaction++;
-        if (reaction > 15 && row.gap !== t.lane)
+        if (reaction > 24 && row.gap !== t.lane)
           game.press(row.gap > t.lane ? 'ArrowRight' : 'ArrowLeft');
       }
       game.advance(1 / 60);
@@ -697,8 +706,8 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
     assert.equal(t.wrong, 0, 'code ' + code);
     assert.ok(t.passed);
   }
-  assert.deepEqual([...widths].sort(), [2, 3, 4, 5]);
-  assert.deepEqual([...counts].sort(), [10, 8, 9]);
+  assert.deepEqual([...widths].sort(), [2, 3, 4, 5, 6, 7]);
+  assert.deepEqual([...counts].sort(), [19, 20, 21]);
   assert.equal(changes.size, 2);
 });
 test('401 shortcuts, cut-ins and pickups vary without trapping the driver', () => {
@@ -721,16 +730,18 @@ test('401 shortcuts, cut-ins and pickups vary without trapping the driver', () =
       if (i === rows.length) return true;
       return rows[i].free.some((l) => shortcut(i + 1, l, budget - Math.abs(l - lane)));
     }
-    assert.equal(shortcut(0, 0, rows.length - 3), false, 'code ' + code);
+    assert.equal(shortcut(0, 0, rows.length - 5), false, 'code ' + code);
     const merges = traffic.filter((o) => o.role === 'MERGE');
-    assert.ok(merges.length === 2 || merges.length === 3);
+    assert.ok(merges.length >= 5 && merges.length <= 8);
+    assert.ok(traffic.some(o => o.type === 'tire'));
     for (const car of merges) {
       const row = rows.find((r) => r.at === car.at);
       assert.ok(row.free.includes(car.from) && row.block.includes(car.lane));
       assert.notEqual(row.at, coffee.at);
       assert.ok(!gates.some((g) => g.at === row.at + 7));
-      assert.equal(Math.abs(car.from - car.lane), 1);
-      assert.ok(car.signal >= 25 && car.signal > car.start && car.start > car.end && car.end > 0);
+      assert.equal(Math.abs(car.from - car.lane), row.incident === 'EXIT' ? 2 : 1);
+      if (row.incident === 'EXIT') assert.ok(row.free.includes((car.from + car.lane) / 2));
+      assert.ok(car.signal >= 27 && car.signal > car.start && car.start > car.end && car.end > 0);
       assert.equal(Highway.laneOf(car, car.signal), car.from);
       assert.equal(Highway.laneOf(car, (car.start + car.end) / 2), (car.from + car.lane) / 2);
       assert.equal(Highway.laneOf(car, 0), car.lane);
@@ -740,10 +751,65 @@ test('401 shortcuts, cut-ins and pickups vary without trapping the driver', () =
   }
   for (const variants of [directions, signals, pickups, splits]) assert.ok(variants.size > 1);
 });
+test('braking clears a phantom jam or the swerving car without removing other hazards', () => {
+  const { game, state: s, keys } = run(261025);
+  for (const incident of ['EXIT', 'JAM']) {
+    game.retry();
+    game.startNow();
+    const row = s.task.road.rows.find(r => r.incident === incident);
+    for (const earlier of s.task.road.rows) earlier.done = earlier.at < row.at;
+    s.distance = row.at - 28;
+    keys.add('ArrowDown');
+    game.advance(0.2);
+    assert.ok(row.items.every(o => !o.yielded));
+    game.advance(0.06);
+    assert.ok(row.items.some(o => o.yielded));
+    for (const item of row.items) {
+      assert.equal(!!item.yielded, incident === 'JAM' || item.role === 'MERGE');
+    }
+  }
+});
+test('401 Express can dodge or recover before the Kennedy exit on practice seed 500656', () => {
+  const { game, state: s } = run(500656);
+  function coastTo(metres) {
+    for (let step = 0; s.distance < metres && step < 1000; step++) game.advance(1 / 360);
+    assert.ok(s.distance >= metres);
+  }
+  game.start(500656, Drive);
+  for (const dodge of [true, false]) {
+    if (!dodge) game.retry();
+    game.press('Enter');
+    const { road } = s.task;
+    const gate = road.gates[0];
+    assert.equal(road.target.join(' '), 'KENNEDY 379');
+    coastTo(38);
+    if (dodge) game.press('ArrowRight');
+    coastTo(52);
+    if (!dodge) {
+      assert.equal(s.task.delta, 40);
+      game.press('ArrowRight');
+    }
+    coastTo(58);
+    assert.equal(s.position, 1);
+    if (!dodge) assert.ok(s.bump > 0);
+    game.press('ArrowLeft');
+    coastTo(94);
+    assert.equal(s.speed, 88);
+    game.press('ArrowRight');
+    coastTo(126);
+    game.press('ArrowLeft');
+    coastTo(gate.at);
+    assert.ok(gate.done && !gate.late);
+    assert.equal(s.task.wrong, 0);
+    assert.equal(s.task.hearts, dodge ? 3 : 2);
+    assert.equal(s.hits, dodge ? 4 : 3);
+  }
+});
 test('impacts scale from braking and cruising, with one fee and frozen recovery on pause', () => {
   for (const [type, loss, recovery, fee] of [
     ['cone', 0.2, 0.25, 15],
     ['hole', 0.35, 0.45, 35],
+    ['tire', 0.35, 0.45, 35],
     ['car', 0.45, 0.6, 75],
     ['truck', 0.6, 0.8, 75],
   ]) {
@@ -790,10 +856,11 @@ test('third hit fails only the 401 and timeout also earns zero bonus', () => {
       s.hits = 5;
       game.advance(0.02);
       assert.equal(s.task.hearts, 0);
+      assert.equal(s.remaining, 3);
       assert.ok(s.speed <= 60);
       assert.match(s.toast.text, /GO TRAIN/);
     }
-    for (let i = 0; i < 1800 && !s.stage; i++) game.advance(1 / 60);
+    for (let i = 0; i < 2100 && !s.stage; i++) game.advance(1 / 60);
     assert.equal(s.stage, 1);
     assert.equal(s.results[0].passed, false);
     assert.equal(s.results[0].points, 0);
@@ -1203,7 +1270,7 @@ test('Midnight Hike gives a second chance to buy, or times out without a purchas
   for (const buy of [true, false]) {
     const { game, state: s } = run(500029);
     assert.equal(s.wallet.hike, true);
-    for (let i = 0; i < 1500 && s.task.stop?.kind !== 'gas'; i++) game.advance(1 / 60);
+    for (let i = 0; i < 1800 && s.task.stop?.kind !== 'gas'; i++) game.advance(1 / 60);
     assert.equal(s.task.stop.kind, 'gas');
     const cash = s.wallet.cash;
     game.press('Space');

@@ -99,6 +99,32 @@ test('only active games launch, including after help and settings', async ({ pag
   }
 });
 
+test('standalone 401 offers Next Drive twice and then a new run', async ({ page, hasTouch }) => {
+  const button = name => page.getByRole('button', { name, exact: true });
+  const select = name => hasTouch ? button(name).tap() : button(name).press('Enter');
+  await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 100);
+  });
+  await page.goto('/');
+  await expect(button('401 EXPRESS')).toBeVisible();
+  await page.clock.pauseAt(new Date('2026-12-26T12:01:00Z'));
+  await select('401 EXPRESS');
+  for (let round = 1; round <= 3; round++) {
+    await page.clock.runFor(200);
+    await select('START NOW');
+    await page.clock.runFor(39000);
+    await select('RECEIPT');
+    await expect(page.locator('#account')).toContainText('DRIVE ' + round + '/3');
+    await select('BACK');
+    if (round < 3) await select('NEXT DRIVE');
+  }
+  await expect(button('NEXT DRIVE')).toHaveCount(0);
+  await select('NEW RUN');
+  await page.clock.runFor(200);
+  await expect(button('START NOW')).toBeVisible();
+});
+
 test('Daily Commute finishes after the café and replays the drive', async ({ page, hasTouch }) => {
   const button = name => page.getByRole('button', { name, exact: true });
   const errors = [];
@@ -116,6 +142,7 @@ test('Daily Commute finishes after the café and replays the drive', async ({ pa
   await page.clock.runFor(85000);
   await expect(button('REPLAY')).toBeVisible();
   await expect(button('RANDOM DAY')).toHaveCount(0);
+  await expect(button('NEXT DRIVE')).toHaveCount(0);
   await button('RECEIPT').click();
   await expect(page.locator('#account')).toContainText('401 DRIVE 1');
   await expect(page.locator('#account')).toContainText('STILL IN LINE');

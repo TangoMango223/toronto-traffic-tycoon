@@ -16,6 +16,7 @@
 - [x] T07 Implement Green Wave, Cruise Control, Last Exit to Markham and The Entire Highway Is Yours with keyboard and touchscreen controls. Tune the gentle variants.
 - [x] T08 Check 1,000 seeded routes, idle timing, pause and resume, restart, five-stop receipts and records. Record replay examples and playtest feedback.
 - [x] T09 Update the player guide and affected commute and driving specs with verified rules and codes.
+- [x] T10 Use the same unpredictable road draw on every Daily drive. Preserve schedules, fuel accounting and 407 games.
 
 ## Playtest notes
 

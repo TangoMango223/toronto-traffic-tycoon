@@ -6,7 +6,7 @@
 
 The README and **How to Play** identify the game as an unofficial hobby project. The README also explains that the organizations mentioned have no affiliation with the game and that its prices and rules are fictional.
 
-Start with **Enter** for the daily route or **R** for a shuffle. Both modes have five stops. A bad round adds consequences to the receipt and the day continues.
+During the [three-game playtest](../012-three-game-focus/spec.md), **Enter** starts one drive, cameras and a café visit. **1** starts up to three standalone drives. The five-stop Daily Commute and **R** shuffle below apply to the full lineup. A bad round adds consequences to the receipt and the day continues.
 
 ![Original commute storyboard](storyboard.png)
 
@@ -28,7 +28,7 @@ I want each cut to make me react differently. Test each challenge by trying the 
 
 | Round | Player action | Clock | Pass | What goes wrong |
 | --- | --- | --- | --- | --- |
-| [401 Express](../002-driving/spec.md) | Steer, brake, honk and follow the passenger’s exit number. | 16 s, then 11 or 10 s | Reach 350 m (230 m on return drives) with a heart left | Speed loss, repairs or a scenic detour |
+| [401 Express](../002-driving/spec.md) | Steer, brake, honk and follow the passenger’s exit number. | 33 s | Reach 750 m with a heart left | Speed loss, repairs or a scenic detour |
 | [Parking](../003-parking/spec.md) | Line up with a P, hold Up or Down, then release inside the stripes. | 13 s overall | 2 of 3 lots | A reversing SUV, a rival or a ticket |
 | [Coffee Run](../004-coffee-run/spec.md) | React to one of 20 challenges or five special events. | Varies by card | Clear the one prompt | A lap latte, accidental gravy or a 900% tip |
 | Speed Camera Hell | Use gas and brake to keep the dial in the marked band at each flash. | 12 s | 3 of 4 photos | A speeding fine or an angry queue for crawling |
