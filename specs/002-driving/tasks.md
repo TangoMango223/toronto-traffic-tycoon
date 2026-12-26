@@ -12,7 +12,7 @@
 - [x] T03 [US3] Generate varied routes and verify each is traversable.
 - [x] T04 [US4] Write reaction pools and prioritize feedback.
 - [x] T05 Verify the driving HUD, touch layout, receipts and replay.
-- [ ] T06 Record a focused 401 playtest covering sign readability, reaction times and recovery.
+- [ ] T06 (codex, in progress) Record a focused 401 playtest covering sign readability, reaction times and recovery.
 - [x] T07 [US5] Overhead sign-confusion gantries: target exit, look-alike panels, gore-point split, wrong-exit scenic tour.
 - [ ] T08 [US6] Finish landmark art. Message signs, location names, radio intros, neighbourhood commentary and receipt lines are playable.
 - [x] T09 [US7] Honk mechanic, traffic personalities, near-miss/drafting rewards, visible damage and limp mode.
