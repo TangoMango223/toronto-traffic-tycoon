@@ -1,11 +1,21 @@
 # Release notes
 
+<!-- Add player-facing changes under Unreleased. See CONTRIBUTING.md#release-notes for the template. -->
+
+## Unreleased
+
+No player-facing changes yet.
+
 ## 2026-12-26 · Nine lanes and twelve flashes
 
-- **401 Express** can now stretch to nine lanes. Watch for merging Costco vans, high beams in your mirror and ambulances coming up behind you. The old exit challenge is gone. Follow the green arrows and line up early for 100 bonus points.
-- **Speed Camera Hell** gets faster over three rounds. Hold steady in a school zone, coast past the Spadina streetcar and brake for the Don Valley Dip. Clear nine of twelve photos to pass the full run. Even a perfect score won’t save you from a surprise after the last flash.
-- **Coffee Rush** lets you choose the name on your order. Pick John Smith or Jane Smith in **Settings → Player name**, then look for **JOHN** or **JANE** at pickup.
+### Added
 
-Try [Cheat Code `500003`](README.md#cheat-codes) to replay all twelve flashes in the same order.
+- **Coffee Rush** — Choose John Smith or Jane Smith in **Settings → Player name**. Look for **JOHN** or **JANE** at pickup.
+- **Speed Camera Hell** — Hold steady in a school zone, coast past the Spadina streetcar and brake for the Don Valley Dip. Even a perfect score gets you a surprise after the twelfth flash.
 
-[Full release on GitHub](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/45)
+### Changed
+
+- **401 Express** — The highway can now stretch to nine lanes. Watch for merging Costco vans, high beams and ambulances. The separate exit challenge is gone. Follow the green arrows and line up early for 100 bonus points.
+- **Speed Camera Hell** — Each round gives you less time and a tighter speed range. Clear nine of twelve photos to pass the full run.
+
+**Try it** · Enter [Cheat Code `500003`](README.md#cheat-codes) to replay all twelve flashes in the same order.

@@ -12,13 +12,6 @@ const CoffeeRush = (() => {
     { drinks: ['HOT', 'HOT', 'HOT'], seconds: 2, cue: 'ONE BATCH' },
     { drinks: ['ICE'], seconds: 2, cue: 'ONE ICED' },
   ];
-  const chatter = {
-    hello: ['WAGWAN?', 'YOU GOOD?', 'YOU IN LINE?'],
-    bump: ['LEMME SNEAK BY.', 'SORRY SORRY SORRY.'],
-    donut: ["THAT'S A VIOLATION.", 'MANS WAS SAVING THAT.'],
-    wrong: ["FAM, THAT'S MINE.", "YOU'RE CHRIS NOW?"],
-    exit: ['YOU CATCHING THE 504?', "NEXT ONE'S A SHORT TURN.", 'JUST WALK TO SPADINA.'],
-  };
   function init(s, random) {
     const roll = n => Math.floor(random() * n);
     // Adjacent codes have similar first draws. Use that draw for independent chatter.
@@ -91,7 +84,7 @@ const CoffeeRush = (() => {
   function say(s, kind, who) {
     const t = s.task;
     if (s.remaining <= 2 || t.chatterCount >= 2 || t.until > t.age) return;
-    const pool = chatter[kind].filter(line => !s.rush?.previous?.includes(line) && !t.said?.includes(line));
+    const pool = CafeChatter[kind].filter(line => !s.rush?.previous?.includes(line) && !t.said?.includes(line));
     if (!pool.length) return;
     t.aside = pool[Math.floor(t.talk() * pool.length)];
     (t.said ??= []).push(t.aside);

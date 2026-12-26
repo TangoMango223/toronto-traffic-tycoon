@@ -35,7 +35,7 @@ jobs:
           node-version: 24
       - name: Check JavaScript syntax
         run: |
-          for file in js/*.js tests/*.cjs tests/browser/*.cjs; do
+          for file in js/*.js js/assets/*.js scripts/*.cjs tests/*.cjs tests/browser/*.cjs; do
             node --check "$file"
           done
       - name: Run game tests
