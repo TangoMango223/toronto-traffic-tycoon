@@ -380,11 +380,14 @@ function createInterface(graphics, game, input, menus, looks) {
       region(id, name, left, y, w, h, launch);
       buttons[id].setAttribute('aria-description', goal);
     }
+    const dailyTop = height - (stacked ? 188 : 122) * u;
+    actionButton('daily', 'DAILY COMMUTE', center, dailyTop, 208 * u, 30 * u, game.start, true);
+    buttons.daily.setAttribute('aria-description', 'Play all three games in order');
     card(1, 'drive', Drive.name, '350 M IN 16 SECONDS', gold, () => game.practice(Drive));
     card(2, 'camera', SpeedTrap.name, 'HIT GREEN 3 OF 4', mint, () => game.practice(SpeedTrap));
     card(3, 'rush', CoffeeRush.name, 'GRAB CUP. CATCH 504', '#ffad62', game.coffeeRush);
     cornerButtons();
-    actionButton('settings', 'SETTINGS', width - 92, 8, 72, 21, () => menus.openSettings(buttons.drive));
+    actionButton('settings', 'SETTINGS', width - 92, 8, 72, 21, () => menus.openSettings(buttons.daily));
   }
   function drawTitle() {
     logo();
@@ -475,7 +478,7 @@ function createInterface(graphics, game, input, menus, looks) {
     if (state.phase === 'recall' || state.event === Parking) {
       return ParkingArt.hud(graphics, game, input, viewport, cornerButtons, touchPads, actionButton);
     }
-    if (state.rush) {
+    if (state.event === CoffeeRush) {
       return drawRushHud(graphics, game, input, viewport, cornerButtons, touchPads);
     }
     if (state.event === CoffeeShop) {
@@ -682,6 +685,7 @@ function createInterface(graphics, game, input, menus, looks) {
     }
   }
   function replayLabel() {
+    if (state.focusDaily) return '3 STOPS / ' + looks.label;
     return (state.practice || state.rush ? '' : 'CODE ' + state.seed + ' / ') + looks.label;
   }
   function scoreLine() {
@@ -810,22 +814,26 @@ function createInterface(graphics, game, input, menus, looks) {
       const actions = y + h - 67;
       const totals = 'COFFEE ' + state.coffee + '%   ETA ' + game.eta() + ' MIN   ';
       row(totals + Wallet.money(state.wallet.net), h - 90, gold);
-      actionButton('again', 'REPLAY', center - 54, actions, 102, 26, game.retry, true);
-      actionButton(
-        'new',
-        state.rush || solo || state.practice ? 'NEW RUN' : 'RANDOM DAY',
-        center + 54,
-        actions,
-        102,
-        26,
-        state.rush
-          ? game.coffeeRush
-          : solo
-            ? game.coffeeRun
-            : state.practice
-              ? () => game.practice(state.practice)
-              : game.randomDay,
-      );
+      if (state.focusDaily) {
+        actionButton('again', 'REPLAY', center, actions, 204, 26, game.retry, true);
+      } else {
+        actionButton('again', 'REPLAY', center - 54, actions, 102, 26, game.retry, true);
+        actionButton(
+          'new',
+          state.rush || solo || state.practice ? 'NEW RUN' : 'RANDOM DAY',
+          center + 54,
+          actions,
+          102,
+          26,
+          state.rush
+            ? game.coffeeRush
+            : solo
+              ? game.coffeeRun
+              : state.practice
+                ? () => game.practice(state.practice)
+                : game.randomDay,
+        );
+      }
       actionButton(
         'copy',
         state.cardCopied ? 'COPIED!' : 'COPY CARD',

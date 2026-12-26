@@ -203,9 +203,8 @@ function createInput() {
           game.pause();
         } else if (state.mode === 'finish') {
           if (k === 'Enter') game.retry();
-        } else if (game.threeGameFocus) {
-          if (state.mode === 'help') game.changeMode('title');
-          else game.practice(Drive);
+        } else if (game.threeGameFocus && state.mode === 'help') {
+          game.changeMode('title');
         } else {
           game.start();
         }

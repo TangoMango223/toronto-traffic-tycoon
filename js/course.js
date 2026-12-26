@@ -31,6 +31,16 @@ const Course = (() => {
     n = Math.imul(n ^ (n >>> 16), 0x85ebca6b);
     return ((n ^ (n >>> 13)) >>> 0) / 4294967296;
   }
+  // Spec 012 keeps all three stops even on dates that normally repeat the 401.
+  function focusDay(seed) {
+    const random = randomSource(seed);
+    const next = () => Math.floor(random() * 4294967296);
+    return [
+      { event: Drive, seed: next(), drive: { daily: true, number: 1, count: 1, ramp: false } },
+      { event: SpeedTrap, seed: next() },
+      { event: CoffeeRush, seed: next() },
+    ];
+  }
   function build(seed) {
     const random = randomSource(seed);
     const roster = seed >= 900000 ? [CoffeeShop] : events;
@@ -80,5 +90,5 @@ const Course = (() => {
     { code: 500017, title: 'Union Sprint to the Barrie train' },
     { code: 900000, title: 'Card declined at Coffee Run' },
   ];
-  return { coffeeCode, build, randomSource, dailyCode, randomCode, featured };
+  return { coffeeCode, build, focusDay, randomSource, dailyCode, randomCode, featured };
 })();

@@ -314,7 +314,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     }
     if (s.phase === 'ready') {
       card(
-        t.drive.daily ? 'DRIVE ' + t.drive.number + ' OF ' + t.drive.count : Drive.command,
+        s.focusDaily ? '1/3  401 EXPRESS' : t.drive.daily ? 'DRIVE ' + t.drive.number + ' OF ' + t.drive.count : Drive.command,
         [
           [input.touch ? '← → STEER' : '← → STEER   ↑ GAS   ↓ BRAKE', mint],
           t.length + ' M IN ' + s.remaining + ' S / KEEP 1 HEART',

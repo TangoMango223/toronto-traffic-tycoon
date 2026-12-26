@@ -50,17 +50,19 @@ function createGame(input, { threeGameFocus = false } = {}) {
   function start(seed = Course.dailyCode(), practice = false, rush = false) {
     if (practice === true) practice = Drive;
     // Guard before building a commute or opening a wallet, including for replay codes.
-    if (threeGameFocus && !rush && practice !== Drive && practice !== SpeedTrap) return;
+    const focusDaily = threeGameFocus && !rush && !practice && seed < 500000;
+    if (threeGameFocus && !focusDaily && !rush && practice !== Drive && practice !== SpeedTrap) return;
     // Pick the game explicitly. A shuffled day can leave out either transit game.
     const playlist = rush ? [{ event: CoffeeRush, seed }]
       : practice ? [{ event: practice, seed: Course.randomSource(seed)() * 4294967296 }]
-      : Course.build(seed);
+      : focusDaily ? Course.focusDay(seed) : Course.build(seed);
     const day = rush ? 'COFFEE RUSH' : practice ? practice.name
       : seed >= 900000 ? 'COFFEE RUN' : seed >= 500000 ? 'RANDOM DAY' : 'DAILY COMMUTE';
     Object.assign(state, {
       seed,
       rush: rush ? { lives: 3, wins: 0, visit: 1, ...rushRecord() } : null,
       practice,
+      focusDaily,
       playlist,
       day,
       stage: 0,
@@ -222,7 +224,7 @@ function createGame(input, { threeGameFocus = false } = {}) {
     if (state.mode !== 'play' || state.phase !== 'ready') return;
     if (state.event === CoffeeShop) {
       CoffeeShop.beginPlay(state, actions);
-    } else if (state.rush || state.event === Parking || state.event === Union) {
+    } else if (state.event === CoffeeRush || state.event === Parking || state.event === Union) {
       input.reset();
     }
     state.phaseTime = 0;
