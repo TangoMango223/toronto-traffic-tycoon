@@ -10,12 +10,15 @@ assert.deepEqual(git.deploymentEnabled, { '**': false, main: true },
 assert.equal(outputDirectory, 'dist');
 execSync(buildCommand, { stdio: 'inherit' });
 
-assert.deepEqual(readdirSync('dist').sort(), ['game.css', 'index.html', 'js']);
 const html = readFileSync('dist/index.html', 'utf8');
 assert.equal(html, readFileSync('toronto-traffic-tycoon.html', 'utf8'));
 
 const assets = Array.from(html.matchAll(/(?:src|href)="([^"]+)"/g), match => match[1]);
 assert.ok(assets.includes('game.css') && assets.includes('js/main.js'));
+const built = readdirSync('dist', { recursive: true, withFileTypes: true })
+  .filter(entry => !entry.isDirectory())
+  .map(entry => path.relative('dist', path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
+assert.deepEqual(built.sort(), ['index.html', ...assets].sort(), 'Ship only files used by the game');
 for (const asset of assets) {
   assert.deepEqual(readFileSync(path.join('dist', asset)), readFileSync(asset), asset);
 }
