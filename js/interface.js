@@ -443,10 +443,52 @@ function createInterface(graphics, game, input, menus, looks) {
       panel(x - w / 2 + 2, y, w - 4, 46, ink, color, 1.5);
       letters(speed + ' KM/H', x, y + 6, 1, white);
       letters(band, x, y + 19, 1, gold);
-      letters(outcome, x, y + 32, 1, color);
+      letters(outcome, x, y + 32, Math.min(1, (w - 10) / (6 * outcome.length)), color);
     });
   }
+  function cameraTally(rounds) {
+    return rounds.map((hits, i) => 'R' + (i + 1) + ' ' + hits + '/4').join('   ');
+  }
+
+  function cameraHud(t, offset) {
+    const goal = t.cameraRounds.length * 3, total = t.shots.length;
+    const n = t.photos.length;
+    const shot = t.shots[n];
+    const special = cameraEvents[shot.event];
+    if (state.phase === 'ready') {
+      banner('CLEAR ' + goal + ' OF ' + total + ' FLASHES', offset, 1.95, gold);
+      banner('MATCH THE TARGET AT EACH FLASH', offset + 21, 1.28);
+      banner(input.touch ? 'HOLD BRAKE OR GAS' : SpeedTrap.hint(), offset + 40, 1.3, mint);
+    } else {
+      const photo = t.photos.at(-1);
+      if (special) {
+        drawCameraCue(graphics, center, offset - 3, t, special, shot.event);
+      } else {
+        banner(input.touch ? 'MATCH THE TARGET' : SpeedTrap.hint(), offset, 1.35, white);
+      }
+      if (photo) {
+        const caption = photo.outcome === 'TOO SLOW' ? state.toast.text : photo.outcome;
+        banner('LAST ' + photo.speed + ' KM/H / ' + photo.band + ' / ' + caption,
+          offset + 37, 1.08, photo.outcome === 'CLEAR' ? mint : '#ff957a');
+      }
+      const footer = input.touch ? height - Math.min(height * 0.092, 34) - 24 : height - 28;
+      const need = goal - state.hits, left = total - n;
+      const status = need <= 0 ? 'PASSED' : need > left ? 'GOAL MISSED' : 'NEED ' + need + ' OF ' + left + ' LEFT';
+      const scale = Math.min(1.15, (width - 26) / 234);
+      panel(6, footer, width - 12, 19, ink);
+      letters(state.hits + '/' + total + ' CLEAR', 12, footer + 6, scale, white, -1);
+      letters(status, center, footer + 6, scale, need > left ? '#ff957a' : mint);
+      letters(Wallet.money(state.wallet.cash), width - 12, footer + 6, scale, gold, 1);
+    }
+    if (input.touch) touchPads();
+  }
+
   function hud() {
+    if (state.phase === 'active' && state.task.police) {
+      drawPoliceHud(graphics, viewport, game, region, input.touch);
+      cornerButtons();
+      return;
+    }
     if (state.event === GasRun) {
       cornerButtons();
       const cue = input.touch ? 'TAP STOP AT $20.00' : 'SPACE AT $20.00';
@@ -492,14 +534,19 @@ function createInterface(graphics, game, input, menus, looks) {
     const scale = clamp(width / 360, 0.8, 1.12);
     const count = state.playlist.length;
     const round = state.stage + 1;
+    const camera = state.task.cameraRounds;
     const fraction = phase === 'active'
-      ? state.remaining / event.duration
-      : state.phaseTime / (phase === 'ready' ? game.readySeconds : game.resultSeconds);
+      ? state.remaining / (camera ? state.task.duration : event.duration)
+      : state.phaseTime / (phase === 'ready' ? game.readySeconds : state.task.resultSeconds ?? game.resultSeconds);
     if (state.flash > 0) {
       box(0, 0, width, height, event === SpeedTrap ? '#fffbe54a' : '#ff3c3138');
     }
     panel(7, 7, width - 61, 19, ink);
-    const info = round + '/' + count + ' ' + event.name;
+    const index = camera && Math.min(state.task.photos.length, state.task.shots.length - 1);
+    const info = camera
+      ? (width >= 345 ? ['BLOOR', 'DUFFERIN', 'DVP'][Math.floor(index / 4)] + ' / ' : '') +
+        'ROUND ' + (1 + Math.floor(index / 4)) + '/' + camera.length + '  PHOTO ' + (1 + index % 4) + '/4'
+      : round + '/' + count + ' ' + event.name;
     letters(info, 12, 13, Math.min(1 * scale, (width - 135) / (info.length * 6)), white, -1);
     const low = state.wallet.range <= 12 && !state.wallet.dry;
     letters(
@@ -522,9 +569,11 @@ function createInterface(graphics, game, input, menus, looks) {
       banner(result.passed ? event.win : event.lose, offset, 2, accent);
       const outcome = result.passed ? ' PASS  +' + result.points + ' PTS' : ' MISS';
       banner(result.hits + '/' + result.total + outcome, offset + 21, 1.2);
-      if (event === SpeedTrap) cameraResults(state.task.photos);
+      if (camera) banner(cameraTally(camera), offset + 39, 1.1, white);
+      if (event === SpeedTrap) cameraResults(state.task.photos.slice(-4));
       return;
     }
+    if (camera) return cameraHud(state.task, offset);
     if (phase === 'ready') {
       banner(event.command, offset, 2, gold);
     }
@@ -760,7 +809,7 @@ function createInterface(graphics, game, input, menus, looks) {
       row('HOW TO PLAY', 14, gold, 2.2);
       if (game.threeGameFocus) {
         row('401  /  DODGE TRAFFIC FOR ' + Drive.metres + ' M', 42, gold, 1.2);
-        row('CAMERA  /  HIT GREEN ON 3 OF 4 FLASHES', 60, mint, 1.2);
+        row('CAMERA  /  CLEAR 75% OF ALL FLASHES', 60, mint, 1.2);
         row('RUSH  /  ORDER, GRAB YOUR CUP AND RUN', 78, '#ffad62', 1.2);
         row(input.touch ? 'USE THE BUTTONS. PAUSE AT TOP RIGHT.' : 'ARROWS OR WASD   SPACE TO ACT   P TO PAUSE', 101);
         actionButton('back', 'BACK', center, y + 124, 110, 28, home, true);
@@ -808,6 +857,11 @@ function createInterface(graphics, game, input, menus, looks) {
           letters(tally + (result.passed ? ' PASS' : ' MISS'), x + w - 14, at,
             1.1, result.passed ? mint : '#ff9c77', 1);
         });
+      }
+      const cameras = state.results.find(result => result.cameraRounds);
+      if (cameras) {
+        const bonus = cameras.policePoints ? ' / POLICE +' + cameras.policePoints : '';
+        row(cameraTally(cameras.cameraRounds) + bonus, shortRun ? 78 : 108, gold);
       }
       row(scoreLine(), h - 110, mint);
       const actions = y + h - 67;

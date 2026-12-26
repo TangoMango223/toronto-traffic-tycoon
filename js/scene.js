@@ -24,8 +24,6 @@ function createScene(graphics, sprites, state) {
     if (look !== graphics.look) resize(viewport);
     time = seconds;
     const detour = state.event === Drive && state.task?.detour;
-    const exit = state.event === Drive && state.task?.stop?.kind === 'coast' && state.task.exitRun;
-    const turn = exit?.won ? 1 - state.task.stop.time / state.task.stop.duration : 0;
     route = detour?.game ? Express.road : state.event === Drive ? state.task?.road : null;
     const limits = boundsAt(state.distance);
     const lanes = route ? Math.max(route.width, route.end.right - route.end.left + 1) : 3;
@@ -40,7 +38,6 @@ function createScene(graphics, sprites, state) {
     }
     curve = Math.sin(state.distance * 0.016) * Math.min(laneWidth * 0.28, 24);
     if (detour?.game) curve = Math.max(0, -detour.time) * laneWidth * 0.85;
-    if (turn) camera += (exit.right + 1.35 - camera) * turn;
     graphics.beginScene();
     if (state.event?.draw) {
       streets.render(viewport, sky, time);
@@ -52,9 +49,8 @@ function createScene(graphics, sprites, state) {
       vehicle(center, height * 0.753, laneWidth * 0.92, 0, Math.sin(time * 2) > 0.82);
     } else {
       if (detour) Express.draw(graphics, state, project, laneWidth);
-      else if (exit) exitRamp(exit, turn);
       else objectsOnRoad();
-      drawPlayer(project(0, state.position + 1.35 * turn));
+      drawPlayer(project(0, state.position));
     }
   }
   // Project distance and lane position into screen coordinates.
@@ -68,7 +64,9 @@ function createScene(graphics, sprites, state) {
   }
   function road() {
     const detour = route && state.task.detour;
-    const extra = detour?.travel ?? (route && state.task.exitRun?.travel);
+    const extra = detour?.travel;
+    const finish = route && !detour && state.task.gate?.final &&
+      state.distance >= state.task.length - 100 ? state.task.gate : null;
     const travel = state.mode === 'title' ? time * 21 : state.distance + (extra || 0);
     ctx.drawImage(sky, round(-40 + curve * 0.68 - state.position * 5), 0);
     if (look === Looks.lake) {
@@ -103,6 +101,9 @@ function createScene(graphics, sprites, state) {
       }
       const { left, right } = boundsAt(d);
       box(m + b * (left - 0.75), y, b * (right - left + 1.5), 1, look.road[stripe ? 0 : 1]);
+      if (finish && d > route.rows.at(-2).at && d <= finish.at + 1) {
+        box(m + (finish.lane - 0.46) * b, y, b * 0.92, 1, d >= finish.at - 1 ? mint : '#107057');
+      }
       if (detour) {
         const lane = detour.game ? detour.lanes[detour.index] : detour.right;
         if (!detour.game || (detour.mode === 0 && lane !== undefined)) {
@@ -163,8 +164,6 @@ function createScene(graphics, sprites, state) {
           box(edge - Math.abs(prev), y - a * t, Math.abs(prev) * 2 + 1, Math.max(1, a * h), c);
         }
       }
-      // Keep lamp posts out of the branching ramp.
-      if (side === 1 && route && state.task.exitRun) continue;
       for (let i = 13; i >= 0; i--) {
         const z = i * 22 + 21 - (travel % 22);
         const { x, y, s } = project(z, edgeAt(travel + z, side, 0.96)),
@@ -226,36 +225,6 @@ function createScene(graphics, sprites, state) {
       }
     }
   }
-  function exitRamp(e, turn) {
-    // Draw the curving slip lane over the old shoulder and follow it on success.
-    const bend = z => e.right + 1.35 * turn + 2.4 * (1 - 32 / (32 + z)) ** 2;
-    for (let y = horizon + 1; y < height; y++) {
-      const z = 32 * depth / (y - horizon) - 32;
-      const p = project(z, bend(Math.max(0, z)));
-      const b = laneWidth * p.s;
-      const floor = e.open ? '#166855' : '#55455c';
-      box(p.x - b * 0.5, y, b, 1, floor);
-      box(p.x + b * 0.48, y, b * 0.035, 1, gold);
-      if (z > 22 || turn || (z + e.travel) % 12 < 6) {
-        box(p.x - b * 0.5, y, b * 0.035, 1, '#fff1d9');
-      }
-    }
-    for (let i = 3; i >= 0; i--) {
-      const z = 14 * i + 14 - e.travel % 14;
-      const p = project(z, bend(z)), b = laneWidth * p.s;
-      for (const side of [-1, 1]) {
-        line(p.x, p.y - b * 0.06, p.x + side * b * 0.19, p.y + b * 0.04,
-          e.open ? mint : gold, b * 0.045);
-      }
-    }
-    if (e.kind === 'BLINDING LIGHTS' || e.cleared > 1.1) return;
-    const pair = e.kind === 'CANADIAN STANDOFF';
-    for (let i = pair ? 1 : 0; i >= 0; i--) {
-      const z = 14 + i * 4 + Math.max(0, e.time - 5) * 17 + 100 * e.cleared ** 2;
-      const p = project(z, e.right - i + (i ? 1 : -1) * 0.13);
-      vehicle(p.x, p.y, laneWidth * p.s * 0.78, i ? 3 : 5, !e.open && e.time <= 5);
-    }
-  }
   function titleTraffic() {
     for (let i = 15; i >= 0; i--) {
       if (i <= 6) {
@@ -296,8 +265,15 @@ function createScene(graphics, sprites, state) {
       }
       for (const g of route.gates) {
         const z = g.at - state.distance;
-        if (z < 0 || z > 54) {
-          continue;
+        if (z < 0 || z > (g.final ? 100 : 54)) continue;
+        if (g.final) {
+          for (let ahead = z; ahead >= 0 && ahead + state.distance > route.rows.at(-2).at; ahead -= 12) {
+            const p = project(ahead, g.lane);
+            const b = laneWidth * p.s;
+            for (const side of [-1, 1]) {
+              line(p.x, p.y, p.x + side * b * 0.28, p.y + b * 0.16, mint, Math.max(1, b * 0.06));
+            }
+          }
         }
         for (let i = 0; i <= 12; i++) {
           const p = project(z + i, g.lane);
@@ -311,8 +287,11 @@ function createScene(graphics, sprites, state) {
     for (const item of state.traffic) {
       const d = item.at - state.distance,
         car = item.type === 'truck' || item.type === 'car';
-      const z = route ? d : d * (car ? 0.71 : 1);
-      if ((item.yielded && state.distance - item.yieldAt > 10) || (route && d < 0)) {
+      if (route && state.task.glare && d > 54) continue;
+      // The ambulance catches up from behind and recedes after passing.
+      const ambulance = item.role === 'AMBULANCE';
+      const z = ambulance ? -d * (d > 0 ? 0.5 : 1.7) : route ? d : d * (car ? 0.71 : 1);
+      if ((item.yielded && state.distance - item.yieldAt > 10) || (route && d < 0 && !ambulance)) {
         continue;
       }
       if (z > 205 || z < -14 || (item.done && item.type === 'coffee')) {
@@ -346,6 +325,28 @@ function createScene(graphics, sprites, state) {
             vehicle(x, y, w, item.id,
               item.z < (item.role === 'STUDENT' ? 45 : 16) ||
               (item.jam && item.z < 32 - Math.abs(item.lane) * 5) || state.task?.check > 0);
+          }
+          if (item.role === 'AMBULANCE') {
+            box(x - 0.48 * w, y - 0.88 * w, 0.96 * w, 0.81 * w, ink);
+            box(x - 0.44 * w, y - 0.84 * w, 0.88 * w, 0.72 * w, '#fff9eb');
+            box(x - 0.44 * w, y - 0.31 * w, 0.88 * w, 0.09 * w, '#ff672e');
+            for (const side of [-1, 1]) {
+              const edge = x + side * 0.35 * w;
+              box(edge - 0.05 * w, y - 0.75 * w, 0.1 * w, 0.28 * w, '#355071');
+              box(edge - 0.05 * w, y - 0.21 * w, 0.1 * w, 0.08 * w, '#c01c3d');
+            }
+            box(x - 0.31 * w, y - 0.94 * w, 0.31 * w, 0.12 * w, '#ff4444');
+            box(x, y - 0.94 * w, 0.31 * w, 0.12 * w, '#449dff');
+            box(x - 0.08 * w, y - 0.76 * w, 0.16 * w, 0.4 * w, '#db293c');
+            box(x - 0.22 * w, y - 0.57 * w, 0.44 * w, 0.15 * w, '#db293c');
+          }
+          if (item.costco) {
+            for (const side of [-1, 1]) {
+              const l = x + side * w * 0.18;
+              box(l - 0.17 * w, y - 0.94 * w, 0.34 * w, 0.25 * w, '#cf8649');
+              box(l - 0.04 * w, y - 0.94 * w, 0.08 * w, 0.25 * w, '#ffe1a7');
+              box(l - 0.17 * w, y - 0.74 * w, 0.34 * w, 0.04 * w, ink);
+            }
           }
           if (item.role === 'MATTRESS') {
             const lift = dropped ? 0.16 + Math.abs(Math.sin(item.z * 0.32)) * item.z / 48 : 0.76;
@@ -474,10 +475,6 @@ function createScene(graphics, sprites, state) {
       }
       if (state.task.hearts < 2) {
         line(-0.37 * w, -0.1 * w, 0.35 * w, 0.03 * w, '#ddd3bb', 3);
-      }
-      if (state.task.stop?.kind === 'coast' && state.task.exitRun?.signal &&
-          (reduced.matches || Math.sin(time * 10) > 0)) {
-        box(0.22 * w, -0.27 * w, 0.18 * w, 0.11 * w, gold);
       }
       if ((!state.task.hearts || state.wallet.dry) && Math.sin(time * 18) > 0) {
         for (const side of [-1, 1]) {

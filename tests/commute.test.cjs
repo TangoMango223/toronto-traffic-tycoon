@@ -17,6 +17,7 @@ const scripts = [
   'coffee',
   'coffee-hud',
   'coffee-rush',
+  'police',
   'cameras',
   'sardines',
   'union',
@@ -74,7 +75,7 @@ test('three-game focus rejects Random Day and Coffee Run codes and paused modes 
     tryPausedGames();
     assert.equal(s.task, task);
     game.startNow();
-    for (let i = 0; i < 4000 && s.mode === 'play'; i++) game.advance(1 / 60);
+    for (let i = 0; i < 6000 && s.mode === 'play'; i++) game.advance(1 / 60);
     assert.equal(s.mode, 'finish');
     assert.equal(s.personalBest, null);
     game.retry();
@@ -96,7 +97,7 @@ test('focused Daily always plays one 401, camera and café visit, even on repeat
     assert.equal(s.day, 'DAILY COMMUTE');
     assert.equal(s.task.drive.ramp, false);
     assert.equal(s.wallet.solo, true);
-    for (let i = 0; i < 4000 && s.stage < 2; i++) {
+    for (let i = 0; i < 8000 && s.stage < 2; i++) {
       if (s.phase === 'ready') game.startNow();
       game.advance(1 / 60);
       if (s.task.stop) assert.ok(['coast', 'done'].includes(s.task.stop.kind));
@@ -114,7 +115,7 @@ test('focused Daily always plays one 401, camera and café visit, even on repeat
     game.retry();
     assert.deepEqual(s.playlist, route);
     assert.equal(s.event, Drive);
-    for (let i = 0; i < 5400 && s.mode === 'play'; i++) game.advance(1 / 60);
+    for (let i = 0; i < 10800 && s.mode === 'play'; i++) game.advance(1 / 60);
     assert.equal(s.mode, 'finish');
     assert.equal(s.results.length, 3);
     assert.equal(s.results[2].passed, false);
@@ -362,6 +363,241 @@ test('a missed standalone coffee shows zero play points and both finish bonuses'
   assert.equal(state.scoreParts, null);
 });
 
+function focusCameras(seed = 500003, daily = false) {
+  const keys = new Set();
+  const game = createGame({ reset: () => keys.clear(), down: key => keys.has(key) }, { threeGameFocus: true });
+  if (daily) {
+    game.start(seed);
+    game.startNow();
+    for (let i = 0; i < 600 && game.state.stage === 0; i++) game.advance(0.1);
+    assert.equal(game.state.event, SpeedTrap);
+  } else game.start(seed, SpeedTrap);
+  game.startNow();
+  return { game, state: game.state, t: game.state.task, keys };
+}
+
+test('camera courses always leave time and room to change speed, including after a miss', () => {
+  const lengths = new Set(), events = new Set();
+  for (let seed = 500000; seed < 500300; seed++) {
+    const { game, state, t } = focusCameras(seed);
+    const count = t.cameraRounds.length;
+    lengths.add(count);
+    assert.equal(t.shots.length, count * 4);
+    assert.ok(Math.abs(state.remaining - [12, 22.4, 32][count - 1]) < 1e-8);
+    const seen = new Set();
+    t.shots.forEach(({ round, low, high, seconds, event }, i) => {
+      assert.equal(round, Math.floor(i / 4));
+      assert.ok([[14], [8, 10], [4, 6]][round].includes(high - low));
+      const previous = t.shots[i - 1];
+      if (previous) assert.ok(low - previous.high >= 10 || previous.low - high >= 10);
+      const centre = (low + high) / 2;
+      const early = event === 'hold' ? 0.6 : event === 'coast' ? 0.3 : 0;
+      assert.ok(Math.max(centre, 120 - centre) / 53 + 0.5 <= seconds - early);
+      if (event) {
+        assert.ok(!seen.has(event));
+        seen.add(event);
+        events.add(event);
+      }
+      if (i % 4 === 3) assert.equal(seen.size, [0, 1, 3][round]);
+    });
+    game.retry();
+    assert.deepEqual(state.task.shots, t.shots);
+  }
+  assert.deepEqual(lengths, new Set([3]));
+  assert.deepEqual(events, new Set(['dip', 'hold', 'coast']));
+});
+
+test('one shared camera goal and one bonus across one, two or three rounds', () => {
+  const lengths = new Set();
+  for (let seed = 261001; seed < 261101 && lengths.size < 3; seed++) {
+    const count = focusCameras(seed, true).t.cameraRounds.length;
+    if (lengths.has(count)) continue;
+    lengths.add(count);
+    for (const passed of [true, false]) {
+      const { game, state, t } = focusCameras(seed, true);
+      const hits = 3 * count - Number(!passed);
+      for (const [i, shot] of t.shots.entries()) {
+        // Miss the first photos, then recover. Land at the centre after coasting.
+        t.speed = i < t.shots.length - hits ? 0 :
+          (shot.low + shot.high) / 2 - 1.8 * shot.seconds - (shot.event === 'dip' ? 6.2 : 0);
+        game.advance(shot.seconds);
+      }
+      assert.equal(!!t.police, count === 3);
+      for (let i = 0; i < 15 && state.phase === 'active'; i++) game.advance(t.police.time);
+      assert.equal(state.phase, 'result');
+      assert.equal(state.results.length, 2);
+      const result = state.results[1];
+      assert.equal(result.policePoints, count === 3 ? 50 : undefined);
+      assert.equal(result.passed, passed);
+      assert.equal(result.points, passed ? 250 : 0);
+      assert.equal(result.total, count * 4);
+      assert.equal(result.hits, hits);
+      assert.equal(result.cameraRounds.reduce((a, b) => a + b), hits);
+      assert.equal(state.remaining, 0);
+    }
+  }
+  assert.equal(lengths.size, 3);
+});
+
+test('POLICE accepts both stripes and rejects early and late stops across frame rates', () => {
+  // At 18 m/s it takes 13.5 m to brake. The front axle must land between 39 and 54 m.
+  for (const fps of [30, 60, 144]) {
+    for (const distance of [38.9, 39, 54, 54.1]) {
+      const { game, keys, t } = focusCameras();
+      game.advance(32);
+      keys.add('ArrowDown');
+      game.advance(3);
+      assert.equal(keys.size, 0);
+      game.advance((distance - 13.5) / 18);
+      keys.add('ArrowDown');
+      for (let i = 0; i < 1.5 * fps; i++) game.advance(1 / fps);
+      assert.equal(t.police.phase, 'parked');
+      assert.ok(Math.abs(t.police.distance - distance) < 1e-8);
+      assert.equal(t.police.points, distance >= 39 && distance <= 54 ? 150 : 0);
+      assert.equal(keys.size, 0);
+    }
+  }
+});
+
+test('POLICE awards each phase independently and pays once even after twelve misses', () => {
+  for (let mask = 0; mask < 8; mask++) {
+    const { game, state, keys, t } = focusCameras();
+    t.speed = 120;
+    game.advance(32);
+    const { score, elapsed, wallet, hits } = state;
+    const cash = wallet.cash;
+    const p = t.police;
+    assert.equal(hits, 0);
+    assert.equal(p.phase, 'mirror');
+    game.advance(3);
+    game.advance(mask & 1 ? 1.8 : 0.3);
+    keys.add('ArrowDown');
+    game.advance(1.5);
+    assert.equal(p.phase, 'parked');
+    game.advance(p.time);
+    assert.equal(p.phase, 'glove');
+    game.press('item' + p.items.findIndex(([name]) => name === 'Licence'));
+    game.press('Space');
+    game.press('item' + p.items.findIndex(([, joke]) => joke));
+    assert.ok(p.joke);
+    assert.equal(p.found.length, 1);
+    if (mask & 2) game.press('item' + p.items.findIndex(([name]) => name === 'Insurance'));
+    else game.advance(8);
+    assert.equal(p.phase, 'documents');
+    game.advance(p.time);
+    game.advance(p.time);
+    for (const q of p.questions) {
+      assert.equal(p.phase, 'question');
+      game.pause();
+      game.advance(10);
+      game.press('ArrowUp');
+      assert.equal(p.time, 5);
+      game.pause();
+      if (mask & 4) {
+        const index = q.choices.findIndex(c => c.smiles === 1);
+        game.press(['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'][index]);
+        assert.equal(p.reply, q.choices[index].reply);
+      } else game.advance(5);
+      assert.equal(p.phase, 'reaction');
+      game.advance(2);
+    }
+    const awards = [1, 2, 4].map(bit => mask & bit ? 150 : 0);
+    const bonus = 50 + awards.reduce((a, b) => a + b);
+    assert.equal(p.phase, 'verdict');
+    assert.deepEqual([...p.awards], awards);
+    assert.equal(state.score, score + bonus);
+    game.advance(4);
+    assert.equal(state.elapsed, elapsed);
+    assert.equal(wallet.cash, cash);
+    assert.equal(state.results.length, 1);
+    assert.equal(state.results[0].policePoints, bonus);
+    assert.equal(state.results[0].passed, false);
+    game.advance(t.resultSeconds);
+    assert.equal(state.mode, 'finish');
+    assert.equal(state.scoreParts.play, score + bonus);
+  }
+});
+
+test('POLICE repeats the officer, items, three distinct questions and shuffled replies on replay', () => {
+  const props = new Set(), combinations = new Set(), documentSlots = new Set();
+  for (let seed = 500000; seed < 500100; seed++) {
+    const { game, state, t } = focusCameras(seed);
+    game.advance(32);
+    const p = t.police;
+    props.add(p.prop);
+    assert.equal(new Set(p.items.map(([name]) => name)).size, 6);
+    for (const name of ['Licence', 'Insurance']) {
+      const slot = p.items.findIndex(([label]) => label === name);
+      assert.ok(slot >= 0);
+      documentSlots.add(name + slot);
+    }
+    assert.equal(new Set(p.questions.map(q => q.ask)).size, 3);
+    for (const q of p.questions) {
+      combinations.add(p.prop + q.ask);
+      assert.equal(new Set(q.choices.map(c => c.text)).size, 4);
+      assert.deepEqual(Array.from(q.choices, c => c.smiles).sort(), [0, 0, 1, 2]);
+      assert.ok(q.choices.every(c => c.text && c.reply));
+    }
+    game.retry();
+    game.startNow();
+    game.advance(32);
+    assert.deepEqual(state.task.police, p);
+  }
+  assert.equal(combinations.size, 25);
+  assert.equal(documentSlots.size, 12);
+  assert.deepEqual(props, new Set(['book', 'coffee', 'form', 'map', 'receipt']));
+});
+
+test('School Zone checks the whole hold, freezes on pause and charges at most once', () => {
+  for (const [start, end, outcome] of [[50, 60, 'CLEAR'], [49, 55, 'HOLD MISSED'], [61, 62, '$65 FINE']]) {
+    const { game, state, t } = focusCameras();
+    game.advance(14);
+    assert.equal(t.shots[4].event, 'hold');
+    const cost = state.cost;
+    t.speed = start;
+    game.advance(0.1);
+    game.pause();
+    game.advance(10);
+    assert.ok(Math.abs(t.countdown - 0.5) < 1e-8);
+    game.pause();
+    t.speed = end - 0.9;
+    game.advance(0.5);
+    assert.equal(t.photos[4].outcome, outcome);
+    assert.equal(state.cost - cost, end > 60 ? 65 : 0);
+  }
+});
+
+test('Spadina checks both pedals and even a press released between frames', () => {
+  for (const action of ['release', 'tap', 'both']) {
+    const { game, keys, t } = focusCameras();
+    game.advance(24.5);
+    assert.equal(t.shots[8].event, 'coast');
+    t.speed = 55;
+    if (action === 'tap') game.press('ArrowDown');
+    if (action === 'both') keys.add('ArrowUp').add('ArrowDown');
+    game.advance(0.3);
+    assert.equal(t.photos[8].outcome, action === 'release' ? 'CLEAR' : 'PEDAL DOWN');
+    assert.equal(t.failure, null);
+  }
+});
+
+test('Don Valley Dip speeds up coasting only for its last second', () => {
+  const { game, keys, t } = focusCameras();
+  game.advance(28.4);
+  assert.equal(t.shots[10].event, 'dip');
+  t.speed = 49;
+  game.advance(0.3);
+  assert.ok(Math.abs(t.speed - (49 + 0.2 * 1.8 + 0.1 * 8)) < 1e-8);
+  keys.add('ArrowDown');
+  game.advance(0.1);
+  keys.clear();
+  game.advance(0.8);
+  assert.equal(t.photos[10].outcome, 'CLEAR');
+  const speed = t.speed;
+  game.advance(1);
+  assert.ok(Math.abs(t.speed - speed - 1.8) < 1e-8);
+});
+
 test('camera readings keep their original target and the last flash expires after pause', () => {
   const { game, state } = run(500003);
   game.advance(2);
@@ -418,7 +654,8 @@ function respond({ keys, game, state }) {
       break;
     }
     case SpeedTrap: {
-      const diff = t.limits[t.photos.length] - 10 - t.speed;
+      const { low, high } = t.shots[t.photos.length];
+      const diff = (low + high) / 2 - t.speed;
       if (Math.abs(diff) > 2) keys.add(diff > 0 ? 'ArrowUp' : 'ArrowDown');
       break;
     }
@@ -643,6 +880,7 @@ test('inactivity only applies the listed penalty once, with free wait for Mobile
 });
 
 test('1,000 seeded highways are repeatable, varied and beatable at full throttle', () => {
+  const peaks = Array(10).fill(0);
   const widths = new Set(),
     counts = new Set(),
     changes = new Set();
@@ -657,6 +895,9 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
       r = t.road,
       rows = r.rows;
     widths.add(r.width);
+    const lastWidth = r.end.right - r.end.left + 1;
+    assert.equal(lastWidth, r.width + (r.opening ? 1 : -1));
+    peaks[Math.max(r.width, lastWidth)]++;
     counts.add(rows.length);
     assert.ok(r.report?.length);
     changes.add(r.opening);
@@ -665,7 +906,7 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
     assert.ok(rows.filter((row) => row.block.includes(0)).length >= 3);
     let prev = 0;
     for (const [i, row] of rows.entries()) {
-      assert.ok(row.lanes.length >= 2 && row.lanes.length <= 7);
+      assert.ok(row.lanes.length >= 2 && row.lanes.length <= 9);
       assert.ok(row.block.length >= 1 && row.free.includes(row.gap));
       assert.deepEqual(row.items.map(o => o.lane), row.block);
       assert.ok(Math.abs(row.gap - prev) <= 1);
@@ -677,7 +918,13 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
       prev = row.gap;
     }
     for (const g of r.gates) {
-      assert.ok(rows.find(row => row.at > g.at).at - g.at >= 27);
+      if (g.final) {
+        assert.equal(g.at, t.length);
+        assert.equal(g.lane, rows.at(-1).gap);
+        assert.ok(g.at - rows.at(-1).at >= 27);
+      } else {
+        assert.ok(rows.find(row => row.at > g.at).at - g.at >= 27);
+      }
       assert.equal(g.signs.length, g.lanes.length);
       assert.equal(g.signs.filter((sign) => String(sign) === String(r.target)).length, 1);
       assert.equal(g.signs[g.lanes.indexOf(g.lane)], r.target);
@@ -706,7 +953,10 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
     assert.equal(t.wrong, 0, 'code ' + code);
     assert.ok(t.passed);
   }
-  assert.deepEqual([...widths].sort(), [2, 3, 4, 5, 6, 7]);
+  assert.deepEqual([...widths].sort(), [2, 3, 4, 5, 6, 7, 8, 9]);
+  // Count either half of a drive, including a new ninth lane after the split.
+  assert.ok(peaks[9] >= 10 && peaks[9] <= 30);
+  assert.ok(peaks[8] >= 35 && peaks[8] <= 65);
   assert.deepEqual([...counts].sort(), [19, 20, 21]);
   assert.equal(changes.size, 2);
 });
@@ -786,7 +1036,9 @@ test('401 Express can dodge or recover before the Kennedy exit on practice seed 
     if (dodge) game.press('ArrowRight');
     coastTo(52);
     if (!dodge) {
-      assert.equal(s.task.delta, 40);
+      // The first truck boosts the draft before the 60% impact.
+      assert.equal(road.rows[0].items[0].type, 'truck');
+      assert.equal(s.task.delta, 68);
       game.press('ArrowRight');
     }
     coastTo(58);
@@ -1297,7 +1549,7 @@ test('the remaining guide codes still match the listed openings', () => {
     assert.equal(state.playlist.length, code >= 900000 ? 1 : 5);
     return state.task;
   };
-  assert.deepEqual(Array.from(opening(500003).limits.slice(0, 2)), [50, 80]);
+  assert.deepEqual(Array.from(opening(500003).shots.slice(0, 2), s => [s.low, s.high]), [[30, 50], [60, 80]]);
   assert.equal(run(500007).state.event, Drive);
   const ikea = opening(500014);
   assert.equal(ikea.venue, 'IKEA NORTH YORK');

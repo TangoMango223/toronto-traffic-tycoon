@@ -7,12 +7,16 @@ Dodge traffic on the 401, beat the speed cameras or catch the 504 with a double 
 | Game | Key | First move |
 | --- | --- | --- |
 | 401 Express | 1 | Tap ← or → to change lanes. Reach 750 m in 33 seconds with a heart left. |
-| Speed Camera Hell | 2 | Hold ↓ to brake or ↑ to accelerate. Hit the green band on three of four flashes. |
+| Speed Camera Hell | 2 | Hold ↓ to brake or ↑ to accelerate. Clear 75% of flashes across up to three rounds. |
 | Coffee Rush | 3 or H | Follow the footprints and press Space to order. Grab your cup at the striped mat and run right for the streetcar. |
 
-Press **1** to drive up to three rounds. **Next Drive** gives you a new road and three fresh hearts. **Replay** repeats the current round. Reach the end of drive three with a heart left and you’ll always face an exit boss. Daily Commute always moves on to cameras after one drive.
+Press **1** to drive up to three rounds. **Next Drive** gives you a new road and three fresh hearts. **Replay** repeats the current round. Daily Commute always moves on to cameras after one drive.
 
-On the 401, watch for a final exit sign. Move all the way right and follow the prompt to signal, dim your mirror or honk. [Exit controls](#401-express)
+On the 401, check the overhead signs for your exit. Follow the green arrows through the last stretch. [Driving tips](#401-express)
+
+Press **2** for [Speed Camera Hell](specs/013-speed-camera-hell/spec.md). Each round gives you four flashes with tighter targets and less time. Standalone always plays three rounds. Daily draws one to three. Hold your speed for the last 0.6 seconds in a school zone, release both pedals for the last 0.3 seconds by the streetcar and watch for downhill acceleration on the Don Valley Dip.
+
+After the twelfth flash, **POLICE** pulls you over even if you drove perfectly. Hold **↓** when the marker reaches the stripes. Find your licence and insurance with the arrows and **Space**, then use the arrow beside each reply to earn three smiles. On a touchscreen laptop, hold the brake pad and tap your picks. Each successful part earns 150 points, plus 50 for finishing. Try **Cheat Codes → 500003** to practise with the same officer.
 
 We’re [focusing on these three games](specs/012-three-game-focus/spec.md) for now. Random Day, other games, replay codes, Records and Garage are paused. Your saves stay in this browser. [Playtest tracker](specs/012-three-game-focus/tasks.md)
 
@@ -79,17 +83,17 @@ To try again right away, press **P** and choose **Restart**.
 
 **Drive 750 m in 33 seconds with at least one heart left.** The car accelerates on its own. Tap **← / →** to change lanes, hold **↑** for gas or **↓** to brake. Watch for a blinker before a car cuts in. Dodge it or press **Space** to honk when prompted.
 
-Follow your passenger’s exit number at the split. A wrong exit adds three minutes. You can still pass the drive.
+Follow your passenger’s exit number at the first split. In the last 100 m, look for that number again. Follow the green arrows through the final opening and cross the stripe for 100 points. A wrong exit adds three minutes without costing a heart.
 
-**Last chance to exit** can appear when you finish on the free 401. You have six seconds to open a gap and steer into the far-right lane for 100 points.
+**Every drive deals two to four [road events](specs/011-highway-chaos/spec.md#road-events).** Replay keeps the same events and exit.
 
-- **Blinker Tax** — Hold **Space** or **Signal** for 1.2 seconds.
-- **Blinding Lights** — Press **↓** or **Dim** when the mirror pointer reaches the marked band.
-- **Canadian Standoff** — Once both drivers stop, press **Space** or **Honk** to break the tie.
+- **Ontario Construction Season** closes the right lane. Follow the arrows through the cones. Let us know if you spot a worker.
+- **Just One More Lane** solves Ontario traffic until the brake lights come on. Watch for the gap on the wider road.
+- **The Costco Exit** sends two loaded vans across your path. Watch the blinkers and dodge or honk.
+- **Blinding Lights** fills your mirror with high beams. Change lanes and stay there for half a second to shake the pickup.
+- **Emergency Vehicle** marks the ambulance lane with a cross. Clear it before the ambulance catches up or lose three minutes.
 
-When the full lineup is enabled, enter `500021` for Blinker Tax, `500015` for Blinding Lights or `500009` for Canadian Standoff. Finish the first drive with a heart left and let the 407 offer expire. A missed ramp adds three minutes and leaves your hearts alone.
-
-**Back on the 401?** You get three fresh hearts each time. Roads vary from two to seven lanes. Watch for bouncing tires and sudden cut-ins. Brake for a phantom jam or a last-second exit. Watch for loose mattresses and merge where the roadwork arrows point.
+**Back on the 401?** You get three fresh hearts each time. Roads vary from two to nine lanes. About one drive in 50 reaches nine. Watch for bouncing tires and sudden cut-ins. Brake for a phantom jam or a last-second exit. Watch for loose mattresses and merge where the roadwork arrows point.
 
 **Take the 407** by finishing the drive that leads to the blue ramp. Move to the far right and press **Space** again or tap **Take 407** within two seconds. Check the toll first. Waiting keeps you on the free 401. Taking the ramp saves 12 minutes and starts a surprise six-second game worth 150 points. The ramp only appears in full commutes.
 
@@ -109,8 +113,10 @@ When the full lineup is enabled, enter `500021` for Blinker Tax, `500015` for Bl
 Press **H** for a morning at the café. You have 15 seconds to get your double double onto the 504. Each miss costs a life. Three misses end the run.
 
 1. **Pick a Line.** Hold arrows or WASD to run to the footprints. Three identical coffees can beat one office order. Step sideways to change queues. Press **Space** at the till to order for $2.
-2. **Pickup Scramble.** Watch for **CHRISTINE**, then press **Space** at the striped mat. Chris ordered the iced coffee. For an extra 100 points, grab the last donut on the left while your coffee brews and make it out in time.
+2. **Pickup Scramble.** Watch for **JOHN** or **JANE**, then press **Space** at the striped mat. Chris ordered the iced coffee. For an extra 100 points, grab the last donut on the left while your coffee brews and make it out in time.
 3. **Get Out.** Run through the exit on the right. Watch for the trailing suitcase. Every three wins shave a second off the next clock, down to 11 seconds.
+
+You start as **John Smith**. Choose **John Smith** or **Jane Smith** in **Settings → Player name** on the title or pause screen. Your browser remembers the choice when storage is available.
 
 On touchscreen laptops, use the arrows and the action pad. [Playtest tracker](specs/004-coffee-run/tasks.md)
 
@@ -156,7 +162,7 @@ On the title screen, open **Replay Codes**. Enter a number or select an example,
 | `500003` | Speed Camera Hell | Brake for 30–50 km/h, then accelerate for 60–80 |
 | `500005` | TTC Sardines | Board at Bloor–Yonge with your backpack |
 | `500006` | TTC Sardines | Time the PRESTO tap at St George |
-| `500007` | 401 Express | Go from six lanes to seven. Watch for a phantom jam at 111 m and a loose mattress at 697 m. |
+| `500007` | 401 Express | Shake the high beams, watch a seventh lane fill up and take Markham Road exit 383. |
 | `500014` | Parking | Look out for the reversing SUV at IKEA North York |
 | `500017` | Union Sprint | Catch the Barrie train |
 | `500029` | 401 Express | Choose Fast at Midnight Hike for the $20 pump |
@@ -191,6 +197,8 @@ This is an unofficial, independent game. The City of Toronto, the TTC, Metrolinx
 The fares, fines, traffic rules and raccoon running the drive-thru are fictional. For real trips, follow posted signs and official travel information.
 
 ## Contributing
+
+The [Speed Camera Hell spec](specs/013-speed-camera-hell/spec.md) and [tracker](specs/013-speed-camera-hell/tasks.md) cover the three camera events and the [POLICE encounter](specs/013-speed-camera-hell/spec.md#police--round-three-boss).
 
 The [highway spec](specs/011-highway-chaos/spec.md) and [tracker](specs/011-highway-chaos/tasks.md) cover repeat 401 drives and playable 407 detours.
 

@@ -37,30 +37,48 @@ function createInput() {
     const codes = $('codes');
     const settings = $('settings');
     const timingKey = 'toronto-traffic-tycoon-instruction-time';
+    const nameKey = 'toronto-traffic-tycoon-player-name';
     let sessionOnly = false;
     try {
       const saved = window.localStorage.getItem(timingKey);
       if (saved && String(Number(saved)) === saved) game.setInstructionTime(Number(saved));
+      const name = window.localStorage.getItem(nameKey);
+      if (game.playerNames.includes(name)) game.playerName = name;
     } catch {
       sessionOnly = true;
     }
+    function saveSetting(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch {
+        sessionOnly = true;
+      }
+      syncSettings();
+    }
+    const nameButtons = game.playerNames.map(name => {
+      const button = addButton($('nameChoices'), () => {
+        game.playerName = name;
+        saveSetting(nameKey, name);
+      });
+      button.textContent = name + ' Smith';
+      button.setAttribute('aria-label', button.textContent);
+      return button;
+    });
     const timingButtons = game.instructionTimes.map(seconds => {
       const button = document.createElement('button');
       button.textContent = seconds ? seconds + 's' : 'WAIT FOR ME';
       button.setAttribute('aria-label', seconds ? seconds + ' seconds' : 'Wait for me');
       button.onclick = () => {
         game.setInstructionTime(seconds);
-        try {
-          window.localStorage.setItem(timingKey, String(seconds));
-        } catch {
-          sessionOnly = true;
-        }
-        syncTiming();
+        saveSetting(timingKey, String(seconds));
       };
       $('timingChoices').append(button);
       return button;
     });
-    function syncTiming() {
+    function syncSettings() {
+      nameButtons.forEach((button, i) => {
+        button.setAttribute('aria-pressed', game.playerNames[i] === game.playerName);
+      });
       timingButtons.forEach((button, i) => {
         button.setAttribute('aria-pressed', game.instructionTimes[i] === game.instructionTime);
       });
@@ -68,7 +86,7 @@ function createInput() {
       $('timingStatus').textContent = hint + (sessionOnly ? ' This session only.' : '');
     }
     function openSettings(continueButton) {
-      syncTiming();
+      syncSettings();
       settings.onclose = () => continueButton.focus({ preventScroll: true });
       settings.showModal();
       timingButtons[game.instructionTimes.indexOf(game.instructionTime)].focus();
@@ -113,8 +131,8 @@ function createInput() {
       const games = [
         [Drive, 'drive', Drive.metres + ' M IN ' + Drive.duration + ' SECONDS', 500007,
           'Practise lane changes in the same traffic on the way to Markham Rd.'],
-        [SpeedTrap, 'camera', 'HIT GREEN 3 OF 4', 500003,
-          'Time your braking and acceleration against the same speed targets.'],
+        [SpeedTrap, 'camera', 'CLEAR 75% OF FLASHES', 500003,
+          'Practise all three rounds with the same speed targets and events.'],
         [CoffeeRush, 'rush', 'GRAB CUP. CATCH 504', 900006,
           'Start in the fast left line, pick up on the left and race for the 504.'],
       ];
