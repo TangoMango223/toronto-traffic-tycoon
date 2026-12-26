@@ -86,6 +86,8 @@ Every build reports raw and gzipped size. Release PRs, nightly runs at 08:27 UTC
 
 [GitHub Actions](.github/workflows/game.yml) checks JavaScript syntax, runs the Node.js suites and builds the site using `vercel.json` on pull requests and pushes to both `develop` and `main`. The `game` check fails if a PR targets `main` from any branch other than this repository’s `develop`. It checks the homepage and assets in `dist/`, then runs Daily Commute in Chromium with a keyboard and an emulated touchscreen laptop. Mobile checks verify the desktop-play notice on phones and tablets. Vercel handles previews and production deployments separately.
 
+The final `game` result requires all three parallel jobs. The quality job runs ESLint, checks local Markdown file links and verifies the spec index. Simulation prints Node coverage for loaded game scripts, excluding browser-only execution. Browser tests use [a shared fixture](tests/browser/fixtures.cjs) to catch page exceptions, console errors and failed requests across tabs. Download the `browser-failures` artifact within seven days for traces, screenshots and JUnit results.
+
 To run the build and browser checks locally, use Node.js 24 and Python 3. From the repository root, run the following commands.
 
 ```sh
@@ -99,6 +101,14 @@ npx playwright test --config extended.config.cjs
 ```
 
 After setup, run `npm test` in `tests/browser` to repeat the checks. The test server uses port 4173 on localhost. Playing the game offline requires no installation.
+
+After installing the browser dependencies, run these checks from the repository root.
+
+```sh
+tests/browser/node_modules/.bin/eslint -c tests/browser/eslint.config.cjs js scripts/*.cjs tests/*.cjs tests/browser/*.cjs
+node scripts/check-docs.cjs
+node --test --experimental-test-coverage --test-coverage-include='js/**/*.js' tests/*.test.cjs
+```
 
 ## Release notes
 

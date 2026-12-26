@@ -1,10 +1,11 @@
+const { resolve } = require('node:path');
 const { createContext, Script } = require('node:vm');
 const { scripts, read } = require('../scripts/game-files.cjs');
 
 // Run separate scripts, as in the browser. Only main.js needs a real DOM.
 const modules = scripts
   .filter(file => file !== 'js/main.js')
-  .map(filename => new Script(read(filename), { filename }));
+  .map(filename => new Script(read(filename), { filename: resolve(filename) }));
 
 // Each simulated tab has independent globals, even when its storage is shared.
 module.exports = function loadGame(localStorage) {

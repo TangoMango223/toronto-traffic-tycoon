@@ -315,7 +315,7 @@ function createScene(graphics, sprites, state) {
         w = b * 0.72;
       switch (item.type) {
         case 'car':
-        case 'truck':
+        case 'truck': {
           const dropped = item.loose && item.z < 24;
           if (dropped) {
             const p = project(item.z + (24 - item.z) * 1.8, item.lane);
@@ -370,6 +370,7 @@ function createScene(graphics, sprites, state) {
             );
           }
           break;
+        }
         case 'cone':
           if (item.merge && item.z < 50) {
             const dir = item.merge;
