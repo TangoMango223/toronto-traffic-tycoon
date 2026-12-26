@@ -28,6 +28,7 @@
 - [x] T24 [US3] Extend the 450 m playtest to 750 m with traffic across the full drive.
 - [x] T25 [US5] Guarantee a random boss at the third standalone exit and keep it on replay.
 - [x] T26 [US8] Add rare eight- and nine-lane roads. Verified the gantries in Chromium at 400, 1024 and 1280 px and a clean eight-lane crossing from the far left on seed `501221`.
+- [ ] T27 (codex, in progress) [US5, US8] Replace the distant ramp with playable boss encounters and add the Ontario lane joke.
 - [x] T16 [US3, US7] Make 401 traffic harder and less predictable while keeping a clean route for every code.
 - [x] T17 [US1, US10, US11] Trim 401 cards, pump prompts and Garage copy.
 - [x] T18 [US10] Add standalone Gas Run, separate modes from replay codes and make gas skips deliberate.
