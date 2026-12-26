@@ -1,10 +1,10 @@
 # 015 · Android landscape play
 
-**Draft for Christine** · [Tracker](tasks.md) · [Findings and plan](plan.md) · [Current mobile pause](../008-mobile-availability/spec.md) · [Three-game playtest](../012-three-game-focus/spec.md)
+**Approved for Android playtesting** · [Tracker](tasks.md) · [Findings and plan](plan.md) · [Current mobile pause](../008-mobile-availability/spec.md) · [Three-game playtest](../012-three-game-focus/spec.md)
 
 Play the three active games sideways in an Android browser. Keep the road, camera dial and café floor visible between the player's thumbs, even with browser controls on screen. Start with Chrome on Android phones and check the layout on an Android tablet.
 
-This proposal leaves the [current pause](../008-mobile-availability/spec.md) in place. The Android trial would apply only to the three-game build. iPhone support belongs in a separate PR. Other mobile devices keep the notice.
+Christine approved Android play for the three-game build. This supersedes the [mobile pause](../008-mobile-availability/spec.md) for that configuration. iPhone support belongs in a separate PR. Other mobile devices keep the notice.
 
 ## From the first tap
 
@@ -58,4 +58,4 @@ Teach each gesture on the [ready screen](../009-instruction-timing/spec.md). A t
 - **Which platform first?** Christine chose Android first, with iPhone in a separate PR.
 - **How should it play?** Christine supported landscape play with swipes, few buttons and a usable browser layout even without fullscreen.
 - **Proposed for playtesting** · Open directly on the title with optional fullscreen. Try a tap to honk and swipe-and-hold to walk. Check for accidental honks and missed pickup tiles before settling the gestures.
-- **Still open** · Should Settings also offer directional pads for players who prefer buttons?
+- **Implementation** · Christine approved the Android trial on this branch. Use swipes by default and include optional directional pads in Settings for playtesting. Christine handles production release.
