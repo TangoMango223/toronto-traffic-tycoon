@@ -140,7 +140,7 @@ test('Look follows the theme and stays usable after returning to the title', asy
   if (hasTouch) await look.tap();
   else await page.keyboard.press('t');
   const picker = page.locator('#lookPicker');
-  await picker.getByText('Night Shift').click();
+  await picker.getByRole('button', { name: 'Night Shift', exact: true }).click();
   await picker.getByText('APPLY').click();
   await expect(look).toHaveAccessibleName('LOOK Night Shift (T)');
   await expect(look).toBeFocused();
