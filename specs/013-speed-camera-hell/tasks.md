@@ -20,6 +20,7 @@
 
 - [x] T11 Draft the roadside encounter, conversation examples, screen sketch and implementation plan for Christine.
 - [x] T18 Record the guaranteed standalone finale and distinguish the two proposed reward options.
+- [ ] T19 (codex, in progress) Record separate phase rewards and a smaller reward for finishing with no checks.
 
 ### Proposed implementation after approval
 
