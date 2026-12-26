@@ -432,12 +432,12 @@ test('POLICE awards each phase independently and pays once even after twelve mis
     assert.equal(p.phase, 'parked');
     game.advance(p.time);
     assert.equal(p.phase, 'glove');
-    game.press('item' + p.items.findIndex(([name]) => name === 'Licence'));
+    game.press('item' + p.items.findIndex(item => item.label === 'Licence'));
     game.press('Space');
-    game.press('item' + p.items.findIndex(([, joke]) => joke));
+    game.press('item' + p.items.findIndex(item => item.joke));
     assert.ok(p.joke);
     assert.equal(p.found.length, 1);
-    if (mask & 2) game.press('item' + p.items.findIndex(([name]) => name === 'Insurance'));
+    if (mask & 2) game.press('item' + p.items.findIndex(item => item.label === 'Insurance'));
     else game.advance(8);
     assert.equal(p.phase, 'documents');
     game.advance(p.time);
@@ -474,6 +474,27 @@ test('POLICE awards each phase independently and pays once even after twelve mis
   }
 });
 
+test('glove box scoring uses item IDs even if the labels or jokes change', () => {
+  const { game, t } = focusCameras();
+  game.advance(32);
+  const p = t.police;
+  for (const phase of ['mirror', 'brake', 'parked']) {
+    assert.equal(p.phase, phase);
+    game.advance(p.time);
+  }
+  const decoy = p.items.findIndex(item => item.joke);
+  p.items[decoy] = { ...p.items[decoy], label: 'Licence', joke: '' };
+  game.press('item' + decoy);
+  assert.equal(p.found.length, 0);
+  for (const id of ['licence', 'insurance']) {
+    const i = p.items.findIndex(item => item.id === id);
+    p.items[i] = { id, label: 'New label', joke: 'Found it!' };
+    game.press('item' + i);
+  }
+  assert.equal(p.phase, 'documents');
+  assert.equal(p.awards[1], 150);
+});
+
 test('POLICE repeats the officer, items, three distinct questions and shuffled replies on replay', () => {
   const props = new Set(), combinations = new Set(), documentSlots = new Set();
   for (let seed = 500000; seed < 500100; seed++) {
@@ -481,9 +502,9 @@ test('POLICE repeats the officer, items, three distinct questions and shuffled r
     game.advance(32);
     const p = t.police;
     props.add(p.prop);
-    assert.equal(new Set(p.items.map(([name]) => name)).size, 6);
+    assert.equal(new Set(p.items.map(item => item.label)).size, 6);
     for (const name of ['Licence', 'Insurance']) {
-      const slot = p.items.findIndex(([label]) => label === name);
+      const slot = p.items.findIndex(item => item.label === name);
       assert.ok(slot >= 0);
       documentSlots.add(name + slot);
     }

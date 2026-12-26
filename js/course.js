@@ -41,15 +41,21 @@ const Course = (() => {
       { event: CoffeeRush, seed: next() },
     ];
   }
+  // Never reorder a shared deck. Replay codes depend on the number and order of draws.
+  function shuffled(items, random) {
+    const copy = items.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
   function build(seed) {
     const random = randomSource(seed);
     const roster = seed >= 900000 ? [CoffeeShop] : events;
-    const rounds = roster.map((event) => ({ event, seed: Math.floor(random() * 4294967296) }));
+    let rounds = roster.map((event) => ({ event, seed: Math.floor(random() * 4294967296) }));
     if (seed >= 500000 && seed < 900000) {
-      for (let i = rounds.length - 1; i > 0; i--) {
-        const j = Math.floor(random() * (i + 1));
-        [rounds[i], rounds[j]] = [rounds[j], rounds[i]];
-      }
+      rounds = shuffled(rounds, random);
       if (rounds.every((r, i) => r.event === events[i])) {
         rounds.push(rounds.shift());
       }
@@ -90,5 +96,5 @@ const Course = (() => {
     { code: 500017, title: 'Union Sprint to the Barrie train' },
     { code: 900000, title: 'Card declined at Coffee Run' },
   ];
-  return { coffeeCode, build, focusDay, randomSource, dailyCode, randomCode, featured };
+  return { coffeeCode, build, focusDay, randomSource, shuffled, dailyCode, randomCode, featured };
 })();
