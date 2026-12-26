@@ -1,6 +1,6 @@
 # 013 · Speed Camera Hell tracker
 
-[Spec](spec.md) · [Full lineup rules](../001-commute-microgames/spec.md#us2--five-different-reflexes--p1)
+[Spec](spec.md) · [POLICE plan](plan.md) · [Full lineup rules](../001-commute-microgames/spec.md#us2--five-different-reflexes--p1)
 
 - [x] T01 Draft the difficulty progression, dashboard sketch and optional mechanics for Christine’s review.
 - [x] T07 Record the three approved events, their controls and round progression.
@@ -18,4 +18,13 @@
 
 ## Round-three POLICE encounter
 
-- [ ] T11 (codex, in progress) Draft the roadside encounter, conversation examples, screen sketch and implementation plan for Christine.
+- [x] T11 Draft the roadside encounter, conversation examples, screen sketch and implementation plan for Christine.
+
+### Proposed implementation after approval
+
+- [ ] T12 Record Christine’s choices on frequency, pacing and outcomes. Align the camera and Daily rules.
+- [ ] T13 Add the guaranteed round-three reveal and striped stopping bay. Preserve all twelve photos.
+- [ ] T14 Build the glove compartment with two documents, four distractions and responses to wrong picks.
+- [ ] T15 Write and test all five personalities, their clues, timed questions, reactions and smile scoring.
+- [ ] T16 Settle one outcome in the receipt and scorecard and move on to the café in Daily.
+- [ ] T17 Test replay, pause, timeouts, keyboard and touch, then playtest reading time and humour with Christine.

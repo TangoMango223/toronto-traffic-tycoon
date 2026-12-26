@@ -1,6 +1,6 @@
 # 013 · Speed Camera Hell
 
-**Local playtest · tuning open** · [Tracker](tasks.md) · [Full lineup camera rules](../001-commute-microgames/spec.md#us2--five-different-reflexes--p1) · [Three-game playtest](../012-three-game-focus/spec.md) · [Dashboard](../../js/cameras.js)
+**Local playtest · tuning open** · [Tracker](tasks.md) · [POLICE plan](plan.md) · [Full lineup camera rules](../001-commute-microgames/spec.md#us2--five-different-reflexes--p1) · [Three-game playtest](../012-three-game-focus/spec.md) · [Dashboard](../../js/cameras.js)
 
 Christine wants to keep gas and brake, allow up to three rounds per mode and make the safe range narrower and less predictable as play continues. The three events below are approved for the first playtest. The timings, event frequency and pass target are starting points for tuning.
 
@@ -98,11 +98,107 @@ In a 65–75 zone, a reading of 64 during the hold breaks it. Returning to 70 be
 - Choose the events and bands together. Allow at least 0.5 seconds to react from either 0 or 120 km/h before driving to the band centre at 53 km/h per second. For Streetcar and School Zone, the driver must be able to reach it before the marked interval starts. Redraw an incompatible sequence before play.
 - Pause freezes the interval and preserves any broken hold or pedal violation. Each photo has one outcome. A final speed above the band costs $65 once. Below the band shows **TOO SLOW**. In range, show the event failure or **CLEAR**. Save that reason with the photo.
 
+## POLICE · Round-three boss proposal
+
+**Design for review.** The game above is playable. This encounter would replace the proposed six-camera Gauntlet. Christine enjoyed the harder camera game, so keep all twelve photos and all three events.
+
+### The reveal
+
+After the last flash of round three, the rearview mirror fills with a little cruiser. Its roof lights alternate slowly. The sign reads **POLICE · PULL OVER**. Use **POLICE** everywhere on the cruiser, badge and dialogue. Keep the lights steady for reduced motion and show the same written cue in every theme.
+
+- Every run that reaches round three gets the encounter, even after eight misses. Shorter runs finish as usual. Keep the current round draw in Daily and standalone for the first test. Code `500003` always gets the boss.
+- Keep the last photo visible long enough to read its outcome. A driver with 12 clears gets a different opener. “Twelve perfect photos. Could you take one of me? I keep blinking.”
+- The officer is friendly, a little tired and in on the joke. Let the props and awkward small talk carry the comedy. No threats, insults, impoundment or speed-memory quiz.
+
+### 1 · Pull over
+
+**↓ BRAKE · STOP IN THE STRIPES** · Try five seconds. The car steers to the shoulder by itself. A striped bay approaches and a marker shows where the car would stop if the player held the brake now. Start this scene at a consistent speed so the last camera can never leave the player stranded. Stop with the front wheels on or between the stripes to earn the first check.
+
+Early, late or out of time, the car settles safely and the scene continues. Early gets “A little closer, please. I left my hiking boots at home.” Late gets “Perfect. For the next spot.”
+
+### 2 · Glove compartment
+
+**FIND LICENCE + INSURANCE** · Eight seconds. Spread six labelled items across two rows of three. Use arrows or WASD to move and Space to pick, or tap an item directly. Collect both documents in either order for the second check. Each correct pick stays ticked. The other four items come from a pool of junk.
+
+| Wrong item | Officer |
+| --- | --- |
+| Expired Costco card | “You’ll need to renew that. I mean, eventually.” |
+| Coffee receipt from 2019 | “A medium was HOW much?” |
+| Canadian Tire money | “I’m six dollars away from a canoe.” |
+| Single mitten | “Oh good. I’ve got the other one.” |
+| Ketchup packet | “Keep it. You never know.” |
+
+A wrong pick gets a quick reply while the clock runs. Keep the good finds and allow another try. On timeout, “Found them. They were under the other glove.” Move on either way.
+
+### 3 · Talk your way out of it
+
+Draw one officer for the encounter. Give a clue before the first question and keep the prop visible. The personality names below are writing notes. The player sees **POLICE**.
+
+| Personality | Visual clue | Opening line |
+| --- | --- | --- |
+| The Dad | Tiny joke book | “Got fired from a calendar factory. Took a day off.” |
+| The Coffee Addict | Two stacked cups | “This is my first coffee. In this hand.” |
+| The Professional | Very straight clipboard | “I’ve got one line left on this form.” |
+| The Fellow Commuter | Folded detour map | “I left at seven. Yesterday.” |
+| The Costco Enthusiast | A suspiciously long receipt | “I went in for milk. I own a kayak now.” |
+
+Ask three different questions in random order. Give five seconds per question, starting when all four replies are visible. Use a fresh arrow press or tap the reply to answer. Keep the officer’s response on screen for two seconds before the next timer. A timeout earns no points and gets a gentle line such as “Take your time. I’ll do the talking.” Never pick an answer for the player.
+
+```text
+ POLICE                  2/3     5s
+ [long receipt]          SMILES  1/3
+
+ Where are you headed?
+
+ ↑ Work. I’m late.
+ → Costco. The samples start at ten.
+ ↓ Wherever the GPS finds parking.
+ ← I was following a really nice bus.
+```
+
+For that question, here is the Costco officer’s complete set of replies. Shuffle the positions on a new run. Keep each answer paired with its response.
+
+| Player | POLICE | Smiles |
+| --- | --- | --- |
+| “Work. I’m late.” | “I’ll keep it short.” | 1 |
+| “Costco. The samples start at ten.” | “Which location?” | 2 |
+| “Wherever the GPS finds parking.” | “So we’ll be here a while.” | 0 |
+| “I was following a really nice bus.” | “Was it the one that says SORRY?” | 0 |
+
+Earn **three smiles across three questions** for the third check. Each question has one favourite worth two, one sensible answer worth one and two silly misses. With the Professional, the direct answer earns two and a second practical reply earns one. A sincere answer always earns at least one. Cap the display at three, play all three exchanges and show the earned reaction after each choice.
+
+**Other possible exchanges**
+
+- “Know why I pulled you over?” → “You saw the coffee on my roof?” → “I was hoping you had a spare.”
+- “Any reason for the rush?” → “My iced capp is melting.” → “Understandable. Mine’s soup.”
+- “Do you know where you are?” → “I was following Google Maps emotionally.” → “Yeah. It got me yesterday too.”
+- “What’s rattling back there?” → “My emergency bag of bags.” → “Good. You’re prepared.”
+- “Anything else I should know?” → “My parking expires in 43 seconds.” → “Oh. We both need to wrap this up.”
+
+### One roadside outcome
+
+| Checks earned | Proposed result | Officer’s parting words |
+| --- | --- | --- |
+| 3 | Verbal warning and +500 points | “Off you go. Say hi to the bus.” |
+| 2 | $65 ticket | “Here’s one more receipt.” |
+| 1 | $250 ticket | “I can see why you keep the Canadian Tire money.” |
+| 0 | +45 fictional commute minutes, no ticket | “First, a brief history of the zipper merge…” |
+
+Show each check and apply exactly one outcome. The lecture is an instant time penalty. Preserve the camera pass threshold of 9/12, the existing photo fines and one scorecard entry. For example, a driver with eight clears and three roadside checks still misses the camera goal and earns the 500-point bonus. Daily continues to Coffee Rush. Replay repeats the stop, item layout, officer, questions and answer positions.
+
 ## Decisions for review
 
 **Christine approved** Don Valley Dip, Spadina Streetcar and School Zone for the first playtest using only gas and brake.
 
 **Playtest defaults** · Use the weighted draw in both modes and score 75% across the stop. Confirm these choices after playing.
 
-1. Should both modes draw one to three rounds as proposed, or should standalone always give players all three for practice?
-2. Is a shared 75% goal right, or should the player have to clear three of four in **each** round?
+Keep the shared 75% goal for this draft so the roadside verdict can stand on its own.
+
+### POLICE
+
+**Christine’s direction** · Guarantee a boss in round three. Use only **POLICE**. End with a friendly, silly conversation where the officer answers the player. Christine liked the speed-camera playtest.
+
+**Proposed for approval** · Keep the encounter at the end of round three and leave the first two rounds alone. Try the five personalities, five-second replies and three-check outcome table above.
+
+1. Keep the current draw with `500003` for guaranteed practice, or make every standalone run reach round three?
+2. Keep the proposed tickets and lecture, or make the encounter bonus-only so a great camera run can’t end with a second fine?
