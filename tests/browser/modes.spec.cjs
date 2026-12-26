@@ -1,4 +1,7 @@
 const { test, expect } = require('@playwright/test');
+const { useLineup } = require('./lineup.cjs');
+
+useLineup(false);
 
 test('all seven single games open directly and return to the title', async ({ page, hasTouch }) => {
   const errors = [];

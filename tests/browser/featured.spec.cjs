@@ -1,4 +1,7 @@
 const { test, expect } = require('@playwright/test');
+const { useLineup } = require('./lineup.cjs');
+
+useLineup(false);
 
 test('title shortcuts start games directly on wide and narrow desktops', async ({ page, hasTouch }) => {
   const button = name => page.getByRole('button', { name, exact: true });

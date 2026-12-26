@@ -300,7 +300,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
   if (intro) hint = 'MOVE WITH ARROWS / ' + (input.touch ? 'TAP' : 'SPACE') + ' TO ORDER AND GRAB / CATCH THE 504';
   else if (t.result) {
     title = t.result;
-    hint = t.cup && s.hits ? (t.donut ? '+100 DONUT! / ' : '') + 'STREAK X' + s.streak : 'LOST A LIFE';
+    hint = t.cup && s.hits ? (t.donut ? '+100 DONUT! / ' : '') + 'STREAK X' + s.streak : rush ? 'LOST A LIFE' : 'MISSED THE 504';
   } else if (t.cup) {
     title = 'GET OUT!';
     hint = t.x === 12 ? (t.y === 0 ? '↓ STEP INTO THE DOORS' : '↑ STEP INTO THE DOORS') : 'RUN TO THE STREETCAR →';
@@ -313,8 +313,8 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
     title = verb ? 'YOUR TURN!' : 'IN LINE';
     hint = verb ? action + ' $2' : 'WAIT OR STEP SIDEWAYS TO SWITCH';
   }
-  text('RUSH ' + rush.visit, left + w * 0.105, 9, 1.25, w * 0.2, mint);
-  text(rush.lives + (rush.lives === 1 ? ' LIFE' : ' LIVES'), left + w * 0.105, 21, 1.25, w * 0.2);
+  text(rush ? 'RUSH ' + rush.visit : '3/3', left + w * 0.105, 9, 1.25, w * 0.2, mint);
+  text(rush ? rush.lives + (rush.lives === 1 ? ' LIFE' : ' LIVES') : 'RUSH', left + w * 0.105, 21, 1.25, w * 0.2);
   const tx = left + w * 0.52;
   if (paid && !t.result) {
     const px = tx - w * 0.26;

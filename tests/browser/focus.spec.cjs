@@ -1,0 +1,85 @@
+const { test, expect } = require('@playwright/test');
+const { useLineup } = require('./lineup.cjs');
+
+useLineup(true);
+
+test('the three standalone games work on wide and narrow screens', async ({ page, hasTouch }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const button = name => page.getByRole('button', { name, exact: true });
+  const select = name => hasTouch ? button(name).tap() : button(name).press('Enter');
+  const games = ['401 EXPRESS', 'SPEED CAMERA HELL', 'COFFEE RUSH'];
+  await page.goto('/');
+  for (const width of [1280, 400]) {
+    await page.setViewportSize({ width, height: 720 });
+    for (const name of games) {
+      await expect(button(name)).toBeInViewport({ ratio: 1 });
+      await select(name);
+      await select('START NOW');
+      await expect(button('START NOW')).toHaveCount(0);
+      if (hasTouch) {
+        const pad = { '401 EXPRESS': 'HONK', 'SPEED CAMERA HELL': 'BRAKE', 'COFFEE RUSH': 'UP' };
+        await button(pad[name]).tap();
+      }
+      await select('Pause drive');
+      await select('TITLE');
+      await expect(button('401 EXPRESS')).toBeVisible();
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
+test('only active games launch, including after help and settings', async ({ page }) => {
+  const button = name => page.getByRole('button', { name, exact: true });
+  await page.goto('/');
+  await expect(button('401 EXPRESS')).toBeVisible();
+  await expect(page.locator('#controls button')).toHaveText([
+    'DAILY COMMUTE', '401 EXPRESS', 'SPEED CAMERA HELL', 'COFFEE RUSH', 'LOOK (T)', 'Toggle fullscreen', 'How to play', 'SETTINGS',
+  ]);
+  await expect(page.locator('#modeChoices button, #singleChoices button, #codeChoices button')).toHaveCount(0);
+  for (const key of ['r', 'g', 'c']) await page.keyboard.press(key);
+  await button('How to play').click();
+  await expect(button('DAILY')).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await button('SETTINGS').click();
+  await button('Wait for me').click();
+  await button('DONE').click();
+  await expect(button('DAILY COMMUTE')).toBeFocused();
+  for (const key of ['Enter', '2', '3', '1', 'h']) {
+    await page.keyboard.press(key);
+    await expect(button('START NOW')).toBeVisible();
+    await page.keyboard.press('p');
+    await button('RESTART').click();
+    await expect(button('START NOW')).toBeVisible();
+    await page.keyboard.press('p');
+    await button('TITLE').click();
+    await expect(button('401 EXPRESS')).toBeVisible();
+  }
+});
+
+test('Daily Commute finishes after the café and replays the drive', async ({ page, hasTouch }) => {
+  const button = name => page.getByRole('button', { name, exact: true });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  // Run the real animation loop at ten frames per second with a fixed Toronto date.
+  await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 100);
+  });
+  await page.goto('/');
+  await expect(button('DAILY COMMUTE')).toBeVisible();
+  await page.clock.pauseAt(new Date('2026-12-26T12:01:00Z'));
+  if (hasTouch) await button('DAILY COMMUTE').tap();
+  else await page.keyboard.press('Enter');
+  await page.clock.runFor(85000);
+  await expect(button('REPLAY')).toBeVisible();
+  await expect(button('RANDOM DAY')).toHaveCount(0);
+  await button('RECEIPT').click();
+  await expect(page.locator('#account')).toContainText('401 DRIVE 1');
+  await expect(page.locator('#account')).toContainText('STILL IN LINE');
+  await button('BACK').click();
+  await button('REPLAY').click();
+  await page.clock.runFor(200);
+  await expect(button('START NOW')).toBeVisible();
+  expect(errors).toEqual([]);
+});

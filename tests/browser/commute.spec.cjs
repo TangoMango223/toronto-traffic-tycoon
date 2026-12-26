@@ -1,4 +1,7 @@
 const { test, expect } = require('@playwright/test');
+const { useLineup } = require('./lineup.cjs');
+
+useLineup(false);
 
 test('Daily Commute renders, starts, pauses and resumes', async ({ page, hasTouch }) => {
   const errors = [];

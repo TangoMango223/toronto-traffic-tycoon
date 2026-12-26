@@ -52,6 +52,116 @@ function run(seed, readingTime = 2) {
   game.start(seed);
   return { game, state: game.state, keys };
 }
+test('three-game focus rejects Random Day and Coffee Run codes and paused modes before touching a run', () => {
+  const game = createGame({ reset() {}, down: () => false }, { threeGameFocus: true });
+  const s = game.state;
+  function tryPausedGames() {
+    for (const code of [500003, 900000]) game.start(code);
+    for (const event of [Parking, CoffeeShop, Union, Sardines]) game.practice(event);
+    game.randomDay();
+    game.coffeeRun();
+    game.gasRun();
+  }
+  tryPausedGames();
+  assert.equal(s.mode, 'title');
+  assert.equal(s.wallet, undefined);
+  for (const event of [Drive, SpeedTrap, CoffeeRush]) {
+    if (event === CoffeeRush) game.coffeeRush();
+    else game.practice(event);
+    assert.equal(s.playlist.length, 1);
+    assert.equal(s.event, event);
+    const { seed, task } = s;
+    tryPausedGames();
+    assert.equal(s.task, task);
+    game.startNow();
+    for (let i = 0; i < 4000 && s.mode === 'play'; i++) game.advance(1 / 60);
+    assert.equal(s.mode, 'finish');
+    assert.equal(s.personalBest, null);
+    game.retry();
+    assert.equal(s.mode, 'play');
+    assert.equal(s.event, event);
+    assert.equal(s.seed, seed);
+  }
+});
+
+test('focused Daily always plays one 401, camera and café visit, even on repeat-drive days', () => {
+  const game = createGame({ reset() {}, down: () => false }, { threeGameFocus: true });
+  const s = game.state;
+  game.start();
+  assert.equal(s.seed, Course.dailyCode());
+  for (const seed of [261011, 261225, 261226]) {
+    game.start(seed);
+    const route = s.playlist;
+    assert.deepEqual(Array.from(route, r => r.event), [Drive, SpeedTrap, CoffeeRush]);
+    assert.equal(s.day, 'DAILY COMMUTE');
+    assert.equal(s.task.drive.ramp, false);
+    assert.equal(s.wallet.solo, true);
+    for (let i = 0; i < 4000 && s.stage < 2; i++) {
+      if (s.phase === 'ready') game.startNow();
+      game.advance(1 / 60);
+      if (s.task.stop) assert.ok(['coast', 'done'].includes(s.task.stop.kind));
+    }
+    assert.equal(s.event, CoffeeRush);
+    assert.equal(s.phase, 'ready');
+    assert.equal(s.remaining, 15);
+    assert.equal(s.rush, null);
+    catchStreetcar({ game, state: s }, false);
+    game.advance(game.resultSeconds);
+    assert.equal(s.mode, 'finish');
+    assert.equal(s.results.length, 3);
+    assert.equal(s.results[2].passed, true);
+    assert.equal(s.personalBest, null);
+    game.retry();
+    assert.deepEqual(s.playlist, route);
+    assert.equal(s.event, Drive);
+    for (let i = 0; i < 5400 && s.mode === 'play'; i++) game.advance(1 / 60);
+    assert.equal(s.mode, 'finish');
+    assert.equal(s.results.length, 3);
+    assert.equal(s.results[2].passed, false);
+  }
+});
+
+test('restoring all modes finds the same commute, garage and Rush saves', () => {
+  const data = new Map();
+  const localStorage = {
+    getItem: key => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+  };
+  const source = scripts.map(name => readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8')).join('\n');
+  function load(threeGameFocus) {
+    const app = vm.runInNewContext(source + '\n;({ createGame, Drive, SpeedTrap, Wallet })', { window: { localStorage } });
+    const game = app.createGame({ reset() {}, down: () => false }, { threeGameFocus });
+    return { ...app, game };
+  }
+  function finish(game) {
+    for (let i = 0; i < 10800 && game.state.mode === 'play'; i++) game.advance(1 / 60);
+    assert.equal(game.state.mode, 'finish');
+  }
+  const original = load(false);
+  original.game.start(500003);
+  finish(original.game);
+  data.set(original.Wallet.key, JSON.stringify({ bank: 4200, premium: 700, owned: ['hybrid'] }));
+  data.set('toronto-traffic-tycoon-rush-best', '8');
+  const saved = new Map(data);
+  const focus = load(true);
+  focus.game.start();
+  finish(focus.game);
+  for (const event of [focus.Drive, focus.SpeedTrap]) {
+    focus.game.practice(event);
+    finish(focus.game);
+  }
+  focus.game.coffeeRush();
+  assert.equal(focus.game.state.rush.record, 8);
+  finish(focus.game);
+  assert.deepEqual(data, saved);
+  const restored = load(false);
+  assert.equal(restored.game.records.read().recent[0].seed, 500003);
+  assert.equal(restored.Wallet.profile.bank, 4200);
+  assert.equal(restored.Wallet.profile.owned[0], 'hybrid');
+  restored.game.start(500003);
+  assert.equal(restored.game.state.playlist.length, 5);
+});
+
 test('Toronto Traffic Tycoon reads earlier saves and prefers newer progress', () => {
   const data = new Map([
     ['traffic-hell-wallet-v1', JSON.stringify({ bank: 10000, premium: 0, owned: [] })],
