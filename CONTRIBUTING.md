@@ -43,7 +43,7 @@ Run `git fetch origin --prune` and `git branch --merged origin/develop`. If your
 
 ## Code map
 
-[The playable HTML](toronto-traffic-tycoon.html) lists the scripts in load order. Add new scripts with `defer` before their first caller. The [build](scripts/build.cjs) and [Node test loader](tests/load-game.cjs) read that list. The build recreates `dist/` with the page, stylesheet and listed scripts. The retired High Park game stays in `js/crossing.js` for a historical review page.
+[The playable HTML](toronto-traffic-tycoon.html) lists the scripts in load order. Add new scripts with `defer` before their first caller. The [build](scripts/build.cjs) and [Node test loader](tests/load-game.cjs) read that list. The build recreates `dist/` with the page, stylesheet and listed scripts. It publishes the [README banner](docs/images/banner.png) as `/banner.png` for link previews. The retired High Park game stays in `js/crossing.js` for a historical review page.
 
 [Game assets](js/assets/) use plain JavaScript data so the game opens directly from disk. Keep screenshots for the README in [docs/images](docs/images/). When editing dialogue, keep each reply with its question and preserve the order of choices for seeded replays. To try the officer dialogue, play code `500003` through the twelfth flash.
 
