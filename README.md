@@ -109,8 +109,10 @@ When the full lineup is enabled, enter `500021` for Blinker Tax, `500015` for Bl
 Press **H** for a morning at the café. You have 15 seconds to get your double double onto the 504. Each miss costs a life. Three misses end the run.
 
 1. **Pick a Line.** Hold arrows or WASD to run to the footprints. Three identical coffees can beat one office order. Step sideways to change queues. Press **Space** at the till to order for $2.
-2. **Pickup Scramble.** Watch for **CHRISTINE**, then press **Space** at the striped mat. Chris ordered the iced coffee. For an extra 100 points, grab the last donut on the left while your coffee brews and make it out in time.
+2. **Pickup Scramble.** Watch for **JOHN** or **JANE**, then press **Space** at the striped mat. Chris ordered the iced coffee. For an extra 100 points, grab the last donut on the left while your coffee brews and make it out in time.
 3. **Get Out.** Run through the exit on the right. Watch for the trailing suitcase. Every three wins shave a second off the next clock, down to 11 seconds.
+
+You start as **John Smith**. Choose **John Smith** or **Jane Smith** in **Settings → Player name** on the title or pause screen. Your browser remembers the choice when storage is available.
 
 On touchscreen laptops, use the arrows and the action pad. [Playtest tracker](specs/004-coffee-run/tasks.md)
 

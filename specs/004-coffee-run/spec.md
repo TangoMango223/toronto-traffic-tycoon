@@ -279,9 +279,13 @@ Walk onto the footprints to join. Advance automatically or step sideways to swit
 
 ### Pickup Scramble
 
-**“CHRIS!”** A guy in a suit bolts for his iced coffee. You were about to go that way. For a second, there’s a clear path to the last donut. Then your phone lights up. **“CHRISTINE! Double double ready!”** Your streetcar is already outside.
+**Settings → Player name** · `[✓ John Smith] [ Jane Smith ]`
 
-![A barista waves and calls Christine. A phone banner shows her double double is ready. A passing customer says “Wagwan?” Five seconds remain.](pickup-scramble.png)
+Start as **John Smith**. Choose either name from the title or pause screen. Remember the choice in this browser, or keep it for the session if storage is unavailable. An unrecognized saved name falls back to John. Switching during a visit updates the cues on resume without changing the order, clock, score or replay.
+
+**“CHRIS!”** A guy in a suit bolts for his iced coffee. You were about to go that way. For a second, there’s a clear path to the last donut. Then your phone lights up. **“JOHN! Double double ready!”** Your streetcar is already outside.
+
+![Early concept art. A barista waves and the phone banner announces a double double. A passing customer says “Wagwan?” Five seconds remain.](pickup-scramble.png)
 
 **Rush only.** Stay in the same room after ordering. Get your coffee onto the streetcar before the doors close. [US9](#us9--keep-playing-after-the-commute--p2) describes the live game. Leave Quick Coffee, Daily Commute and Random Day at the drive-thru.
 
@@ -293,9 +297,9 @@ Here is one example with **eight seconds left** when you pay. Use arrows or WASD
 
 | Time left | What changes | What I can do |
 | --- | --- | --- |
-| 8 s | My in-game phone shows **CHRISTINE · DOUBLE DOUBLE · BREWING**. A commuter eyes the last pink donut. | Take the middle aisle for a safe pickup or race them to the case. |
+| 8 s | My in-game phone shows **JOHN · DOUBLE DOUBLE · BREWING**. A commuter eyes the last pink donut. | Take the middle aisle for a safe pickup or race them to the case. |
 | 7 s | **CHRIS!** He crosses to the left. My phone still says **BREWING**. | Follow him through the gap or cut behind him to grab the donut. |
-| 5 s | **CHRISTINE!** The other barista waves. My phone shows **Double double ready!** with the same cup icon as the striped mat. | Go straight to my cup or finish the detour. The cup stays put. |
+| 5 s | **JOHN!** The other barista waves. My phone shows **Double double ready!** with the same cup icon as the striped mat. | Go straight to my cup or finish the detour. The cup stays put. |
 | 2 s | The streetcar doors start sliding. People who collected drinks are heading out too. | Slip behind the suitcase or take the longer clear aisle. |
 | 0 s | My backpack strap gets caught in the doors. | Crossing with my coffee on the final frame counts. The goose has my seat. |
 
@@ -305,7 +309,7 @@ Here is one example with **eight seconds left** when you pay. Use arrows or WASD
 
 - Only a fresh grab at your ready cup collects it. A wrong grab shows **THAT’S CHRIS’S** and lets you keep moving. Grabbing early, holding the button or walking past never takes a drink. The phone switches to **RUN!** on pickup.
 - A bump costs a quarter-second stumble with one second of protection afterwards. Keep the drink. Reaching the exit empty-handed points back to the counter. A timeout before ordering shows **STILL IN LINE**. After ordering it shows **LEFT YOUR COFFEE** or **MISSED IT BY ONE SIP**.
-- Keep the name call visible in a speech balloon and the ready banner pinned until pickup. Use a sample first name for the trial. All alerts live inside the game and work silently offline. No system notifications, account lookup or typing before play.
+- Keep the name call visible in a speech balloon and the ready banner pinned until pickup. Use the first name selected in Settings for the phone banner, the **WATCH FOR** hint and the barista’s call. All alerts live inside the game and work silently offline. No system notifications, account lookup or typing before play.
 
 ### The people in line talk to you
 
@@ -351,5 +355,7 @@ Christine approved the three proposed rules for playtesting and asked for more c
 **Coffee Rush · Approved for playtesting, December 24, 2026**
 
 Christine chose one continuous Pick a Line → Pickup Scramble → Get Out visit. Read the other customers, switch queues, watch for your name and in-game notification, collect your drink and dodge the crowd to catch the streetcar. Include randomized Toronto chatter. Keep Greg at the drive-thru for this trial.
+
+**Player name · December 26, 2026** · Which names can players use? The requested choices are John Smith and Jane Smith, with either allowed as the default. The examples use John. Chris still orders the iced coffee.
 
 **Open tuning.** Can a first-time player spot the faster queue? Is the donut tempting once they know the room? How much warning does the crowd need at the shortest clock?

@@ -53,17 +53,21 @@ test('Daily Commute renders, starts, pauses and resumes', async ({ page, hasTouc
   expect(errors).toEqual([]);
 });
 
-test('instruction settings persist and can be changed while paused', async ({ page, hasTouch }) => {
+test('instruction time and player name persist and can be changed while paused', async ({ page, hasTouch }) => {
   const button = name => page.getByRole('button', { name, exact: true });
   const choose = name => hasTouch ? button(name).tap() : button(name).click();
   await page.goto('/');
   await choose('SETTINGS');
   await expect(button('10 seconds')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('John Smith')).toHaveAttribute('aria-pressed', 'true');
+  await choose('Jane Smith');
   await choose('Wait for me');
   await choose('DONE');
   await page.reload();
   await choose('SETTINGS');
   await expect(button('Wait for me')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('Jane Smith')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('John Smith')).toHaveAttribute('aria-pressed', 'false');
   await page.keyboard.press('Escape');
   await expect(button('DAILY COMMUTE')).toBeFocused();
   await page.keyboard.press('Enter');
@@ -129,6 +133,9 @@ test('settings still work for this session when storage is unavailable', async (
   await page.getByRole('button', { name: 'SETTINGS' }).click();
   const quick = page.getByRole('button', { name: '2 seconds', exact: true });
   await quick.click();
+  const jane = page.getByRole('button', { name: 'Jane Smith' });
+  await jane.click();
+  await expect(jane).toHaveAttribute('aria-pressed', 'true');
   await expect(quick).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#timingStatus')).toContainText('This session only');
 });
