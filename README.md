@@ -89,7 +89,7 @@ Follow your passenger’s exit number at the split. A wrong exit adds three minu
 
 When the full lineup is enabled, enter `500021` for Blinker Tax, `500015` for Blinding Lights or `500009` for Canadian Standoff. Finish the first drive with a heart left and let the 407 offer expire. A missed ramp adds three minutes and leaves your hearts alone.
 
-**Back on the 401?** You get three fresh hearts each time. Roads vary from two to seven lanes. Watch for bouncing tires and sudden cut-ins. Brake for a phantom jam or a last-second exit. Watch for loose mattresses and merge where the roadwork arrows point.
+**Back on the 401?** You get three fresh hearts each time. Roads vary from two to nine lanes. About one drive in 50 reaches nine. Watch for bouncing tires and sudden cut-ins. Brake for a phantom jam or a last-second exit. Watch for loose mattresses and merge where the roadwork arrows point.
 
 **Take the 407** by finishing the drive that leads to the blue ramp. Move to the far right and press **Space** again or tap **Take 407** within two seconds. Check the toll first. Waiting keeps you on the free 401. Taking the ramp saves 12 minutes and starts a surprise six-second game worth 150 points. The ramp only appears in full commutes.
 

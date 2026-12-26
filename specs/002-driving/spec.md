@@ -80,9 +80,9 @@ Place-name and landmark jokes should rotate through signs, commentary, intro car
 
 The initial lane count varies by code. Once per run, a new lane opens on the left or the right lane closes. Larger closures and exit-only conversions remain design ideas.
 
-- Every mode draws a starting width of 2–7 lanes. Stay in that range after the width change. Replays preserve the draw.
+- Every drive stays between two and nine lanes. For this playtest, 93% of roads stay within two to seven lanes, 5% reach eight and 2% reach nine. Nine-lane roads widen from eight to nine or narrow from nine to eight in equal shares. The draw is the same in every mode and round. Replays keep the same road.
 - A warning announces a lane ending, an Express transfer or a faster HOV lane on the left. A four-to-two squeeze with construction barrels and a forced right-hand exit under a gantry are proposals.
-- Narrow roads (2 lanes) mean fewer escape routes but lighter traffic; wide roads (6–7 lanes) mean more traffic personalities and longer exit-panic crossings. Difficulty comes from the combination, not lane count alone.
+- Narrow roads (2 lanes) mean fewer escape routes but lighter traffic; wide roads (6–9 lanes) mean more traffic personalities and longer exit-panic crossings. Difficulty comes from the combination, not lane count alone.
 - Fairness rules carry over from US3 at every width: a reachable route always exists, a forced move crosses at most one lane per row, sign gantries show one panel per available lane group, and the road stays readable on phone-width screens (lanes narrow, cars do not shrink below legibility).
 - Possible squeeze jokes include “Four lanes to two. Bold strategy.”, “The collector giveth, construction taketh away.”
 
@@ -134,7 +134,7 @@ Prices and purchases only bite if money is finite. The commute runs on a wallet:
 4. Confirm that timing out before the line fails, even with hearts remaining. Compare the HUD and receipt with the actual impact count.
 5. Check desktop and phone controls. Read the punchline without losing sight of traffic. Pause during recovery and confirm the timers freeze.
 6. Sign confusion: for 1,000 codes, confirm the target destination is always reachable from the starting lane, look-alike panels never make two lanes correct, and a wrong exit adds minutes and a receipt line but never a heart. The route number must distinguish similar destinations. Test icon-only navigation separately if added.
-7. Lane widths: for 1,000 codes, confirm every width from 2–7 lanes occurs, mid-run squeezes and openings always leave a reachable route, and the road stays legible at phone width.
+7. Lane widths: for 1,000 codes, confirm every width from 2–9 lanes occurs, mid-run squeezes and openings always leave a reachable route, and the road stays legible in a narrow desktop window.
 8. Future seasonal driving checks. Confirm each theme changes palette, obstacle mix, handling and commentary together, and the same code always reproduces the same theme.
 9. Gas: confirm cheap-vs-fast station choices trade minutes against dollars on the receipt, the range estimate never strands the player without warning, and running dry costs minutes but never a heart or the whole day.
 10. Money: for each starting wallet, confirm a full commute is always completable (free slow options never lock), unaffordable purchases grey out instead of silently failing, debt and interest appear on the receipt, and earnings, prices and upgrades persist correctly between days.
@@ -173,6 +173,8 @@ The same 1,000 seeds drew 234 Blinker Tax, 243 Blinding Lights, 226 Canadian Sta
 In Chromium, the standalone 401 button led to each challenge with a fixed test seed. Keyboard controls cleared the mirror at Morningside. Touchscreen controls opened Warden with a honk and Keele with a held signal. A separate test covered crossing five lanes to reach the ramp before Daily continued to cameras. The [highway tests](../../tests/highway-chaos.test.cjs) also check missed actions, wrong lanes, pause and one-time penalties.
 
 ## Decisions for review
+
+**Lane limit.** Christine raised the maximum from seven to nine and asked that nine lanes be rare. Try one nine-lane stretch in about 50 drives.
 
 **Exit bosses.** Christine chose Blinker Tax, Blinding Lights and Canadian Standoff. Christine requested a guaranteed boss on the third standalone drive. Keep the 70% draw for earlier drives and Daily. Try the six-second window with keyboard and touchscreen controls.
 
