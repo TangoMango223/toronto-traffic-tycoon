@@ -15,3 +15,7 @@
 - [x] T04 Update the dial, live goal, last photo and recap. Test inclusive edges, fines, pass thresholds, round changes and a single Daily result.
 - [x] T05 Verify keyboard and touchscreen laptop controls, narrow windows, pause, Wait for me and offline play. Exercise the longest Daily in the browser test, including all three camera rounds. Check the mobile notice and full-lineup replay 500003.
 - [ ] T06 Playtest the tightest range with Christine. Record whether misses come from reading the sign, overshooting or running out of time. Check that players can tell when to brake, coast or hold and why a photo failed.
+
+## Round-three POLICE encounter
+
+- [ ] T11 (codex, in progress) Draft the roadside encounter, conversation examples, screen sketch and implementation plan for Christine.
