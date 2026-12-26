@@ -17,6 +17,7 @@ const scripts = [
   'coffee',
   'coffee-hud',
   'coffee-rush',
+  'police',
   'cameras',
   'sardines',
   'union',
@@ -74,7 +75,7 @@ test('three-game focus rejects Random Day and Coffee Run codes and paused modes 
     tryPausedGames();
     assert.equal(s.task, task);
     game.startNow();
-    for (let i = 0; i < 4000 && s.mode === 'play'; i++) game.advance(1 / 60);
+    for (let i = 0; i < 6000 && s.mode === 'play'; i++) game.advance(1 / 60);
     assert.equal(s.mode, 'finish');
     assert.equal(s.personalBest, null);
     game.retry();
@@ -96,7 +97,7 @@ test('focused Daily always plays one 401, camera and café visit, even on repeat
     assert.equal(s.day, 'DAILY COMMUTE');
     assert.equal(s.task.drive.ramp, false);
     assert.equal(s.wallet.solo, true);
-    for (let i = 0; i < 4800 && s.stage < 2; i++) {
+    for (let i = 0; i < 8000 && s.stage < 2; i++) {
       if (s.phase === 'ready') game.startNow();
       game.advance(1 / 60);
       if (s.task.stop) assert.ok(['coast', 'done'].includes(s.task.stop.kind));
@@ -114,7 +115,7 @@ test('focused Daily always plays one 401, camera and café visit, even on repeat
     game.retry();
     assert.deepEqual(s.playlist, route);
     assert.equal(s.event, Drive);
-    for (let i = 0; i < 7800 && s.mode === 'play'; i++) game.advance(1 / 60);
+    for (let i = 0; i < 10800 && s.mode === 'play'; i++) game.advance(1 / 60);
     assert.equal(s.mode, 'finish');
     assert.equal(s.results.length, 3);
     assert.equal(s.results[2].passed, false);
@@ -362,10 +363,15 @@ test('a missed standalone coffee shows zero play points and both finish bonuses'
   assert.equal(state.scoreParts, null);
 });
 
-function focusCameras(seed = 500003) {
+function focusCameras(seed = 500003, daily = false) {
   const keys = new Set();
   const game = createGame({ reset: () => keys.clear(), down: key => keys.has(key) }, { threeGameFocus: true });
-  game.start(seed, SpeedTrap);
+  if (daily) {
+    game.start(seed);
+    game.startNow();
+    for (let i = 0; i < 600 && game.state.stage === 0; i++) game.advance(0.1);
+    assert.equal(game.state.event, SpeedTrap);
+  } else game.start(seed, SpeedTrap);
   game.startNow();
   return { game, state: game.state, t: game.state.task, keys };
 }
@@ -397,18 +403,18 @@ test('camera courses always leave time and room to change speed, including after
     game.retry();
     assert.deepEqual(state.task.shots, t.shots);
   }
-  assert.deepEqual(lengths, new Set([1, 2, 3]));
+  assert.deepEqual(lengths, new Set([3]));
   assert.deepEqual(events, new Set(['dip', 'hold', 'coast']));
 });
 
 test('one shared camera goal and one bonus across one, two or three rounds', () => {
   const lengths = new Set();
-  for (let seed = 500000; seed < 500100 && lengths.size < 3; seed++) {
-    const count = focusCameras(seed).t.cameraRounds.length;
+  for (let seed = 261001; seed < 261101 && lengths.size < 3; seed++) {
+    const count = focusCameras(seed, true).t.cameraRounds.length;
     if (lengths.has(count)) continue;
     lengths.add(count);
     for (const passed of [true, false]) {
-      const { game, state, t } = focusCameras(seed);
+      const { game, state, t } = focusCameras(seed, true);
       const hits = 3 * count - Number(!passed);
       for (const [i, shot] of t.shots.entries()) {
         // Miss the first photos, then recover. Land at the centre after coasting.
@@ -416,9 +422,12 @@ test('one shared camera goal and one bonus across one, two or three rounds', () 
           (shot.low + shot.high) / 2 - 1.8 * shot.seconds - (shot.event === 'dip' ? 6.2 : 0);
         game.advance(shot.seconds);
       }
+      assert.equal(!!t.police, count === 3);
+      for (let i = 0; i < 15 && state.phase === 'active'; i++) game.advance(t.police.time);
       assert.equal(state.phase, 'result');
-      assert.equal(state.results.length, 1);
-      const result = state.results[0];
+      assert.equal(state.results.length, 2);
+      const result = state.results[1];
+      assert.equal(result.policePoints, count === 3 ? 50 : undefined);
       assert.equal(result.passed, passed);
       assert.equal(result.points, passed ? 250 : 0);
       assert.equal(result.total, count * 4);
@@ -428,6 +437,115 @@ test('one shared camera goal and one bonus across one, two or three rounds', () 
     }
   }
   assert.equal(lengths.size, 3);
+});
+
+test('POLICE accepts both stripes and rejects early and late stops across frame rates', () => {
+  // At 18 m/s it takes 13.5 m to brake. The front axle must land between 39 and 54 m.
+  for (const fps of [30, 60, 144]) {
+    for (const distance of [38.9, 39, 54, 54.1]) {
+      const { game, keys, t } = focusCameras();
+      game.advance(32);
+      keys.add('ArrowDown');
+      game.advance(3);
+      assert.equal(keys.size, 0);
+      game.advance((distance - 13.5) / 18);
+      keys.add('ArrowDown');
+      for (let i = 0; i < 1.5 * fps; i++) game.advance(1 / fps);
+      assert.equal(t.police.phase, 'parked');
+      assert.ok(Math.abs(t.police.distance - distance) < 1e-8);
+      assert.equal(t.police.points, distance >= 39 && distance <= 54 ? 150 : 0);
+      assert.equal(keys.size, 0);
+    }
+  }
+});
+
+test('POLICE awards each phase independently and pays once even after twelve misses', () => {
+  for (let mask = 0; mask < 8; mask++) {
+    const { game, state, keys, t } = focusCameras();
+    t.speed = 120;
+    game.advance(32);
+    const { score, elapsed, wallet, hits } = state;
+    const cash = wallet.cash;
+    const p = t.police;
+    assert.equal(hits, 0);
+    assert.equal(p.phase, 'mirror');
+    game.advance(3);
+    game.advance(mask & 1 ? 1.8 : 0.3);
+    keys.add('ArrowDown');
+    game.advance(1.5);
+    assert.equal(p.phase, 'parked');
+    game.advance(p.time);
+    assert.equal(p.phase, 'glove');
+    game.press('item' + p.items.findIndex(([name]) => name === 'Licence'));
+    game.press('Space');
+    game.press('item' + p.items.findIndex(([, joke]) => joke));
+    assert.ok(p.joke);
+    assert.equal(p.found.length, 1);
+    if (mask & 2) game.press('item' + p.items.findIndex(([name]) => name === 'Insurance'));
+    else game.advance(8);
+    assert.equal(p.phase, 'documents');
+    game.advance(p.time);
+    game.advance(p.time);
+    for (const q of p.questions) {
+      assert.equal(p.phase, 'question');
+      game.pause();
+      game.advance(10);
+      game.press('ArrowUp');
+      assert.equal(p.time, 5);
+      game.pause();
+      if (mask & 4) {
+        const index = q.choices.findIndex(c => c.smiles === 1);
+        game.press(['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'][index]);
+        assert.equal(p.reply, q.choices[index].reply);
+      } else game.advance(5);
+      assert.equal(p.phase, 'reaction');
+      game.advance(2);
+    }
+    const awards = [1, 2, 4].map(bit => mask & bit ? 150 : 0);
+    const bonus = 50 + awards.reduce((a, b) => a + b);
+    assert.equal(p.phase, 'verdict');
+    assert.deepEqual([...p.awards], awards);
+    assert.equal(state.score, score + bonus);
+    game.advance(4);
+    assert.equal(state.elapsed, elapsed);
+    assert.equal(wallet.cash, cash);
+    assert.equal(state.results.length, 1);
+    assert.equal(state.results[0].policePoints, bonus);
+    assert.equal(state.results[0].passed, false);
+    game.advance(t.resultSeconds);
+    assert.equal(state.mode, 'finish');
+    assert.equal(state.scoreParts.play, score + bonus);
+  }
+});
+
+test('POLICE repeats the officer, items, three distinct questions and shuffled replies on replay', () => {
+  const props = new Set(), combinations = new Set(), documentSlots = new Set();
+  for (let seed = 500000; seed < 500100; seed++) {
+    const { game, state, t } = focusCameras(seed);
+    game.advance(32);
+    const p = t.police;
+    props.add(p.prop);
+    assert.equal(new Set(p.items.map(([name]) => name)).size, 6);
+    for (const name of ['Licence', 'Insurance']) {
+      const slot = p.items.findIndex(([label]) => label === name);
+      assert.ok(slot >= 0);
+      documentSlots.add(name + slot);
+    }
+    assert.equal(new Set(p.questions.map(q => q.ask)).size, 3);
+    for (const q of p.questions) {
+      combinations.add(p.prop + q.ask);
+      assert.equal(new Set(q.choices.map(c => c.text)).size, 4);
+      assert.deepEqual(Array.from(q.choices, c => c.smiles).sort(), [0, 0, 1, 2]);
+      assert.ok(q.choices.every(c => c.text && c.reply));
+    }
+    game.retry();
+    game.startNow();
+    game.advance(32);
+    assert.deepEqual(state.task.police, p);
+  }
+  assert.equal(combinations.size, 25);
+  assert.equal(documentSlots.size, 12);
+  assert.deepEqual(props, new Set(['book', 'coffee', 'form', 'map', 'receipt']));
 });
 
 test('School Zone checks the whole hold, freezes on pause and charges at most once', () => {

@@ -152,13 +152,14 @@ test('Daily Commute finishes after the café and replays the drive', async ({ pa
   await page.clock.pauseAt(new Date('2026-12-26T12:01:00Z'));
   if (hasTouch) await button('DAILY COMMUTE').tap();
   else await page.keyboard.press('Enter');
-  await page.clock.runFor(120000);
+  await page.clock.runFor(180000);
   await expect(button('REPLAY')).toBeVisible();
   await expect(button('RANDOM DAY')).toHaveCount(0);
   await expect(button('NEXT DRIVE')).toHaveCount(0);
   await button('RECEIPT').click();
   await expect(page.locator('#account')).toContainText('401 DRIVE 1');
   await expect(page.locator('#account')).toContainText(/CAMERAS \/ (?:[0-4]\/4\s*){3}/);
+  await expect(page.locator('#account')).toContainText('POLICE / +50 PTS');
   await expect(page.locator('#account')).toContainText('STILL IN LINE');
   await button('BACK').click();
   await button('REPLAY').click();
@@ -167,7 +168,7 @@ test('Daily Commute finishes after the café and replays the drive', async ({ pa
   expect(errors).toEqual([]);
 });
 
-test('500003 clears all twelve photos using the pedals and repeats on replay', async ({ page, hasTouch }) => {
+test('500003 clears all twelve photos, earns the full POLICE bonus and replays', async ({ page, hasTouch }) => {
   const button = name => page.getByRole('button', { name, exact: true });
   const select = name => hasTouch ? button(name).tap() : button(name).press('Enter');
   await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
@@ -197,8 +198,33 @@ test('500003 clears all twelve photos using the pedals and repeats on replay', a
     else await page.keyboard.up(key);
     await page.clock.runFor([3000, 2600, 2400][Math.floor(i / 4)] - duration);
   }
-  await page.clock.runFor(3200);
+  // Wait for the mirror and coast until the projected stop reaches the stripes.
+  await page.clock.runFor(4800);
+  if (hasTouch) {
+    const pad = await button('BRAKE').boundingBox();
+    await page.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2);
+    await page.mouse.down();
+  } else await page.keyboard.down('ArrowDown');
+  await page.clock.runFor(1700);
+  if (hasTouch) await page.mouse.up();
+  else await page.keyboard.up('ArrowDown');
+  await page.clock.runFor(2300);
+  if (hasTouch) {
+    await select('Licence');
+    await select('Insurance');
+  } else {
+    for (const key of ['ArrowDown', 'Space', 'ArrowLeft', 'Space']) await page.keyboard.press(key);
+  }
+  await page.clock.runFor(5500);
+  for (const [key, label] of [['ArrowDown', 'For a brake?'], ['ArrowUp', "Work. I'm late."], ['ArrowUp', 'My keys.']]) {
+    await expect(button(label)).toBeInViewport();
+    if (hasTouch) await select(label);
+    else await page.keyboard.press(key);
+    await page.clock.runFor(2100);
+  }
+  await page.clock.runFor(7300);
   await select('RECEIPT');
+  await expect(page.locator('#account')).toContainText('POLICE / +500 PTS');
   await expect(page.locator('#account')).toContainText('CAMERAS / 4/4 4/4 4/4');
   await select('BACK');
   await select('REPLAY');
