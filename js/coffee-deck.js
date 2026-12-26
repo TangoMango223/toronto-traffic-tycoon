@@ -146,7 +146,7 @@ const CoffeeDeck = (() => {
         }
         break;
       }
-      case 'catch':
+      case 'catch': {
         const side = pick([-1, 1]);
         c.landings = [side * (0.37 + random() * 0.26), -side * (0.39 + random() * 0.26)];
         c.half = pick([0.145, 0.17, 0.185]);
@@ -157,6 +157,7 @@ const CoffeeDeck = (() => {
           c.detail = 'DRIFT ' + (c.drift > 0 ? '→' : '←');
         }
         break;
+      }
       case 'reverse':
         c.vehicle = pick(['SUV', 'MINIVAN', 'COURIER']);
         c.distance = pick([10, 11, 12]);

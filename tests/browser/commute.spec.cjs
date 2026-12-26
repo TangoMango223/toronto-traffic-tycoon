@@ -1,19 +1,12 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures.cjs');
 const { useLineup } = require('./lineup.cjs');
 
 useLineup(false);
 
 test('Daily Commute renders, starts, pauses and resumes', async ({ page, hasTouch }) => {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  page.on('requestfailed', request => errors.push(request.url()));
-  page.on('response', response => {
-    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
-  });
 
   const response = await page.goto('/');
   expect(response.status()).toBe(200);
-  expect(errors).toEqual([]);
   const button = name => page.getByRole('button', { name, exact: true });
   const start = button('DAILY COMMUTE');
   const pause = button('Pause drive');
@@ -50,7 +43,6 @@ test('Daily Commute renders, starts, pauses and resumes', async ({ page, hasTouc
   else await page.keyboard.press('Escape');
   await expect(pause).toBeVisible();
   await expect(resume).toBeHidden();
-  expect(errors).toEqual([]);
 });
 
 test('instruction time and player name persist and can be changed while paused', async ({ page, hasTouch }) => {
