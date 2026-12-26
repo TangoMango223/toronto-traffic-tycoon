@@ -258,6 +258,10 @@ The game uses real names and brands for local colour and humour. All trademarks 
 
 The fares, fines, traffic rules and raccoon running the drive-thru are fictional. For real trips, follow posted signs and official travel information.
 
+## License
+
+The [MIT License](LICENSE) covers this project’s original code, artwork, dialogue and documentation. Feel free to remix the game, share it or use it commercially. Include the copyright and permission notices in copies or substantial portions of the project.
+
 ## Contributing
 
 Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game checks](CONTRIBUTING.md#game-checks) and [release workflow](CONTRIBUTING.md#vercel-deployments). Use a separate `feature/` branch and worktree for each task, including docs. Target `develop` with your PR.
