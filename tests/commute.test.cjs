@@ -512,7 +512,7 @@ function playCoffee(game, s, keys) {
 test('all five games can be cleared with player inputs in either order', () => {
   for (const code of [261224, 261225, 610213, 753624]) {
     const sim = run(code);
-    for (let frame = 0; frame < 5400 && sim.state.mode === 'play'; frame++) {
+    for (let frame = 0; frame < 10800 && sim.state.mode === 'play'; frame++) {
       if (frame % 6 === 0) respond(sim);
       sim.game.advance(1 / 60);
     }
@@ -651,16 +651,17 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
     const dailyRoad = s.task.road;
     game.start(code, Drive);
     assert.deepEqual(s.task.road, dailyRoad);
-    assert.equal(s.remaining, 20);
-    assert.equal(s.task.length, 450);
+    assert.equal(s.remaining, 33);
+    assert.equal(s.task.length, 750);
     const t = s.task,
       r = t.road,
       rows = r.rows;
     widths.add(r.width);
     counts.add(rows.length);
+    assert.ok(r.report?.length);
     changes.add(r.opening);
     assert.deepEqual(Highway.build(Course.randomSource(s.playlist[0].seed)), r);
-    assert.ok(rows[0].at >= 48 && rows.at(-1).at <= 410);
+    assert.ok(rows[0].at >= 48 && rows.at(-1).at <= 710 && rows.at(-1).at >= 680);
     assert.ok(rows.filter((row) => row.block.includes(0)).length >= 3);
     let prev = 0;
     for (const [i, row] of rows.entries()) {
@@ -685,7 +686,7 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
     game.advance(2.1);
     keys.add('ArrowUp');
     let previousRow, reaction;
-    for (let frame = 0; !t.stop && frame < 1000; frame++) {
+    for (let frame = 0; !t.stop && frame < Drive.duration * 60; frame++) {
       const row = rows.find((row) => !row.done);
       // Stay through the split, then allow 400 ms to react to the next row
       // or its turn signal, whichever appears later.
@@ -706,7 +707,7 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
     assert.ok(t.passed);
   }
   assert.deepEqual([...widths].sort(), [2, 3, 4, 5, 6, 7]);
-  assert.deepEqual([...counts].sort(), [11, 12, 13]);
+  assert.deepEqual([...counts].sort(), [19, 20, 21]);
   assert.equal(changes.size, 2);
 });
 test('401 shortcuts, cut-ins and pickups vary without trapping the driver', () => {
@@ -729,9 +730,9 @@ test('401 shortcuts, cut-ins and pickups vary without trapping the driver', () =
       if (i === rows.length) return true;
       return rows[i].free.some((l) => shortcut(i + 1, l, budget - Math.abs(l - lane)));
     }
-    assert.equal(shortcut(0, 0, rows.length - 3), false, 'code ' + code);
+    assert.equal(shortcut(0, 0, rows.length - 5), false, 'code ' + code);
     const merges = traffic.filter((o) => o.role === 'MERGE');
-    assert.ok(merges.length >= 3 && merges.length <= 5);
+    assert.ok(merges.length >= 5 && merges.length <= 8);
     assert.ok(traffic.some(o => o.type === 'tire'));
     for (const car of merges) {
       const row = rows.find((r) => r.at === car.at);
@@ -768,13 +769,13 @@ test('braking clears a phantom jam or the swerving car without removing other ha
     }
   }
 });
-test('401 Express can dodge or recover before the Kennedy exit on practice seed 500152', () => {
-  const { game, state: s } = run(500152);
+test('401 Express can dodge or recover before the Kennedy exit on practice seed 500656', () => {
+  const { game, state: s } = run(500656);
   function coastTo(metres) {
     for (let step = 0; s.distance < metres && step < 1000; step++) game.advance(1 / 360);
     assert.ok(s.distance >= metres);
   }
-  game.start(500152, Drive);
+  game.start(500656, Drive);
   for (const dodge of [true, false]) {
     if (!dodge) game.retry();
     game.press('Enter');
@@ -792,10 +793,10 @@ test('401 Express can dodge or recover before the Kennedy exit on practice seed 
     assert.equal(s.position, 1);
     if (!dodge) assert.ok(s.bump > 0);
     game.press('ArrowLeft');
-    coastTo(79);
+    coastTo(94);
     assert.equal(s.speed, 88);
     game.press('ArrowRight');
-    coastTo(106);
+    coastTo(126);
     game.press('ArrowLeft');
     coastTo(gate.at);
     assert.ok(gate.done && !gate.late);

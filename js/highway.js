@@ -1,6 +1,7 @@
 'use strict';
 
 const Highway = (() => {
+  const metres = 750;
   // Toronto interchanges on the eastbound 401. Keep seed order stable.
   const exits = [
     ['YONGE', '369'],
@@ -68,12 +69,12 @@ const Highway = (() => {
         continue;
       }
       // Count lane changes on the cheapest path to every opening, including
-      // shortcuts off the planned route. Allow two rows of breathing room.
+      // shortcuts off the planned route. Allow four rows of breathing room.
       const next = option.free.map((lane) => [
         lane,
         Math.min(...costs.map(([from, moves]) => moves + Math.abs(lane - from))),
       ]);
-      if (next.some(([, moves]) => moves < i + 1 - 2)) {
+      if (next.some(([, moves]) => moves < i + 1 - 4)) {
         continue;
       }
       Object.assign(row, option);
@@ -85,7 +86,8 @@ const Highway = (() => {
   }
   function build(random) {
     const pick = (arr) => arr[Math.floor(random() * arr.length)];
-    const n = pick([11, 12, 13]),
+    const minRows = 19;
+    const n = minRows + Math.floor(random() * 3),
       width = pick([2, 3, 4, 5, 6, 7]);
     const opening = width === 2 || (width < 7 && random() < 0.47);
     const left = opening ? -Math.floor((width - 1) / 2) : -Math.floor(width / 2);
@@ -96,7 +98,7 @@ const Highway = (() => {
     const first = 48 + Math.floor(random() * 6);
     const gateRows = [pick([2, 3]), pick([n - 4, n - 3])];
     // Leave 27 m to react at top speed even when holding through a split.
-    const extra = 410 - first - 27 * (n - 1) - gateRows.length * 7 - Math.floor(random() * 5);
+    const extra = metres - 40 - first - 27 * (n - 1) - gateRows.length * 7 - Math.floor(random() * 5);
     const weights = Array.from({ length: n - 1 }, () => 0.24 + random() ** 3);
     const cluster = pick(weights.map((_, i) => i).filter((i) => i !== split - 1));
     weights[cluster] = 0;
@@ -144,7 +146,7 @@ const Highway = (() => {
     // lanes beside a blocked shoulder so the car never sweeps through traffic.
     const incidents = ['JAM', 'WORK', 'MATTRESS'];
     const merges = new Map();
-    const count = pick([3, 4, 5]);
+    const count = pick([5, 6, 7, 8]);
     const exitsAvailable = [];
     for (const row of candidates) {
       for (const dir of [-1, 1]) {
@@ -160,7 +162,7 @@ const Highway = (() => {
       row.incident = 'EXIT';
       merges.set(row, { lane, from, signal: 29, start: 22, end: 7 });
     }
-    for (let i = merges.size; i < 2; i++) {
+    for (let i = merges.size; i < 3; i++) {
       const row = take(candidates);
       row.incident = take(incidents);
       if (row.incident !== 'MATTRESS') {
@@ -224,7 +226,7 @@ const Highway = (() => {
       opening,
       hov,
       width,
-      report: ['MOVING, ALLEGEDLY', 'LEAFS JUST GOT OUT', 'ONE LANE OPEN. PROBABLY.'][n - 11],
+      report: ['MOVING, ALLEGEDLY', 'LEAFS JUST GOT OUT', 'ONE LANE OPEN. PROBABLY.'][n - minRows],
       warning: opening
         ? hov
           ? 'HOV OPENS LEFT. NO MANNEQUINS!'
@@ -239,5 +241,5 @@ const Highway = (() => {
     const progress = Math.max(0, Math.min(1, (item.start - z) / (item.start - item.end)));
     return item.from + (item.lane - item.from) * progress;
   }
-  return { build, bounds, laneOf };
+  return { metres, build, bounds, laneOf };
 })();

@@ -72,7 +72,7 @@ test('1,000 repeatable Random Days have a no-purchase route after the announceme
   console.log({ count, longest, margin });
 });
 test('two-second instructions keep a five-stop idle commute under 90s even with an empty tank', () => {
-  for (const code of [500017, 500227, 500644]) {
+  for (const code of [500017, 500030, 500227, 500644]) {
     const { game, s } = start(code);
     let frames = game.readySeconds * 60;
     for (; frames < 5400 && s.mode === 'play'; frames++) game.advance(1 / 60);
@@ -80,7 +80,7 @@ test('two-second instructions keep a five-stop idle commute under 90s even with 
     assert.ok(frames < 5400);
     assert.equal(s.results.length, 5);
     assert.equal(s.wallet.lines.filter(line => line === 'NEXT TRAIN  +47 MIN').length, 1);
-    if (code === 500227) assert.ok(s.wallet.dry);
+    if (code === 500030) assert.ok(s.wallet.dry);
   }
 });
 test('walkaways pay once and never collect, even at the tip terminal', () => {

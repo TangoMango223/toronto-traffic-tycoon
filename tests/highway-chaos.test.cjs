@@ -41,7 +41,7 @@ test('1,000 daily schedules replay with a coasting opener and reachable free roa
     const random = Course.randomSource(code);
     for (const r of s.playlist) assert.equal(r.seed, Math.floor(random() * 4294967296));
     let reaction = 0, previous, visited = 0;
-    for (let frame = 0; frame < 7200 && s.mode === 'play'; frame++) {
+    for (let frame = 0; frame < 10800 && s.mode === 'play'; frame++) {
       const t = s.task;
       if (s.event === Drive && s.phase === 'ready') {
         visited++;
@@ -50,12 +50,12 @@ test('1,000 daily schedules replay with a coasting opener and reachable free roa
         const { rows, traffic } = t.road;
         const cuts = traffic.filter(o => o.role === 'MERGE');
         widths[visited - 1].add(t.road.width);
-        assert.equal(t.length, 450);
-        assert.equal(s.remaining, 20);
-        assert.ok(cuts.length >= 3 && cuts.length <= 5);
+        assert.equal(t.length, 750);
+        assert.equal(s.remaining, 33);
+        assert.ok(cuts.length >= 5 && cuts.length <= 8);
         const events = rows.filter(r => r.incident).map(r => r.incident);
         events.forEach(event => incidents.add(event));
-        assert.equal(new Set(events).size, 2);
+        assert.equal(new Set(events).size, 3);
         if (visited > 1) keys.add('ArrowUp');
         for (const cut of cuts) {
           assert.ok(cut.signal / (138 / 3.6) >= 0.7);
@@ -86,16 +86,54 @@ test('1,000 daily schedules replay with a coasting opener and reachable free roa
   assert.deepEqual([...incidents].sort(), ['EXIT', 'JAM', 'MATTRESS', 'WORK']);
 });
 
-function approach(code) {
-  const sim = start(code);
-  const { game, s } = sim;
+function driveToFinish(game) {
+  const s = game.state;
   game.startNow();
   const t = s.task;
-  for (let i = 0; i < 1200 && !t.stop; i++) {
+  for (let i = 0; i < Drive.duration * 60 && !t.stop; i++) {
     const row = t.road.rows.find(r => !r.done);
     if (row && row.at - s.distance < 23) step(game, t.lane, row.gap);
     game.advance(dt);
   }
+}
+
+test('three-stop Daily sends the driver straight to an optional exit before cameras', () => {
+  const keys = new Set();
+  const game = createGame({ reset: () => keys.clear(), down: k => keys.has(k) }, { threeGameFocus: true });
+  const s = game.state;
+  for (const code of [261224, 261225]) {
+    game.start(code);
+    const t = s.task;
+    driveToFinish(game);
+    assert.equal(s.distance, 750);
+    assert.ok(t.passed && !t.detour);
+    if (code === 261225) {
+      assert.equal(t.exitRun.kind, 'BLINKER TAX');
+      assert.ok(t.exitRun.right - t.lane >= 5);
+      keys.add('ArrowRight');
+      keys.add('Space');
+    } else {
+      assert.equal(t.exitRun, undefined);
+    }
+    for (let i = 0; i < 600 && s.event === Drive; i++) game.advance(dt);
+    if (t.exitRun) assert.equal(t.exitRun.won, true);
+    assert.equal(s.event, SpeedTrap);
+    assert.equal(s.results.length, 1);
+    assert.equal(s.results[0].passed, true);
+  }
+  game.start(261225);
+  game.startNow();
+  const failed = s.task;
+  for (let i = 0; i < Drive.duration * 60 && !failed.stop; i++) game.advance(dt);
+  assert.equal(failed.passed, false);
+  assert.equal(failed.exitRun, undefined);
+});
+
+function approach(code) {
+  const sim = start(code);
+  const { game, s } = sim;
+  const t = s.task;
+  driveToFinish(game);
   assert.ok(t.detour);
   for (let i = 0; i < 90; i++) {
     step(game, t.lane, t.detour.right);
@@ -133,9 +171,9 @@ test('real exit numbers and all three exit challenges replay without rerolling t
 
 test('free exit challenges need both the action and the lane, and settle only once', () => {
   for (const [code, boss, number] of [
-    [500021, 'BLINKER TAX', '383'],
-    [500015, 'BLINDING LIGHTS', '371'],
-    [500009, 'CANADIAN STANDOFF', '387'],
+    [500021, 'BLINKER TAX', '362'],
+    [500015, 'BLINDING LIGHTS', '387'],
+    [500009, 'CANADIAN STANDOFF', '378'],
   ]) {
     for (const attempt of ['win', 'wrong lane', 'no action']) {
       const { game, s, keys } = approach(code);

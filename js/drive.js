@@ -402,9 +402,9 @@ const Drive = (() => {
   return {
     name: '401 EXPRESS',
     command: 'DODGE TRAFFIC!',
-    tip: '450 M IN 20 S / KEEP 1 HEART',
-    metres: 450,
-    duration: 20,
+    get tip() { return this.metres + ' M IN ' + this.duration + ' S / KEEP 1 HEART'; },
+    metres: Highway.metres,
+    duration: 33,
     win: 'YOU BEAT THE 401!',
     lose: 'TIME UP. STILL ON THE 401.',
     controls: [

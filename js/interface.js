@@ -383,7 +383,7 @@ function createInterface(graphics, game, input, menus, looks) {
     const dailyTop = height - (stacked ? 188 : 122) * u;
     actionButton('daily', 'DAILY COMMUTE', center, dailyTop, 208 * u, 30 * u, game.start, true);
     buttons.daily.setAttribute('aria-description', 'Play all three games in order');
-    card(1, 'drive', Drive.name, '350 M IN 16 SECONDS', gold, () => game.practice(Drive));
+    card(1, 'drive', Drive.name, Drive.metres + ' M IN ' + Drive.duration + ' SECONDS', gold, () => game.practice(Drive));
     card(2, 'camera', SpeedTrap.name, 'HIT GREEN 3 OF 4', mint, () => game.practice(SpeedTrap));
     card(3, 'rush', CoffeeRush.name, 'GRAB CUP. CATCH 504', '#ffad62', game.coffeeRush);
     cornerButtons();
@@ -760,7 +760,7 @@ function createInterface(graphics, game, input, menus, looks) {
     } else if (state.mode === 'help') {
       row('HOW TO PLAY', 14, gold, 2.2);
       if (game.threeGameFocus) {
-        row('401  /  DODGE TRAFFIC FOR 350 M', 42, gold, 1.2);
+        row('401  /  DODGE TRAFFIC FOR ' + Drive.metres + ' M', 42, gold, 1.2);
         row('CAMERA  /  HIT GREEN ON 3 OF 4 FLASHES', 60, mint, 1.2);
         row('RUSH  /  ORDER, GRAB YOUR CUP AND RUN', 78, '#ffad62', 1.2);
         row(input.touch ? 'USE THE BUTTONS. PAUSE AT TOP RIGHT.' : 'ARROWS OR WASD   SPACE TO ACT   P TO PAUSE', 101);
