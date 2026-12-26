@@ -80,32 +80,54 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     const ahead = row ? row.at - s.distance : Infinity;
     const merge = row?.items.find((o) => !o.yielded && o.role === 'MERGE');
     const warning = merge && ahead <= merge.signal && ahead > merge.end;
-    // Let the immediate incident speak before showing the next exit.
+    const canHonk = !s.horn && t.rage + Drive.honkRage < 100;
+    // Use the top message line for a warning during the final countdown.
     const incident = row?.incident && ahead < distance && ahead <= 29 &&
       (row.incident === 'EXIT' ? merge : row.items.some(o => !o.yielded));
-    if (distance < 55 && !incident) {
-      const span = Math.min(width - 8, 435) / g.signs.length;
-      const countdown = distance > 35 ? '800 M' : distance > 16 ? '400 M' : 'EXIT ONLY!';
+    const signWidth = Math.min(width - 8, 435);
+    const final = g?.final && distance <= 100;
+    const cue = incident && {
+      EXIT: canHonk ? 'LATE EXIT! BRAKE OR HONK' : 'LATE EXIT! BRAKE',
+      JAM: 'PHANTOM JAM! BRAKE OR DODGE',
+      MATTRESS: 'LOOSE MATTRESS! DODGE',
+      WORK: 'ROADWORK / MERGE ' + (row.gap < t.lane ? '←' : row.gap > t.lane ? '→' : 'OK'),
+    }[row.incident];
+    if (final && cue) {
+      strip(cue, 33, gold, 1.15);
+    } else if (t.glare && (t.alert || cue || warning) && t.hearts) {
+      strip('HIGH BEAMS! CHANGE LANES', 33, white);
+    } else if (t.alert && !t.changed && road.change - s.distance < 39 && t.hearts) {
+      strip(road.warning, 33, white);
+    } else if (s.toastTime > 0) {
+      strip(s.toast.text, 33, s.toast.positive ? mint : '#ff9679', 1.15);
+    } else {
+      strip(!t.hearts ? 'HAZARDS ON / MAX 60 KM/H' : road.report, 33, white, 1);
+    }
+    if (final || (!g?.final && distance < 55 && !incident)) {
+      const span = signWidth / g.signs.length;
+      const numbersOnly = g.signs.length >= 8 && span < 40;
+      const countdown = g.final ? Math.ceil(distance) + ' M' : distance > 35 ? '800 M' : distance > 16 ? '400 M' : 'EXIT ONLY!';
       strip('FIND ' + road.target.join(' ') + ' / ' + countdown, y, white, 1.16);
       g.signs.forEach(([name, route], i) => {
         const x = center + span * (i - (g.signs.length - 1) * 0.5);
         const selected = Math.round(s.position) === g.lanes[i];
+        const destination = g.final && g.lanes[i] === g.lane;
         panel(
           x - span / 2 + 1,
           y + 14,
           span - 2,
           33,
-          '#00664f',
-          selected ? gold : white,
-          selected ? 2 : 1,
+          destination ? '#008259' : '#00664f',
+          selected ? gold : destination ? mint : white,
+          selected || destination ? 2 : 1,
         );
-        line(route, y + 18, white, 1.4, span - 7, x);
-        // Wrap multi-word destinations on narrow six- and seven-lane roads.
-        if (span < 46 && name.includes(' ')) {
+        // On a crowded gantry the banner already gives the full destination.
+        line(route, y + (numbersOnly ? 23 : 18), white, 1.4, span - 7, x);
+        if (!numbersOnly && span < 46 && name.includes(' ')) {
           const [first, ...rest] = name.split(' ');
           line(first, y + 28, white, 0.85, span - 6, x);
           line(rest.join(' '), y + 35, white, 0.85, span - 6, x);
-        } else {
+        } else if (!numbersOnly) {
           line(name, y + 32, white, 1.02, span - 6, x);
         }
         for (let j = 0; j < 5; j++) {
@@ -119,21 +141,24 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       } else {
         strip(t.tollResult === 'locked' ? '407 LOCKED / STAYED ON 401' : '401 / FREE ROUTE', y);
       }
-    } else if (incident) {
-      const cue = {
-        EXIT: s.horn || t.rage + Drive.honkRage >= 100 ? 'LATE EXIT! BRAKE' : 'LATE EXIT! BRAKE OR HONK',
-        JAM: 'PHANTOM JAM! BRAKE OR DODGE',
-        MATTRESS: 'LOOSE MATTRESS! DODGE',
-        WORK: 'ROADWORK / MERGE ' + (row.gap < t.lane ? '←' : row.gap > t.lane ? '→' : 'OK'),
+    } else if (cue) {
+      strip(cue, y, gold, 1.15);
+    } else if (t.alert) {
+      const event = t.alert;
+      const left = Highway.bounds(road, s.distance).left;
+      const message = {
+        COSTCO: canHonk ? 'COSTCO VANS / DODGE OR HONK' : 'COSTCO VANS / DODGE!',
+        AMBULANCE: 'AMBULANCE! CLEAR LANE ' + (event.lane - left + 1),
+        EXPAND: t.changed ? 'ONE MORE LANE / INSTANT GRIDLOCK' : 'ONTARIO ADDS A LANE / TRAFFIC SOLVED!',
+        BUILD: t.changed ? 'CONES ONLY / NO WORKERS IN SIGHT' : 'CONSTRUCTION / RIGHT LANE ENDS',
       };
-      strip(cue[row.incident], y, gold, 1.3);
+      strip(message[event.kind], y, event.kind === 'AMBULANCE' ? white : gold, 1.23);
     } else if (t.drive.ramp && !row && t.hearts && !t.stop) {
       strip('407 RIGHT / ' + money(w.toll), y, w.cash < w.toll ? white : mint);
-    } else if (!t.changed && road.change - s.distance < 39) {
-      strip(road.warning, y, gold, 1.3);
     } else if (warning && t.lane === merge.lane) {
-      const canHonk = !s.horn && t.rage + Drive.honkRage < 100;
       strip(canHonk ? (input.touch ? 'DODGE OR HONK' : 'DODGE OR PRESS SPACE') : 'CUT-IN! DODGE', y, gold, 1.3);
+    } else if (t.glare) {
+      strip('HIGH BEAMS! CHANGE LANES', y, white, 1.2);
     } else if (t.draft) {
       strip('DRAFT BOOST! DODGE THE GRAVEL!', y, mint);
     } else if (s.distance < 46) {
@@ -141,9 +166,12 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     } else {
       strip(t.landmark + ' / ' + t.message, y, gold, 1);
     }
+    if (t.glare) rearview();
     if (ahead <= 54) {
       // A lane strip remains visible when tall vehicles hide the following row.
-      const span = Math.min(35, (width - 20) / row.lanes.length);
+      const span = row.lanes.length >= 8
+        ? signWidth / row.lanes.length
+        : Math.min(35, (width - 20) / row.lanes.length);
       const cy = horizon - 13;
       row.lanes.forEach((lane, i) => {
         const x = center + (i - (row.lanes.length - 1) / 2) * span;
@@ -156,16 +184,22 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
         const arrow = incoming && (lane > merge.from ? '> X' : 'X <');
         panel(x - span / 2, cy, span, 11, blocked ? '#782e46' : '#155a52', ink, 1);
         const color = incoming ? gold : blocked ? '#ffaf84' : mint;
-        letters(arrow || (blocked ? 'X' : '-'), x, cy + 2, 1, color);
+        if (row.ambulanceLane === lane) {
+          box(x - 7, cy + 2, 7, 7, red);
+          box(x, cy + 2, 7, 7, '#3687ff');
+          letters('+', x, cy + 2, 1, white);
+        } else {
+          letters(arrow || (blocked ? 'X' : '-'), x, cy + 2, 1, color);
+        }
         if (Math.round(s.position) === lane) {
           box(x - span * 0.38, cy + 10, span * 0.76, 2, gold);
         }
       });
     }
   }
-  function rearview(e) {
+  function rearview() {
     // Confine the steady glare to the glass and keep the road fully visible.
-    const x = center, y = 54;
+    const x = center, y = horizon - 52;
     panel(x - 78, y, 156, 35, '#536988', ink, 3);
     box(x - 74, y + 4, 148, 13, '#283650');
     box(x - 32, y + 5, 64, 23, ink);
@@ -175,65 +209,13 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     for (const side of [-1, 1]) {
       const lamp = x + 24 * side;
       box(x + 32 * side - 5, y + 10, 10, 4, ink);
-      if (!e.open) {
-        graphics.oval(lamp, y + 21, 39, 10, '#81caff54');
-        graphics.oval(lamp, y + 21, 25, 8, '#b6edff98');
-        box(lamp - 45, y + 20, 90, 2, '#d0fbffae');
-        box(lamp - 2, y + 10, 4, 21, '#ebfbff99');
-      }
-      box(lamp - 8, y + 18, 16, 6, e.open ? '#83a8b4' : '#ffffff');
+      graphics.oval(lamp, y + 21, 39, 10, '#81caff54');
+      graphics.oval(lamp, y + 21, 25, 8, '#b6edff98');
+      box(lamp - 45, y + 20, 90, 2, '#d0fbffae');
+      box(lamp - 2, y + 10, 4, 21, '#ebfbff99');
+      box(lamp - 8, y + 18, 16, 6, white);
     }
     box(x - 11, y + 34, 22, 3, ink);
-    if (e.open) return;
-    panel(x - 76, y + 40, 152, 10, '#584463', ink, 1);
-    box(x - 25.5, y + 41, 51, 8, mint);
-    box(x - 25.5, y + 39, 2, 12, white);
-    box(x + 23.5, y + 39, 2, 12, white);
-    const pointer = x - 75 + e.pointer * 150;
-    box(pointer - 3, y + 38, 6, 14, ink);
-    box(pointer - 1, y + 39, 2, 12, gold);
-  }
-  function lastExit(t) {
-    const e = t.exitRun, [name, number] = t.road.target;
-    const span = width - 62;
-    panel(6, 6, span, 24, '#00664f', white, 1);
-    line('EXIT ' + number + ' / ' + name + ' →', 12, white, 1.4, span - 54, 10 + (span - 54) / 2);
-    line(e.won === undefined ? e.time.toFixed(1) + 'S' : e.won ? '+100' : 'MISS',
-      12, gold, 1.2, 38, span - 17);
-    box(8, 25, (span - 4) * e.time / 6, 3, gold);
-    strip(e.kind, 36, gold, 1.35);
-    if (e.won !== undefined) {
-      const win = {
-        'BLINKER TAX': 'SIGNAL RECEIVED. A FIRST!',
-        'BLINDING LIGHTS': 'RETINAS RESTORED.',
-        'CANADIAN STANDOFF': 'SORRY! NO, SORRY!',
-      };
-      const miss = {
-        'BLINKER TAX': 'STILL SIGNALLING. +3 MIN',
-        'BLINDING LIGHTS': 'MISSED BY A LIGHT YEAR. +3 MIN',
-        'CANADIAN STANDOFF': 'THEY ARE STILL THERE. +3 MIN',
-      };
-      strip(e.won ? win[e.kind] : miss[e.kind], 61, e.won ? mint : '#ff9776', 1.35);
-      return;
-    }
-    const signal = e.kind === 'BLINKER TAX', glare = e.kind === 'BLINDING LIGHTS';
-    const button = signal ? 'SIGNAL' : glare ? 'DIM' : 'HONK';
-    const key = input.touch ? button : glare ? '↓' : 'SPACE';
-    let cue;
-    if (glare) {
-      rearview(e);
-      cue = e.retry ? 'MISSED! TRY AGAIN' : 'TAP ' + key + ' IN THE GREEN ZONE';
-    } else if (signal) {
-      cue = 'HOLD ' + key + ' FOR 1.2 S';
-      panel(center - 65, 63, 130, 13, '#493356', ink);
-      box(center - 63, 65, 126 * e.signal, 9, gold);
-    } else {
-      strip('YOU GO. NO, YOU GO.', 62, white, 1.25);
-      cue = e.time > 5 ? 'WAIT FOR BOTH TO STOP' : input.touch ? 'TAP HONK ONCE' : 'SPACE TO HONK';
-    }
-    if (e.open) cue = Math.abs(s.position - e.right) < 0.5 ? 'STAY RIGHT!' : 'GAP OPEN! MOVE RIGHT →';
-    strip(cue, glare ? 110 : 88, e.open ? mint : white, 1.24);
-    if (input.touch) touchPads([['ArrowLeft', '<'], ['ArrowRight', '>'], [glare ? 'ArrowDown' : 'Space', button]]);
   }
   function detour(d, w) {
     const ramp = !d.game;
@@ -405,8 +387,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
         ],
         s.phaseTime / game.readySeconds,
       );
-      strip(t.finalDrive ? 'EXIT BOSS AHEAD / KEEP 1 HEART'
-        : t.drive.number === 2 ? 'RECALCULATING... BACK ON THE 401'
+      strip(t.drive.number === 2 ? 'RECALCULATING... BACK ON THE 401'
         : t.drive.daily ? t.road.report : graphics.look.arrival || t.radio, 33, white, 1);
     } else if (s.phase === 'result') {
       const res = s.results.at(-1);
@@ -433,8 +414,6 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       );
     } else if (t.detour) {
       detour(t.detour, w);
-    } else if (t.exitRun && t.stop.kind === 'coast') {
-      lastExit(t);
     } else if (t.stop && t.stop.kind !== 'coast') {
       const pads = pit(t, w);
       if (input.touch && pads.length) {
@@ -442,11 +421,6 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       }
     } else {
       gauges(t, w);
-      if (s.toastTime > 0) {
-        strip(s.toast.text, 33, s.toast.positive ? mint : '#ff9679', 1.15);
-      } else {
-        strip(!t.hearts ? 'HAZARDS ON / MAX 60 KM/H' : t.road.report, 33, white, 1);
-      }
       signs(t, w);
       if (input.touch && !t.stop) {
         touchPads();
