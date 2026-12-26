@@ -84,12 +84,21 @@ const Highway = (() => {
     }
     return false;
   }
+  function lanePlan(random) {
+    // Reuse the width draw so the other 93% of replay roads stay identical.
+    const roll = random();
+    if (roll >= 0.99) return { width: 9, opening: false };
+    if (roll >= 0.98) return { width: 8, opening: true };
+    if (roll >= 0.95) return { width: 8, opening: false };
+    if (roll >= 0.93) return { width: 7, opening: true };
+    const width = 2 + Math.floor(roll * 6);
+    return { width, opening: width === 2 || (width < 7 && random() < 0.47) };
+  }
   function build(random) {
     const pick = (arr) => arr[Math.floor(random() * arr.length)];
     const minRows = 19;
-    const n = minRows + Math.floor(random() * 3),
-      width = pick([2, 3, 4, 5, 6, 7]);
-    const opening = width === 2 || (width < 7 && random() < 0.47);
+    const n = minRows + Math.floor(random() * 3);
+    const { width, opening } = lanePlan(random);
     const left = opening ? -Math.floor((width - 1) / 2) : -Math.floor(width / 2);
     const start = { left, right: left + width - 1 };
     const hov = opening && random() < 0.5;

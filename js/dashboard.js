@@ -83,8 +83,10 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     // Let the immediate incident speak before showing the next exit.
     const incident = row?.incident && ahead < distance && ahead <= 29 &&
       (row.incident === 'EXIT' ? merge : row.items.some(o => !o.yielded));
+    const signWidth = Math.min(width - 8, 435);
     if (distance < 55 && !incident) {
-      const span = Math.min(width - 8, 435) / g.signs.length;
+      const span = signWidth / g.signs.length;
+      const numbersOnly = g.signs.length >= 8 && span < 40;
       const countdown = distance > 35 ? '800 M' : distance > 16 ? '400 M' : 'EXIT ONLY!';
       strip('FIND ' + road.target.join(' ') + ' / ' + countdown, y, white, 1.16);
       g.signs.forEach(([name, route], i) => {
@@ -99,13 +101,13 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
           selected ? gold : white,
           selected ? 2 : 1,
         );
-        line(route, y + 18, white, 1.4, span - 7, x);
-        // Wrap multi-word destinations on narrow six- and seven-lane roads.
-        if (span < 46 && name.includes(' ')) {
+        // On a crowded gantry the banner already gives the full destination.
+        line(route, y + (numbersOnly ? 23 : 18), white, 1.4, span - 7, x);
+        if (!numbersOnly && span < 46 && name.includes(' ')) {
           const [first, ...rest] = name.split(' ');
           line(first, y + 28, white, 0.85, span - 6, x);
           line(rest.join(' '), y + 35, white, 0.85, span - 6, x);
-        } else {
+        } else if (!numbersOnly) {
           line(name, y + 32, white, 1.02, span - 6, x);
         }
         for (let j = 0; j < 5; j++) {
@@ -143,7 +145,9 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     }
     if (ahead <= 54) {
       // A lane strip remains visible when tall vehicles hide the following row.
-      const span = Math.min(35, (width - 20) / row.lanes.length);
+      const span = row.lanes.length >= 8
+        ? signWidth / row.lanes.length
+        : Math.min(35, (width - 20) / row.lanes.length);
       const cy = horizon - 13;
       row.lanes.forEach((lane, i) => {
         const x = center + (i - (row.lanes.length - 1) / 2) * span;

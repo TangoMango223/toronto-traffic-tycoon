@@ -643,6 +643,7 @@ test('inactivity only applies the listed penalty once, with free wait for Mobile
 });
 
 test('1,000 seeded highways are repeatable, varied and beatable at full throttle', () => {
+  const peaks = Array(10).fill(0);
   const widths = new Set(),
     counts = new Set(),
     changes = new Set();
@@ -657,6 +658,9 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
       r = t.road,
       rows = r.rows;
     widths.add(r.width);
+    const lastWidth = r.end.right - r.end.left + 1;
+    assert.equal(lastWidth, r.width + (r.opening ? 1 : -1));
+    peaks[Math.max(r.width, lastWidth)]++;
     counts.add(rows.length);
     assert.ok(r.report?.length);
     changes.add(r.opening);
@@ -665,7 +669,7 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
     assert.ok(rows.filter((row) => row.block.includes(0)).length >= 3);
     let prev = 0;
     for (const [i, row] of rows.entries()) {
-      assert.ok(row.lanes.length >= 2 && row.lanes.length <= 7);
+      assert.ok(row.lanes.length >= 2 && row.lanes.length <= 9);
       assert.ok(row.block.length >= 1 && row.free.includes(row.gap));
       assert.deepEqual(row.items.map(o => o.lane), row.block);
       assert.ok(Math.abs(row.gap - prev) <= 1);
@@ -706,7 +710,10 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
     assert.equal(t.wrong, 0, 'code ' + code);
     assert.ok(t.passed);
   }
-  assert.deepEqual([...widths].sort(), [2, 3, 4, 5, 6, 7]);
+  assert.deepEqual([...widths].sort(), [2, 3, 4, 5, 6, 7, 8, 9]);
+  // Count either half of a drive, including a new ninth lane after the split.
+  assert.ok(peaks[9] >= 10 && peaks[9] <= 30);
+  assert.ok(peaks[8] >= 35 && peaks[8] <= 65);
   assert.deepEqual([...counts].sort(), [19, 20, 21]);
   assert.equal(changes.size, 2);
 });

@@ -80,7 +80,7 @@ test('1,000 daily schedules replay with a coasting opener and reachable free roa
       assert.ok(result.passed && !result.impacts && result.hits === result.total, String(code));
     }
   }
-  for (const set of widths) assert.deepEqual([...set].sort(), [2, 3, 4, 5, 6, 7]);
+  for (const set of widths) assert.deepEqual([...set].sort(), [2, 3, 4, 5, 6, 7, 8, 9]);
   assert.deepEqual([...counts].sort(), [1, 2, 3]);
   assert.deepEqual([...ramps].sort(), [1, 2, 3]);
   assert.deepEqual([...incidents].sort(), ['EXIT', 'JAM', 'MATTRESS', 'WORK']);
@@ -96,6 +96,25 @@ function driveToFinish(game) {
     game.advance(dt);
   }
 }
+
+test('a ninth lane still leaves time to signal and cross from the far left to the exit', () => {
+  const { game, s, keys } = start(501221);
+  game.start(501221, Drive);
+  const t = s.task;
+  assert.equal(t.road.width, 8);
+  assert.equal(t.road.gates[1].signs.length, 9);
+  driveToFinish(game);
+  assert.equal(t.exitRun.kind, 'BLINKER TAX');
+  assert.equal(t.exitRun.right - t.lane, 8);
+  keys.add('Space');
+  for (let i = 0; i < 90; i++) game.advance(dt);
+  keys.delete('Space');
+  keys.add('ArrowRight');
+  for (let i = 0; i < 240 && t.exitRun.won === undefined; i++) game.advance(dt);
+  assert.equal(t.exitRun.won, true);
+  assert.equal(t.hearts, 3);
+  assert.equal(t.wrong, 0);
+});
 
 test('standalone 401 offers three fresh drives with Daily rules and replays just the current one', () => {
   const game = createGame({ reset() {}, down: () => false }, { threeGameFocus: true });
