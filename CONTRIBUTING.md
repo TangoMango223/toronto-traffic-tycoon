@@ -82,6 +82,8 @@ node --test tests/*.test.cjs
 
 ## Game checks
 
+Every build reports raw and gzipped size. Release PRs, nightly runs at 08:27 UTC and manual runs also exercise the current games and offline launch in Firefox and WebKit. A five-second Chromium drive samples frame timing on code 500007. Treat warnings above 160 KiB compressed or 50 ms at the 95th percentile as prompts to compare runs on similar hardware. Dependabot groups weekly updates for test tools and Actions into separate PRs.
+
 [GitHub Actions](.github/workflows/game.yml) checks JavaScript syntax, runs the Node.js suites and builds the site using `vercel.json` on pull requests and pushes to both `develop` and `main`. The `game` check fails if a PR targets `main` from any branch other than this repository’s `develop`. It checks the homepage and assets in `dist/`, then runs Daily Commute in Chromium with a keyboard and an emulated touchscreen laptop. Mobile checks verify the desktop-play notice on phones and tablets. Vercel handles previews and production deployments separately.
 
 To run the build and browser checks locally, use Node.js 24 and Python 3. From the repository root, run the following commands.
@@ -91,6 +93,9 @@ cd tests/browser
 npm ci
 npx playwright install --only-shell chromium
 npm test
+# Optional extended run
+npx playwright install firefox webkit
+npx playwright test --config extended.config.cjs
 ```
 
 After setup, run `npm test` in `tests/browser` to repeat the checks. The test server uses port 4173 on localhost. Playing the game offline requires no installation.

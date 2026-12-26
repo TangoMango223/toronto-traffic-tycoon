@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const { execSync } = require('node:child_process');
-const { readFileSync, readdirSync } = require('node:fs');
+const { gzipSync } = require('node:zlib');
+const { readFileSync, readdirSync, appendFileSync } = require('node:fs');
 const path = require('node:path');
 const { buildCommand, outputDirectory, git } = require('../../vercel.json');
 
@@ -23,3 +24,12 @@ for (const asset of assets) {
   assert.deepEqual(readFileSync(path.join('dist', asset)), readFileSync(asset), asset);
 }
 console.log(`Verified the homepage and ${assets.length} assets in dist.`);
+
+// Estimate a cold load with each asset compressed independently.
+const files = built.map(file => readFileSync(path.join('dist', file)));
+const raw = files.reduce((bytes, file) => bytes + file.length, 0);
+const gzip = files.reduce((bytes, file) => bytes + gzipSync(file).length, 0);
+const summary = `Game build uses ${raw} bytes across ${files.length} files, approximately ${gzip} bytes gzipped.`;
+console.log(summary);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
+if (gzip > 160 * 1024) console.warn('::warning::Compressed game size exceeds 160 KiB. Review new assets.');

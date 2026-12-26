@@ -1,6 +1,9 @@
 name: Game checks
 
 on:
+  schedule:
+    - cron: '27 8 * * *'
+  workflow_dispatch:
   pull_request:
     branches: [develop, main]
   push:
@@ -10,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: game-${{ github.ref }}
+  group: game-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -47,6 +50,12 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps --only-shell chromium
+      - name: Check Firefox, WebKit and 401 rendering before release
+        if: github.base_ref == 'main' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        working-directory: tests/browser
+        run: |
+          npx playwright install --with-deps firefox webkit
+          npx playwright test --config extended.config.cjs
       - name: Test keyboard and touch controls
         working-directory: tests/browser
         run: npx playwright test
