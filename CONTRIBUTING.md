@@ -82,6 +82,8 @@ node --test tests/*.test.cjs
 
 ## Game checks
 
+Every build reports raw and gzipped size. Release PRs, nightly runs at 08:27 UTC and manual runs also exercise the current games and offline launch in Firefox and WebKit. A five-second Chromium drive samples frame timing on code 500007. Treat warnings above 160 KiB compressed or 50 ms at the 95th percentile as prompts to compare runs on similar hardware. Dependabot groups weekly updates for test tools and Actions into separate PRs.
+
 [GitHub Actions](.github/workflows/game.yml) checks JavaScript syntax, runs the Node.js suites and builds the site using `vercel.json` on pull requests and pushes to both `develop` and `main`. The `game` check fails if a PR targets `main` from any branch other than this repository’s `develop`. It checks the homepage and assets in `dist/`, then runs Daily Commute in Chromium with a keyboard and an emulated touchscreen laptop. Mobile checks verify the desktop-play notice on phones and tablets. Vercel handles previews and production deployments separately.
 
 The final `game` result requires all three parallel jobs. The quality job runs ESLint, checks local Markdown file links and verifies the spec index. Simulation prints Node coverage for loaded game scripts, excluding browser-only execution. Browser tests use [a shared fixture](tests/browser/fixtures.cjs) to catch page exceptions, console errors and failed requests across tabs. Download the `browser-failures` artifact within seven days for traces, screenshots and JUnit results.
@@ -93,6 +95,9 @@ cd tests/browser
 npm ci
 npx playwright install --only-shell chromium
 npm test
+# Optional extended run
+npx playwright install firefox webkit
+npx playwright test --config extended.config.cjs
 ```
 
 After setup, run `npm test` in `tests/browser` to repeat the checks. The test server uses port 4173 on localhost. Playing the game offline requires no installation.
@@ -104,6 +109,12 @@ tests/browser/node_modules/.bin/eslint -c tests/browser/eslint.config.cjs js scr
 node scripts/check-docs.cjs
 node --test --experimental-test-coverage --test-coverage-include='js/**/*.js' tests/*.test.cjs
 ```
+
+### Visual review and accessibility
+
+Chromium runs axe and keyboard focus checks on the title and three menus. The [visual workflow](.github/workflows/visual.yml) compares eleven offline screens against the PR base using a fixed clock and replay codes. Changes are advisory. If a comparison fails, open the job log and download `visual-review` within seven days for the original, proposed and difference images. No screenshots go into the game.
+
+To reproduce the comparison from `tests/browser`, run `node build.cjs` and then `VISUAL_BASE=/path/to/base-checkout npx playwright test -c visual.config.cjs`. Point the variable at the root of a clean checkout of the base revision.
 
 ## Release notes
 
