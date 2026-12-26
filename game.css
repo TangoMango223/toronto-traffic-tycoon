@@ -219,6 +219,22 @@ button:focus-visible {
   #modes .choices small { display: none }
   #modes #modeChoices, #singleChoices { grid-template-columns: repeat(3, minmax(0, 1fr)) }
 }
+#modes.gameCards { width: min(96vw, 1120px) }
+#modes.gameCards #modeChoices button {
+  display: block;
+  padding: 0;
+  border-width: 3px;
+  box-shadow: 0 4px #19152e;
+}
+#modes.gameCards #modeChoices button:not(:hover, :focus-visible) { background: #241f3e }
+#modeChoices canvas { position: static; display: block; height: auto }
+#modeChoices canvas:last-child { display: none }
+@media (max-width: 780px) {
+  #modes.gameCards { width: min(96vw, 540px, max(310px, 170dvh - 195px)) }
+  #modes.gameCards #modeChoices { grid-template-columns: 1fr; gap: 10px }
+  #modeChoices canvas:first-child { display: none }
+  #modeChoices canvas:last-child { display: block }
+}
 #records { text-align: left }
 #records .bests {
   display: grid;

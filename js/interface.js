@@ -354,57 +354,48 @@ function createInterface(graphics, game, input, menus, looks) {
       }
     });
   }
-  function focusTitle() {
-    const stacked = width < height;
-    const u = stacked ? Math.min(width / 250, height / 408, 1.35)
-      : Math.min(width / 446, height / 270, 1.45);
-    const w = (stacked ? 232 : 138) * u;
-    const h = (stacked ? 42 : 72) * u;
-    function card(index, id, name, goal, accent, launch) {
-      const x = center + (stacked ? 0 : (index - 2) * (w + 8 * u));
-      const y = height - 12 * u - h - (stacked ? (3 - index) * (h + 6 * u) : 0);
-      const left = x - w / 2;
-      panel(left, y + 3 * u, w, h, ink);
-      panel(left, y, w, h, hover === id ? '#484062' : '#241f3e', accent, 1.5 * u);
-      gameIcon(id, accent, stacked ? left + 23 * u : x, y + (stacked ? 21 : 19) * u, u);
+  // Keep native dialog buttons for focus and keyboard navigation. Paint both layouts once.
+  for (const card of menus.gameCards) {
+    const accent = { drive: gold, camera: mint, rush: '#ffad62' }[card.id];
+    card.button.style.borderColor = accent;
+    card.button.append(gameCard(card, accent, false), gameCard(card, accent, true));
+  }
+  function gameCard({ id, name, goal, key }, accent, stacked) {
+    const u = 4;
+    const w = stacked ? 232 : 138;
+    const h = stacked ? 42 : 72;
+    return graphics.offscreen(w * u, h * u, () => {
+      gameIcon(id, accent, (stacked ? 23 : w / 2) * u, (stacked ? 21 : 19) * u, u);
       if (!input.touch) {
-        const keyX = stacked ? left + w - 16 * u : left + 15 * u;
-        const keyY = y + (stacked ? 13 : 8) * u;
+        const keyX = (stacked ? w - 16 : 15) * u;
+        const keyY = (stacked ? 13 : 8) * u;
         panel(keyX - 8 * u, keyY, 16 * u, 16 * u, accent, ink, u);
-        letters(String(index), keyX, keyY + 3.5 * u, 1.3 * u, ink);
+        letters(key, keyX, keyY + 3.5 * u, 1.3 * u, ink);
       }
-      const textX = stacked ? x + 7 * u : x;
-      const textY = y + (stacked ? 9 : 37) * u;
+      const textX = (w / 2 + (stacked ? 7 : 0)) * u;
+      const textY = (stacked ? 9 : 37) * u;
       letters(name, textX, textY, Math.min(1.8, 21 / name.length) * u, white);
       letters(goal, textX, textY + 18 * u, 1.08 * u, accent);
-      region(id, name, left, y, w, h, launch);
-      buttons[id].setAttribute('aria-description', goal);
-    }
-    const dailyTop = height - (stacked ? 226 : 122) * u;
-    const menuY = dailyTop + (stacked ? 38 : 0) * u;
-    const offset = (stacked ? 60 : 163) * u;
-    actionButton('daily', 'DAILY COMMUTE', center, dailyTop, 208 * u, 30 * u, game.start, true);
-    actionButton('modes', 'GAME MODES', center - offset, menuY, 102 * u, 30 * u, menus.openModes);
-    actionButton('codes', 'CHEAT CODES', center + offset, menuY, 102 * u, 30 * u, menus.openCode);
-    buttons.daily.setAttribute('aria-description', 'Play all three games in order');
-    card(1, 'drive', Drive.name, Drive.metres + ' M IN ' + Drive.duration + ' SECONDS', gold, () => game.practice(Drive));
-    card(2, 'camera', SpeedTrap.name, 'MATCH THE TARGET', mint, () => game.practice(SpeedTrap));
-    card(3, 'rush', CoffeeRush.name, 'GRAB CUP. CATCH 504', '#ffad62', game.coffeeRush);
-    cornerButtons();
-    actionButton('settings', 'SETTINGS', width - 92, 8, 72, 21, () => menus.openSettings(buttons.daily));
+    });
   }
   function drawTitle() {
     logo();
-    if (game.threeGameFocus) return focusTitle();
+    const focused = game.threeGameFocus;
     const stacked = width < height;
     const u = stacked ? Math.min(width / 248, height / 400, 1.32)
       : Math.min(width / 394, height / 270, 1.32);
     const primary = 31 * u;
     const secondary = 25 * u;
-    const row = height - (stacked ? 51 : 10) * u - secondary;
+    const row = height - (stacked && !focused ? 51 : 10) * u - secondary;
     actionButton('daily', 'DAILY COMMUTE', center, row - primary - 5 * u, 224 * u, primary, game.start, true);
     actionButton('modes', 'GAME MODES', center - 58 * u, row, 108 * u, secondary, menus.openModes);
-    actionButton('codes', 'REPLAY CODES', center + 58 * u, row, 108 * u, secondary, menus.openCode);
+    actionButton('codes', focused ? 'CHEAT CODES' : 'REPLAY CODES', center + 58 * u, row, 108 * u, secondary, menus.openCode);
+    if (focused) {
+      buttons.daily.setAttribute('aria-description', 'Play all three games in order');
+      cornerButtons();
+      actionButton('settings', 'SETTINGS', width - 92, 8, 72, 21, () => menus.openSettings(buttons.daily));
+      return;
+    }
     const offset = (stacked ? 58 : 157) * u;
     const top = stacked ? height - 46 * u : row - primary - 5 * u;
     featuredGame('union', Union.name, center - offset, top, u, stacked, () => game.practice(Union));
