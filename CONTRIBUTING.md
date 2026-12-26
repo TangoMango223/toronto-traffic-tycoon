@@ -18,7 +18,7 @@ Worktrees share Git configuration. Check your commit identity with `git var GIT_
 
 ## Open a pull request
 
-Run the required checks in your task worktree. After committing your changes, use the following commands to test and push. If checks fail, fix them or explain the failure in the PR. Never merge a failing branch.
+If players will notice a change, include a [release note](#release-notes) in the same PR. Run the required checks in your task worktree. After committing your changes, use the following commands to test and push. If checks fail, fix them or explain the failure in the PR. Never merge a failing branch.
 
 ```sh
 node --test tests/commute.test.cjs &&
@@ -31,7 +31,7 @@ Pushing updates an existing PR. Use `gh pr edit` to revise its description. For 
 gh pr create --draft --base develop --head "$(git branch --show-current)" \
   --title "Fix parking guidance" \
   --body "Clarify parking instructions.
-Spec 003, parking guidance.
+Explain when to wait for the aisle to clear.
 Commute tests passed."
 ```
 
@@ -95,11 +95,43 @@ npm test
 
 After setup, run `npm test` in `tests/browser` to repeat the checks. The test server uses port 4173 on localhost. Playing the game offline requires no installation.
 
+## Release notes
+
+[CHANGELOG.md](CHANGELOG.md) is the source for player-facing release notes. Write from the playable changes you verified. Leave out spec numbers, design documents, tickets, commit lists and test reports. Skip internal refactors, tooling and documentation edits unless they change how someone plays.
+
+**During development** add one short bullet under **Unreleased** for each visible change. Name the game or screen and tell players what they can do or what now works. Replace the empty-state sentence with the first entry. Use only the headings you need, in this order.
+
+```markdown
+## Unreleased
+
+### Added
+
+- **Game or screen** — New feature and where to find it.
+
+### Changed
+
+- **Game or screen** — What works differently and how to play now.
+
+### Fixed
+
+- **Game or screen** — What used to go wrong and when it now works.
+
+### Removed
+
+- **Game or screen** — What went away and any alternative.
+```
+
+**When Christine requests a release** compare the playable changes on `develop` with `main`. Combine duplicates, drop reverted changes and verify any controls or replay codes in the game.
+
+1. In a docs PR against `develop`, move the release bullets from **Unreleased** to `## YYYY-MM-DD · Short title` using the planned Toronto release date. Put the newest entry first. Optionally end with a **Try it** line for a verified shortcut or code.
+2. Keep pending changes under **Unreleased**, or write “No player-facing changes yet.” Skip the dated entry and docs PR if nothing changed for players.
+3. Once the notes are on `develop`, use the same player-facing summary in the release PR. Keep the test result separate. If the date or scope changes, update the notes before the production merge.
+
 ## Vercel deployments
 
 Merge task PRs into `develop` to playtest changes together without a deployment. In a clean checkout dedicated to playtesting, run `git switch develop`, `git pull --ff-only origin develop` and open `toronto-traffic-tycoon.html` locally.
 
-When Christine requests a release, [compare develop with main](https://github.com/TangoMango223/toronto-traffic-tycoon/compare/main...develop) and open a draft PR with `gh pr create --draft --base main --head develop`. Verify that the PR head is the playtested `origin/develop` commit, review the full diff against `origin/main` and wait for the `game` check. If either branch changes, review and test again. Christine merges the release with **Create a merge commit** to preserve the shared history. Keep both branches.
+When Christine requests a release, [prepare the release notes](#release-notes), [compare develop with main](https://github.com/TangoMango223/toronto-traffic-tycoon/compare/main...develop) and open a draft PR with `gh pr create --draft --base main --head develop`. Verify that the PR head is the playtested `origin/develop` commit, review the full diff against `origin/main` and wait for the `game` check. If either branch changes, review and test again. Christine merges the release with **Create a merge commit** to preserve the shared history. Keep both branches.
 
 Each merge to `main` publishes the batch automatically. The [branch rules](vercel.json) match all branches with `**` and enable automatic deployments for `main` only. [Vercel gives the matching enable rule priority](https://vercel.com/docs/project-configuration/git-configuration).
 
