@@ -6,6 +6,12 @@
 
 No player-facing changes yet.
 
+## 2026-12-26 · Copy Card feedback
+
+### Fixed
+
+- **Copy Card** — The button’s tooltip and screen reader label now say “Copied!” after your score card is copied.
+
 ## 2026-12-26 · Game link previews
 
 ### Added

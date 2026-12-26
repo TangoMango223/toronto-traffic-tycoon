@@ -108,7 +108,7 @@ test('only active games launch, including after help and settings', async ({ pag
   }
 });
 
-test('standalone 401 offers Next Drive twice and then a new run', async ({ page, hasTouch }) => {
+test('500007 reaches Markham cleanly, offers Next Drive twice and then a new run', async ({ page, hasTouch }) => {
   const button = name => page.getByRole('button', { name, exact: true });
   const select = name => hasTouch ? button(name).tap() : button(name).press('Enter');
   await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
@@ -116,16 +116,33 @@ test('standalone 401 offers Next Drive twice and then a new run', async ({ page,
     window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 100);
   });
   await page.goto('/');
-  await expect(button('GAME MODES')).toBeVisible();
+  await expect(button('CHEAT CODES')).toBeVisible();
   await page.clock.pauseAt(new Date('2026-12-26T12:01:00Z'));
-  await select('GAME MODES');
-  await select('401 EXPRESS');
+  await select('CHEAT CODES');
+  await page.locator('#code').fill('500007');
+  await select('PLAY CODE');
   for (let round = 1; round <= 3; round++) {
     await page.clock.runFor(200);
     await select('START NOW');
-    await page.clock.runFor(39000);
+    let elapsed = 0;
+    if (round === 1) {
+      // Coast at the default speed. Signed tenths from the start, left negative and right positive.
+      const turns = [-12, -23, 37, 50, 64, 76, 91, -103, -117, 129,
+        -147, -159, -170, -185, -196, 207, -220, 242, -256, 267];
+      for (const turn of turns) {
+        await page.clock.runFor((Math.abs(turn) - elapsed) * 100);
+        if (hasTouch) await button(turn < 0 ? '<' : '>').tap();
+        else await page.keyboard.press(turn < 0 ? 'ArrowLeft' : 'ArrowRight');
+        elapsed = Math.abs(turn);
+      }
+    }
+    await page.clock.runFor(39000 - elapsed * 100);
     await select('RECEIPT');
     await expect(page.locator('#account')).toContainText('DRIVE ' + round + '/3');
+    if (round === 1) {
+      await expect(page.locator('#account')).toContainText('CARPOOL TO MARKHAM RD');
+      await expect(page.locator('#account')).toContainText('0 IMPACTS / 21 CLEAN / 0 WRONG EXITS');
+    }
     await select('BACK');
     if (round < 3) await select('NEXT DRIVE');
   }
@@ -135,7 +152,7 @@ test('standalone 401 offers Next Drive twice and then a new run', async ({ page,
   await expect(button('START NOW')).toBeVisible();
 });
 
-test('Daily Commute finishes after the café and replays the drive', async ({ page, hasTouch }) => {
+test('Daily Commute shares the three-stop receipt and replays the drive', async ({ page, hasTouch }) => {
   const button = name => page.getByRole('button', { name, exact: true });
   // Run the real animation loop at ten frames per second with a fixed Toronto date.
   await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
@@ -156,7 +173,42 @@ test('Daily Commute finishes after the café and replays the drive', async ({ pa
   await expect(page.locator('#account')).toContainText(/CAMERAS \/ (?:[0-4]\/4\s*){3}/);
   await expect(page.locator('#account')).toContainText('POLICE / +50 PTS');
   await expect(page.locator('#account')).toContainText('STILL IN LINE');
+  const [score, ...wallet] = await page.locator('#account p').allTextContents();
   await button('BACK').click();
+
+  // Deny the first write, then allow a retry without changing the system clipboard.
+  await page.evaluate(() => {
+    let attempts = 0;
+    window.prompt = (_, card) => { window.manualCard = card; };
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      async writeText(card) {
+        if (++attempts === 1) throw new DOMException('Denied', 'NotAllowedError');
+        window.copiedCard = card;
+      },
+    } });
+  });
+  const copy = () => hasTouch ? button('COPY CARD').tap() : button('COPY CARD').press('Enter');
+  await copy();
+  await page.clock.runFor(200);
+  await expect(button('COPY CARD')).toBeVisible();
+  const card = await page.evaluate(() => window.manualCard);
+  expect(card).toBeTruthy();
+  const [points, breakdown] = score.split(' / ');
+  const lines = card.split('\n');
+  expect(lines[0]).toBe('TORONTO TRAFFIC TYCOON - DAILY COMMUTE');
+  expect(lines[1]).toMatch(/^3 STOPS \/ /);
+  expect(lines[1].endsWith(' / ' + points)).toBe(true);
+  expect(lines[2]).toBe(breakdown);
+  expect(lines.slice(3, 6)).toEqual([
+    expect.stringMatching(/^401 EXPRESS /),
+    expect.stringMatching(/^SPEED CAMERA HELL \d+\/12 /),
+    expect.stringMatching(/^COFFEE RUSH /),
+  ]);
+  expect(lines.slice(-wallet.length)).toEqual(wallet);
+  await copy();
+  await page.clock.runFor(200);
+  expect(await page.evaluate(() => window.copiedCard)).toBe(card);
+  await expect(button('COPIED!')).toHaveAttribute('title', 'COPIED!');
   await button('REPLAY').click();
   await page.clock.runFor(200);
   await expect(button('START NOW')).toBeVisible();
