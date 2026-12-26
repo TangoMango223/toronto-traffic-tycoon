@@ -95,12 +95,29 @@ function createInput() {
       ? { Digit1: () => game.practice(Drive), Digit2: () => game.practice(SpeedTrap),
           Digit3: game.coffeeRush, KeyH: game.coffeeRush }
       : { KeyR: game.randomDay, KeyC: game.coffeeRun, KeyH: game.coffeeRush, KeyG: game.gasRun };
-    if (!game.threeGameFocus) {
-      const modeList = $('modeChoices');
+    const modeList = $('modeChoices');
+    const activeCodes = new Map();
+    if (game.threeGameFocus) {
+      for (const heading of modes.querySelectorAll('h3')) heading.hidden = true;
+      $('codeTitle').textContent = 'CHEAT CODES';
+      $('codeForm').querySelector('label').textContent = 'Cheat code';
+      $('todayCode').parentElement.hidden = true;
+      $('code').placeholder = '6 digits';
+      const games = [
+        [Drive, 'Dodge traffic on the 401', 500007],
+        [SpeedTrap, 'Match your speed at each flash', 500003],
+        [CoffeeRush, 'Grab your cup and catch the 504', 900006],
+      ];
+      games.forEach(([event, detail, code], i) => {
+        const key = String(i + 1);
+        choice(modeList, event.name, detail, key, shortcuts['Digit' + key]);
+        activeCodes.set(String(code), event);
+        codeChoice(code, event.name);
+      });
+    } else {
       choice(modeList, 'DAILY COMMUTE', "Today’s five stops", 'Enter', game.start);
       choice(modeList, 'RANDOM DAY', 'Five shuffled stops', 'R', shortcuts.KeyR);
       choice(modeList, 'COFFEE RUSH', 'Three lives, one streak', 'H', shortcuts.KeyH);
-      modeList.firstElementChild.autofocus = true;
 
       const singles = $('singleChoices');
       choice(singles, Drive.name, 'Dodge traffic for 350 m', '', () => game.practice(Drive));
@@ -113,15 +130,26 @@ function createInput() {
 
       for (const { code, title } of Course.featured) {
         const count = Course.build(code).length;
-        choice($('codeChoices'), String(code), title, count === 1 ? '1 stop' : count + ' stops', () => {
-          $('code').value = code;
-          describeCode();
-          $('codeForm').querySelector('button').focus();
-        });
+        codeChoice(code, title, count === 1 ? '1 stop' : count + ' stops');
       }
+    }
+    modeList.firstElementChild.autofocus = true;
+    function codeChoice(code, title, badge) {
+      choice($('codeChoices'), String(code), title, badge, () => {
+        $('code').value = code;
+        describeCode();
+        $('codeForm').querySelector('button').focus();
+      });
     }
     function describeCode() {
       const field = $('code');
+      if (game.threeGameFocus) {
+        const event = activeCodes.get(field.value);
+        const error = field.value && !event ? 'Choose one of the three listed codes.' : '';
+        field.setCustomValidity(error);
+        $('codeSummary').textContent = event?.name || error || 'Enter a code or choose one below.';
+        return;
+      }
       const code = Number(field.value);
       const rounds = Course.build(code);
       const mode = rounds.length === 1 ? 'Coffee Run · 1 stop'
@@ -140,8 +168,12 @@ function createInput() {
     }
     $('codeForm').onsubmit = (e) => {
       e.preventDefault();
+      const value = $('code').value;
+      const event = activeCodes.get(value);
+      if (game.threeGameFocus && !event) return;
       codes.close();
-      game.start(Number($('code').value));
+      if (event === CoffeeRush) game.start(Number(value), false, true);
+      else game.start(Number(value), event);
     };
     const mapping = { KeyA: 'ArrowLeft', KeyD: 'ArrowRight', KeyW: 'ArrowUp', KeyS: 'ArrowDown' };
     addEventListener('keydown', (e) => {

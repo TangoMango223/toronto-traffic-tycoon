@@ -356,7 +356,7 @@ function createInterface(graphics, game, input, menus, looks) {
   }
   function focusTitle() {
     const stacked = width < height;
-    const u = stacked ? Math.min(width / 250, height / 380, 1.35)
+    const u = stacked ? Math.min(width / 250, height / 408, 1.35)
       : Math.min(width / 446, height / 270, 1.45);
     const w = (stacked ? 232 : 138) * u;
     const h = (stacked ? 42 : 72) * u;
@@ -380,8 +380,12 @@ function createInterface(graphics, game, input, menus, looks) {
       region(id, name, left, y, w, h, launch);
       buttons[id].setAttribute('aria-description', goal);
     }
-    const dailyTop = height - (stacked ? 188 : 122) * u;
+    const dailyTop = height - (stacked ? 226 : 122) * u;
+    const menuY = dailyTop + (stacked ? 38 : 0) * u;
+    const offset = (stacked ? 60 : 163) * u;
     actionButton('daily', 'DAILY COMMUTE', center, dailyTop, 208 * u, 30 * u, game.start, true);
+    actionButton('modes', 'GAME MODES', center - offset, menuY, 102 * u, 30 * u, menus.openModes);
+    actionButton('codes', 'CHEAT CODES', center + offset, menuY, 102 * u, 30 * u, menus.openCode);
     buttons.daily.setAttribute('aria-description', 'Play all three games in order');
     card(1, 'drive', Drive.name, '350 M IN 16 SECONDS', gold, () => game.practice(Drive));
     card(2, 'camera', SpeedTrap.name, 'HIT GREEN 3 OF 4', mint, () => game.practice(SpeedTrap));
