@@ -20,7 +20,7 @@
 
 - [x] T20 [US9] Connect Pick a Line, Pickup Scramble and Get Out. Test both routes across 250 seeds at 11 seconds, replay, chatter, pause, failed grabs and last-frame boarding. [Chromium](../../tests/browser/cafe.spec.cjs) catches the 504 with keyboard and emulated laptop touch.
 
-- [ ] T21 (codex, in progress) [US9] Add John Smith and Jane Smith to Settings and use the selected first name throughout Coffee Rush. Verify the default, saved choice and all three pickup cues.
+- [x] T21 [US9] Default to John Smith and offer Jane Smith in Settings. Verified all three pickup cues, switching mid-order, reload, blocked storage and invalid saved names on desktop.
 
 ## Open playtests
 
