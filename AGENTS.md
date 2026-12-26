@@ -62,6 +62,8 @@ If either branch moved, repeat the sync, diff review and tests above. Push updat
 
 ## Spec index
 
+**Current focus · [Spec 012](specs/012-three-game-focus/spec.md)** limits Daily Commute and standalone play to 401 Express, Speed Camera Hell and Coffee Rush. Prioritize their instructions and gameplay until Christine reopens other modes. The statuses and replay checks below also cover games preserved behind the flag.
+
 | Spec | Status | Tracker |
 | --- | --- | --- |
 | [001 · Five-round commute and replay codes](specs/001-commute-microgames/spec.md) | Playable | [Tasks](specs/001-commute-microgames/tasks.md) |
@@ -75,6 +77,7 @@ If either branch moved, repeat the sync, diff review and tests above. Push updat
 | [009 · Instruction timing](specs/009-instruction-timing/spec.md) | Playtest | [Tasks](specs/009-instruction-timing/tasks.md) |
 | [010 · Solo records](specs/010-solo-records/spec.md) | Ready for playtest | [Tasks](specs/010-solo-records/tasks.md) |
 | [011 · Highway chaos and 407 detours](specs/011-highway-chaos/spec.md) | Playable, tuning open | [Tasks](specs/011-highway-chaos/tasks.md) |
+| [012 · Three-game focus](specs/012-three-game-focus/spec.md) | Active for playtesting | [Tasks](specs/012-three-game-focus/tasks.md) |
 
 Use the next number for new specs. Never renumber existing ones. Update this index in the PR that adds a spec or changes its status.
 

@@ -1,4 +1,7 @@
 const { test, expect } = require('@playwright/test');
+const { useLineup } = require('./lineup.cjs');
+
+useLineup(false);
 
 test('Records shows completed commutes after reload and keeps shortcuts inside the dialog', async ({ page, hasTouch }) => {
   await page.goto('/');

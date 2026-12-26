@@ -14,7 +14,9 @@
   }
 
   const input = createInput();
-  const game = createGame(input);
+  // Spec 012. Set to false to restore the full lineup, menus and replay codes.
+  const threeGameFocus = true;
+  const game = createGame(input, { threeGameFocus });
   const menus = input.bind(game);
   const graphics = createGraphics(
     document.getElementById('world'),

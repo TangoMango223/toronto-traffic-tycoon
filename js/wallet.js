@@ -81,7 +81,8 @@ const Wallet = (() => {
     const random = Course.randomSource(Math.imul(s.seed ^ 0x38a97f, 0x9e3779b1));
     const pick = (arr) => arr[Math.floor(random() * arr.length)];
     const daily = s.seed < 500000,
-      solo = s.playlist.length === 1;
+      // A temporary wallet also skips insurance, fuel stops and garage deposits.
+      solo = s.playlist.length === 1 || !!s.focusDaily;
     const owned = daily ? [] : profile.owned.slice();
     const [tier, start] = pick(tiers);
     const code = daily ? s.seed : Course.dailyCode();

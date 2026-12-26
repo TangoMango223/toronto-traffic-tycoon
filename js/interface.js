@@ -282,8 +282,44 @@ function createInterface(graphics, game, input, menus, looks) {
     panel(left, y + 2, w, h, ink);
     panel(left, y, w, h, hover === id ? '#484062' : '#241f3e', accent, 1.5 * u);
 
-    // Front of a commuter train or a steaming takeaway cup.
-    const icon = train ? [
+    const cx = stacked ? left + 20 * u : x;
+    const cy = y + (stacked ? 18 : 17) * u;
+    gameIcon(id, accent, cx, cy, u);
+    const size = Math.max(1.45 * u, Math.floor(1.8 * u * viewport.uiScale) / viewport.uiScale);
+    const mid = y + (stacked ? 18 : 44) * u;
+    name.split(' ').forEach((word, i) => {
+      letters(word, stacked ? x + 15 * u : x, mid + (i * 9 - 8) * size, size, i ? accent : white);
+    });
+    region(id, name, left, y, w, h, play);
+  }
+  function gameIcon(id, accent, cx, cy, u) {
+    const icon = id === 'drive' ? [
+      '            ',
+      '   aaaaaa   ',
+      '  akbbbbka  ',
+      '  akbbbbka  ',
+      ' aaaaaaaaaa ',
+      'aaaaaaaaaaaa',
+      'awwkkkkkkwwa',
+      'aggkkkkkkgga',
+      'aaaaaaaaaaaa',
+      ' kk  ww  kk ',
+      ' kk      kk ',
+      '            ',
+    ] : id === 'camera' ? [
+      '          g ',
+      '  aaa   g gg',
+      '  awa    g  ',
+      'aaaaaaaaaaaa',
+      'awaaakkkaaaa',
+      'aaakkbbbkaaa',
+      'aaakbwbbkaaa',
+      'aaakbbbbkaaa',
+      'aaaakkkkaaaa',
+      'aaaaaaaaaaaa',
+      '     ww     ',
+      '     ww     ',
+    ] : id === 'union' ? [
       '  aaaaaaaa  ',
       ' awkkggkkwa ',
       ' aaaaaaaaaa ',
@@ -311,23 +347,51 @@ function createInterface(graphics, game, input, menus, looks) {
       '   wwwwww   ',
     ];
     const colors = { a: accent, w: white, k: ink, g: gold, b: '#76b4ef' };
-    const cx = stacked ? left + 20 * u : x;
-    const cy = y + (stacked ? 18 : 17) * u;
     icon.forEach((line, j) => {
       for (let i = 0; i < line.length; i++) {
         const color = colors[line[i]];
         if (color) box(cx + (i - 6) * 2 * u, cy + (j - 6) * 2 * u, 2 * u, 2 * u, color);
       }
     });
-    const size = Math.max(1.45 * u, Math.floor(1.8 * u * viewport.uiScale) / viewport.uiScale);
-    const mid = y + (stacked ? 18 : 44) * u;
-    name.split(' ').forEach((word, i) => {
-      letters(word, stacked ? x + 15 * u : x, mid + (i * 9 - 8) * size, size, i ? accent : white);
-    });
-    region(id, name, left, y, w, h, play);
+  }
+  function focusTitle() {
+    const stacked = width < height;
+    const u = stacked ? Math.min(width / 250, height / 380, 1.35)
+      : Math.min(width / 446, height / 270, 1.45);
+    const w = (stacked ? 232 : 138) * u;
+    const h = (stacked ? 42 : 72) * u;
+    function card(index, id, name, goal, accent, launch) {
+      const x = center + (stacked ? 0 : (index - 2) * (w + 8 * u));
+      const y = height - 12 * u - h - (stacked ? (3 - index) * (h + 6 * u) : 0);
+      const left = x - w / 2;
+      panel(left, y + 3 * u, w, h, ink);
+      panel(left, y, w, h, hover === id ? '#484062' : '#241f3e', accent, 1.5 * u);
+      gameIcon(id, accent, stacked ? left + 23 * u : x, y + (stacked ? 21 : 19) * u, u);
+      if (!input.touch) {
+        const keyX = stacked ? left + w - 16 * u : left + 15 * u;
+        const keyY = y + (stacked ? 13 : 8) * u;
+        panel(keyX - 8 * u, keyY, 16 * u, 16 * u, accent, ink, u);
+        letters(String(index), keyX, keyY + 3.5 * u, 1.3 * u, ink);
+      }
+      const textX = stacked ? x + 7 * u : x;
+      const textY = y + (stacked ? 9 : 37) * u;
+      letters(name, textX, textY, Math.min(1.8, 21 / name.length) * u, white);
+      letters(goal, textX, textY + 18 * u, 1.08 * u, accent);
+      region(id, name, left, y, w, h, launch);
+      buttons[id].setAttribute('aria-description', goal);
+    }
+    const dailyTop = height - (stacked ? 188 : 122) * u;
+    actionButton('daily', 'DAILY COMMUTE', center, dailyTop, 208 * u, 30 * u, game.start, true);
+    buttons.daily.setAttribute('aria-description', 'Play all three games in order');
+    card(1, 'drive', Drive.name, '350 M IN 16 SECONDS', gold, () => game.practice(Drive));
+    card(2, 'camera', SpeedTrap.name, 'HIT GREEN 3 OF 4', mint, () => game.practice(SpeedTrap));
+    card(3, 'rush', CoffeeRush.name, 'GRAB CUP. CATCH 504', '#ffad62', game.coffeeRush);
+    cornerButtons();
+    actionButton('settings', 'SETTINGS', width - 92, 8, 72, 21, () => menus.openSettings(buttons.daily));
   }
   function drawTitle() {
     logo();
+    if (game.threeGameFocus) return focusTitle();
     const stacked = width < height;
     const u = stacked ? Math.min(width / 248, height / 400, 1.32)
       : Math.min(width / 394, height / 270, 1.32);
@@ -414,7 +478,7 @@ function createInterface(graphics, game, input, menus, looks) {
     if (state.phase === 'recall' || state.event === Parking) {
       return ParkingArt.hud(graphics, game, input, viewport, cornerButtons, touchPads, actionButton);
     }
-    if (state.rush) {
+    if (state.event === CoffeeRush) {
       return drawRushHud(graphics, game, input, viewport, cornerButtons, touchPads);
     }
     if (state.event === CoffeeShop) {
@@ -621,6 +685,7 @@ function createInterface(graphics, game, input, menus, looks) {
     }
   }
   function replayLabel() {
+    if (state.focusDaily) return '3 STOPS / ' + looks.label;
     return (state.practice || state.rush ? '' : 'CODE ' + state.seed + ' / ') + looks.label;
   }
   function scoreLine() {
@@ -694,6 +759,14 @@ function createInterface(graphics, game, input, menus, looks) {
       actionButton('settings', 'SETTINGS', center, y + 114, 204, 25, () => menus.openSettings(buttons.resume));
     } else if (state.mode === 'help') {
       row('HOW TO PLAY', 14, gold, 2.2);
+      if (game.threeGameFocus) {
+        row('401  /  DODGE TRAFFIC FOR 350 M', 42, gold, 1.2);
+        row('CAMERA  /  HIT GREEN ON 3 OF 4 FLASHES', 60, mint, 1.2);
+        row('RUSH  /  ORDER, GRAB YOUR CUP AND RUN', 78, '#ffad62', 1.2);
+        row(input.touch ? 'USE THE BUTTONS. PAUSE AT TOP RIGHT.' : 'ARROWS OR WASD   SPACE TO ACT   P TO PAUSE', 101);
+        actionButton('back', 'BACK', center, y + 124, 110, 28, home, true);
+        return;
+      }
       row('5 STOPS. BEAT THE CLOCK.', 44, mint, 1.3);
       row(input.touch ? 'TAP THE BUTTONS' : 'MOVE  ← ↑ ↓ →  OR WASD', 65, white, 1.2);
       row(input.touch ? 'PAUSE  TOP RIGHT' : 'ACT  SPACE     PAUSE  P / ESC', 82, white, 1.2);
@@ -741,22 +814,26 @@ function createInterface(graphics, game, input, menus, looks) {
       const actions = y + h - 67;
       const totals = 'COFFEE ' + state.coffee + '%   ETA ' + game.eta() + ' MIN   ';
       row(totals + Wallet.money(state.wallet.net), h - 90, gold);
-      actionButton('again', 'REPLAY', center - 54, actions, 102, 26, game.retry, true);
-      actionButton(
-        'new',
-        state.rush || solo || state.practice ? 'NEW RUN' : 'RANDOM DAY',
-        center + 54,
-        actions,
-        102,
-        26,
-        state.rush
-          ? game.coffeeRush
-          : solo
-            ? game.coffeeRun
-            : state.practice
-              ? () => game.practice(state.practice)
-              : game.randomDay,
-      );
+      if (state.focusDaily) {
+        actionButton('again', 'REPLAY', center, actions, 204, 26, game.retry, true);
+      } else {
+        actionButton('again', 'REPLAY', center - 54, actions, 102, 26, game.retry, true);
+        actionButton(
+          'new',
+          state.rush || solo || state.practice ? 'NEW RUN' : 'RANDOM DAY',
+          center + 54,
+          actions,
+          102,
+          26,
+          state.rush
+            ? game.coffeeRush
+            : solo
+              ? game.coffeeRun
+              : state.practice
+                ? () => game.practice(state.practice)
+                : game.randomDay,
+        );
+      }
       actionButton(
         'copy',
         state.cardCopied ? 'COPIED!' : 'COPY CARD',

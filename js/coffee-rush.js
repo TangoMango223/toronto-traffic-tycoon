@@ -25,12 +25,12 @@ const CoffeeRush = (() => {
     const talk = Course.randomSource(roll(0x100000000));
     const slow = roll(4), fast = slow === 0 ? 4 : slow === 3 ? 5 : 4 + roll(2);
     const lines = roll(2) ? [slow, fast] : [fast, slow];
-    const band = Math.min(4, Math.floor(s.rush.wins / 3));
+    const band = Math.min(4, Math.floor((s.rush?.wins ?? 0) / 3));
     const crowdSeed = roll(12);
     s.remaining = 15 - band;
     Object.assign(s.task, {
       lines: lines.map(i => queues[i]), pickup: mats[roll(2)], crowdSeed,
-      group: band > 0 || s.rush.visit % 10 === 0, duration: s.remaining,
+      group: band > 0 || (s.rush?.visit ?? 1) % 10 === 0, duration: s.remaining,
       x: 6, y: 5, age: 0, next: 0, immune: 0, line: -1,
       ordered: null, cup: false, donut: false, result: '', chatterCount: 0,
       talk,
@@ -91,7 +91,7 @@ const CoffeeRush = (() => {
   function say(s, kind, who) {
     const t = s.task;
     if (s.remaining <= 2 || t.chatterCount >= 2 || t.until > t.age) return;
-    const pool = chatter[kind].filter(line => !s.rush.previous?.includes(line) && !t.said?.includes(line));
+    const pool = chatter[kind].filter(line => !s.rush?.previous?.includes(line) && !t.said?.includes(line));
     if (!pool.length) return;
     t.aside = pool[Math.floor(t.talk() * pool.length)];
     (t.said ??= []).push(t.aside);
@@ -199,7 +199,7 @@ const CoffeeRush = (() => {
         t.cup ? 'MISSED IT BY ONE SIP' : 'LEFT YOUR COFFEE';
     } else return false;
     Wallet.note(s, t.result);
-    s.rush.previous = t.said;
+    if (s.rush) s.rush.previous = t.said;
     return true;
   }
   function draw({ g, edge, bottom }) {

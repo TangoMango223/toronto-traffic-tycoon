@@ -1,4 +1,7 @@
 const { test, expect } = require('@playwright/test');
+const { useLineup } = require('./lineup.cjs');
+
+useLineup(false);
 
 const key = 'toronto-traffic-tycoon-wallet-v1';
 async function seed(page) {
