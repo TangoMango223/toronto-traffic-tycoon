@@ -9,6 +9,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
   const s = game.state, t = s.task, rush = s.rush;
   const intro = s.phase === 'ready', paid = t.ordered !== null;
   const brew = CoffeeRush.brew(t), ready = CoffeeRush.ready(t);
+  const playerName = game.playerName.toUpperCase();
   const verb = CoffeeRush.action(t), streetcar = s.remaining.toFixed(1) + 'S';
   const red = '#ed3945', plum = '#48213e', cherry = '#951f40', cream = '#ffe4ad';
   const pad = intro || !input.touch ? 34 : Math.min(height * 0.092, 34) + 6;
@@ -232,7 +233,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
       if (active) {
         for (let k = 0; k < 5; k++) line(x - 18 + k * 8, 60, x - 15 + k * 8, 57, ink, 1);
         marker(x, Y(1), '↑');
-        balloon('CHRISTINE!', x, 24 + pulse, white, 1.43);
+        balloon(playerName + '!', x, 24 + pulse, white, 1.43);
       } else if (!own && brew >= 1 && brew < 2) balloon('CHRIS!', x, 24, cream);
     }
     if (!ready && CoffeeRush.donutAvailable(t)) marker(X(0), Y(2), '←');
@@ -307,8 +308,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
   } else if (paid) {
     title = ready ? 'DOUBLE DOUBLE READY!' : 'BREWING ' + (3 - brew).toFixed(1) + 'S';
     hint = ready ? (verb === 'GRAB' && t.x === t.pickup ? action + ' COFFEE' : 'GRAB THE STRIPED CUP') :
-      verb === 'DONUT' ? action : CoffeeRush.donutAvailable(t) ?
-        'WATCH FOR CHRISTINE / LAST DONUT +100' : 'WATCH FOR CHRISTINE';
+      verb === 'DONUT' ? action : 'WATCH FOR ' + playerName + (CoffeeRush.donutAvailable(t) ? ' / LAST DONUT +100' : '');
   } else if (t.line >= 0) {
     title = verb ? 'YOUR TURN!' : 'IN LINE';
     hint = verb ? action + ' $2' : 'WAIT OR STEP SIDEWAYS TO SWITCH';
@@ -320,7 +320,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
     const px = tx - w * 0.26;
     panel(px - 7, 3, 15, 22, cherry, white, 1.5);
     cup(px, 20);
-    text('CHRISTINE', tx + 6, 7, 1.16, w * 0.44, mint);
+    text(playerName, tx + 6, 7, 1.16, w * 0.44, mint);
     text(title, tx + 6, 19, 1.43, w * 0.48);
   } else text(title, tx, 14, 1.92, w * 0.58, gold);
   text(streetcar, left + w * 0.91, 14, 1.85, w * 0.17, s.remaining <= 3 ? '#ff977b' : white);
