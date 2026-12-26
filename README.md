@@ -2,7 +2,7 @@
 
 Can you survive the 401, dodge a $65 ticket and still catch the 504 with a double double in hand?
 
-**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** · [Play offline](#play-offline) · [Cheat Codes](#cheat-codes) · [Controls and settings](#controls-and-settings) · [Release notes](CHANGELOG.md)
+**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** · [Play offline](#play-offline) · [Share a challenge](#share-a-challenge) · [Cheat Codes](#cheat-codes) · [Controls and settings](#controls-and-settings) · [Release notes](CHANGELOG.md)
 
 Play on a desktop, laptop or [Android device, iPhone or iPad in landscape](#mobile-controls). Touchscreen laptops keep their on-screen controls. Other phones and tablets show a [mobile pause notice](specs/008-mobile-availability/spec.md). This guide covers the `develop` build. The live game follows releases from `main`.
 
@@ -15,7 +15,14 @@ Tap **Daily Commute** or press **Enter** on the title screen. Drive once, face o
 | ![Three hearts left as the red car approaches a gap between trucks and cones on the 401.](docs/images/401-traffic.png) | ![The dial reads 54 km/h in a 50–60 school zone with 0.8 seconds to the flash.](docs/images/camera-school-zone.png) | ![John’s double double is ready at the left pickup mat. The 504 is waiting on the right.](docs/images/coffee-rush.png) |
 | Reach 750 m in 33 seconds with a heart left. | Clear 75% of the photos across all rounds. | Order, grab your cup and catch the 504. |
 
-At the finish, open **Receipt** to see where the money went. Choose **Copy Card** to share your result or **Replay** to try the same route again.
+Your final score combines play points with bonuses for the coffee left in your cup and time saved. Open **Receipt** for the breakdown, including repairs and tickets. Your wallet resets each run. Choose **Replay** to try the same route again.
+
+### Share a challenge
+
+Send [toronto-traffic-tycoon.vercel.app](https://toronto-traffic-tycoon.vercel.app/) in a message. Apps that support link previews can show the sunset banner, game title and a short description. The link opens the title screen.
+
+- **Race a friend today.** Both choose **Daily Commute** before midnight in Toronto. At the finish, tap **Copy Card** and paste your score and receipt into the chat. The card is plain text, so send the game link separately.
+- **Repeat a specific challenge.** Send one of the three [Cheat Codes](#cheat-codes) with the link. For example, enter `500003` under **Cheat Codes → Play Code** to face the same twelve camera flashes.
 
 ## Game Modes
 
@@ -87,14 +94,16 @@ Open **Cheat Codes**, choose a challenge or type its six digits, then select **P
 ## Controls and settings
 
 - **Move** with the arrow keys or **WASD**. Press **Space** for the action on screen. Touchscreen laptops have on-screen controls.
-- **Pause** with **P** or **Esc**. Choose **Restart** to try the same challenge again. The game is silent and pauses when you switch away.
+- **Pause** with **P**, **Esc** or the pause button. **Restart** takes Daily Commute back to the 401. In standalone 401 Express, it repeats the current drive. The game is silent and pauses when you switch away.
 - **Start early** with **Enter** or **Start now**. In **Settings**, change the 10-second instruction timer or select **Wait for me**. Coffee Rush shows instructions only on the first visit.
 - **Change your order name** in **Settings → Player name** on the title or pause screen. Pick **John Smith** or **Jane Smith**. The browser remembers your choice when it can save settings.
 - **Change the skyline** with **T** or **Look** on the title screen. Preview with **← / →**, apply with **Enter** or cancel with **Esc**. **Auto** follows the Toronto date or run code.
 
 ### Mobile controls
 
-Turn your phone or tablet sideways. Play in the browser or tap the fullscreen icon on the title screen if available. Rotating upright, leaving fullscreen or switching apps pauses a run. Turn back and tap **Resume**.
+Turn your phone or tablet sideways. If your browser supports fullscreen, tap the fullscreen icon on the title screen or choose **Fullscreen** while paused. Rotating upright, leaving fullscreen or switching apps pauses a run. Return to landscape and tap **Resume**.
+
+**Android** · If the game stays on the rotation prompt, turn on **Auto-rotate** and turn your device sideways again.
 
 **iPhone and iPad** · If the screen stays upright, turn off Rotation Lock in Control Center. You can play directly in Safari. For more screen space, choose **Share → Add to Home Screen**, enable [Open as Web App](https://support.apple.com/guide/iphone/turn-a-website-into-an-app-iph42ab2f3a7/ios) if offered, then launch the game from its icon.
 
@@ -110,7 +119,7 @@ Prefer arrows? Choose **Settings → Movement → Buttons** on the title or paus
 
 1. Download the [develop ZIP](https://github.com/TangoMango223/toronto-traffic-tycoon/archive/refs/heads/develop.zip) and unzip it, or clone this repository.
 2. Open [`toronto-traffic-tycoon.html`](toronto-traffic-tycoon.html) in your browser. Keep `game.css` and the `js/` folder beside it.
-3. Press **Enter** for Daily Commute or choose **Game Modes**.
+3. Tap **Daily Commute**, press **Enter** or choose **Game Modes**.
 
 Once downloaded, the game runs without a server, build step or internet connection.
 
@@ -277,6 +286,8 @@ The fares, fines, traffic rules and raccoon running the drive-thru are fictional
 The [MIT License](LICENSE) covers this project’s original code, artwork, dialogue and documentation. Feel free to remix the game, share it or use it commercially. Include the copyright and permission notices in copies or substantial portions of the project.
 
 ## Contributing
+
+Found a bug or have a suggestion? [Open a GitHub issue](https://github.com/TangoMango223/toronto-traffic-tycoon/issues/new). For a bug, include the game, device, browser and steps to reproduce it. If you used a Cheat Code, include it too.
 
 Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game checks](CONTRIBUTING.md#game-checks) and [release workflow](CONTRIBUTING.md#vercel-deployments). Use a separate `feature/` branch and worktree for each task, including docs. Target `develop` with your PR.
 

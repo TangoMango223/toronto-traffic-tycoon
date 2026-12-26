@@ -11,3 +11,4 @@ for (const file of ['game.css', ...scripts]) {
   copyFileSync(file, target);
 }
 copyFileSync(page, 'dist/index.html');
+copyFileSync('docs/images/banner.png', 'dist/banner.png');
