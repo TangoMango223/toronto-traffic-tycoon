@@ -36,6 +36,7 @@ test('Game Modes and Cheat Codes offer only the active games', async ({ page, ha
   const select = locator => hasTouch ? locator.tap() : locator.press('Enter');
   const games = ['401 EXPRESS', 'SPEED CAMERA HELL', 'COFFEE RUSH'];
   const codes = ['500007', '500003', '900006'];
+  const tips = ['Markham Rd', 'same speed targets', 'fast left line'];
   await page.goto('/');
   for (const menu of ['GAME MODES', 'CHEAT CODES']) {
     const modes = menu === 'GAME MODES';
@@ -53,6 +54,8 @@ test('Game Modes and Cheat Codes offer only the active games', async ({ page, ha
       await page.keyboard.press('Escape');
     } else {
       await expect(choices).toContainText(games);
+      await expect(choices).toContainText(tips);
+      await expect(page.locator('#codeSummary')).toContainText('same challenge');
       for (const code of ['500000', '500017', '900000', '261226']) {
         await page.locator('#code').fill(code);
         await page.keyboard.press('Enter');
@@ -67,7 +70,8 @@ test('Game Modes and Cheat Codes offer only the active games', async ({ page, ha
       else await page.locator('#code').fill(codes[i]);
       if (!modes) {
         await expect(page.locator('#code')).toHaveValue(codes[i]);
-        await expect(page.locator('#codeSummary')).toHaveText(name);
+        await expect(page.locator('#codeSummary')).toContainText(name);
+        await expect(page.locator('#codeSummary')).toContainText(tips[i]);
         await select(button('PLAY CODE'));
       }
       await select(button('START NOW'));

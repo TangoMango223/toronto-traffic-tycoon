@@ -111,19 +111,22 @@ function createInput() {
       $('code').placeholder = '6 digits';
       modes.classList.add('gameCards');
       const games = [
-        [Drive, 'drive', Drive.metres + ' M IN ' + Drive.duration + ' SECONDS', 500007],
-        [SpeedTrap, 'camera', 'HIT GREEN 3 OF 4', 500003],
-        [CoffeeRush, 'rush', 'GRAB CUP. CATCH 504', 900006],
+        [Drive, 'drive', Drive.metres + ' M IN ' + Drive.duration + ' SECONDS', 500007,
+          'Practise lane changes in the same traffic on the way to Markham Rd.'],
+        [SpeedTrap, 'camera', 'HIT GREEN 3 OF 4', 500003,
+          'Time your braking and acceleration against the same speed targets.'],
+        [CoffeeRush, 'rush', 'GRAB CUP. CATCH 504', 900006,
+          'Start in the fast left line, pick up on the left and race for the 504.'],
       ];
-      games.forEach(([event, id, goal, code], i) => {
+      games.forEach(([event, id, goal, code, tip], i) => {
         const key = String(i + 1);
         const button = addButton(modeList, shortcuts['Digit' + key]);
         button.setAttribute('aria-label', event.name);
         button.setAttribute('aria-description', goal);
         button.setAttribute('aria-keyshortcuts', key);
         gameCards.push({ button, id, name: event.name, goal, key });
-        activeCodes.set(String(code), event);
-        codeChoice(code, event.name);
+        activeCodes.set(String(code), { event, tip });
+        codeChoice(code, tip, event.name);
       });
     } else {
       choice(modeList, 'DAILY COMMUTE', "Today’s five stops", 'Enter', game.start);
@@ -155,10 +158,11 @@ function createInput() {
     function describeCode() {
       const field = $('code');
       if (game.threeGameFocus) {
-        const event = activeCodes.get(field.value);
-        const error = field.value && !event ? 'Choose one of the three listed codes.' : '';
+        const challenge = activeCodes.get(field.value);
+        const error = field.value && !challenge ? 'Choose one of the three listed codes.' : '';
         field.setCustomValidity(error);
-        $('codeSummary').textContent = event?.name || error || 'Enter a code or choose one below.';
+        $('codeSummary').textContent = challenge ? challenge.event.name + ' · ' + challenge.tip
+          : error || 'Choose or enter a code to practise the same challenge every time.';
         return;
       }
       const code = Number(field.value);
@@ -180,7 +184,7 @@ function createInput() {
     $('codeForm').onsubmit = (e) => {
       e.preventDefault();
       const value = $('code').value;
-      const event = activeCodes.get(value);
+      const event = activeCodes.get(value)?.event;
       if (game.threeGameFocus && !event) return;
       codes.close();
       if (event === CoffeeRush) game.start(Number(value), false, true);
