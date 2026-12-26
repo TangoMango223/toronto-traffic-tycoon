@@ -1,15 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
+const loadGame = require('./load-game.cjs');
 const solve = require('./union-driver.cjs');
-const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-const scripts = [...read('toronto-traffic-tycoon.html').matchAll(/<script defer src="([^"]+)"/g)]
-  .map(m => m[1]).filter(file => file !== 'js/main.js');
-const { Union, Sardines, Course, createGame } = vm.runInNewContext(
-  scripts.map(read).join('\n') + '\n;({Union,Sardines,Course,createGame})',
-);
+const { Union, Sardines, Course, createGame } = loadGame();
+
 const [L, R, U, D] = Union.directions;
 function start(code = 500017) {
   const keys = new Set();

@@ -1,51 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-
-const scripts = [
-  'highway',
-  'wallet',
-  'pitstop',
-  'gas-run',
-  'express',
-  'drive',
-  'parking',
-  'coffee-deck',
-  'coffee-till',
-  'coffee',
-  'coffee-hud',
-  'coffee-rush',
-  'police',
-  'cameras',
-  'sardines',
-  'union',
-  'course',
-  'records',
-  'game',
-];
+const loadGame = require('./load-game.cjs');
 const {
-  Highway,
-  Wallet,
-  PitStop,
-  Course,
-  createGame,
-  Drive,
-  Parking,
-  CoffeeShop,
-  CoffeeDeck,
-  CoffeeRush,
-  coffeePrompt,
-  SpeedTrap,
-  Union,
-  Sardines,
-} = vm.runInNewContext(
-  scripts
-    .map((name) => readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8'))
-    .join('\n') +
-    '\n;({Highway,Wallet,PitStop,Course,createGame,Drive,Parking,CoffeeShop,CoffeeDeck,CoffeeRush,coffeePrompt,SpeedTrap,Union,Sardines})',
-);
+  Highway, Wallet, PitStop, Course, createGame, Drive, Parking, CoffeeShop, CoffeeDeck,
+  CoffeeRush, coffeePrompt, SpeedTrap, Union, Sardines,
+} = loadGame();
+
 function run(seed, readingTime = 2) {
   const keys = new Set();
   const game = createGame({ reset: () => keys.clear(), down: (key) => keys.has(key) });
@@ -128,9 +88,8 @@ test('restoring all modes finds the same commute, garage and Rush saves', () => 
     getItem: key => data.get(key) ?? null,
     setItem: (key, value) => data.set(key, value),
   };
-  const source = scripts.map(name => readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8')).join('\n');
   function load(threeGameFocus) {
-    const app = vm.runInNewContext(source + '\n;({ createGame, Drive, SpeedTrap, Wallet })', { window: { localStorage } });
+    const app = loadGame(localStorage);
     const game = app.createGame({ reset() {}, down: () => false }, { threeGameFocus });
     return { ...app, game };
   }
@@ -172,11 +131,8 @@ test('Toronto Traffic Tycoon reads earlier saves and prefers newer progress', ()
     getItem: (key) => data.get(key) ?? null,
     setItem: (key, value) => data.set(key, value),
   };
-  const source = scripts.map(name => readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8')).join('\n');
   function load() {
-    const { Wallet, createGame } = vm.runInNewContext(source + '\n;({ Wallet, createGame })', {
-      window: { localStorage },
-    });
+    const { Wallet, createGame } = loadGame(localStorage);
     const game = createGame({ reset() {} });
     game.coffeeRush();
     return { wallet: Wallet, record: game.state.rush.record };

@@ -1,18 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
+const loadGame = require('./load-game.cjs');
 const solve = require('./sardines-driver.cjs');
+const { Sardines, Course, createGame } = loadGame();
 
-// Use the actual commute clock, input dispatch, wallet and score. The other
-// events only supply identities here. Full runs live in commute.test.
-const { Sardines, Course, createGame } = vm.runInNewContext(
-  'const Drive={}, CoffeeShop={}, CoffeeRush={}, Parking={}, SpeedTrap={};\n' +
-  ['wallet', 'sardines', 'union', 'course', 'records', 'game'].map(name =>
-    fs.readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8')).join('\n') +
-  '\n;({Sardines,Course,createGame})'
-);
 function start(code = 500005) {
   const game = createGame({ reset() {}, down: () => false });
   game.start(code);

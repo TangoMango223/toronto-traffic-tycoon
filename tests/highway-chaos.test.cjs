@@ -1,15 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
-const { runInNewContext } = require('node:vm');
-
-const read = file => readFileSync(join(__dirname, '..', file), 'utf8');
-const scripts = [...read('toronto-traffic-tycoon.html').matchAll(/<script defer src="([^"]+)"/g)]
-  .map(m => m[1]).filter(file => file !== 'js/main.js');
-const { Course, Drive, CoffeeShop, Sardines, Parking, SpeedTrap, Wallet, Highway, Express, createGame } =
-  runInNewContext(scripts.map(read).join('\n') +
-    '\n;({Course,Drive,CoffeeShop,Sardines,Parking,SpeedTrap,Wallet,Highway,Express,createGame})');
+const loadGame = require('./load-game.cjs');
+const {
+  Course, Drive, CoffeeShop, Sardines, Parking, SpeedTrap, Wallet, Highway, Express, createGame,
+} = loadGame();
 
 function start(seed, seconds = 2) {
   const keys = new Set();

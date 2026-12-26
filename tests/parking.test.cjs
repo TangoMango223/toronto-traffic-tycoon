@@ -1,15 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
+const loadGame = require('./load-game.cjs');
+const { Parking, ParkingArt, Course, createGame } = loadGame();
 
-const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-const scripts = [...read('toronto-traffic-tycoon.html').matchAll(/<script defer src="([^"]+)"/g)]
-  .map(m => m[1]).filter(file => file !== 'js/main.js');
-const { Parking, ParkingArt, Course, createGame } = vm.runInNewContext(
-  scripts.map(read).join('\n') + '\n;({Parking,ParkingArt,Course,createGame})',
-);
 // Exercise the real playlist seed and wallet, with Parking moved to the front
 // in this isolated test context. No test-only flags in the browser.
 const build = Course.build;
