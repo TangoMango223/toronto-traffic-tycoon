@@ -105,7 +105,7 @@ function createInput() {
       $('code').placeholder = '6 digits';
       const games = [
         [Drive, 'Dodge traffic on the 401', 500007],
-        [SpeedTrap, 'Match your speed at each flash', 500003],
+        [SpeedTrap, 'Match the signs over 1–3 rounds', 500003],
         [CoffeeRush, 'Grab your cup and catch the 504', 900006],
       ];
       games.forEach(([event, detail, code], i) => {

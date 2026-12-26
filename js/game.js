@@ -1,7 +1,7 @@
 'use strict';
 
 function createGame(input, { threeGameFocus = false } = {}) {
-  const state = { mode: 'title', seed: Course.dailyCode(), position: 0, distance: 0 };
+  const state = { threeGameFocus, mode: 'title', seed: Course.dailyCode(), position: 0, distance: 0 };
   const records = createRecords();
   const instructionTimes = [2, 5, 10, 15, 30, 0];
   let instructionTime = 10;
@@ -164,7 +164,10 @@ function createGame(input, { threeGameFocus = false } = {}) {
       return;
     }
     const driving = event === Drive;
-    const passed = driving ? t.passed : hits >= event.goal;
+    const passed = driving ? t.passed : hits >= (t.cameraRounds ? t.cameraRounds.length * 3 : event.goal);
+    if (t.cameraRounds) {
+      Wallet.note(state, 'CAMERAS / ' + t.cameraRounds.map(n => n + '/4').join('  '));
+    }
     if (driving) {
       Wallet.note(
         state,
@@ -198,7 +201,8 @@ function createGame(input, { threeGameFocus = false } = {}) {
       name: driving && t.drive.count > 1 ? '401 DRIVE ' + t.drive.number
         : state.rush ? t.result : event === Parking ? t.venue : event.name,
       hits,
-      total: driving ? t.road.rows.length : event.total,
+      total: driving ? t.road.rows.length : t.cameraRounds ? t.shots.length : event.total,
+      ...(t.cameraRounds && { cameraRounds: t.cameraRounds }),
       passed,
       points,
       impacts: driving ? state.misses : undefined,
