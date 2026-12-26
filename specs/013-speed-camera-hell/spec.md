@@ -1,8 +1,8 @@
 # 013 · Speed Camera Hell
 
-**Proposal for Christine** · [Tracker](tasks.md) · [Current camera rules](../001-commute-microgames/spec.md#us2--five-different-reflexes--p1) · [Three-game playtest](../012-three-game-focus/spec.md) · [Dashboard](../../js/cameras.js)
+**Three events approved · tuning proposed** · [Tracker](tasks.md) · [Current camera rules](../001-commute-microgames/spec.md#us2--five-different-reflexes--p1) · [Three-game playtest](../012-three-game-focus/spec.md) · [Dashboard](../../js/cameras.js)
 
-Christine wants to keep gas and brake, allow up to three rounds per mode and make the safe range narrower and less predictable as play continues. The numbers and optional events below are playtest proposals.
+Christine wants to keep gas and brake, allow up to three rounds per mode and make the safe range narrower and less predictable as play continues. The three events below are approved for the first playtest. The timings, event frequency and pass target are starting points for tuning.
 
 ## What changes at the wheel
 
@@ -26,7 +26,7 @@ Use the same rules in standalone play and Daily Commute. Draw the length once fr
 - Reveal the sign and full countdown together. Lock both until the flash. Even the largest change should leave time to react. At today's 53 km/h per second, going from 0 to 90 takes about 1.7 seconds, leaving 0.7 seconds on the shortest clock.
 - Show [instructions](../009-instruction-timing/spec.md) once. After the fourth flash, advance the round counter and show the next target immediately. No extra input, speed reset or reading clock. Pause freezes speed, timing and pending effects.
 - Daily uses the Toronto date. Replay and Restart repeat the count, bands and events. New Run deals a fresh standalone seed. Other stops keep their seeds. Daily still goes from the 401 to cameras to one Coffee Rush visit, even after a miss.
-- Limit the first playtest to the active three-game lineup. Keep the full lineup and its old replay codes, including `500003`, on the original four shots while paused.
+- Apply these rules to the active lineup. The [Game Modes menu](../014-game-menus/spec.md) and key **2** start the same standalone game. **Cheat Codes → 500003** repeats a fixed challenge, including event order. With the focus flag off, preserve the original four shots on the full route.
 
 ## Dashboard sketch
 
@@ -40,6 +40,7 @@ The driver cleared six of the first nine shots. Three remain and all three need 
      45–49            65 km/h              1.8 s
     ↓ BRAKE       40   [45–49]   ▲65   80
 
+    STREETCAR    RELEASE BOTH FOR LAST 0.3 s
     CLEAR 6/12        NEED 3 OF 3 LEFT
        [ ↓ BRAKE ]                  [ ↑ GAS ]
 ```
@@ -56,22 +57,48 @@ Keep the dial. Mark both edges with ticks and show **BRAKE**, **GAS** or **OK** 
 
 Count clears across the whole stop. A rough first round leaves room to recover. For example, 2 + 4 + 3 clears pass a three-round run. Play every scheduled photo and award the stop bonus only once. Keep existing per-photo points, streaks and miss penalties. Longer runs offer more points and more chances to pay fines.
 
-Judge the whole km/h shown on the dial. For **45–49**, both 45 and 49 clear, 44 is **TOO SLOW** with no fine, and 50 costs **$65**. Show one scorecard entry with the total, one clear count per round and the final four photos. Keep the temporary wallet and existing saves.
+Judge the whole km/h shown on the dial. For **45–49**, both 45 and 49 are in range, 44 is **TOO SLOW** with no fine, and 50 costs **$65**. Show one scorecard entry with the total, one clear count per round and the final four photos. Keep the temporary wallet and existing saves.
 
-## Optional surprises
+## Three events, two pedals
 
-Try the tighter bands on their own, then add **Don Valley Dip**. It changes when you release the brake and uses the same two keys. For any trial, pick at most one marked photo per run, in round two or three. Show its cue with the sign and never stack effects.
+Show the event and its instruction when the target appears. Mark the start of the special interval on the flash timer. Keep the target, speed and countdown visible. Use text and shapes so the cue works in silence and greyscale. The same rules apply to arrow keys, W/S and the two touch pads.
 
-| Event | What the player sees and does | How it counts |
+| Round | Proposed event count | Example using the signs above |
 | --- | --- | --- |
-| **Don Valley Dip** | **DOWNHILL +8** and a slope sign. During the final second, coasting adds 8 km/h instead of 1.8. Enter low and tap the brake to stay in range. | Gas and brake keep their usual strength. Judge the one speed at the flash. |
-| **Speed Trap on Spadina** | A streetcar displays **DING DING · COAST**. Release both pedals for the last 0.3 s. Aim just below centre and coast through the flash. | A pedal held during that window costs the clear. Show **PEDAL DOWN** if the speed was correct. Only a fast final reading earns a fine. |
-| **School Zone** | **HOLD 0.6 s** with a crossing guard and a filling bar. Stay in range for the last 0.6 s instead of dipping in at the flash. | Leaving the band during that window loses the hold. Fine only a fast final reading. Show **HOLD MISSED** for a broken hold with a clean final speed. |
+| 1 · Bloor | None | Learn to read the next band and time the release. |
+| 2 · Dufferin | One | School Zone on photo 1 at 65–75. |
+| 3 · The DVP | Two, on separate photos | Spadina Streetcar on photo 2 at 45–49 and Don Valley Dip on photo 4 at 76–80. |
 
-For early checks, allow time to reach the band before the first required reading. Skip the event if a driver starting at either speed extreme would have less than 0.5 s to react. Keep the ordinary target and countdown.
+Shuffle the three events once using the camera seed. Deal them without repeats to randomly chosen photos in the rounds above. A full three-round run shows each event once. Clear the special rule at the flash and carry the car’s speed into the next photo.
+
+### Don Valley Dip · Tap the brake
+
+Show a slope sign and **DOWNHILL · TAP BRAKE**. For the final second, coasting adds 8 km/h per second instead of 1.8. Gas and brake keep their usual strength. Only the speed at the flash counts.
+
+At 77 with one second left in a 76–80 zone, coasting takes you to 85 and a ticket. A tenth of a second on the brake and nine tenths coasting puts you back at about 79.
+
+### Spadina Streetcar · Let go
+
+Show the streetcar and **RELEASE BOTH FOR LAST 0.3 s**. Switch to **COAST** when that interval starts. Release both pedals by the marker and keep them released through the flash. Pressing both together still counts as pedal use.
+
+At 47 in a 45–49 zone, coasting for 0.3 seconds brings the display to 48. Even a brief tap during that interval loses the clear. Show **PEDAL DOWN** if the final speed is in range.
+
+### School Zone · Hold your speed
+
+Show the crossing guard and **HOLD RANGE FOR LAST 0.6 s**. Fill a bar while the displayed speed stays in range. Gas and brake are allowed. Be in range when the interval starts and stay there through the flash.
+
+In a 65–75 zone, a reading of 64 during the hold breaks it. Returning to 70 before the flash still shows **HOLD MISSED**. Mark the broken hold immediately.
+
+### Fair timing and results
+
+- Choose the events and bands together. Allow at least 0.5 seconds to react from either 0 or 120 km/h before driving to the band centre at 53 km/h per second. For Streetcar and School Zone, the driver must be able to reach it before the marked interval starts. Redraw an incompatible sequence before play.
+- Pause freezes the interval and preserves any broken hold or pedal violation. Each photo has one outcome. A final speed above the band costs $65 once. Below the band shows **TOO SLOW**. In range, show the event failure or **CLEAR**. Save that reason with the photo.
 
 ## Decisions for review
 
+**Christine approved** Don Valley Dip, Spadina Streetcar and School Zone for the first playtest using only gas and brake.
+
+**Open questions**
+
 1. Should both modes draw one to three rounds as proposed, or should standalone always give players all three for practice?
 2. Is a shared 75% goal right, or should the player have to clear three of four in **each** round?
-3. Should we start with the bands and clocks alone, or include one of the marked events in the first playtest?

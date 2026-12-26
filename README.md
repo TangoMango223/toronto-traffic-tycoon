@@ -180,7 +180,7 @@ The fares, fines, traffic rules and raccoon running the drive-thru are fictional
 
 ## Contributing
 
-The [Speed Camera Hell proposal](specs/013-speed-camera-hell/spec.md) and [tracker](specs/013-speed-camera-hell/tasks.md) explore tighter targets across up to three rounds.
+The [Speed Camera Hell proposal](specs/013-speed-camera-hell/spec.md) and [tracker](specs/013-speed-camera-hell/tasks.md) describe three planned challenges with the same two pedals. Brake downhill, coast past a streetcar and hold your speed in a school zone.
 
 The [highway spec](specs/011-highway-chaos/spec.md) and [tracker](specs/011-highway-chaos/tasks.md) cover repeat 401 drives and playable 407 detours.
 
