@@ -78,6 +78,7 @@ If either branch moved, repeat the sync, diff review and tests above. Push updat
 | [010 · Solo records](specs/010-solo-records/spec.md) | Ready for playtest | [Tasks](specs/010-solo-records/tasks.md) |
 | [011 · Highway chaos and 407 detours](specs/011-highway-chaos/spec.md) | Playable, tuning open | [Tasks](specs/011-highway-chaos/tasks.md) |
 | [012 · Three-game focus](specs/012-three-game-focus/spec.md) | Active for playtesting | [Tasks](specs/012-three-game-focus/tasks.md) |
+| [014 · Game Modes and Cheat Codes](specs/014-game-menus/spec.md) | Active for playtesting | [Tasks](specs/014-game-menus/tasks.md) |
 
 Use the next number for new specs. Never renumber existing ones. Update this index in the PR that adds a spec or changes its status.
 
