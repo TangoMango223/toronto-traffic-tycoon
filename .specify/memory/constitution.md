@@ -2,8 +2,13 @@
 
 Version 1.0 · December 24, 2026
 
-- Every challenge plays in real time. Tell the player what to do, show the consequence immediately, then carry them to the next scene without a confirmation screen.
-- Keep the sunset palette, chunky handmade pixel art and Toronto references. The joke should land even if the player misses the cue. Use original characters and scenes.
-- Each addition should ask for a different skill. Give players both keyboard and touch controls, a visual cue independent of sound and colour, and a way to pause.
-- Keep local play available by opening the HTML file. A commute code should reproduce the order and challenges within a release.
-- Show a sketch and a draft spec for player review before coding new designs. Track new features under numbered folders in `specs/`. Record player expectations in the spec, implementation decisions in the plan, and verified progress in tasks. Treat tuning choices as proposals until playtested.
+## What players can count on
+
+- **Pace.** Give players time to read before the challenge clock starts. Follow [instruction timing](../../specs/009-instruction-timing/spec.md) for countdowns and **Wait for me**. Run each challenge in real time. Show consequences immediately and move to the next scene without a separate confirmation.
+- **Controls.** Give each challenge a distinct skill. Support keyboard, touch and pause on [supported devices](../../specs/008-mobile-availability/spec.md). Use visual cues that work without sound and remain clear in greyscale.
+- **Toronto.** Use original characters and scenes, chunky handmade pixel art and local jokes that still land when players miss a cue. Keep the original sunset palette in Retro Sunset and follow the [theme guide](../../specs/005-commute-themes/spec.md) for other looks.
+- **Offline play and replays.** Opening [the game](../../toronto-traffic-tycoon.html) locally must work without a server. Within a release, a commute code reproduces the same stop order and challenges.
+
+## Before coding a new design
+
+Show Christine a sketch and draft spec for review. Keep tuning choices provisional until playtested. Follow the [agent instructions](../../AGENTS.md#design-and-implementation) for approvals and the [spec index](../../AGENTS.md#spec-index) for numbered feature folders. Record player expectations in `spec.md`, implementation decisions in the plan and verified progress in `tasks.md`.
