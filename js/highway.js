@@ -43,7 +43,7 @@ const Highway = (() => {
         ? []
         : lanes.filter((l) => rows[i - 1].free.includes(l) && rows[i - 2].free.includes(l));
     // Start with the reachable gap. Wider roads can offer a second way out
-    // without enumerating every possible wall of up to six vehicles.
+    // without enumerating every possible wall of up to eight vehicles.
     const options = [];
     for (const gap of lanes) {
       if (Math.abs(previous - gap) > 1 || stale.includes(gap)) continue;
@@ -85,7 +85,7 @@ const Highway = (() => {
     return false;
   }
   function lanePlan(random) {
-    // Reuse the width draw so the other 93% of replay roads stay identical.
+    // Reuse the width draw to keep the other 93% of lane plans stable.
     const roll = random();
     if (roll >= 0.99) return { width: 9, opening: false };
     if (roll >= 0.98) return { width: 8, opening: true };
@@ -105,9 +105,11 @@ const Highway = (() => {
     const end = opening ? { left: left - 1, right: start.right } : { left, right: start.right - 1 };
     const split = Math.floor(n / 2);
     const first = 48 + Math.floor(random() * 6);
-    const gateRows = [pick([2, 3]), pick([n - 4, n - 3])];
+    const gateRows = [pick([2, 3]), n - 1];
+    // Keep extra room after the first split and on the last approach.
+    const buffers = [gateRows[0], pick([n - 4, n - 3])];
     // Leave 27 m to react at top speed even when holding through a split.
-    const extra = metres - 40 - first - 27 * (n - 1) - gateRows.length * 7 - Math.floor(random() * 5);
+    const extra = metres - 40 - first - 27 * (n - 1) - buffers.length * 7 - Math.floor(random() * 5);
     const weights = Array.from({ length: n - 1 }, () => 0.24 + random() ** 3);
     const cluster = pick(weights.map((_, i) => i).filter((i) => i !== split - 1));
     weights[cluster] = 0;
@@ -117,7 +119,7 @@ const Highway = (() => {
     const rows = Array.from({ length: n }, (_, i) => {
       const limits = i < split ? start : end;
       if (i) {
-        at += 27 + (gateRows.includes(i - 1) ? 7 : 0) + Math.floor((weights[i - 1] * extra) / sum);
+        at += 27 + (buffers.includes(i - 1) ? 7 : 0) + Math.floor((weights[i - 1] * extra) / sum);
       }
       return {
         at,
@@ -144,10 +146,52 @@ const Highway = (() => {
         if (k && pool.length === exits.length - 1) return pool.shift();
         return pool.splice(Math.floor(random() * pool.length), 1)[0];
       });
-      return { at: row.at + 7, lane: row.gap, lanes: row.lanes, signs };
+      return { at: k ? metres : row.at + 7, final: !!k, lane: row.gap, lanes: row.lanes, signs };
     });
     const take = list => list.splice(Math.floor(random() * list.length), 1)[0];
-    const candidates = rows.filter((row, i) => i > 0 && !gateRows.includes(i));
+    // Use the existing reachable path. Only the lights may overlap a traffic event.
+    const events = [];
+    function reserve(kind, index, size) {
+      const group = rows.slice(index, index + size);
+      const event = {
+        kind, start: Math.max(gates[0].at, group[0].at - 54), end: group.at(-1).at,
+      };
+      for (const row of group) {
+        row.event = kind;
+        if (kind !== 'COSTCO') {
+          row.free = [row.gap];
+          row.block = row.lanes.filter(l => l !== row.gap);
+        }
+      }
+      events.push(event);
+      return event;
+    }
+    const widthEvent = reserve(opening ? 'EXPAND' : 'BUILD', split, 2);
+    widthEvent.start = change - 42;
+    // Leave a full warning window between physical events, including on
+    // the shortest road. Lights can share either window.
+    const slots = [pick([4, 5]), split + 3];
+    const deck = ['COSTCO', 'AMBULANCE', 'LIGHTS'];
+    const deals = pick([1, 2, 3]);
+    for (let i = 0; i < deals; i++) {
+      const kind = take(deck);
+      if (kind === 'LIGHTS') {
+        // The mirror and the overhead signs share the skyline.
+        const start = Math.max(gates[0].at, 110 + Math.floor(random() * 440));
+        events.push({ kind, start, end: start + 100 });
+      } else if (kind === 'AMBULANCE') {
+        const index = take(slots);
+        const event = reserve(kind, index, 1);
+        const row = rows[index];
+        const previous = rows[index - 1].gap;
+        event.lane = previous !== row.gap ? previous : pick(row.block);
+        row.ambulanceLane = event.lane;
+      } else {
+        reserve(kind, take(slots), 2);
+      }
+    }
+    events.sort((a, b) => a.start - b.start);
+    const candidates = rows.filter((row, i) => i > 0 && !row.event && !gateRows.includes(i));
     const coffee = pick(candidates.slice(0, -1));
     candidates.splice(candidates.indexOf(coffee), 1);
 
@@ -179,6 +223,12 @@ const Highway = (() => {
         row.block = row.lanes.filter(l => l !== row.gap);
       }
     }
+    // Two loaded vans contest successive openings, preferring a rightward cut.
+    for (const row of rows.filter(row => row.event === 'COSTCO')) {
+      const from = row.free.find(l => row.block.includes(l + 1)) ?? row.free.find(l => row.block.includes(l - 1));
+      const lane = row.block.includes(from + 1) ? from + 1 : from - 1;
+      merges.set(row, { lane, from, signal: 40, start: 32, end: 9, costco: true });
+    }
     while (merges.size < count) {
       const row = take(candidates);
       const lanes = row.block.filter(l => row.free.some(f => Math.abs(f - l) === 1));
@@ -189,26 +239,33 @@ const Highway = (() => {
       merges.set(row, { lane, from, signal, start: signal - 7, end: pick([8, 10, 12]) });
     }
     const traffic = [];
-    const tireRow = pick(rows.filter(row => !row.incident && !merges.has(row) && row !== coffee));
+    const tireRow = pick(rows.filter(row => !row.event && !row.incident && !merges.has(row) && row !== coffee));
     for (const row of rows) {
       const merge = merges.get(row);
       const hazard = pick(row.block);
       row.items = row.block.map((lane) => {
         const cutIn = merge?.lane === lane;
         const loose = row.incident === 'MATTRESS' && lane === hazard;
-        const type = row.incident === 'WORK' ? 'cone'
+        const cones = row.incident === 'WORK' ||
+          (row.event === 'BUILD' && row.block.slice(-3).includes(lane));
+        const type = cones ? 'cone'
+          : row.event ? 'car'
           : cutIn || loose || row.incident === 'JAM' ? 'car'
           : row === tireRow && lane === hazard ? 'tire'
           : pick(['cone', 'hole', 'truck', 'car', 'car', 'car']);
         const item = { at: row.at, lane, type, id: type === 'truck' ? 4 : pick([1, 2, 3, 5, 6]) };
-        if (row.incident === 'WORK') {
+        if (lane === row.ambulanceLane) {
+          item.role = 'AMBULANCE';
+          item.id = 2;
+        } else if (cones) {
           if (Math.abs(row.gap - lane) === 1) item.merge = Math.sign(row.gap - lane);
-        } else if (row.incident === 'JAM') {
+        } else if (row.incident === 'JAM' || row.event === 'EXPAND' || row.event === 'AMBULANCE') {
           item.jam = true;
         } else if (loose) {
           Object.assign(item, { role: 'MATTRESS', loose: true });
         } else if (cutIn) {
           Object.assign(item, merge, { role: 'MERGE' });
+          if (merge.costco) item.id = 6;
         } else if (type === 'car') {
           const roles = ['STUDENT', 'MATTRESS', 'DELIVERY'];
           if (lane === row.lanes[0] && !merge) roles.push('90 KM/H');
@@ -228,6 +285,7 @@ const Highway = (() => {
       rows,
       traffic,
       gates,
+      events,
       target,
       start,
       end,

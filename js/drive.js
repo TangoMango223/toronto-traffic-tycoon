@@ -2,7 +2,6 @@
 
 const Drive = (() => {
   const honkRage = 39;
-  const bosses = ['BLINKER TAX', 'BLINDING LIGHTS', 'CANADIAN STANDOFF'];
   const impacts = {
     cone: [0.2, 0.25, 15, 16],
     tire: [0.35, 0.45, 35, 16],
@@ -98,11 +97,6 @@ const Drive = (() => {
     t.message = quip(t, 'message');
     t.landmark = quip(t, 'landmark');
     t.gate = road.gates[0];
-    // An independent draw leaves traffic, destinations and the toll game intact.
-    const draw = Course.randomSource(s.playlist[s.stage].seed ^ 0x401e17);
-    t.finalDrive = s.previousDrives?.length === 2;
-    const offerBoss = draw() < 0.7 || t.finalDrive;
-    t.exitBoss = offerBoss ? bosses[Math.floor(draw() * bosses.length)] : null;
   }
   function collide(s, item, actions) {
     const t = s.task;
@@ -132,71 +126,24 @@ const Drive = (() => {
       }
     }
   }
-  function approachExit(s, actions) {
+  function updateEvents(s, dt) {
     const t = s.task;
-    if (!t.exitBoss || !t.passed || t.tollResult === 'paid') return;
-    actions.reset();
-    Object.assign(s, { horn: 0, braking: false, steeringVelocity: 0, toastTime: 0 });
-    Object.assign(t, { tap: 0, axis: 0, repeat: 0 });
-    t.exitRun = {
-      kind: t.exitBoss, right: t.road.end.right, time: 6, travel: 0,
-      signal: 0, pointer: 0, retry: 0, open: false, cleared: 0,
-    };
-  }
-  function exitPress(s, key) {
-    const t = s.task, e = t.exitRun;
-    if (e.won !== undefined) return;
-    if (key === 'ArrowLeft' || key === 'ArrowRight') {
-      t.tap = key === 'ArrowLeft' ? -1 : 1;
-    } else if (!e.open && e.kind === 'CANADIAN STANDOFF' && key === 'Space') {
-      s.horn = 0.4;
-      if (e.time <= 5) e.open = true;
-    } else if (!e.open && e.kind === 'BLINDING LIGHTS' && key === 'ArrowDown' && !e.retry) {
-      if (Math.abs(e.pointer - 0.5) <= 0.17) e.open = true;
-      else e.retry = 0.32;
+    const active = event => s.distance >= event.start && s.distance < event.end;
+    t.alert = t.road.events.find(event => event.kind !== 'LIGHTS' && active(event));
+    const lights = t.road.events.find(event => event.kind === 'LIGHTS' && active(event));
+    if (lights && !lights.lost) {
+      lights.lane ??= Math.round(s.position);
+      lights.away = Math.abs(s.position - lights.lane) > 0.65 ? (lights.away || 0) + dt : 0;
+      if (lights.away >= 0.45) {
+        lights.lost = true;
+        say(s, 'RETINAS RESTORED.', true);
+      }
     }
-  }
-  function updateExit(s, dt, actions) {
-    const t = s.task, e = t.exitRun;
-    e.travel += dt * 23;
-    if (e.won !== undefined) {
-      if (e.open) e.cleared += dt;
-      s.horn = Math.max(0, s.horn - dt);
-      return PitStop.update(s, dt);
-    }
-    steer(s, dt, actions.down);
-    e.time = Math.max(0, e.time - dt);
-    e.retry = Math.max(0, e.retry - dt);
-    s.horn = Math.max(0, s.horn - dt);
-    e.pointer = Math.abs(1 - ((6 - e.time) % 2));
-    if (!e.open && e.kind === 'BLINKER TAX') {
-      e.signal = actions.down('Space') ? Math.min(1, e.signal + dt / 1.2) : 0;
-      e.open = e.signal >= 1;
-    }
-    if (e.open) e.cleared += dt;
-    const aligned = Math.abs(s.position - e.right) < 0.5;
-    if (e.time > 0 && !(aligned && e.open && e.cleared >= 0.4)) return false;
-
-    e.won = aligned && e.open;
-    const [name, number] = t.road.target;
-    const label = e.kind + ' / EXIT ' + number + ' ' + name;
-    if (e.won) {
-      s.score += 100;
-      Wallet.note(s, label + ' / +100 PTS');
-    } else {
-      t.wrong++;
-      Wallet.note(s, label + ' / MISSED', 3);
-    }
-    actions.reset();
-    if (e.won) s.position = t.lane = e.right;
-    s.steeringVelocity = 0;
-    s.braking = true;
-    return false;
+    t.glare = !!lights && !lights.lost;
   }
   function press(s, key, actions) {
     const t = s.task;
     if (t.detour) return Express.press(s, key, actions);
-    if (t.exitRun && t.stop.kind === 'coast') return exitPress(s, key);
     if (t.stop) {
       return PitStop.press(s, key);
     }
@@ -260,6 +207,12 @@ const Drive = (() => {
       item.done = true;
     }
     const crash = live.find((o) => Math.abs(o.lane - s.position) < 0.54);
+    if (crash?.role === 'AMBULANCE') {
+      t.combo = 0;
+      Wallet.note(s, 'BLOCKED THE AMBULANCE', 3);
+      say(s, 'BLOCKED THE AMBULANCE. +3 MIN', false, 3);
+      return;
+    }
     if (crash) {
       return collide(s, crash, actions);
     }
@@ -298,7 +251,7 @@ const Drive = (() => {
     } else {
       s.score += 100;
       Wallet.post(s, 'CARPOOL TO ' + t.road.target[0], 500);
-      say(s, 'PASSENGER STILL IN CAR! +$5', true, 2);
+      say(s, g.final ? 'EXIT ' + t.road.target[1] + ' MADE! +100' : 'PASSENGER STILL IN CAR! +$5', true, 2);
     }
     g.done = true;
     t.gate = t.road.gates.find((o) => !o.done);
@@ -314,11 +267,7 @@ const Drive = (() => {
     const t = s.task;
     if (t.detour) {
       if (dt > 0) Express.update(s, dt, actions, steer);
-      if (!t.detour) approachExit(s, actions);
       return false;
-    }
-    if (t.exitRun && t.stop.kind === 'coast') {
-      return dt > 0 && updateExit(s, dt, actions);
     }
     if (t.stop) return PitStop.update(s, dt);
     s.remaining = Math.max(0, s.remaining - dt);
@@ -361,6 +310,7 @@ const Drive = (() => {
     s.speed += Math.max(-94 * dt, Math.min(target - s.speed, (s.bump > 0 ? 12 : 44) * dt));
     const travel = Math.min(t.length - s.distance, (s.speed * dt) / 3.6);
     s.distance += travel;
+    updateEvents(s, dt);
     const total = t.length * t.drive.count;
     Wallet.burn(s, (travel * 12) / total);
     if (!t.changed && s.distance >= t.road.change) {
@@ -369,7 +319,7 @@ const Drive = (() => {
         Wallet.note(s, 'CONSTRUCTION MERGE', 2);
         say(s, 'LANE VANISHED. +2 MIN', false, 3);
       } else {
-        say(s, t.road.opening ? 'THE COLLECTOR GIVETH.' : 'CONSTRUCTION TAKETH AWAY.');
+        say(s, t.road.opening ? 'ONTARIO ADDED A LANE. TRAFFIC SOLVED!' : 'NO WORKERS. JUST VIBES.', true, 2);
       }
     }
     for (const row of t.road.rows) {
@@ -397,7 +347,6 @@ const Drive = (() => {
     if (s.distance >= t.length || !s.remaining) {
       PitStop.start(s);
       if (t.passed && t.drive.ramp) Express.offer(s, actions);
-      else approachExit(s, actions);
     }
     return false;
   }
