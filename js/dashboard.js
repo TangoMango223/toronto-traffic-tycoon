@@ -102,9 +102,9 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
         line(route, y + 18, white, 1.4, span - 7, x);
         // Wrap multi-word destinations on narrow six- and seven-lane roads.
         if (span < 46 && name.includes(' ')) {
-          const [first, second] = name.split(' ');
+          const [first, ...rest] = name.split(' ');
           line(first, y + 28, white, 0.85, span - 6, x);
-          line(second, y + 35, white, 0.85, span - 6, x);
+          line(rest.join(' '), y + 35, white, 0.85, span - 6, x);
         } else {
           line(name, y + 32, white, 1.02, span - 6, x);
         }
@@ -162,6 +162,78 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
         }
       });
     }
+  }
+  function rearview(e) {
+    // Confine the steady glare to the glass and keep the road fully visible.
+    const x = center, y = 54;
+    panel(x - 78, y, 156, 35, '#536988', ink, 3);
+    box(x - 74, y + 4, 148, 13, '#283650');
+    box(x - 32, y + 5, 64, 23, ink);
+    box(x - 26, y + 7, 52, 8, '#59879e');
+    box(x - 1, y + 7, 2, 8, ink);
+    for (let i = 0; i < 3; i++) box(x - 13, y + 18 + 3 * i, 26, 1, '#8297b1');
+    for (const side of [-1, 1]) {
+      const lamp = x + 24 * side;
+      box(x + 32 * side - 5, y + 10, 10, 4, ink);
+      if (!e.open) {
+        graphics.oval(lamp, y + 21, 39, 10, '#81caff54');
+        graphics.oval(lamp, y + 21, 25, 8, '#b6edff98');
+        box(lamp - 45, y + 20, 90, 2, '#d0fbffae');
+        box(lamp - 2, y + 10, 4, 21, '#ebfbff99');
+      }
+      box(lamp - 8, y + 18, 16, 6, e.open ? '#83a8b4' : '#ffffff');
+    }
+    box(x - 11, y + 34, 22, 3, ink);
+    if (e.open) return;
+    panel(x - 76, y + 40, 152, 10, '#584463', ink, 1);
+    box(x - 25.5, y + 41, 51, 8, mint);
+    box(x - 25.5, y + 39, 2, 12, white);
+    box(x + 23.5, y + 39, 2, 12, white);
+    const pointer = x - 75 + e.pointer * 150;
+    box(pointer - 3, y + 38, 6, 14, ink);
+    box(pointer - 1, y + 39, 2, 12, gold);
+  }
+  function lastExit(t) {
+    const e = t.exitRun, [name, number] = t.road.target;
+    const span = width - 62;
+    panel(6, 6, span, 24, '#00664f', white, 1);
+    line('EXIT ' + number + ' / ' + name + ' →', 12, white, 1.4, span - 54, 10 + (span - 54) / 2);
+    line(e.won === undefined ? e.time.toFixed(1) + 'S' : e.won ? '+100' : 'MISS',
+      12, gold, 1.2, 38, span - 17);
+    box(8, 25, (span - 4) * e.time / 6, 3, gold);
+    strip(e.kind, 36, gold, 1.35);
+    if (e.won !== undefined) {
+      const win = {
+        'BLINKER TAX': 'SIGNAL RECEIVED. A FIRST!',
+        'BLINDING LIGHTS': 'RETINAS RESTORED.',
+        'CANADIAN STANDOFF': 'SORRY! NO, SORRY!',
+      };
+      const miss = {
+        'BLINKER TAX': 'STILL SIGNALLING. +3 MIN',
+        'BLINDING LIGHTS': 'MISSED BY A LIGHT YEAR. +3 MIN',
+        'CANADIAN STANDOFF': 'THEY ARE STILL THERE. +3 MIN',
+      };
+      strip(e.won ? win[e.kind] : miss[e.kind], 61, e.won ? mint : '#ff9776', 1.35);
+      return;
+    }
+    const signal = e.kind === 'BLINKER TAX', glare = e.kind === 'BLINDING LIGHTS';
+    const button = signal ? 'SIGNAL' : glare ? 'DIM' : 'HONK';
+    const key = input.touch ? button : glare ? '↓' : 'SPACE';
+    let cue;
+    if (glare) {
+      rearview(e);
+      cue = e.retry ? 'MISSED! TRY AGAIN' : 'TAP ' + key + ' IN THE GREEN ZONE';
+    } else if (signal) {
+      cue = 'HOLD ' + key + ' FOR 1.2 S';
+      panel(center - 65, 63, 130, 13, '#493356', ink);
+      box(center - 63, 65, 126 * e.signal, 9, gold);
+    } else {
+      strip('YOU GO. NO, YOU GO.', 62, white, 1.25);
+      cue = e.time > 5 ? 'WAIT FOR BOTH TO STOP' : input.touch ? 'TAP HONK ONCE' : 'SPACE TO HONK';
+    }
+    if (e.open) cue = Math.abs(s.position - e.right) < 0.5 ? 'STAY RIGHT!' : 'GAP OPEN! MOVE RIGHT →';
+    strip(cue, glare ? 110 : 88, e.open ? mint : white, 1.24);
+    if (input.touch) touchPads([['ArrowLeft', '<'], ['ArrowRight', '>'], [glare ? 'ArrowDown' : 'Space', button]]);
   }
   function detour(d, w) {
     const ramp = !d.game;
@@ -358,6 +430,8 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       );
     } else if (t.detour) {
       detour(t.detour, w);
+    } else if (t.exitRun && t.stop.kind === 'coast') {
+      lastExit(t);
     } else if (t.stop && t.stop.kind !== 'coast') {
       const pads = pit(t, w);
       if (input.touch && pads.length) {

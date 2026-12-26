@@ -104,6 +104,100 @@ function approach(code) {
   return sim;
 }
 
+test('real exit numbers and all three exit challenges replay without rerolling the road', () => {
+  const choices = new Map();
+  const signs = new Map();
+  for (let code = 500000; code < 501000; code++) {
+    const { game, s } = start(code);
+    game.start(code, Drive);
+    const { exitBoss, road } = s.task;
+    choices.set(exitBoss, (choices.get(exitBoss) || 0) + 1);
+    for (const gate of road.gates) {
+      for (const [name, number] of gate.signs) {
+        if (signs.has(name)) assert.equal(signs.get(name), number);
+        signs.set(name, number);
+      }
+    }
+    game.retry();
+    assert.equal(s.task.exitBoss, exitBoss);
+    assert.deepEqual(s.task.road, road);
+  }
+  assert.equal(choices.size, 4);
+  assert.ok(choices.get(null) >= 250 && choices.get(null) <= 350);
+  assert.equal(signs.get('YONGE'), '369');
+  assert.equal(signs.get('DVP / 404'), '375');
+  assert.equal(signs.get('KENNEDY'), '379');
+  assert.equal(signs.get('HWY 400 N'), '359');
+  assert.equal(new Set(signs.values()).size, 16);
+});
+
+test('free exit challenges need both the action and the lane, and settle only once', () => {
+  for (const [code, boss, number] of [
+    [500021, 'BLINKER TAX', '383'],
+    [500015, 'BLINDING LIGHTS', '371'],
+    [500009, 'CANADIAN STANDOFF', '387'],
+  ]) {
+    for (const attempt of ['win', 'wrong lane', 'no action']) {
+      const { game, s, keys } = approach(code);
+      const t = s.task;
+      for (let i = 0; i < 40 && t.detour; i++) game.advance(dt);
+      const e = t.exitRun;
+      assert.equal(e.kind, boss);
+      assert.equal(t.road.target[1], number);
+      const { score, remaining, minutes, distance } = s;
+      const { wrong, hearts } = t;
+      const fuel = s.wallet.range;
+      game.pause();
+      const frozen = JSON.stringify(e);
+      game.advance(8);
+      assert.equal(JSON.stringify(e), frozen);
+      game.pause();
+      const frames = n => { for (let i = 0; i < n; i++) game.advance(dt); };
+      game.press('ArrowLeft');
+      frames(16);
+      if (attempt !== 'no action') {
+        if (boss === 'BLINKER TAX') {
+          keys.add('Space');
+          frames(32);
+          keys.delete('Space');
+          frames(1);
+          assert.equal(e.signal, 0);
+          keys.add('Space');
+          frames(74);
+        } else if (boss === 'BLINDING LIGHTS') {
+          game.press('ArrowDown');
+          assert.equal(e.open, false);
+          frames(21); // Clear the 320 ms retry lock while still inside the band.
+          game.press('ArrowDown');
+        } else {
+          game.press('Space');
+          assert.equal(e.open, false);
+          frames(50);
+          game.press('Space');
+        }
+        assert.ok(e.open);
+      }
+      if (attempt !== 'wrong lane') game.press('ArrowRight');
+      for (let i = 0; i < 370 && e.won === undefined; i++) game.advance(dt);
+      const won = attempt === 'win';
+      assert.equal(e.won, won);
+      game.press('Space');
+      frames(30);
+      assert.equal(s.score, score + (won ? 100 : 0));
+      assert.equal(s.minutes, minutes + (won ? 0 : 3));
+      assert.equal(t.wrong, wrong + (won ? 0 : 1));
+      assert.equal(t.hearts, hearts);
+      assert.ok(t.passed);
+      assert.equal(s.remaining, remaining);
+      assert.equal(s.distance, distance);
+      assert.equal(s.wallet.range, fuel);
+      assert.equal(s.wallet.lines.filter(l => l.startsWith(boss + ' / EXIT ' + number)).length, 1);
+      frames(60);
+      assert.equal(t.stop.kind, 'gas');
+    }
+  }
+});
+
 test('all four 407 games can be won or missed without a second toll or stop', () => {
   for (const [mode, code] of [261011, 261025, 261224, 261114].entries()) {
     for (const win of [true, false]) {
@@ -135,6 +229,7 @@ test('all four 407 games can be won or missed without a second toll or stop', ()
         game.advance(dt);
       }
       assert.equal(t.detour, null);
+      assert.equal(t.exitRun, undefined);
       assert.equal(s.score, score + (win ? 150 : 0), String(code));
       assert.equal(s.remaining, remaining);
       assert.equal(w.range, range);

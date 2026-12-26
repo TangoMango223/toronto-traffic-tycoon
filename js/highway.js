@@ -1,23 +1,24 @@
 'use strict';
 
 const Highway = (() => {
+  // Toronto interchanges on the eastbound 401. Keep seed order stable.
   const exits = [
-    ['YONGE', '359'],
+    ['YONGE', '369'],
     ['KENNEDY', '379'],
     ['WARDEN', '378'],
     ['DUFFERIN', '364'],
     ['KEELE', '362'],
-    ['JANE', '358'],
+    ['WESTON', '357'],
     ['ISLINGTON', '356'],
-    ['KIPLING', '355'],
-    ['DON MILLS', '375'],
+    ['BAYVIEW', '371'],
+    ['LESLIE', '373'],
     ['MORNINGSIDE', '387'],
     ['MARKHAM RD', '383'],
-    ['BARRIE', '400 N'],
-    ['AIRPORT', '427 S'],
-    ['DOWNTOWN', 'DVP S'],
-    ['HAMILTON', 'QEW'],
-    ['ZOO', '389'],
+    ['HWY 400 N', '359'],
+    ['HWY 427', '352'],
+    ['DVP / 404', '375'],
+    ['MCCOWAN', '381'],
+    ['MEADOWVALE', '389'],
   ];
   function bounds(road, d) {
     if (!road) {
@@ -123,15 +124,13 @@ const Highway = (() => {
     const gates = gateRows.map((index, k) => {
       const row = rows[index],
         pool = exits.filter((e) => e !== target);
-      let twin = k;
+      // The second gantry adds a nearby real number as the decoy.
+      if (k) pool.sort((a, b) => Math.abs(a[1] - target[1]) - Math.abs(b[1] - target[1]));
       const signs = row.lanes.map((l) => {
         if (l === row.gap) {
           return target;
         }
-        if (twin) {
-          twin = false;
-          return [target[0], target[1] === 'DVP S' ? 'GARDINER' : '401 W'];
-        }
+        if (k && pool.length === exits.length - 1) return pool.shift();
         return pool.splice(Math.floor(random() * pool.length), 1)[0];
       });
       return { at: row.at + 7, lane: row.gap, lanes: row.lanes, signs };
