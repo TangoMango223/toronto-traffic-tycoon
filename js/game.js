@@ -47,7 +47,7 @@ function createGame(input, { threeGameFocus = false } = {}) {
     }
     return { record: rushBest, sessionOnly: unsaved };
   }
-  function start(seed = Course.dailyCode(), practice = false, rush = false) {
+  function start(seed = Course.dailyCode(), practice = false, rush = false, previousDrives = []) {
     if (practice === true) practice = Drive;
     // Guard before building a commute or opening a wallet, including for replay codes.
     const focusDaily = threeGameFocus && !rush && !practice && seed < 500000;
@@ -62,6 +62,8 @@ function createGame(input, { threeGameFocus = false } = {}) {
       seed,
       rush: rush ? { lives: 3, wins: 0, visit: 1, ...rushRecord() } : null,
       practice,
+      previousDrives: practice === Drive ? previousDrives : null,
+      driveLabel: practice === Drive ? 'DRIVE ' + (previousDrives.length + 1) + '/3' : null,
       focusDaily,
       playlist,
       day,
@@ -166,7 +168,7 @@ function createGame(input, { threeGameFocus = false } = {}) {
     if (driving) {
       Wallet.note(
         state,
-        '401 DRIVE ' + t.drive.number + ' / ' + state.misses + ' IMPACTS / ' + hits + ' CLEAN / ' + t.wrong + ' WRONG EXITS',
+        '401 ' + (state.driveLabel || 'DRIVE ' + t.drive.number) + ' / ' + state.misses + ' IMPACTS / ' + hits + ' CLEAN / ' + t.wrong + ' WRONG EXITS',
       );
     } else if (!w.solo) {
       Wallet.burn(state, 4);
@@ -314,7 +316,19 @@ function createGame(input, { threeGameFocus = false } = {}) {
     return state.minutes + Math.floor(state.elapsed / 6);
   }
   function retry() {
-    start(state.seed, state.practice, !!state.rush);
+    start(state.seed, state.practice, !!state.rush, state.previousDrives);
+  }
+  function canContinueDrive() {
+    return state.mode === 'finish' && state.practice === Drive && state.previousDrives.length < 2;
+  }
+  function nextDrive() {
+    if (!canContinueDrive()) return;
+    const history = [...state.previousDrives, { seed: state.seed, passed: state.results[0].passed }];
+    let seed = Course.randomCode(state.seed);
+    while (history.some(drive => drive.seed === seed)) {
+      seed = seed === 899999 ? 500000 : seed + 1;
+    }
+    start(seed, Drive, false, history);
   }
   function randomDay() {
     start(Course.randomCode(state.seed));
@@ -332,6 +346,8 @@ function createGame(input, { threeGameFocus = false } = {}) {
     gasRun: () => start(Course.dailyCode(), GasRun),
     coffeeRush: () => start(Course.coffeeCode(state.seed), false, true),
     retry,
+    canContinueDrive,
+    nextDrive,
     randomDay,
     changeMode,
     pause,

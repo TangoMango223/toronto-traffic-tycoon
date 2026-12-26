@@ -97,6 +97,47 @@ function driveToFinish(game) {
   }
 }
 
+test('standalone 401 offers three fresh drives with Daily rules and replays just the current one', () => {
+  const game = createGame({ reset() {}, down: () => false }, { threeGameFocus: true });
+  const s = game.state;
+  game.start(261225);
+  const daily = s.task;
+  game.start(261225, Drive);
+  assert.deepEqual(s.task.road, daily.road);
+  assert.equal(s.task.exitBoss, daily.exitBoss);
+  const seeds = new Set();
+  for (let round = 1; round <= 3; round++) {
+    assert.equal(s.previousDrives.length, round - 1);
+    assert.equal(s.task.hearts, 3);
+    assert.equal(s.remaining, 33);
+    assert.equal(s.score, 0);
+    assert.ok(s.wallet.solo && !s.task.drive.ramp);
+    const { seed, task, previousDrives } = s;
+    seeds.add(seed);
+    game.nextDrive();
+    assert.equal(s.task, task);
+    game.retry();
+    assert.deepEqual(s.task.road, task.road);
+    assert.equal(s.task.exitBoss, task.exitBoss);
+    assert.deepEqual(s.previousDrives, previousDrives);
+    if (round === 2) game.startNow();
+    else driveToFinish(game);
+    for (let i = 0; i < 2700 && s.mode === 'play'; i++) game.advance(dt);
+    assert.equal(s.mode, 'finish');
+    assert.equal(s.results[0].passed, round !== 2);
+    assert.equal(game.canContinueDrive(), round < 3);
+    game.nextDrive();
+  }
+  assert.equal(seeds.size, 3);
+  assert.equal(s.mode, 'finish');
+  assert.deepEqual(Array.from(s.previousDrives, d => d.passed), [true, false]);
+  game.practice();
+  assert.equal(s.previousDrives.length, 0);
+  game.start(261225);
+  assert.equal(s.previousDrives, null);
+  assert.equal(s.playlist.length, 3);
+});
+
 test('three-stop Daily sends the driver straight to an optional exit before cameras', () => {
   const keys = new Set();
   const game = createGame({ reset: () => keys.clear(), down: k => keys.has(k) }, { threeGameFocus: true });

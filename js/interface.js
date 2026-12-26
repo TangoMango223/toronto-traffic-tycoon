@@ -686,6 +686,10 @@ function createInterface(graphics, game, input, menus, looks) {
   }
   function replayLabel() {
     if (state.focusDaily) return '3 STOPS / ' + looks.label;
+    if (state.previousDrives) {
+      const passed = state.previousDrives.filter(d => d.passed).length + Number(state.results[0].passed);
+      return state.driveLabel + '  /  ' + passed + ' PASSED  /  ' + looks.label;
+    }
     return (state.practice || state.rush ? '' : 'CODE ' + state.seed + ' / ') + looks.label;
   }
   function scoreLine() {
@@ -816,6 +820,9 @@ function createInterface(graphics, game, input, menus, looks) {
       row(totals + Wallet.money(state.wallet.net), h - 90, gold);
       if (state.focusDaily) {
         actionButton('again', 'REPLAY', center, actions, 204, 26, game.retry, true);
+      } else if (game.canContinueDrive()) {
+        actionButton('again', 'REPLAY', center - 54, actions, 102, 26, game.retry, true);
+        actionButton('new', 'NEXT DRIVE', center + 54, actions, 102, 26, game.nextDrive);
       } else {
         actionButton('again', 'REPLAY', center - 54, actions, 102, 26, game.retry, true);
         actionButton(
