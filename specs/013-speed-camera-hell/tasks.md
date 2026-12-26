@@ -19,6 +19,7 @@
 ## Round-three POLICE encounter
 
 - [x] T11 Draft the roadside encounter, conversation examples, screen sketch and implementation plan for Christine.
+- [ ] T18 (codex, in progress) Record the guaranteed standalone finale and distinguish the two proposed reward options.
 
 ### Proposed implementation after approval
 
