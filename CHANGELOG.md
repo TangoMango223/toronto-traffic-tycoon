@@ -7,10 +7,11 @@
 ### Added
 
 - **Android** — Turn sideways to play Daily Commute or any of the three games. Swipe to steer or walk, or choose **Settings → Movement → Buttons**. Fullscreen is optional.
+- **iPhone and iPad** — Play sideways in Safari or from the Home Screen. Turning upright or switching apps pauses the run. Tap **Resume** to continue.
 
 ### Changed
 
-- **Game Modes** — Look for the yellow car, flashing camera and steaming coffee cup. On Android, the wide red brake and narrow green accelerator light up when held.
+- **Game Modes** — Look for the yellow car, flashing camera and steaming coffee cup. On mobile, the wide red brake and narrow green accelerator light up when held.
 
 ## 2026-12-26 · Nine lanes and twelve flashes
 

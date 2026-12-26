@@ -4,7 +4,7 @@ Can you survive the 401, dodge a $65 ticket and still catch the 504 with a doubl
 
 **[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** · [Play offline](#play-offline) · [Cheat Codes](#cheat-codes) · [Controls and settings](#controls-and-settings) · [Release notes](CHANGELOG.md)
 
-Play on a desktop, laptop or [Android device in landscape](#android-controls). Touchscreen laptops keep their on-screen controls. Other phones and tablets show a [mobile pause notice](specs/008-mobile-availability/spec.md). This guide covers the `develop` build. The live game follows releases from `main`.
+Play on a desktop, laptop or [Android device, iPhone or iPad in landscape](#mobile-controls). Touchscreen laptops keep their on-screen controls. Other phones and tablets show a [mobile pause notice](specs/008-mobile-availability/spec.md). This guide covers the `develop` build. The live game follows releases from `main`.
 
 ## Daily Commute
 
@@ -92,9 +92,11 @@ Open **Cheat Codes**, choose a challenge or type its six digits, then select **P
 - **Change your order name** in **Settings → Player name** on the title or pause screen. Pick **John Smith** or **Jane Smith**. The browser remembers your choice when it can save settings.
 - **Change the skyline** with **T** or **Look** on the title screen. Preview with **← / →**, apply with **Enter** or cancel with **Esc**. **Auto** follows the Toronto date or run code.
 
-### Android controls
+### Mobile controls
 
 Turn your phone or tablet sideways. Play in the browser or tap the fullscreen icon on the title screen if available. Rotating upright, leaving fullscreen or switching apps pauses a run. Turn back and tap **Resume**.
+
+**iPhone and iPad** · If the screen stays upright, turn off Rotation Lock in Control Center. You can play directly in Safari. For more screen space, choose **Share → Add to Home Screen**, enable [Open as Web App](https://support.apple.com/guide/iphone/turn-a-website-into-an-app-iph42ab2f3a7/ios) if offered, then launch the game from its icon.
 
 | Game | How to play |
 | --- | --- |
@@ -287,5 +289,6 @@ Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game che
 | [Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side) | [004](specs/004-coffee-run/tasks.md) |
 | [Instruction timing](specs/009-instruction-timing/spec.md) and [device support](specs/008-mobile-availability/spec.md) | [009](specs/009-instruction-timing/tasks.md) · [008](specs/008-mobile-availability/tasks.md) |
 | [Android landscape play](specs/015-mobile-playtest/spec.md) | [015](specs/015-mobile-playtest/tasks.md) |
+| [iPhone and iPad landscape play](specs/016-apple-landscape/spec.md) | [016](specs/016-apple-landscape/tasks.md) |
 
 The [spec index](AGENTS.md#spec-index) also covers the [five-stop commute](specs/001-commute-microgames/spec.md) and its [tracker](specs/001-commute-microgames/tasks.md).

@@ -61,7 +61,7 @@ Run `git fetch origin --prune` and `git branch --merged origin/develop`. If your
 | --- | --- |
 | `js/course.js`, `js/game.js` | Commute codes, round order, transitions and scoring |
 | `js/input.js`, `js/interface.js`, `game.css` | Keyboard and touch input, menus, layout and results |
-| `js/android.js`, `js/touch-art.js` | Android rotation, gestures, fullscreen and touch icons |
+| `js/mobile.js`, `js/touch-art.js` | Mobile rotation, gestures, fullscreen and touch icons |
 | `js/reports.js`, `js/records.js` | Garage, receipts, shared cards and personal records |
 | `js/drive.js`, `js/highway.js`, `js/dashboard.js` | Driving rules, road layout, signs and dashboard |
 | `js/wallet.js`, `js/pitstop.js` | Money, upgrades, insurance and fuel stops |
@@ -85,7 +85,7 @@ node --test tests/*.test.cjs
 
 Every build reports raw and gzipped size. Release PRs, nightly runs at 08:27 UTC and manual runs also exercise the current games and offline launch in Firefox and WebKit. A five-second Chromium drive samples frame timing on code 500007. Treat warnings above 160 KiB compressed or 50 ms at the 95th percentile as prompts to compare runs on similar hardware. Dependabot groups weekly updates for test tools and Actions into separate PRs.
 
-[GitHub Actions](.github/workflows/game.yml) checks JavaScript syntax, runs the Node.js suites and builds the site using `vercel.json` on pull requests and pushes to both `develop` and `main`. The `game` check fails if a PR targets `main` from any branch other than this repository’s `develop`. It checks the homepage and assets in `dist/`, then runs Daily Commute in Chromium with a keyboard and an emulated touchscreen laptop. The Android suite checks swipes, pedals, rotation, fullscreen fallback and offline play. Other mobile profiles still verify the pause notice. Vercel handles previews and production deployments separately.
+[GitHub Actions](.github/workflows/game.yml) checks JavaScript syntax, runs the Node.js suites and builds the site using `vercel.json` on pull requests and pushes to both `develop` and `main`. The `game` check fails if a PR targets `main` from any branch other than this repository’s `develop`. It checks the homepage and assets in `dist/`, then runs Daily Commute in Chromium with a keyboard and an emulated touchscreen laptop. The Android suite checks swipes, pedals, rotation, fullscreen fallback and offline play. The Apple suite runs in Chromium and in WebKit during extended checks. It covers rotation, simulated safe areas and keyboard height, Home Screen launch and replay. Unsupported devices and the full lineup still show the pause notice. Vercel handles previews and production deployments separately.
 
 The final `game` result requires all three parallel jobs. The quality job runs ESLint, checks local Markdown file links and verifies the spec index. Simulation prints Node coverage for loaded game scripts, excluding browser-only execution. Browser tests use [a shared fixture](tests/browser/fixtures.cjs) to catch page exceptions, console errors and failed requests across tabs. Download the `browser-failures` artifact within seven days for traces, screenshots and JUnit results.
 
