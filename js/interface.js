@@ -108,9 +108,6 @@ function createInterface(graphics, game, input, menus, looks) {
     let el = buttons[id];
     if (!el) {
       el = document.createElement('button');
-      el.textContent = name;
-      el.setAttribute('aria-label', name);
-      el.title = name;
       controls.append(el);
       buttons[id] = el;
       el.onpointerenter = () => (hover = id);
@@ -124,6 +121,12 @@ function createInterface(graphics, game, input, menus, looks) {
           if (document.activeElement === el) el.blur();
         };
       }
+    }
+    // Reused buttons can change captions between frames, e.g. COPY CARD to COPIED!
+    if (el.textContent !== name) {
+      el.textContent = name;
+      el.setAttribute('aria-label', name);
+      el.title = name;
     }
     el.used = frame;
     const pos = [x, y, w, h, width, height].join();

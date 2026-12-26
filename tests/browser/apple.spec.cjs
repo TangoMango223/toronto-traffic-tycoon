@@ -80,7 +80,7 @@ test('a short visual viewport keeps code entry and Play Code above the keyboard'
   await expect(button(page, 'RESUME')).toBeVisible();
 });
 
-test('a held pointer walks to the café counter and a flick moves one tile', async ({ page }) => {
+test('a held walk and flicks order coffee, catch the 504 and save the streak', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
   await page.addInitScript(() => {
     window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 100);
@@ -115,6 +115,15 @@ test('a held pointer walks to the café counter and a flick moves one tile', asy
   await button(page, 'GRAB').tap();
   await page.clock.runFor(200);
   await expect(button(page, 'GRAB')).toHaveCount(0);
+  for (let i = 0; i < 7; i++) await drag(60, 0);
+  await drag(0, 60);
+  // Let the three remaining lives expire, then check the completed shift.
+  await page.clock.runFor(53000);
+  await button(page, 'RECEIPT').tap();
+  await expect(page.locator('#account')).toContainText('CAUGHT THE 504!');
+  await expect(page.locator('#account p').filter({ hasText: 'DOUBLE DOUBLE' })).toHaveCount(1);
+  await expect(page.locator('#account p').filter({ hasText: 'STILL IN LINE' })).toHaveCount(3);
+  expect(await page.evaluate(() => localStorage.getItem('toronto-traffic-tycoon-rush-best'))).toBe('1');
 });
 
 test.describe('iPad Home Screen', () => {
