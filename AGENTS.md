@@ -1,6 +1,8 @@
 # Toronto Traffic Tycoon — agent instructions
 
-Read this before starting. **Every task, including docs, needs its own `feature/<topic>` branch, worktree and PR against `main`.** Never commit or push directly to `main`.
+Read this before starting. **Every task, including docs, needs its own `feature/<topic>` branch, worktree and PR against `develop`.** Never commit or push directly to `develop` or `main`.
+
+**Only Christine releases to production.** Merge features into `develop` for local playtesting. Only a [release PR](CONTRIBUTING.md#vercel-deployments) from `develop` may target `main`. Open one only when Christine requests it and leave it for her to merge. Never delete either branch.
 
 **Christine owns scope and design.** She approves ideas, playtests the game and merges rule changes. She can swap agent roles. Both agents follow the same rules.
 
@@ -16,7 +18,7 @@ Christine authorizes the existing `TangoMango223` GitHub CLI login for `TangoMan
 ## Before you edit
 
 1. Check `gh pr list`, `git worktree list` and the relevant tracker. One agent owns a spec until their PR merges. If the task or spec is claimed, pick other work or ask Christine.
-2. From the main checkout, run `bash scripts/start-task.sh feature/parking-tuning`, replacing `parking-tuning` with a unique topic. Work only in the directory it prints. The helper starts from the latest `origin/main`, so re-read this file there.
+2. From the shared checkout, run `bash scripts/start-task.sh feature/parking-tuning`, replacing `parking-tuning` with a unique topic. Work only in the directory it prints. The helper starts from the latest `origin/develop`, so re-read this file there.
 3. For spec work, claim the task in your branch’s `tasks.md` before starting, e.g. `- [ ] T03 (codex, in progress)`. [Push the claim early](CONTRIBUTING.md#start-a-task).
 
 ## Working together
@@ -36,29 +38,29 @@ Christine authorizes the existing `TangoMango223` GitHub CLI login for `TangoMan
 
 Aim to merge the same day. Before every PR, work through these steps in your task worktree.
 
-1. Run `git fetch origin` and `git merge-base --is-ancestor origin/main HEAD`. If behind, merge `origin/main` or rebase unpublished commits onto it. Repeat the ancestry check until it passes.
-2. Review `git diff origin/main...HEAD` for unrelated changes, accidental reversions, restored code and edits to frozen pages. Check that the game, spec and tracker agree.
+1. Run `git fetch origin` and `git merge-base --is-ancestor origin/develop HEAD`. If behind, merge `origin/develop` or rebase unpublished commits onto it. Repeat the ancestry check until it passes.
+2. Review `git diff origin/develop...HEAD` for unrelated changes, accidental reversions, restored code and edits to frozen pages. Check that the game, spec and tracker agree.
 3. Run `node --test tests/commute.test.cjs`. Fix failures or explain them in the PR. Failing tests block merge. After checks pass, mark finished tasks `- [x]` and remove their claims. Leave unfinished tasks claimed with a progress note.
-4. Push your branch and [open a draft PR](CONTRIBUTING.md#open-a-pull-request) with `gh pr create --draft` or update its PR. Use at most three lines covering the change, spec or workflow, and test result.
-5. Verify the PR head matches your local commit. Report the link, test result and blockers. If access fails, keep local commits and explain the error.
+4. Push your branch and [open a draft PR](CONTRIBUTING.md#open-a-pull-request) with `gh pr create --draft --base develop` or update its PR. Use at most three lines covering the change, spec or workflow, and test result.
+5. Verify the PR targets `develop` and its head matches your local commit. Report the link, test result and blockers. If access fails, keep local commits and explain the error.
 
-[Game checks](.github/workflows/game.yml) run on PRs to `main` and pushes to `main`. See [local checks](CONTRIBUTING.md#game-checks) for syntax, Node.js, build and Chromium tests. [Vercel previews](CONTRIBUTING.md#vercel-deployments) are manual. Merges to `main` deploy automatically.
+[Game checks](.github/workflows/game.yml) run on PRs and pushes to both `develop` and `main`. See [local checks](CONTRIBUTING.md#game-checks) for syntax, Node.js, build and Chromium tests. [Vercel previews](CONTRIBUTING.md#vercel-deployments) are manual. Merges to `main` deploy automatically.
 
 ## Merge and cleanup
 
 **Keep the PR in draft** until all assigned work is complete, the spec and tracker agree, no blockers remain and the final checks pass. If work resumes, run `gh pr ready --undo`.
 
-Before `gh pr ready` and again immediately before merging, fetch and verify all three conditions.
+For task PRs, fetch before `gh pr ready` and again immediately before merging. Verify all three conditions.
 
-- The PR head matches the tested local commit.
-- That commit contains the latest `origin/main`.
+- The PR targets `develop` and its head matches the tested local commit.
+- That commit contains the latest `origin/develop`.
 - The `game` check passed on that commit.
 
 If either branch moved, repeat the sync, diff review and tests above. Push updates and wait for `game` again. If verification fails, report the blocker and leave the PR unmerged.
 
 **Wait for Christine to merge** changes to game rules or `AGENTS.md` and deletions of files or sections. Other docs-only or spec-only PRs may auto-merge once checks pass.
 
-[Clean up](CONTRIBUTING.md#after-merge) only after verifying `origin/main` contains your branch tip and your worktree is clean. Preserve unmerged work and other agents’ branches.
+[Clean up](CONTRIBUTING.md#after-merge) only after verifying `origin/develop` contains your branch tip and your worktree is clean. Preserve unmerged work and other agents’ branches.
 
 ## Spec index
 

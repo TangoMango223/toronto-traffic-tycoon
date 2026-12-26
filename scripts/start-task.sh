@@ -9,7 +9,7 @@ fi
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 target="$(dirname "$root")/$(basename "$root")-worktrees/$branch"
-git fetch origin refs/heads/main:refs/remotes/origin/main
+git fetch origin refs/heads/develop:refs/remotes/origin/develop
 if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
   echo "Branch already on origin: $branch" >&2
   exit 1
@@ -17,5 +17,6 @@ else
   result=$?
   [[ $result == 2 ]] || exit "$result"
 fi
-git worktree add --no-track -b "$branch" "$target" origin/main
-printf 'Work in %s\nRead AGENTS.md and claim any spec task before editing.\n' "$target"
+git worktree add --no-track -b "$branch" "$target" origin/develop
+git config --local "branch.$branch.gh-merge-base" develop
+printf 'Work in %s\nRead AGENTS.md and claim any spec task before editing. Target develop for your PR.\n' "$target"
