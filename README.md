@@ -14,7 +14,9 @@ Press **1** to drive up to three rounds. **Next Drive** gives you a new road and
 
 On the 401, watch for a final exit sign. Move all the way right and follow the prompt to signal, dim your mirror or honk. [Exit controls](#401-express)
 
-Press **2** for [Speed Camera Hell](specs/013-speed-camera-hell/spec.md). Each round gives you four flashes with tighter targets and less time. Try **Cheat Codes → 500003** for all three rounds. Hold your speed for the last 0.6 seconds in a school zone, release both pedals for the last 0.3 seconds by the streetcar and watch for downhill acceleration on the Don Valley Dip.
+Press **2** for [Speed Camera Hell](specs/013-speed-camera-hell/spec.md). Each round gives you four flashes with tighter targets and less time. Standalone always plays three rounds. Daily draws one to three. Hold your speed for the last 0.6 seconds in a school zone, release both pedals for the last 0.3 seconds by the streetcar and watch for downhill acceleration on the Don Valley Dip.
+
+After the twelfth flash, **POLICE** pulls you over even if you drove perfectly. Hold **↓** when the marker reaches the stripes. Find your licence and insurance with the arrows and **Space**, then use the arrow beside each reply to earn three smiles. On a touchscreen laptop, hold the brake pad and tap your picks. Each successful part earns 150 points, plus 50 for finishing. Try **Cheat Codes → 500003** to practise with the same officer.
 
 We’re [focusing on these three games](specs/012-three-game-focus/spec.md) for now. Random Day, other games, replay codes, Records and Garage are paused. Your saves stay in this browser. [Playtest tracker](specs/012-three-game-focus/tasks.md)
 
@@ -194,7 +196,7 @@ The fares, fines, traffic rules and raccoon running the drive-thru are fictional
 
 ## Contributing
 
-The [Speed Camera Hell spec](specs/013-speed-camera-hell/spec.md) and [tracker](specs/013-speed-camera-hell/tasks.md) cover the three camera events and their timing.
+The [Speed Camera Hell spec](specs/013-speed-camera-hell/spec.md) and [tracker](specs/013-speed-camera-hell/tasks.md) cover the three camera events and the [POLICE encounter](specs/013-speed-camera-hell/spec.md#police--round-three-boss).
 
 The [highway spec](specs/011-highway-chaos/spec.md) and [tracker](specs/011-highway-chaos/tasks.md) cover repeat 401 drives and playable 407 detours.
 

@@ -26,9 +26,9 @@
 
 ### Approved implementation
 
-- [ ] T12 (codex, in progress) Record Christine’s choices on pacing and point values. Align the camera and Daily rules.
-- [ ] T13 (codex, in progress) Add the guaranteed round-three reveal and striped stopping bay. Preserve all twelve photos.
-- [ ] T14 (codex, in progress) Build the glove compartment with two documents, four distractions and responses to wrong picks.
-- [ ] T15 (codex, in progress) Write and test all five personalities, their clues, timed questions, reactions and smile scoring.
-- [ ] T16 (codex, in progress) Show each phase award, verify the total for all eight combinations and move on to the café in Daily.
-- [ ] T17 (codex, in progress) Test replay, pause, timeouts, keyboard and touch, then prepare a local playtest.
+- [x] T12 Record Christine’s choices on pacing and point values. Align the camera and Daily rules.
+- [x] T13 Add the guaranteed round-three reveal and striped stopping bay. Preserve all twelve photos.
+- [x] T14 Build the glove compartment with two documents, four distractions and responses to wrong picks.
+- [x] T15 Write and test all five personalities, their clues, timed questions, reactions and smile scoring.
+- [x] T16 Show each phase award, verify the total for all eight combinations and move on to the café in Daily.
+- [x] T17 Test replay, pause, timeouts, keyboard and touch, then prepare a local playtest.

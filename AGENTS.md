@@ -96,7 +96,7 @@ Use **Game Modes → Single Games** for practice. For [seeded replays](README.md
 | [401 Express](js/drive.js) | `500007`, `261226` | Check cut-ins and a wrong exit (+3 minutes, no heart lost). On `261226`, check all three drives and the optional 407 ramp. |
 | [Parking](js/parking.js) | `500000`, `500014` | Check Green P’s sign, clock and $30 fine, IKEA’s SUV and the arrow after the rival parks. |
 | [Coffee Run](js/coffee.js) | `900000`, `900052` | Test five distinct taps and a timed release in reverse. Press H separately for [Rush](js/coffee-rush.js) lives and streaks. |
-| [Speed Camera Hell](js/cameras.js) | `500003` | In focus mode, clear 9/12. Check School Zone, Spadina Streetcar and Don Valley Dip. With focus off, coasting earns a $65 fine for 30–50 as 60–80 appears. |
+| [Speed Camera Hell](js/cameras.js) | `500003` | In focus mode, clear 9/12. Check School Zone, Spadina Streetcar and Don Valley Dip, then the [POLICE bonus](js/police.js) after photo 12. With focus off, coasting earns a $65 fine for 30–50 as 60–80 appears. |
 | [TTC Sardines](js/sardines.js) | `500005`, `500006` | Board with and without PRESTO. Space turns the bag after tapping. Cover both squares together. |
 | [Union Sprint](js/union.js) | `500017`, `500644` | Check the reveal, stairs and boarding time after inspection. On `500644`, leave a paid order behind and verify one charge and no boost. |
 
