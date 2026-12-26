@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures.cjs');
 const { appendFileSync } = require('node:fs');
 
 test('report frame timing during a fixed 401 drive', async ({ page }) => {
