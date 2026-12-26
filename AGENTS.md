@@ -83,6 +83,7 @@ If either branch moved, repeat the sync, diff review and tests above. Push updat
 | [011 · Highway chaos and 407 detours](specs/011-highway-chaos/spec.md) | Playable, tuning open | [Tasks](specs/011-highway-chaos/tasks.md) |
 | [012 · Three-game focus](specs/012-three-game-focus/spec.md) | Active for playtesting | [Tasks](specs/012-three-game-focus/tasks.md) |
 | [013 · Speed Camera Hell](specs/013-speed-camera-hell/spec.md) | Playable, tuning open | [Tasks](specs/013-speed-camera-hell/tasks.md) |
+| [015 · Landscape mobile play](specs/015-mobile-playtest/spec.md) | Draft for review | [Tasks](specs/015-mobile-playtest/tasks.md) |
 
 Use the next number for new specs. Never renumber existing ones. Update this index in the PR that adds a spec or changes its status.
 

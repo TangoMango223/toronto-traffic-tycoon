@@ -274,5 +274,6 @@ Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game che
 | [Speed Camera Hell](specs/013-speed-camera-hell/spec.md) and [round-three bonus](specs/013-speed-camera-hell/spec.md#police--round-three-boss) | [013](specs/013-speed-camera-hell/tasks.md) |
 | [Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side) | [004](specs/004-coffee-run/tasks.md) |
 | [Instruction timing](specs/009-instruction-timing/spec.md) and [device support](specs/008-mobile-availability/spec.md) | [009](specs/009-instruction-timing/tasks.md) · [008](specs/008-mobile-availability/tasks.md) |
+| [Landscape mobile play proposal](specs/015-mobile-playtest/spec.md) | [015](specs/015-mobile-playtest/tasks.md) |
 
 The [spec index](AGENTS.md#spec-index) also covers the [five-stop commute](specs/001-commute-microgames/spec.md) and its [tracker](specs/001-commute-microgames/tasks.md).
