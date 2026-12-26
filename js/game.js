@@ -3,6 +3,7 @@
 function createGame(input, { threeGameFocus = false } = {}) {
   const state = { threeGameFocus, mode: 'title', seed: Course.dailyCode(), position: 0, distance: 0 };
   const records = createRecords();
+  const playerNames = ['John', 'Jane'];
   const instructionTimes = [2, 5, 10, 15, 30, 0];
   let instructionTime = 10;
   const resultSeconds = 1.65,
@@ -361,6 +362,8 @@ function createGame(input, { threeGameFocus = false } = {}) {
     press,
     release,
     eta,
+    playerNames,
+    playerName: playerNames[0],
     instructionTimes,
     get instructionTime() { return instructionTime; },
     setInstructionTime,

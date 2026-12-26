@@ -20,6 +20,8 @@
 
 - [x] T20 [US9] Connect Pick a Line, Pickup Scramble and Get Out. Test both routes across 250 seeds at 11 seconds, replay, chatter, pause, failed grabs and last-frame boarding. [Chromium](../../tests/browser/cafe.spec.cjs) catches the 504 with keyboard and emulated laptop touch.
 
+- [x] T21 [US9] Default to John Smith and offer Jane Smith in Settings. Verified all three pickup cues, switching mid-order, reload, blocked storage and invalid saved names on desktop.
+
 ## Open playtests
 
 - [ ] T08 [US1, US10] Try Greg’s manager and big-tip reactions. Confirm the badge, expressions and controls stay clear on a physical phone.

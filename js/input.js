@@ -37,30 +37,48 @@ function createInput() {
     const codes = $('codes');
     const settings = $('settings');
     const timingKey = 'toronto-traffic-tycoon-instruction-time';
+    const nameKey = 'toronto-traffic-tycoon-player-name';
     let sessionOnly = false;
     try {
       const saved = window.localStorage.getItem(timingKey);
       if (saved && String(Number(saved)) === saved) game.setInstructionTime(Number(saved));
+      const name = window.localStorage.getItem(nameKey);
+      if (game.playerNames.includes(name)) game.playerName = name;
     } catch {
       sessionOnly = true;
     }
+    function saveSetting(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch {
+        sessionOnly = true;
+      }
+      syncSettings();
+    }
+    const nameButtons = game.playerNames.map(name => {
+      const button = addButton($('nameChoices'), () => {
+        game.playerName = name;
+        saveSetting(nameKey, name);
+      });
+      button.textContent = name + ' Smith';
+      button.setAttribute('aria-label', button.textContent);
+      return button;
+    });
     const timingButtons = game.instructionTimes.map(seconds => {
       const button = document.createElement('button');
       button.textContent = seconds ? seconds + 's' : 'WAIT FOR ME';
       button.setAttribute('aria-label', seconds ? seconds + ' seconds' : 'Wait for me');
       button.onclick = () => {
         game.setInstructionTime(seconds);
-        try {
-          window.localStorage.setItem(timingKey, String(seconds));
-        } catch {
-          sessionOnly = true;
-        }
-        syncTiming();
+        saveSetting(timingKey, String(seconds));
       };
       $('timingChoices').append(button);
       return button;
     });
-    function syncTiming() {
+    function syncSettings() {
+      nameButtons.forEach((button, i) => {
+        button.setAttribute('aria-pressed', game.playerNames[i] === game.playerName);
+      });
       timingButtons.forEach((button, i) => {
         button.setAttribute('aria-pressed', game.instructionTimes[i] === game.instructionTime);
       });
@@ -68,7 +86,7 @@ function createInput() {
       $('timingStatus').textContent = hint + (sessionOnly ? ' This session only.' : '');
     }
     function openSettings(continueButton) {
-      syncTiming();
+      syncSettings();
       settings.onclose = () => continueButton.focus({ preventScroll: true });
       settings.showModal();
       timingButtons[game.instructionTimes.indexOf(game.instructionTime)].focus();
