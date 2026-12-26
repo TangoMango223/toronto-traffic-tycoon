@@ -19,6 +19,8 @@
 - [x] T10 Use the same unpredictable road draw on every Daily drive. Preserve schedules, fuel accounting and 407 games.
 - [x] T11 Check the wider road draw across drive positions and replays. Among 1,000 opening drives, 50 peaked at eight lanes, 10 widened from eight to nine and 9 narrowed from nine to eight.
 
+- [ ] T12 (codex, in progress) Verify two to four events per drive, warnings, replays and reachable paths.
+
 ## Playtest notes
 
 [Replay codes](spec.md#playtest-codes) reproduce the drive counts and all four 407 games. The [route tests](../../tests/highway-chaos.test.cjs) drive 1,000 codes without paying and exercise both outcomes of each bonus. Chromium keyboard runs reached all four games. On an emulated touchscreen laptop, `261224` reached Markham with three hearts, one $39 charge, 12 minutes saved and 150 bonus points. The gate and horn counters now show all three chances and the two-hit goal.
