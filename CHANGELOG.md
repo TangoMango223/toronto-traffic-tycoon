@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+No player-facing changes yet.
+
+## 2026-12-26 · Game link previews
+
 ### Added
 
 - **Link previews** — Share the game link to show the Toronto sunset banner and a short description in messaging apps that support previews.
