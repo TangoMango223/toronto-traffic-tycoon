@@ -1,10 +1,10 @@
 # Contributing to Toronto Traffic Tycoon
 
-Read [AGENTS.md](AGENTS.md) for design ownership, GitHub access and merge rules. Every task uses a separate worktree, a unique `feature/<topic>` branch and a pull request against `main`.
+Read [AGENTS.md](AGENTS.md) for design ownership, GitHub access and merge rules. Every task uses a separate worktree, a unique `feature/<topic>` branch and a pull request against `develop`. GitHub defaults to `develop`. Reserve `main` for [production releases](#vercel-deployments).
 
 ## Start a task
 
-From the main checkout, check for active work before creating a branch. Replace `parking-tuning` with your topic.
+From the shared checkout, check for active work before creating a branch. Replace `parking-tuning` with your topic.
 
 ```sh
 gh pr list
@@ -12,7 +12,7 @@ git worktree list
 bash scripts/start-task.sh feature/parking-tuning
 ```
 
-Open the directory the helper prints. It starts at the latest `origin/main`. For spec work, claim the task in its tracker and push the claim early so other agents can see it. One agent owns a spec until their PR merges.
+Open the directory the helper prints. It starts at the latest `origin/develop`. For spec work, claim the task in its tracker and push the claim early so other agents can see it. One agent owns a spec until their PR merges.
 
 Worktrees share Git configuration. Check your commit identity with `git var GIT_AUTHOR_IDENT` and your GitHub session with `gh auth status`. If worktree configuration is enabled, use `git config --worktree user.name` and `git config --worktree user.email` with your own values. Leave the shared login unchanged.
 
@@ -28,18 +28,18 @@ git push -u origin HEAD
 Pushing updates an existing PR. Use `gh pr edit` to revise its description. For a new PR, replace the example title and three-line body below.
 
 ```sh
-gh pr create --draft --base main --head "$(git branch --show-current)" \
+gh pr create --draft --base develop --head "$(git branch --show-current)" \
   --title "Fix parking guidance" \
   --body "Clarify parking instructions.
 Spec 003, parking guidance.
 Commute tests passed."
 ```
 
-Compare `git rev-parse HEAD` with `gh pr view --json headRefOid,url`. Send Christine the PR link and test result. Keep the PR in draft until the work is complete and the [readiness checks](AGENTS.md#merge-and-cleanup) pass. Wait for her to merge rule changes, deletions and edits to `AGENTS.md`.
+Use `gh pr view --json baseRefName,headRefOid,url` to confirm the base is `develop` and the head matches `git rev-parse HEAD`. Send Christine the PR link and test result. Keep the PR in draft until the work is complete and the [readiness checks](AGENTS.md#merge-and-cleanup) pass. Wait for her to merge rule changes, deletions and edits to `AGENTS.md`.
 
 ## After merge
 
-Run `git fetch origin --prune` and `git branch --merged origin/main`. If your branch is missing or your worktree has uncommitted changes, keep both. Otherwise, from the main checkout, remove your worktree with `git worktree remove <path>` and your branch with `git branch -d feature/<topic>`. If your branch is still on GitHub, verify its latest commit is merged before deleting it.
+Run `git fetch origin --prune` and `git branch --merged origin/develop`. If your branch is missing or your worktree has uncommitted changes, keep both. Otherwise, from the shared checkout, remove your worktree with `git worktree remove <path>` and your branch with `git branch -d feature/<topic>`. If your branch is still on GitHub, verify its latest commit is merged before deleting it.
 
 ## Code map
 
@@ -67,7 +67,7 @@ node --test tests/*.test.cjs
 
 ## Game checks
 
-[GitHub Actions](.github/workflows/game.yml) checks JavaScript syntax, runs the Node.js suites and builds the site using `vercel.json` on pull requests to `main` and pushes to `main`. It checks the homepage and assets in `dist/`, then runs Daily Commute in Chromium with a keyboard and an emulated touchscreen laptop. Mobile checks verify the desktop-play notice on phones and tablets. Vercel handles previews and production deployments separately.
+[GitHub Actions](.github/workflows/game.yml) checks JavaScript syntax, runs the Node.js suites and builds the site using `vercel.json` on pull requests and pushes to both `develop` and `main`. The `game` check fails if a PR targets `main` from any branch other than this repository’s `develop`. It checks the homepage and assets in `dist/`, then runs Daily Commute in Chromium with a keyboard and an emulated touchscreen laptop. Mobile checks verify the desktop-play notice on phones and tablets. Vercel handles previews and production deployments separately.
 
 To run the build and browser checks locally, use Node.js 24 and Python 3. From the repository root, run the following commands.
 
@@ -82,6 +82,10 @@ After setup, run `npm test` in `tests/browser` to repeat the checks. The test se
 
 ## Vercel deployments
 
-Merges to `main` publish the game automatically. Other branches run [Game checks](#game-checks) on PRs without creating a Vercel preview on every push. The [branch rules](vercel.json) match all branches with `**` and enable automatic deployments for `main` only. [Vercel gives the matching enable rule priority](https://vercel.com/docs/project-configuration/git-configuration).
+Merge task PRs into `develop` to playtest changes together without a deployment. In a clean checkout dedicated to playtesting, run `git switch develop`, `git pull --ff-only origin develop` and open `toronto-traffic-tycoon.html` locally.
+
+When Christine requests a release, [compare develop with main](https://github.com/TangoMango223/toronto-traffic-tycoon/compare/main...develop) and open a draft PR with `gh pr create --draft --base main --head develop`. Verify that the PR head is the playtested `origin/develop` commit, review the full diff against `origin/main` and wait for the `game` check. If either branch changes, review and test again. Christine merges the release with **Create a merge commit** to preserve the shared history. Keep both branches.
+
+Each merge to `main` publishes the batch automatically. The [branch rules](vercel.json) match all branches with `**` and enable automatic deployments for `main` only. [Vercel gives the matching enable rule priority](https://vercel.com/docs/project-configuration/git-configuration).
 
 To share a build for playtesting, open [Deployments](https://vercel.com/tango-mango-time/toronto-traffic-tycoon/deployments) and choose **Create Deployment**. Enter the tested PR commit SHA for an exact build or the full feature branch name for its latest commit. Confirm the feature branch and **Preview** environment, then choose **Create Deployment** and share the resulting URL.

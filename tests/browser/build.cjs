@@ -2,9 +2,11 @@ const assert = require('node:assert/strict');
 const { execSync } = require('node:child_process');
 const { readFileSync, readdirSync } = require('node:fs');
 const path = require('node:path');
-const { buildCommand, outputDirectory } = require('../../vercel.json');
+const { buildCommand, outputDirectory, git } = require('../../vercel.json');
 
 process.chdir(path.resolve(__dirname, '../..'));
+assert.deepEqual(git.deploymentEnabled, { '**': false, main: true },
+  'Only main should deploy automatically on Vercel');
 assert.equal(outputDirectory, 'dist');
 execSync(buildCommand, { stdio: 'inherit' });
 
