@@ -6,9 +6,11 @@ Dodge traffic on the 401, beat the speed cameras or catch the 504 with a double 
 
 | Game | Key | First move |
 | --- | --- | --- |
-| 401 Express | 1 | Tap ← or → to change lanes. Reach 350 m in 16 seconds with a heart left. |
+| 401 Express | 1 | Tap ← or → to change lanes. Reach 750 m in 33 seconds with a heart left. |
 | Speed Camera Hell | 2 | Hold ↓ to brake or ↑ to accelerate. Hit the green band on three of four flashes. |
 | Coffee Rush | 3 or H | Follow the footprints and press Space to order. Grab your cup at the striped mat and run right for the streetcar. |
+
+On the 401, watch for a final exit sign. Move all the way right and follow the prompt to signal, dim your mirror or honk. [Exit controls](#401-express)
 
 We’re [focusing on these three games](specs/012-three-game-focus/spec.md) for now. Random Day, other games, replay codes, Records and Garage are paused. Your saves stay in this browser. [Playtest tracker](specs/012-three-game-focus/tasks.md)
 
@@ -71,7 +73,7 @@ To try again right away, press **P** and choose **Restart**.
 
 ### [401 Express](specs/002-driving/spec.md)
 
-**Drive 450 m in 20 seconds with at least one heart left.** The car accelerates on its own. Tap **← / →** to change lanes, hold **↑** for gas or **↓** to brake. Watch for a blinker before a car cuts in. Dodge it or press **Space** to honk when prompted.
+**Drive 750 m in 33 seconds with at least one heart left.** The car accelerates on its own. Tap **← / →** to change lanes, hold **↑** for gas or **↓** to brake. Watch for a blinker before a car cuts in. Dodge it or press **Space** to honk when prompted.
 
 Follow your passenger’s exit number at the split. A wrong exit adds three minutes. You can still pass the drive.
 

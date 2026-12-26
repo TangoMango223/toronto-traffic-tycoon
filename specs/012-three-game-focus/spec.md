@@ -6,7 +6,7 @@ Christine wants to improve the instructions and feel of three games before reope
 
 | Game | Goal | Title shortcut |
 | --- | --- | --- |
-| [401 Express](../002-driving/spec.md) | Dodge traffic and reach 350 m in 16 seconds with a heart left. | 1 |
+| [401 Express](../002-driving/spec.md) | Dodge traffic and reach 750 m in 33 seconds with a heart left. | 1 |
 | [Speed Camera Hell](../001-commute-microgames/spec.md) | Stay in the target band for three of four flashes. | 2 |
 | [Coffee Rush](../004-coffee-run/spec.md#coffee-rush-from-the-customer-side) | Order, collect the right cup and catch the streetcar. | 3 or H |
 

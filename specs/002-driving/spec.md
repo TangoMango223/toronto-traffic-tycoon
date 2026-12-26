@@ -6,7 +6,7 @@ Choose **Game Modes → 401 Express** to practise a road or **Gas Run** for a st
 
 ## US1 · One life, three hits
 
-Reach 450 m in 20 seconds with at least one heart left. Every [Daily drive](../011-highway-chaos/spec.md), Random Day and practice run uses the same road rules. Three full hearts represent a single life. Each obstacle collision empties one heart. The third immediately fails Driving, even if earlier gaps were cleared. Show “You’re taking the GO train.” The car limps on with hazard lights at up to 60 km/h for up to three seconds, ending earlier at the line or the deadline. Full commutes continue through the remaining stops. Timing out also fails Driving. A clean finish, coffee pickup or toll decision never restores a heart. Restarting the run restores all three.
+Reach 750 m in 33 seconds with at least one heart left. Every [Daily drive](../011-highway-chaos/spec.md), Random Day and practice run uses the same road rules. Three full hearts represent a single life. Each obstacle collision empties one heart. The third immediately fails Driving, even if earlier gaps were cleared. Show “You’re taking the GO train.” The car limps on with hazard lights at up to 60 km/h for up to three seconds, ending earlier at the line or the deadline. Full commutes continue through the remaining stops. Timing out also fails Driving. A clean finish, coffee pickup or toll decision never restores a heart. Restarting the run restores all three.
 
 Keep the gauges on the road. During a stop, show the decision, its costs and the controls for the current device. Group each Garage price with its effect and explain locked prices once.
 
@@ -27,11 +27,11 @@ At low speed a collision must still slow the car. The old 40 km/h floor could ac
 
 ## US3 · Unpredictable traffic, beatable runs
 
-Each seed draws 11–13 unevenly spaced rows. Leave at least one opening per row and mix cars, trucks, cones, potholes and bouncing tires with two different [incidents](../011-highway-chaos/spec.md#driving-without-a-difficulty-ramp). A tire has the same impact and recovery as a pothole. Show drivers through movement, lights and cargo. Keep labels off vehicles.
+Each seed draws 19–21 unevenly spaced rows. Leave at least one opening per row and mix cars, trucks, cones, potholes and bouncing tires with three different [incidents](../011-highway-chaos/spec.md#driving-without-a-difficulty-ramp). A tire has the same impact and recovery as a pothole. Show drivers through movement, lights and cargo. Keep labels off vehicles.
 
-Vary tight clusters, both exits and the coffee pickup. Without the horn or brake, even the shortest clean route needs at least 9, 10 or 11 lane changes on roads with 11, 12 or 13 rows respectively. Break up long left-right loops. Holding either edge should cost all three hearts.
+Vary tight clusters, both exits and the coffee pickup. Without the horn or brake, even the shortest clean route needs at least 15, 16 or 17 lane changes on roads with 19, 20 or 21 rows respectively. Break up long left-right loops. Holding either edge should cost all three hearts.
 
-Place the first hazard at 48 m or later and the last by 410 m. Leave at least 27 m between rows and at least 27 m from each split to the next row. Preserve a reachable route at full speed. A forced move crosses at most one lane per row. No more than two consecutive rows can share a safe lane. Block the centre lane at least three times. Use a clear two-second ramp after a successful finish on the selected commute drive. Confirm in the right lane to take the 407. Practice has no toll. Avoiding the toll or taking it never counts as an impact. Once the car passes the toll point, replace the choice with the actual outcome. A paid crossing shows the charge and 12 minutes saved. Distinguish a locked lane from a chosen free route.
+Place the first hazard at 48 m or later and the last by 710 m. Leave at least 27 m between rows and at least 27 m from each split to the next row. Preserve a reachable route at full speed. A forced move crosses at most one lane per row. No more than two consecutive rows can share a safe lane. Block the centre lane at least three times. Use a clear two-second ramp after a successful finish on the selected commute drive. Confirm in the right lane to take the 407. Practice has no toll. Avoiding the toll or taking it never counts as an impact. Once the car passes the toll point, replace the choice with the actual outcome. A paid crossing shows the charge and 12 minutes saved. Distinguish a locked lane from a chosen free route.
 
 ## US4 · Commentary on the whole commute
 
@@ -46,7 +46,7 @@ Use [Toronto 401 interchange numbers](https://www.thekingshighway.ca/MILEAGE/Hwy
 
 ### Last chance to exit
 
-After a successful 450 m drive, a seeded draw gives 70% of free 401 finishes one challenge, split evenly among the three below. The other 30% coast normally. A paid 407 trip replaces the exit challenge. Resolve the 407 choice first and keep the saved 401 clock, fuel, hearts and result intact. Replays keep the same destination and challenge.
+After a successful 750 m drive, a seeded draw gives 70% of free 401 finishes one challenge, split evenly among the three below. The other 30% coast normally. A paid 407 trip replaces the exit challenge. Resolve the 407 choice first and keep the saved 401 clock, fuel, hearts and result intact. Replays keep the same destination and challenge.
 
 Give the player six seconds to clear the obstruction and steer into the rightmost lane. Keep steering active throughout. Show the actual exit number and destination, a countdown, a short instruction and a visible gap. No labels over cars.
 
@@ -72,7 +72,7 @@ Place-name and landmark jokes should rotate through signs, commentary, intro car
 
 - Honk must do something: honking moves a left-lane camper or startles a merging car back, on a cooldown. Over-honking fills a road-rage meter; full meter means everyone brake-checks you.
 - Traffic personalities, telegraphed and learnable: left-lane camper at 90, no-signal lane changer (indicator blinks exactly once), mattress-on-roof car, student driver, delivery van with hazards on in a live lane.
-- Expect three to five cut-ins per run, from either side. Some drivers aim for the gap you just used. Watch for one amber blink and a directional warning on the lane strip at least 27 m before contact. Dodge into the opening or honk to clear the car. The code fixes the timing.
+- Expect five to eight cut-ins per run, from either side. Some drivers aim for the gap you just used. Watch for one amber blink and a directional warning on the lane strip at least 27 m before contact. Dodge into the opening or honk to clear the car. The code fixes the timing.
 - Reward bravery: near-miss bonus for threading between two cars, streak multiplier, and drafting behind a truck for speed with debris risk.
 - Damage shows on the car (hubcap, dragging bumper, dangling mirror). Third hit: hazards on, capped at 60 km/h, show up to three seconds of limp mode. The third impact forfeits the driving clear.
 
@@ -157,13 +157,13 @@ Baseline on the previous 350 m road at `f7208f1`. The longer roads generate new 
 
 All 447 first impacts in the middle run came on the first row after a split. At 138 km/h, the shortest 18 m from split to traffic takes 0.47 s. The strip can show that traffic 7 m earlier, giving up to 0.18 s more to plan. The simulation measures timing with a known route. Christine’s playtest will tell us whether the cues make that sequence clear.
 
-**450 m retest.** Repeating the 400 ms test after the split on the same 1,000 seeds produced 1,000 clean finishes with both exits. The shortest gap after an exit is now 27 m, about 0.70 s at full speed. Replay `500007` starts with six lanes, opens a seventh and includes a phantom jam at 104 m and a loose mattress at 282 m.
+**450 m retest.** Repeating the 400 ms test after the split on the same 1,000 seeds produced 1,000 clean finishes with both exits. The shortest gap after an exit is now 27 m, about 0.70 s at full speed. In that version, replay `500007` started with six lanes, opened a seventh and included a phantom jam at 104 m and a loose mattress at 282 m.
 
 ## Decisions for review
 
 **Exit bosses.** Christine chose Blinker Tax, Blinding Lights and Canadian Standoff. Try the 70% draw and six-second window with keyboard and touchscreen controls.
 
 
-**Approved direction · Dec 25.** Christine wants longer drives with 2–7 lanes, more random obstacles, no labels over drivers and no Daily difficulty ramp for now. The first tuning pass uses 450 m in 20 seconds. Is that enough time for the traffic to build? The three-second cap on driving after the last heart is a playtest setting to keep idle commutes short.
+**Approved direction · Dec 25.** Christine wants longer drives with 2–7 lanes, more random obstacles, no labels over drivers and no Daily difficulty ramp for now. Christine found the 450 m pass too short. Try 750 m with a 33-second deadline, keeping the spacing and adding more traffic. The three-second cap on driving after the last heart is a playtest setting to keep idle commutes short.
 
-The current playtest keeps the other four rounds available after a third hit. Do the impact penalties, lane warnings and recovery times give enough room for another attempt?
+A third hit still lets you play the remaining rounds. Do the impact penalties, lane warnings and recovery times give enough room for another attempt?

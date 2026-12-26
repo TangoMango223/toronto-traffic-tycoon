@@ -24,7 +24,7 @@ Keep Random Day’s existing shuffle, transit choice, practice modes and feature
 
 ## Driving without a difficulty ramp
 
-Every Daily drive uses the [401 Express generator](../002-driving/spec.md#us3--unpredictable-traffic-beatable-runs). Each road covers 450 m in 20 seconds with 2–7 lanes, two exits, 3–5 cut-ins and two distinct incidents. Drive number still determines the instruction and receipt labels. It no longer sets road width, time or hazards.
+Every Daily drive uses the [401 Express generator](../002-driving/spec.md#us3--unpredictable-traffic-beatable-runs). Each road covers 750 m in 33 seconds with 2–7 lanes, two exits, 5–8 cut-ins and three distinct incidents. Drive number still determines the instruction and receipt labels. It no longer sets road width, time or hazards.
 
 An incident can replace an ordinary traffic row. Never stack two required reactions in the same space. Keep three fresh hearts per drive and the existing third-hit failure, recovery and automatic advance. A failed drive still counts toward the schedule. Avoid free points from repeating the same obstacle.
 
