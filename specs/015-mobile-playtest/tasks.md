@@ -3,7 +3,7 @@
 [Draft](spec.md) · [Findings and plan](plan.md) · [Current mobile pause](../008-mobile-availability/spec.md)
 
 - [x] T001 Check all three games with emulated touch, measure the existing buttons and draft the landscape layout.
-- [ ] T002 Record Christine’s decisions on orientation, gestures, button alternatives and fullscreen before coding.
+- [ ] T002 (codex, in progress) Focus the proposal and checks on Android. Reserve iPhone for a separate PR.
 
 ## Proposed after approval
 
