@@ -4,7 +4,13 @@
 
 ## Unreleased
 
-No player-facing changes yet.
+### Added
+
+- **Android** — Turn sideways to play Daily Commute or any of the three games. Swipe to steer or walk, or choose **Settings → Movement → Buttons**. Fullscreen is optional.
+
+### Changed
+
+- **Game Modes** — Look for the yellow car, flashing camera and steaming coffee cup. On Android, the wide red brake and narrow green accelerator light up when held.
 
 ## 2026-12-26 · Nine lanes and twelve flashes
 

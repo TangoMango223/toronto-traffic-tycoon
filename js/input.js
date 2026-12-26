@@ -1,13 +1,15 @@
 'use strict';
 
-function createInput() {
+function createInput(android = false) {
   const keys = new Set(),
     pads = new Map();
   const $ = (id) => document.getElementById(id);
-  let touch = navigator.maxTouchPoints > 0;
+  let touch = android || navigator.maxTouchPoints > 0;
+  let swipes = android, clearGesture;
   function reset() {
     keys.clear();
     pads.clear();
+    clearGesture?.();
   }
   function down(key) {
     if (keys.has(key)) {
@@ -38,8 +40,10 @@ function createInput() {
     const settings = $('settings');
     const timingKey = 'toronto-traffic-tycoon-instruction-time';
     const nameKey = 'toronto-traffic-tycoon-player-name';
+    const movementKey = 'toronto-traffic-tycoon-android-movement';
     let sessionOnly = false;
     try {
+      if (android) swipes = window.localStorage.getItem(movementKey) !== 'buttons';
       const saved = window.localStorage.getItem(timingKey);
       if (saved && String(Number(saved)) === saved) game.setInstructionTime(Number(saved));
       const name = window.localStorage.getItem(nameKey);
@@ -75,7 +79,23 @@ function createInput() {
       $('timingChoices').append(button);
       return button;
     });
+    if (android) {
+      clearGesture = bindSwipes($('display'), game, pads, () => swipes);
+      $('androidControls').hidden = false;
+      for (const style of ['swipes', 'buttons']) {
+        const button = addButton($('movementChoices'), () => {
+          swipes = style === 'swipes';
+          saveSetting(movementKey, style);
+        });
+        button.textContent = style.toUpperCase();
+      }
+    }
     function syncSettings() {
+      if (android) {
+        const [gestures, buttons] = $('movementChoices').children;
+        gestures.setAttribute('aria-pressed', swipes);
+        buttons.setAttribute('aria-pressed', !swipes);
+      }
       nameButtons.forEach((button, i) => {
         button.setAttribute('aria-pressed', game.playerNames[i] === game.playerName);
       });
@@ -210,6 +230,7 @@ function createInput() {
     };
     const mapping = { KeyA: 'ArrowLeft', KeyD: 'ArrowRight', KeyW: 'ArrowUp', KeyS: 'ArrowDown' };
     addEventListener('keydown', (e) => {
+      if (android && $('rotate').open) return;
       if ($('records').open || $('account').open || $('lookPicker').open || codes.open || settings.open) {
         return;
       }
@@ -302,6 +323,8 @@ function createInput() {
     down,
     bind,
     bindPad,
+    android,
+    get swipes() { return swipes; },
     get touch() {
       return touch;
     },

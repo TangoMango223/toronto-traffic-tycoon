@@ -32,7 +32,7 @@ Christine authorizes the existing `TangoMango223` GitHub CLI login for `TangoMan
 - After approval, update `spec.md` and `tasks.md` first. Include both in the implementation PR. Link specs and trackers from the README and spec headers.
 - Do not create or update HTML previews, walkthroughs or lineups. Leave `review.html` frozen unless Christine explicitly requests an edit or deletion.
 - Edit the playable sources (`toronto-traffic-tycoon.html`, `game.css`, `js/`) and keep them playable offline. The [build](vercel.json) copies them to `dist/` with the HTML as `index.html`.
-- Follow [spec 008](specs/008-mobile-availability/spec.md). Show the pause notice before gameplay on phones and tablets. Keep touch controls on touchscreen laptops and allow narrow desktop windows.
+- Follow [spec 008](specs/008-mobile-availability/spec.md). Allow [Android landscape play](specs/015-mobile-playtest/spec.md) in the three-game build. Keep the notice on other mobile devices and in the full lineup. Keep touch controls on touchscreen laptops and allow narrow desktop windows.
 
 ## Test and open a PR
 
@@ -77,12 +77,13 @@ If either branch moved, repeat the sync, diff review and tests above. Push updat
 | [005 · Commute themes](specs/005-commute-themes/spec.md) | Playable | [Tasks](specs/005-commute-themes/tasks.md) |
 | [006 · TTC Sardines](specs/006-ttc-sardines/spec.md) | Playable in Daily Commute and Random Day | [Tasks](specs/006-ttc-sardines/tasks.md) |
 | [007 · Union Sprint](specs/007-union-sprint/spec.md) | Playable in Random Day, tuning open | [Tasks](specs/007-union-sprint/tasks.md) |
-| [008 · Mobile availability](specs/008-mobile-availability/spec.md) | Mobile play paused | [Tasks](specs/008-mobile-availability/tasks.md) |
+| [008 · Mobile availability](specs/008-mobile-availability/spec.md) | Android exception | [Tasks](specs/008-mobile-availability/tasks.md) |
 | [009 · Instruction timing](specs/009-instruction-timing/spec.md) | Playtest | [Tasks](specs/009-instruction-timing/tasks.md) |
 | [010 · Solo records](specs/010-solo-records/spec.md) | Ready for playtest | [Tasks](specs/010-solo-records/tasks.md) |
 | [011 · Highway chaos and 407 detours](specs/011-highway-chaos/spec.md) | Playable, tuning open | [Tasks](specs/011-highway-chaos/tasks.md) |
 | [012 · Three-game focus](specs/012-three-game-focus/spec.md) | Active for playtesting | [Tasks](specs/012-three-game-focus/tasks.md) |
 | [013 · Speed Camera Hell](specs/013-speed-camera-hell/spec.md) | Playable, tuning open | [Tasks](specs/013-speed-camera-hell/tasks.md) |
+| [015 · Android landscape play](specs/015-mobile-playtest/spec.md) | Android playtest | [Tasks](specs/015-mobile-playtest/tasks.md) |
 
 Use the next number for new specs. Never renumber existing ones. Update this index in the PR that adds a spec or changes its status.
 

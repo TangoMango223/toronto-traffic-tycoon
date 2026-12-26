@@ -193,18 +193,24 @@ function createGraphics(world, display) {
     letters(s, x, y, size, c, align, size * 0.12);
   }
 
-  function resize(title = false, dpr = 1) {
-    const ratio = innerWidth / innerHeight;
+  function resize(title = false, dpr = 1, field = null) {
+    const pixelsWide = field ? field.clientWidth : innerWidth;
+    const pixelsHigh = field ? field.clientHeight : innerHeight;
+    const ratio = pixelsWide / pixelsHigh;
     const maxHeight = ratio < 0.85 ? Math.max(370, 246 / ratio) : 346;
     height = round(clamp(480 / ratio, 270, maxHeight));
     width = round(height * ratio);
     const wide = ratio > 1.12;
+    // Convert finger-sized CSS targets to the game's logical coordinates.
+    const target = field ? Math.ceil(48 * height / pixelsHigh) : 0;
     // Draw the title directly on the device grid, capped at a 4K pixel budget.
     // Rounds retain their original scene and HUD resolutions.
     if (title) {
-      const scale = Math.min(dpr, Math.sqrt((3840 * 2160) / (innerWidth * innerHeight)));
-      world.width = display.width = round(innerWidth * scale);
-      world.height = display.height = round(innerHeight * scale);
+      // Limit the moving skyline's fill cost on high density phones.
+      const budget = field ? 1920 * 1080 : 3840 * 2160;
+      const scale = Math.min(dpr, Math.sqrt(budget / (pixelsWide * pixelsHigh)));
+      world.width = display.width = round(pixelsWide * scale);
+      world.height = display.height = round(pixelsHigh * scale);
     } else {
       world.width = width;
       world.height = height;
@@ -216,6 +222,11 @@ function createGraphics(world, display) {
       width,
       height,
       uiScale: display.width / width,
+      target,
+      padHeight: field ? Math.max(36, target) : Math.min(height * 0.092, 34),
+      pedalWidth: Math.min(104, width * 0.2),
+      buttonWidth: Math.min(76, (width - 154) / 5),
+      actionWidth: Math.min(92, width * 0.21),
       center: round(width / 2),
       wide,
       horizon: round(height * (wide ? 0.462 : 0.437)),
