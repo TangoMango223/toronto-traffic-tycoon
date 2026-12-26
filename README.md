@@ -12,6 +12,8 @@ Dodge traffic on the 401, beat the speed cameras or catch the 504 with a double 
 
 We’re [focusing on these three games](specs/012-three-game-focus/spec.md) for now. Random Day, other games, replay codes, Records and Garage are paused. Your saves stay in this browser. [Playtest tracker](specs/012-three-game-focus/tasks.md)
 
+**Game Modes** lists the three standalone games. **Cheat Codes** gives each one a fixed challenge for practice. Select or type `500007` for 401 Express, `500003` for Speed Camera Hell or `900006` for Coffee Rush. Choose **Play Code** to repeat that challenge. [Menu spec](specs/014-game-menus/spec.md) · [Tracker](specs/014-game-menus/tasks.md)
+
 [Mobile play](specs/008-mobile-availability/spec.md) is paused on phones and tablets, both online and offline. Touchscreen laptops still work.
 
 ## Screenshots
