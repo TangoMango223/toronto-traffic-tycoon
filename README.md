@@ -2,7 +2,7 @@
 
 Dodge traffic on the 401, beat the speed cameras or catch the 504 with a double double in hand. I made this pixel-art game for fun. It’s my personal hobby project about commuting in the Greater Toronto Area.
 
-**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** on a laptop or desktop. Press **Enter** for **Daily Commute**. Play the three stops below in order, ending with one café visit. The route resets at Toronto midnight. Choose a game on its own to practise, or play Coffee Rush with three lives.
+**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** on a laptop or desktop. Press **Enter** for **Daily Commute**. Play the three stops below in order, ending with one café visit. The route resets at Toronto midnight. Open **Game Modes** to practise a single game, or play Coffee Rush with three lives.
 
 | Game | Key | First move |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ We’re [focusing on these three games](specs/012-three-game-focus/spec.md) for 
 
 ## Screenshots
 
-These screenshots include games from the full lineup. The café game currently on the title screen is Coffee Rush.
+These screenshots include games from the full lineup. The café game in Game Modes is Coffee Rush.
 
 | 401 Express | Parking |
 | :---: | :---: |
