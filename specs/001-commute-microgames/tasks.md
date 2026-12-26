@@ -16,6 +16,7 @@
 
 - [x] T001 [US1] Schedule Toronto calendar runs in `js/course.js`.
 - [x] T029 [US1] Schedule one to three 401 drives within five Daily stops. See [011](../011-highway-chaos/tasks.md).
+- [x] T030 Sync the 401 goal with [002](../002-driving/spec.md).
 - [x] T002 [US3] Seed and shuffle all challenges in `js/course.js`.
 - [x] T003 [US1] Manage previews, play, scores and transitions in `js/game.js`.
 - [x] T004 [US3] Offer both modes, code entry and per-round receipts in `js/interface.js` and `toronto-traffic-tycoon.html`.

@@ -2,7 +2,7 @@
 
 **Playable · tuning open** · [Tasks](tasks.md) · [Daily Commute](../001-commute-microgames/spec.md) · [Driving and wallet](../002-driving/spec.md) · [Game](../../toronto-traffic-tycoon.html)
 
-**Christine’s direction** · A Daily Commute can put you back on the highway up to three times. The first drive is always normal or easy. Later drives can get chaotic. Taking the 407 should put you on a different road with a surprise game. Never put names or captions over traffic.
+**Christine’s direction** · A Daily Commute can put you back on the highway up to three times. Pause the difficulty ramp. Any drive can be chaotic. Taking the 407 should put you on a different road with a surprise game. Never put names or captions over traffic.
 
 **Playable in this PR** · Vehicles communicate through their lights, position, cargo and movement. The strip above the road still warns about cut-ins. This playtest uses the following schedule and toll rules in place of the fixed Daily order and automatic toll.
 
@@ -10,7 +10,7 @@
 
 “You made it off the 401. Your GPS has other plans.”
 
-Keep five scored stops. The Toronto date determines how many times the highway comes back. Count drives within this run, starting at one on every restart. A player who has played for months still gets the gentle opener.
+Keep five scored stops. The Toronto date determines how many times the highway comes back. Count drives within this run, starting at one on every restart. Each visit draws its own road from the same pool.
 
 | Draw | Stop 1 | Stop 2 | Stop 3 | Stop 4 | Stop 5 |
 | --- | --- | --- | --- | --- | --- |
@@ -20,15 +20,11 @@ Keep five scored stops. The Toronto date determines how many times the highway c
 
 On a three-drive day, missing the first turn is the joke even if you drove perfectly. The second road opens with **RECALCULATING… BACK ON THE 401**. Coffee gives your thumbs a break before the finale. Show **DRIVE 2 OF 3** with the goal on the existing instruction screen. List each drive separately on the report. Skip pillar recall when Parking is absent.
 
-Keep Random Day’s existing shuffle, transit choice, practice modes and featured replay openings. Random Day can also take the new 407 ramp on its one drive. A 407 detour belongs to its parent drive and never consumes an extra stop.
+Keep Random Day’s existing shuffle, transit choice, practice modes and featured opening games. Random Day can also take the new 407 ramp on its one drive. A 407 detour belongs to its parent drive and never consumes an extra stop.
 
-## Driving progression
+## Driving without a difficulty ramp
 
-| Drive | Road and clock | What the player sees |
-| --- | --- | --- |
-| 1 · Morning rush | 350 m, 16 s, 3 lanes | Eight spaced rows, one early-signalled cut-in, one exit and no surprise incidents. Give at least 60 m before the first obstacle. A clean driver can coast. |
-| 2 · Back again | 230 m, 11 s, 3–4 lanes | Three or four cut-ins and one incident. Give the player a choice between braking and changing lanes. |
-| 3 · GTA apocalypse | 230 m, 10 s, 3–5 lanes | Five cut-ins and two different incidents. Keep the final 18 m clear. |
+Every Daily drive uses the [401 Express generator](../002-driving/spec.md#us3--unpredictable-traffic-beatable-runs). Each road covers 450 m in 20 seconds with 2–7 lanes, two exits, 3–5 cut-ins and two distinct incidents. Drive number still determines the instruction and receipt labels. It no longer sets road width, time or hazards.
 
 An incident can replace an ordinary traffic row. Never stack two required reactions in the same space. Keep three fresh hearts per drive and the existing third-hit failure, recovery and automatic advance. A failed drive still counts toward the schedule. Avoid free points from repeating the same obstacle.
 
@@ -80,7 +76,7 @@ Open **Replay Codes**, enter a number and choose **Play Code**. Try `261225` for
 
 ## Decisions for review
 
-- **Approved direction** · Christine requested up to three Daily drives, a guaranteed gentle first drive, chaos on later drives, surprise playable 407 modes and no car labels.
+- **Approved direction** · Christine requested up to three Daily drives, the same range of difficulty on every drive, surprise playable 407 modes and no car labels.
 - **Lineup** · Try replacing cameras first and Parking second, keeping Coffee Run and TTC every day. Should a three-drive day instead rotate which two non-driving games survive?
 - **Tuning** · Playtest the proposed weights, clocks and incident counts before locking them. Does the second drive feel surprising without exhausting the player before the finale?
 - **Toll** · Try one optional ramp, a guaranteed 12-minute saving and points-only bonus games. Should the bonus also be available in standalone 401 practice at no cost?

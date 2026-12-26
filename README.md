@@ -54,17 +54,17 @@ Press **G** to go straight to the pump. Choose **Start now** or wait for the cou
 
 ## The five stops
 
-Daily Commute always starts with a gentle drive. You might get sent back to the 401 instead of Speed Camera Hell. On a three-drive day, you also drive instead of Parking. Coffee Run stays third and TTC Sardines closes the day. Random Day shuffles the original five games and can swap Union Sprint in for TTC Sardines. A miss costs you your streak, but the commute continues.
+Daily Commute starts on the 401. Any drive can get chaotic. You might get sent back to the 401 instead of Speed Camera Hell. On a three-drive day, you also drive instead of Parking. Coffee Run stays third and TTC Sardines closes the day. Random Day shuffles the original five games and can swap Union Sprint in for TTC Sardines. A miss costs you your streak, but the commute continues.
 
 To try again right away, press **P** and choose **Restart**.
 
 ### [401 Express](specs/002-driving/spec.md)
 
-**Drive 350 m in 16 seconds with at least one heart left.** The car accelerates on its own. Tap **← / →** to change lanes, hold **↑** for gas or **↓** to brake. Watch for a blinker before a car cuts in. Dodge it or press **Space** to honk when prompted.
+**Drive 450 m in 20 seconds with at least one heart left.** The car accelerates on its own. Tap **← / →** to change lanes, hold **↑** for gas or **↓** to brake. Watch for a blinker before a car cuts in. Dodge it or press **Space** to honk when prompted.
 
 Follow your passenger’s exit number at the split. A wrong exit adds three minutes. You can still pass the drive.
 
-**Back on the 401?** You get three fresh hearts and 230 m to cover in 11 seconds on drive two or 10 seconds on drive three. Brake for a phantom jam or a last-second exit. Watch for loose mattresses and merge where the roadwork arrows point.
+**Back on the 401?** You get three fresh hearts each time. Roads vary from two to seven lanes. Watch for bouncing tires and sudden cut-ins. Brake for a phantom jam or a last-second exit. Watch for loose mattresses and merge where the roadwork arrows point.
 
 **Take the 407** by finishing the drive that leads to the blue ramp. Move to the far right and press **Space** again or tap **Take 407** within two seconds. Check the toll first. Waiting keeps you on the free 401. Taking the ramp saves 12 minutes and starts a surprise six-second game worth 150 points. The ramp only appears in full commutes.
 
@@ -121,7 +121,7 @@ On the title screen, open **Replay Codes**. Enter a number or select an example,
 
 | Code | First game | What to look for |
 | --- | --- | --- |
-| `261226` | 401 Express | Three drives, including the GTA Apocalypse finale |
+| `261226` | 401 Express | Three different 401 roads |
 | `261225` | 401 Express | Two drives with Parking in between |
 | `261011` | 401 Express | Take the first 407 ramp for Green Wave |
 | `261025` | 401 Express | Take the first 407 ramp for Cruise Control |
@@ -131,7 +131,7 @@ On the title screen, open **Replay Codes**. Enter a number or select an example,
 | `500003` | Speed Camera Hell | Brake for 30–50 km/h, then accelerate for 60–80 |
 | `500005` | TTC Sardines | Board at Bloor–Yonge with your backpack |
 | `500006` | TTC Sardines | Time the PRESTO tap at St George |
-| `500007` | 401 Express | Watch for cut-ins |
+| `500007` | 401 Express | Go from six lanes to seven. Dodge four cut-ins and a loose mattress. |
 | `500014` | Parking | Look out for the reversing SUV at IKEA North York |
 | `500017` | Union Sprint | Catch the Barrie train |
 | `500029` | 401 Express | Choose Fast at Midnight Hike for the $20 pump |

@@ -28,7 +28,7 @@ I want each cut to make me react differently. Test each challenge by trying the 
 
 | Round | Player action | Clock | Pass | What goes wrong |
 | --- | --- | --- | --- | --- |
-| [401 Express](../002-driving/spec.md) | Steer, brake, honk and follow the passenger’s exit number. | 16 s, then 11 or 10 s | Reach 350 m (230 m on return drives) with a heart left | Speed loss, repairs or a scenic detour |
+| [401 Express](../002-driving/spec.md) | Steer, brake, honk and follow the passenger’s exit number. | 20 s | Reach 450 m with a heart left | Speed loss, repairs or a scenic detour |
 | [Parking](../003-parking/spec.md) | Line up with a P, hold Up or Down, then release inside the stripes. | 13 s overall | 2 of 3 lots | A reversing SUV, a rival or a ticket |
 | [Coffee Run](../004-coffee-run/spec.md) | React to one of 20 challenges or five special events. | Varies by card | Clear the one prompt | A lap latte, accidental gravy or a 900% tip |
 | Speed Camera Hell | Use gas and brake to keep the dial in the marked band at each flash. | 12 s | 3 of 4 photos | A speeding fine or an angry queue for crawling |

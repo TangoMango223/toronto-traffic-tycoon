@@ -12,7 +12,7 @@
 - [x] T03 [US3] Generate varied routes and verify each is traversable.
 - [x] T04 [US4] Write reaction pools and prioritize feedback.
 - [x] T05 Verify the driving HUD, touch layout, receipts and replay.
-- [ ] T06 (codex, in progress) Record a focused 401 playtest covering sign readability, reaction times and recovery.
+- [x] T06 Record a [focused 401 playtest](spec.md#standalone-401-playtest--dec-25) covering sign readability, reaction times and recovery.
 - [x] T07 [US5] Overhead sign-confusion gantries: target exit, look-alike panels, gore-point split, wrong-exit scenic tour.
 - [ ] T08 [US6] Finish landmark art. Message signs, location names, radio intros, neighbourhood commentary and receipt lines are playable.
 - [x] T09 [US7] Honk mechanic, traffic personalities, near-miss/drafting rewards, visible damage and limp mode.
@@ -23,6 +23,7 @@
 - [x] T20 [US11] Preserve saved upgrades and earnings across tabs and show when Garage changes last only until reload.
 - [x] T19 [US4, US11] Confirm the 407 outcome and show the cash, debt and premium for both insurance choices.
 - [x] T21 [US3, US7, US11] Integrate [011](../011-highway-chaos/tasks.md) driving progression and optional 407 games.
+- [x] T22 [US3, US7, US8] Extend each drive, vary traffic across 2–7 lanes and keep driver labels off.
 - [x] T16 [US3, US7] Make 401 traffic harder and less predictable while keeping a clean route for every code.
 - [x] T17 [US1, US10, US11] Trim 401 cards, pump prompts and Garage copy.
 - [x] T18 [US10] Add standalone Gas Run, separate modes from replay codes and make gas skips deliberate.
