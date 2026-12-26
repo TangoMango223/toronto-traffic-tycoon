@@ -1,32 +1,115 @@
 # [![Toronto Traffic Tycoon](docs/images/banner.png)](https://toronto-traffic-tycoon.vercel.app/)
 
-Dodge traffic on the 401, beat the speed cameras or catch the 504 with a double double in hand. I made this pixel-art game for fun. It’s my personal hobby project about commuting in the Greater Toronto Area.
+Can you survive the 401, dodge a $65 ticket and still catch the 504 with a double double in hand?
 
-**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** on a laptop or desktop. Press **Enter** for **Daily Commute**. Play the three stops below in order, ending with one café visit. The route resets at Toronto midnight. Open **Game Modes** to practise a single game, or play Coffee Rush with three lives.
+**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** · [Play offline](#play-offline) · [Cheat Codes](#cheat-codes) · [Controls and settings](#controls-and-settings) · [Release notes](CHANGELOG.md)
 
-| Game | Key | First move |
+Play on a desktop or laptop. Touch controls work on touchscreen laptops. Phones and tablets show a [mobile pause notice](specs/008-mobile-availability/spec.md). This guide covers the `develop` build. The live game follows releases from `main`.
+
+## Daily Commute
+
+Press **Enter** on the title screen. Drive once, face one to three rounds of cameras, then make one 15-second café run. A miss still gets you to the next stop. Everyone gets the same route until midnight in Toronto.
+
+| [401 Express](#401-express) | [Speed Camera Hell](#speed-camera-hell) | [Coffee Rush](#coffee-rush) |
+| :---: | :---: | :---: |
+| ![Three hearts left as the red car approaches a gap between trucks and cones on the 401.](docs/images/401-traffic.png) | ![The dial reads 54 km/h in a 50–60 school zone with 0.8 seconds to the flash.](docs/images/camera-school-zone.png) | ![John’s double double is ready at the left pickup mat. The 504 is waiting on the right.](docs/images/coffee-rush.png) |
+| Reach 750 m in 33 seconds with a heart left. | Clear 75% of the photos across all rounds. | Order, grab your cup and catch the 504. |
+
+At the finish, open **Receipt** to see where the money went. Choose **Copy Card** to share your result or **Replay** to try the same route again.
+
+## Game Modes
+
+Open **Game Modes** to practise one game, or press its shortcut on the title screen.
+
+| Key | Standalone game | How long you play |
 | --- | --- | --- |
-| 401 Express | 1 | Tap ← or → to change lanes. Reach 750 m in 33 seconds with a heart left. |
-| Speed Camera Hell | 2 | Hold ↓ to brake or ↑ to accelerate. Clear 75% of flashes across up to three rounds. |
-| Coffee Rush | 3 or H | Follow the footprints and press Space to order. Grab your cup at the striped mat and run right for the streetcar. |
+| **1** | [401 Express](#401-express) | Up to three drives. Each starts with three fresh hearts. |
+| **2** | [Speed Camera Hell](#speed-camera-hell) | All three rounds, twelve photos and a surprise after the last flash. |
+| **3** or **H** | [Coffee Rush](#coffee-rush) | Keep catching streetcars until you’ve missed three. |
 
-Press **1** to drive up to three rounds. **Next Drive** gives you a new road and three fresh hearts. **Replay** repeats the current round. Daily Commute always moves on to cameras after one drive.
+### 401 Express
 
-On the 401, check the overhead signs for your exit. Follow the green arrows through the last stretch. [Driving tips](#401-express)
+The car accelerates on its own. Tap **← / →** to change lanes. Hold **↑** for gas or **↓** to brake. **Space** can make a lane camper move or stop a cut-in. Watch the rage meter if you lean on the horn.
 
-Press **2** for [Speed Camera Hell](specs/013-speed-camera-hell/spec.md). Each round gives you four flashes with tighter targets and less time. Standalone always plays three rounds. Daily draws one to three. Hold your speed for the last 0.6 seconds in a school zone, release both pedals for the last 0.3 seconds by the streetcar and watch for downhill acceleration on the Don Valley Dip.
+Check your passenger’s exit number at the first split. Look for it again in the last 100 m and follow the green arrows. Line up early for **100 points**. A wrong exit costs three minutes and spares your hearts.
 
-After the twelfth flash, **POLICE** pulls you over even if you drove perfectly. Hold **↓** when the marker reaches the stripes. Find your licence and insurance with the arrows and **Space**, then use the arrow beside each reply to earn three smiles. On a touchscreen laptop, hold the brake pad and tap your picks. Each successful part earns 150 points, plus 50 for finishing. Try **Cheat Codes → 500003** to practise with the same officer.
+The highway can widen to nine lanes. Every drive draws two to four road events. When the Costco vans signal, expect a second cut-in. If a pickup fills your mirror with high beams, stay out of its lane for half a second. When an ambulance appears, clear the lane marked with a cross.
 
-We’re [focusing on these three games](specs/012-three-game-focus/spec.md) for now. Random Day, other games, replay codes, Records and Garage are paused. Your saves stay in this browser. [Playtest tracker](specs/012-three-game-focus/tasks.md)
+After a standalone drive, **Replay** repeats that road and **Next Drive** gives you a fresh one, even after a miss. After drive three, **New Run** starts back at one.
 
-**Game Modes** lists the three standalone games. **Cheat Codes** gives each one a fixed challenge for practice. Select or type `500007` for 401 Express, `500003` for Speed Camera Hell or `900006` for Coffee Rush. Choose **Play Code** to repeat that challenge. [Menu spec](specs/014-game-menus/spec.md) · [Tracker](specs/014-game-menus/tasks.md)
+### Speed Camera Hell
 
-[Mobile play](specs/008-mobile-availability/spec.md) is paused on phones and tablets, both online and offline. Touchscreen laptops still work.
+Hold **↑** to speed up or **↓** to brake. Match the sign when the camera flashes. Both ends of the range count. Too fast costs **$65**. Too slow misses the photo without a fine. Check **Last** for the previous result while the dial shows the next target.
+
+Each round has four photos. The bands shrink and the flash timer drops from **3.0** to **2.6** to **2.4 seconds**. You need **3/4**, **6/8** or **9/12** overall. Two clears on Bloor, four on Dufferin and three on the DVP still pass.
+
+| Watch for | What to do |
+| --- | --- |
+| School Zone | Stay in range for the entire last 0.6 seconds. |
+| Spadina Streetcar | Release both pedals for the last 0.3 seconds. |
+| Don Valley Dip | Leave room for the downhill speed boost. A short brake tap can save the photo. |
+
+<details>
+<summary>Round three spoiler · What happens after photo twelve?</summary>
+
+![A POLICE cruiser appears in the mirror after twelve perfect photos. The officer wants a picture too.](docs/images/camera-police.png)
+
+**POLICE** pulls you over every time you reach the twelfth flash, even after a perfect run.
+
+1. **Pull over.** When the marker reaches the stripes, hold **↓** to stop in the bay.
+2. **Find your licence and insurance.** Use the arrows and **Space** or tap the two documents. You have eight seconds. The Costco card can wait.
+3. **Earn three smiles in three questions.** Look at what the officer is holding for a clue. Press the arrow beside a reply or tap it. You get five seconds per question. A sensible reply earns at least one smile. The officer’s favourite earns two.
+
+Earn **50 points** for finishing plus **150** for each successful part, up to **500**. The stop adds no fines or commute time. Your photo score still decides whether you passed.
+
+</details>
+
+### Coffee Rush
+
+1. **Pick a line.** Follow the footprints. Three identical orders can beat one office order. Press **Space** at the till to order a $2 double double.
+2. **Watch for your name.** Stand on the striped mat under **JOHN** or **JANE** and press **Space** when the cup is ready. Chris ordered the iced coffee.
+3. **Run right for the 504.** Dodge the suitcase on the way out.
+
+**Donut bonus** · Grab the last donut on the left while your coffee brews for **100 extra points** if you make it aboard.
+
+Standalone shifts start at 15 seconds per visit. Every three wins take a second off the clock, down to 11 seconds. Your best streak stays in this browser when storage is available.
+
+## Cheat Codes
+
+Open **Cheat Codes**, choose a challenge or type its six digits, then select **Play Code**. These are the three codes available during the playtest.
+
+| Code | Game | What you can practise |
+| --- | --- | --- |
+| `500007` | 401 Express | Find Markham Road, exit 383, in the same traffic. |
+| `500003` | Speed Camera Hell | Aim for 83–97 km/h first. Repeat all twelve targets, events and the same finale. |
+| `900006` | Coffee Rush | Start in the fast left line and pick up on the left. |
+
+## Controls and settings
+
+- **Move** with the arrow keys or **WASD**. Press **Space** for the action on screen. Touchscreen laptops have on-screen controls.
+- **Pause** with **P** or **Esc**. Choose **Restart** to try the same challenge again. The game is silent and pauses when you switch away.
+- **Start early** with **Enter** or **Start now**. In **Settings**, change the 10-second instruction timer or select **Wait for me**. Coffee Rush shows instructions only on the first visit.
+- **Change your order name** in **Settings → Player name** on the title or pause screen. Pick **John Smith** or **Jane Smith**. The browser remembers your choice when it can save settings.
+- **Change the skyline** with **T** or **Look** on the title screen. Preview with **← / →**, apply with **Enter** or cancel with **Esc**. **Auto** follows the Toronto date or run code.
+
+## Play offline
+
+1. Download the [develop ZIP](https://github.com/TangoMango223/toronto-traffic-tycoon/archive/refs/heads/develop.zip) and unzip it, or clone this repository.
+2. Open [`toronto-traffic-tycoon.html`](toronto-traffic-tycoon.html) in your browser. Keep `game.css` and the `js/` folder beside it.
+3. Press **Enter** for Daily Commute or choose **Game Modes**.
+
+Once downloaded, the game runs without a server, build step or internet connection.
+
+## Where did the other games go?
+
+The [three-game playtest](specs/012-three-game-focus/spec.md) pauses Random Day, Parking, Coffee Run, Gas Run, TTC Sardines, Union Sprint and the old replay list. Your five-stop records and Garage savings stay in this browser. The 407 and fuel stops are also on hold.
+
+<details>
+<summary>Full lineup reference · original five-stop routes, screenshots and replay codes</summary>
+
+These menus and codes apply only when the three-game playtest is switched off. For example, `500003` starts a five-stop commute here. In the [current playtest](#cheat-codes), it starts twelve speed cameras.
 
 ## Screenshots
-
-These screenshots include games from the full lineup. The café game in Game Modes is Coffee Rush.
 
 | 401 Express | Parking |
 | :---: | :---: |
@@ -39,21 +122,6 @@ These screenshots include games from the full lineup. The café game in Game Mod
 | TTC Sardines | Union Sprint |
 | :---: | :---: |
 | ![A commuter and backpack need to squeeze into two striped spaces on a packed train at Bloor-Yonge.](docs/images/ttc-sardines.png) | ![The board lights up for Barrie on platform 9 with eight seconds left to cross Union Station.](docs/images/union-sprint.png) |
-
-## Play offline
-
-1. Download and unzip the project, or clone this repository.
-2. Open [`toronto-traffic-tycoon.html`](toronto-traffic-tycoon.html) in your browser. Keep `game.css` and the `js/` folder beside it.
-3. Select a game or press **Enter** for Daily Commute.
-
-Once downloaded, the game runs without a server, build step or internet connection.
-
-**Controls** · Move with the arrow keys or WASD. Press **Space** for the action on screen and **P** or **Esc** to pause. On a touchscreen computer, use the on-screen buttons. The game is silent and pauses when you switch away.
-
-**[Instruction time](specs/009-instruction-timing/spec.md)** · Press **Enter** or choose **Start now** to skip the countdown. **Settings** on the title or pause screen lets you change the 10-second default or choose **Wait for me**. Coffee Rush shows instructions only on the first visit. [Timing checks](specs/009-instruction-timing/tasks.md)
-
-<details>
-<summary>Full lineup reference · includes modes paused during the three-game playtest</summary>
 
 ## Choose a mode
 
@@ -79,11 +147,9 @@ Daily Commute starts on the 401. Any drive can get chaotic. You might get sent b
 
 To try again right away, press **P** and choose **Restart**.
 
-### [401 Express](specs/002-driving/spec.md)
+### [401 Express and the 407](specs/002-driving/spec.md)
 
-**Drive 750 m in 33 seconds with at least one heart left.** The car accelerates on its own. Tap **← / →** to change lanes, hold **↑** for gas or **↓** to brake. Watch for a blinker before a car cuts in. Dodge it or press **Space** to honk when prompted.
-
-Follow your passenger’s exit number at the first split. In the last 100 m, look for that number again. Follow the green arrows through the final opening and cross the stripe for 100 points. A wrong exit adds three minutes without costing a heart.
+Use the [same driving controls](#401-express) on each visit.
 
 **Every drive deals two to four [road events](specs/011-highway-chaos/spec.md#road-events).** Replay keeps the same events and exit.
 
@@ -108,19 +174,11 @@ Follow your passenger’s exit number at the first split. In the last 100 m, loo
 
 **Clear one drive-thru challenge before its timer runs out.** The same key can mean a tap, a hold or a release. During **Watch**, track the object and wait for **Pick** before choosing. See the [coffee replay examples](#share-or-replay-a-commute) for specific orders.
 
-### [Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side)
+### [Standalone Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side)
 
-Press **H** for a morning at the café. You have 15 seconds to get your double double onto the 504. Each miss costs a life. Three misses end the run.
+Press **H** to play with three lives. The [Coffee Rush controls and scoring](#coffee-rush) are the same in both lineups.
 
-1. **Pick a Line.** Hold arrows or WASD to run to the footprints. Three identical coffees can beat one office order. Step sideways to change queues. Press **Space** at the till to order for $2.
-2. **Pickup Scramble.** Watch for **JOHN** or **JANE**, then press **Space** at the striped mat. Chris ordered the iced coffee. For an extra 100 points, grab the last donut on the left while your coffee brews and make it out in time.
-3. **Get Out.** Run through the exit on the right. Watch for the trailing suitcase. Every three wins shave a second off the next clock, down to 11 seconds.
-
-You start as **John Smith**. Choose **John Smith** or **Jane Smith** in **Settings → Player name** on the title or pause screen. Your browser remembers the choice when storage is available.
-
-On touchscreen laptops, use the arrows and the action pad. [Playtest tracker](specs/004-coffee-run/tasks.md)
-
-### [Speed Camera Hell](specs/001-commute-microgames/spec.md#us2--five-different-reflexes--p1)
+### [Speed Camera Hell in the five-stop commute](specs/001-commute-microgames/spec.md#us2--five-different-reflexes--p1)
 
 **Be in the green band for three of four flashes.** Hold **↓** to brake or **↑** to speed up. The camera fires every three seconds. Check the new target after each flash.
 
@@ -192,14 +250,25 @@ Records stay in this browser on this site. Clearing site data erases them. If th
 
 ## About this project
 
-This is an unofficial, independent game. The City of Toronto, the TTC, Metrolinx and the other organizations and businesses mentioned have no affiliation with the project and do not sponsor or endorse it.
+I made Toronto Traffic Tycoon for fun. It’s my independent pixel-art hobby project about the joys of commuting in the Greater Toronto Area.
+
+### Trademark disclaimer
+
+The game uses real names and brands for local colour and humour. All trademarks belong to their respective owners. The City of Toronto, the TTC, Metrolinx and the other organizations and businesses mentioned have no affiliation with this project and do not sponsor or endorse it.
 
 The fares, fines, traffic rules and raccoon running the drive-thru are fictional. For real trips, follow posted signs and official travel information.
 
 ## Contributing
 
-The [Speed Camera Hell spec](specs/013-speed-camera-hell/spec.md) and [tracker](specs/013-speed-camera-hell/tasks.md) cover the three camera events and the [POLICE encounter](specs/013-speed-camera-hell/spec.md#police--round-three-boss).
+Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game checks](CONTRIBUTING.md#game-checks) and [release workflow](CONTRIBUTING.md#vercel-deployments). Use a separate `feature/` branch and worktree for each task, including docs. Target `develop` with your PR.
 
-The [highway spec](specs/011-highway-chaos/spec.md) and [tracker](specs/011-highway-chaos/tasks.md) cover repeat 401 drives and playable 407 detours.
+| Current playtest | Tracker |
+| --- | --- |
+| [Three-game Daily Commute](specs/012-three-game-focus/spec.md) | [012](specs/012-three-game-focus/tasks.md) |
+| [Game Modes and Cheat Codes](specs/014-game-menus/spec.md) | [014](specs/014-game-menus/tasks.md) |
+| [401 Express](specs/002-driving/spec.md) and [road events](specs/011-highway-chaos/spec.md#road-events) | [002](specs/002-driving/tasks.md) · [011](specs/011-highway-chaos/tasks.md) |
+| [Speed Camera Hell](specs/013-speed-camera-hell/spec.md) and [round-three bonus](specs/013-speed-camera-hell/spec.md#police--round-three-boss) | [013](specs/013-speed-camera-hell/tasks.md) |
+| [Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side) | [004](specs/004-coffee-run/tasks.md) |
+| [Instruction timing](specs/009-instruction-timing/spec.md) and [device support](specs/008-mobile-availability/spec.md) | [009](specs/009-instruction-timing/tasks.md) · [008](specs/008-mobile-availability/tasks.md) |
 
-Start with the [commute spec](specs/001-commute-microgames/spec.md) and [task tracker](specs/001-commute-microgames/tasks.md). The [spec index](AGENTS.md#spec-index) links every design and tracker, including [Union Sprint](specs/007-union-sprint/tasks.md) and [mobile availability](specs/008-mobile-availability/tasks.md). The [contributing guide](CONTRIBUTING.md) covers the code map, [game checks](CONTRIBUTING.md#game-checks) and PR workflow. Use a separate `feature/` branch for every task, including docs.
+The [spec index](AGENTS.md#spec-index) also covers the [five-stop commute](specs/001-commute-microgames/spec.md) and its [tracker](specs/001-commute-microgames/tasks.md).
