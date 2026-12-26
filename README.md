@@ -1,8 +1,8 @@
 # [![Toronto Traffic Tycoon](docs/images/banner.png)](https://toronto-traffic-tycoon.vercel.app/)
 
-I made this pixel-art game for fun. It’s my take on commuting in the Greater Toronto Area, where getting across six lanes of the 401 might be easier than getting your double double onto the 504.
+Can you survive the 401, dodge a $65 ticket and still catch the 504 with a double double in hand?
 
-**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** · [Play offline](#play-offline) · [Cheat Codes](#cheat-codes) · [Controls and settings](#controls-and-settings)
+**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** · [Play offline](#play-offline) · [Cheat Codes](#cheat-codes) · [Controls and settings](#controls-and-settings) · [Release notes](CHANGELOG.md)
 
 Play on a desktop or laptop. Touch controls work on touchscreen laptops. Phones and tablets show a [mobile pause notice](specs/008-mobile-availability/spec.md). This guide covers the `develop` build. The live game follows releases from `main`.
 
@@ -250,7 +250,11 @@ Records stay in this browser on this site. Clearing site data erases them. If th
 
 ## About this project
 
-This is an unofficial, independent game. The City of Toronto, the TTC, Metrolinx and the other organizations and businesses mentioned have no affiliation with the project and do not sponsor or endorse it.
+I made Toronto Traffic Tycoon for fun. It’s my independent pixel-art hobby project about the joys of commuting in the Greater Toronto Area.
+
+### Trademark disclaimer
+
+The game uses real names and brands for local colour and humour. All trademarks belong to their respective owners. The City of Toronto, the TTC, Metrolinx and the other organizations and businesses mentioned have no affiliation with this project and do not sponsor or endorse it.
 
 The fares, fines, traffic rules and raccoon running the drive-thru are fictional. For real trips, follow posted signs and official travel information.
 
