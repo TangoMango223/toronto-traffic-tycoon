@@ -3,6 +3,7 @@
 [Spec](spec.md) · [Current rules](../001-commute-microgames/spec.md#us2--five-different-reflexes--p1)
 
 - [x] T01 Draft the difficulty progression, dashboard sketch and optional mechanics for Christine’s review.
+- [ ] T07 (codex, in progress) Record the three approved events, their controls and round progression.
 
 ## After design approval
 
