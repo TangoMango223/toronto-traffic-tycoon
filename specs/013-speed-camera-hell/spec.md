@@ -1,6 +1,6 @@
 # 013 · Speed Camera Hell
 
-**Local playtest · tuning open** · [Tracker](tasks.md) · [Current camera rules](../001-commute-microgames/spec.md#us2--five-different-reflexes--p1) · [Three-game playtest](../012-three-game-focus/spec.md) · [Dashboard](../../js/cameras.js)
+**Local playtest · tuning open** · [Tracker](tasks.md) · [Full lineup camera rules](../001-commute-microgames/spec.md#us2--five-different-reflexes--p1) · [Three-game playtest](../012-three-game-focus/spec.md) · [Dashboard](../../js/cameras.js)
 
 Christine wants to keep gas and brake, allow up to three rounds per mode and make the safe range narrower and less predictable as play continues. The three events below are approved for the first playtest. The timings, event frequency and pass target are starting points for tuning.
 
@@ -27,6 +27,10 @@ Use the same rules in standalone play and Daily Commute. Draw the length once fr
 - Show [instructions](../009-instruction-timing/spec.md) once. After the fourth flash, advance the round counter and show the next target immediately. No extra input, speed reset or reading clock. Pause freezes speed, timing and pending effects.
 - Daily uses the Toronto date. Replay and Restart repeat the count, bands and events. New Run deals a fresh standalone seed. Other stops keep their seeds. Daily still goes from the 401 to cameras to one Coffee Rush visit, even after a miss.
 - Apply these rules to the active lineup. The [Game Modes menu](../014-game-menus/spec.md) and key **2** start the same standalone game. **Cheat Codes → 500003** repeats all three rounds with a fixed event order. With the focus flag off, preserve the original four shots on the full route.
+
+## Practice code 500003
+
+Accelerate to 83–97 for the first flash. Round two opens with School Zone at 50–60. Round three opens with Spadina Streetcar at 52–58 and puts Don Valley Dip on the third photo at 51–55. Aim for nine clears across the twelve photos.
 
 ## Dashboard sketch
 
@@ -63,7 +67,7 @@ Judge the whole km/h shown on the dial. For **45–49**, both 45 and 49 are in r
 
 Show the event and its instruction when the target appears. Mark the start of the special interval on the flash timer. Keep the target, speed and countdown visible. Use text and shapes so the cue works in silence and greyscale. The same rules apply to arrow keys, W/S and the two touch pads.
 
-| Round | Proposed event count | Example using the signs above |
+| Round | Event count | Example using the signs above |
 | --- | --- | --- |
 | 1 · Bloor | None | Learn to read the next band and time the release. |
 | 2 · Dufferin | One | School Zone on photo 1 at 65–75. |
@@ -73,7 +77,7 @@ Shuffle the three events once using the camera seed. Deal them without repeats t
 
 ### Don Valley Dip · Tap the brake
 
-Show a slope sign and **DOWNHILL · TAP BRAKE**. For the final second, coasting adds 8 km/h per second instead of 1.8. Gas and brake keep their usual strength. Only the speed at the flash counts.
+Show a slope sign and **DOWNHILL**. Show **TAP BRAKE** when coasting would take the driver over the maximum in the final second. For the final second, coasting adds 8 km/h per second instead of 1.8. Gas and brake keep their usual strength. Only the speed at the flash counts.
 
 At 77 with one second left in a 76–80 zone, coasting takes you to 85 and a ticket. A tenth of a second on the brake and nine tenths coasting puts you back at about 79.
 
