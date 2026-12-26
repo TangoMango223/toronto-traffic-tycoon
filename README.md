@@ -10,9 +10,9 @@ Dodge traffic on the 401, beat the speed cameras or catch the 504 with a double 
 | Speed Camera Hell | 2 | Hold ↓ to brake or ↑ to accelerate. Hit the green band on three of four flashes. |
 | Coffee Rush | 3 or H | Follow the footprints and press Space to order. Grab your cup at the striped mat and run right for the streetcar. |
 
-Press **1** to drive up to three rounds. **Next Drive** gives you a new road and three fresh hearts. **Replay** repeats the current round. Reach the end of drive three with a heart left and you’ll always face an exit boss. Daily Commute always moves on to cameras after one drive.
+Press **1** to drive up to three rounds. **Next Drive** gives you a new road and three fresh hearts. **Replay** repeats the current round. Daily Commute always moves on to cameras after one drive.
 
-On the 401, watch for a final exit sign. Move all the way right and follow the prompt to signal, dim your mirror or honk. [Exit controls](#401-express)
+On the 401, check the overhead signs for your exit. Follow the green arrows through the last stretch. [Driving tips](#401-express)
 
 We’re [focusing on these three games](specs/012-three-game-focus/spec.md) for now. Random Day, other games, replay codes, Records and Garage are paused. Your saves stay in this browser. [Playtest tracker](specs/012-three-game-focus/tasks.md)
 
@@ -79,15 +79,15 @@ To try again right away, press **P** and choose **Restart**.
 
 **Drive 750 m in 33 seconds with at least one heart left.** The car accelerates on its own. Tap **← / →** to change lanes, hold **↑** for gas or **↓** to brake. Watch for a blinker before a car cuts in. Dodge it or press **Space** to honk when prompted.
 
-Follow your passenger’s exit number at the split. A wrong exit adds three minutes. You can still pass the drive.
+Follow your passenger’s exit number at the first split. In the last 100 m, look for that number again. Follow the green arrows through the final opening and cross the stripe for 100 points. A wrong exit adds three minutes without costing a heart.
 
-**Last chance to exit** can appear when you finish on the free 401. You have six seconds to open a gap and steer into the far-right lane for 100 points.
+**Every drive deals two to four [road events](specs/011-highway-chaos/spec.md#road-events).** Replay keeps the same events and exit.
 
-- **Blinker Tax** — Hold **Space** or **Signal** for 1.2 seconds.
-- **Blinding Lights** — Press **↓** or **Dim** when the mirror pointer reaches the marked band.
-- **Canadian Standoff** — Once both drivers stop, press **Space** or **Honk** to break the tie.
-
-When the full lineup is enabled, enter `500021` for Blinker Tax, `500015` for Blinding Lights or `500009` for Canadian Standoff. Finish the first drive with a heart left and let the 407 offer expire. A missed ramp adds three minutes and leaves your hearts alone.
+- **Ontario Construction Season** closes the right lane. Follow the arrows through the cones. Let us know if you spot a worker.
+- **Just One More Lane** solves Ontario traffic until the brake lights come on. Watch for the gap on the wider road.
+- **The Costco Exit** sends two loaded vans across your path. Watch the blinkers and dodge or honk.
+- **Blinding Lights** fills your mirror with high beams. Change lanes and stay there for half a second to shake the pickup.
+- **Emergency Vehicle** marks the ambulance lane with a cross. Clear it before the ambulance catches up or lose three minutes.
 
 **Back on the 401?** You get three fresh hearts each time. Roads vary from two to nine lanes. About one drive in 50 reaches nine. Watch for bouncing tires and sudden cut-ins. Brake for a phantom jam or a last-second exit. Watch for loose mattresses and merge where the roadwork arrows point.
 
@@ -158,7 +158,7 @@ On the title screen, open **Replay Codes**. Enter a number or select an example,
 | `500003` | Speed Camera Hell | Brake for 30–50 km/h, then accelerate for 60–80 |
 | `500005` | TTC Sardines | Board at Bloor–Yonge with your backpack |
 | `500006` | TTC Sardines | Time the PRESTO tap at St George |
-| `500007` | 401 Express | Go from six lanes to seven. Watch for a phantom jam at 111 m and a loose mattress at 697 m. |
+| `500007` | 401 Express | Shake the high beams, watch a seventh lane fill up and take Markham Road exit 383. |
 | `500014` | Parking | Look out for the reversing SUV at IKEA North York |
 | `500017` | Union Sprint | Catch the Barrie train |
 | `500029` | 401 Express | Choose Fast at Midnight Hike for the $20 pump |

@@ -39,14 +39,14 @@ Use a quick reaction on each distinct event. Examples include “Someone let you
 
 ## US5 · Read the signs (you can't)
 
-Use [Toronto 401 interchange numbers](https://www.thekingshighway.ca/MILEAGE/Hwy401chart.htm) on two sign gantries. Lane assignments and distances are compressed for the game. Show the target at each split. The second gantry includes a nearby exit number. Both splits use the same destination as the final exit.
+Use [Toronto 401 interchange numbers](https://www.thekingshighway.ca/MILEAGE/Hwy401chart.htm) on two sign gantries. Lane assignments and distances are compressed for the game. Show the target at each split. The second gantry includes a nearby exit number. The first split and the final exit share a destination.
 
-- Countdown markers sell the panic: 800 m, 400 m, EXIT ONLY, then the split. Crossing the gore point late (the last-second swerve across the painted triangle) counts as a near miss, not an impact, but adds a “Gore point. Bold.” reaction and a small delay.
+- The first gantry counts down through 800 m, 400 m and EXIT ONLY. Crossing the gore point late (the last-second swerve across the painted triangle) counts as a near miss, not an impact, but adds a “Gore point. Bold.” reaction and a small delay.
 - Wrong exit never costs a heart. It costs time and dignity: +3 minutes, GPS says “Recalculating… recalculating… giving up,” and the receipt gains a line such as “Scenic tour of Scarborough” or “Etobicoke, unexpectedly.”
 
 ### Take the exit in traffic
 
-From 650 m, name the destination, count down the actual metres and mark the correct lane on the final gantry. Paint that lane green with chevrons and a stripe at 750 m. The final traffic opening feeds it directly. Cross the stripe in that lane without a separate turn or extra input. Keep steering, gas, braking and the horn live. Apply the regular gantry reward or missed-exit delay once. Follow the usual coast and results flow with no extra clock.
+From 650 m, name the destination, count down the actual metres and mark the correct lane on the final gantry. Paint that lane green with chevrons and a stripe at 750 m. The final traffic opening feeds it directly. Cross the stripe in that lane without a separate turn or extra input. Keep steering, gas, braking and the horn live. A clean exit gives 100 points and $5. A late crossing adds one minute. Missing it adds three minutes. Settle each gantry once. Follow the usual coast and results flow with no extra clock.
 
 ### Road events
 
@@ -155,7 +155,7 @@ All 447 first impacts in the middle run came on the first row after a split. At 
 
 ### 750 m playtest
 
-For codes 261001 through 262000, a simulated player waited 400 ms after seeing each row or cut-in signal and held the chosen lane through each split. All 1,000 roads had a clean route through both splits at cruising speed and again at full throttle. These timings exclude the instruction card and exit challenge.
+For codes 261001 through 262000, a simulated player waited 400 ms after seeing each row or cut-in signal and held the chosen lane through each split. All 1,000 roads had a clean route through both splits at cruising speed and again at full throttle. These historical timings cover the drive alone, before the road events were added.
 
 | Input | Median drive | Observed range |
 | --- | --- | --- |

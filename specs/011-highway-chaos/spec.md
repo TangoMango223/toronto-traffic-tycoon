@@ -46,10 +46,10 @@ Deal two to four distinct events per seed in addition to ordinary obstacles and 
 | Ontario Construction Season | The right lane ends. Cones taper across up to three blocked lanes and the arrow boards funnel traffic through a gap. Follow the openings. Nobody is working. |
 | Just One More Lane | The left lane opens, sometimes taking the road to eight or nine. Two rows of brake lights immediately clog the wider road. Ontario has solved traffic again. |
 | The Costco Exit | Two loaded vehicles cut in one after the other. Watch the signals and steer for their vacated lanes or honk. |
-| Blinding Lights | A pickup fills the mirror. Steady glare shortens the view of distant traffic. Change lanes to shake it. Keep nearby hazards and the lane strip visible. |
+| Blinding Lights | A pickup fills the mirror. Steady glare limits traffic visibility to 54 m for up to 100 m of road. Stay out of the pickup’s lane for 0.45 seconds to shake it. Keep nearby hazards and the lane strip visible. |
 | Emergency Vehicle | An ambulance approaches from behind in the marked lane. Traffic squeezes aside. Get out of its path before it passes. Blocking it costs three minutes once, with no heart lost. |
 
-Pause freezes all movement. Replay repeats the deck, positions, exit and traffic. No event starts after the final approach. Test opening and narrowing roads, event combinations, the latest possible warning and the final exit on keyboard and touch.
+Keep the first gantry clear before bringing up the mirror. Pause freezes all movement. Replay repeats the deck, positions, exit and traffic. No event starts after the final approach. Test opening and narrowing roads, event combinations, the latest possible warning and the final exit on keyboard and touch.
 
 **Fairness** · Give at least 0.7 s from the first visible warning to a required move at maximum speed, longer for two moves. Block impossible draws before play. Validate the actual occupied lanes throughout each moving hazard. Allow a driver 250 ms to react, then use real steering speed, braking and horn cooldown. Require a clean path without upgrades, damage protection or buying a toll. A missed exit still costs time and never takes a heart.
 

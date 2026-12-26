@@ -19,7 +19,7 @@
 - [x] T10 Use the same unpredictable road draw on every Daily drive. Preserve schedules, fuel accounting and 407 games.
 - [x] T11 Check the wider road draw across drive positions and replays. Among 1,000 opening drives, 50 peaked at eight lanes, 10 widened from eight to nine and 9 narrowed from nine to eight.
 
-- [ ] T12 (codex, in progress) Verify two to four events per drive, warnings, replays and reachable paths.
+- [x] T12 Verify two to four events per drive, warnings, replays and reachable paths. Checked 1,000 standalone replays and 1,000 full-speed routes. In Chromium, `500076` combined construction and high beams before the ambulance.
 
 ## Playtest notes
 

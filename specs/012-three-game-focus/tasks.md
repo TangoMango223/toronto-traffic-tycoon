@@ -8,4 +8,4 @@
 - [x] T04 · Keep Daily Commute to one drive, one camera round and one Coffee Rush visit. Verify replay, the finish screen and saved progress.
 - [x] T05 · Offer up to three standalone 401 drives with the same road rules as the first Daily stop.
 - [x] T06 · Original third-drive challenge, superseded by T07.
-- [ ] T07 (codex, in progress) Use in-traffic events and a normal finish on every drive.
+- [x] T07 · Use in-traffic events and a normal finish on every drive.
