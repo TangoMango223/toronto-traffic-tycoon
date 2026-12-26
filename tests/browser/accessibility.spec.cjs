@@ -19,6 +19,8 @@ test('title and menus have labelled controls and return keyboard focus', async (
     await expect(page.getByRole('dialog')).toBeVisible();
     await check(name);
     await page.keyboard.press('Escape');
-    await expect(opener).toBeFocused();
+    // Closing Settings hands control back to the primary action.
+    const target = name === 'SETTINGS' ? 'DAILY COMMUTE' : name;
+    await expect(page.getByRole('button', { name: target, exact: true })).toBeFocused();
   }
 });
