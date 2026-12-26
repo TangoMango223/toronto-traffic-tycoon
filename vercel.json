@@ -6,7 +6,7 @@
       "main": true
     }
   },
-  "buildCommand": "mkdir -p dist && cp toronto-traffic-tycoon.html dist/index.html && cp -R game.css js dist/",
+  "buildCommand": "node scripts/build.cjs",
   "outputDirectory": "dist",
   "redirects": [
     { "source": "/toronto-traffic-tycoon.html", "destination": "/", "permanent": false },

@@ -22,8 +22,9 @@ function drawPoliceRoad({ g, t, edge, bottom, sky, sideCar }) {
     for (const x of [left, right]) box(x - 1, 7, 2, 38, white);
     box(left, 43, right - left, 2, white);
     sideCar(axle - 19, 16, 0);
-    const marker = position(Police.projected(p));
-    const colour = Police.inside(Police.projected(p)) ? mint : gold;
+    const stop = Police.projected(p);
+    const marker = position(stop);
+    const colour = Police.inside(stop) ? mint : gold;
     line(axle, 34, marker, 34, ink, 2);
     for (let i = 0; i < 6; i++) box(marker - i, 34 - i, i * 2 + 1, 1, colour);
     box(marker - 1, 22, 2, 7, colour);
@@ -69,20 +70,20 @@ function policeProp(g, prop, x, y) {
       for (const dy of [-4, 0, 4]) box(-4, dy, 8, 1, ink);
       break;
     case 'receipt':
-    case '2019 receipt':
+    case 'oldReceipt':
       box(-7, -12, 14, 24, white);
       for (let i = 0; i < 6; i++) box(-5, i * 3 - 10, i % 2 ? 7 : 10, 1, ink);
       for (let i = 0; i < 5; i++) box(-5 + i * 2, 8, 1, 3, ink);
       if (prop === 'receipt') box(-7, 12, 20, 3, white);
       break;
-    case 'One mitten':
+    case 'mitten':
       panel(-7, -10, 14, 18, red, ink, 1);
       box(-11, -3, 6, 7, red);
       box(-7, 6, 14, 4, white);
       box(-2, -6, 3, 8, gold);
       box(-5, -3, 9, 2, gold);
       break;
-    case 'Ketchup':
+    case 'ketchup':
       panel(-8, -11, 16, 22, red, ink, 1);
       for (const dy of [-10, 8]) box(-7, dy, 14, 2, white);
       box(-5, -4, 10, 8, white);
@@ -90,9 +91,9 @@ function policeProp(g, prop, x, y) {
       box(-1, -4, 3, 2, mint);
       break;
     default: {
-      const colour = { Licence: '#94dfff', Insurance: '#ffaaba', 'Tire money': gold, 'Costco card': white }[prop];
+      const colour = { licence: '#94dfff', insurance: '#ffaaba', money: gold, costco: white }[prop];
       panel(-14, -9, 28, 18, colour, ink, 1);
-      box(-13, -8, 26, 3, prop === 'Costco card' ? red : '#606493');
+      box(-13, -8, 26, 3, prop === 'costco' ? red : '#606493');
       box(-10, -2, 7, 7, ink);
       box(-8, -1, 3, 3, white);
       for (const dy of [-2, 1, 4]) box(0, dy, 10, 1, ink);
@@ -202,13 +203,14 @@ function drawPoliceHud(g, view, game, region, touch) {
     text('STOP IN THE STRIPES', 0, 157, 1.5);
     text('HOLD BRAKE WHEN THE MARKER LINES UP', 0, 178, 1.15, mint);
     if (hits === 12) {
-      text('TWELVE PERFECT PHOTOS.', 0, 197, 1.1, peach);
-      text('COULD YOU TAKE ONE OF ME? I KEEP BLINKING.', 0, 211, 1.1, peach);
+      text(PoliceDialogue.perfect[0], 0, 197, 1.1, peach);
+      text(PoliceDialogue.perfect[1], 0, 211, 1.1, peach);
     } else text('GET READY', 0, 197, 1, peach);
   } else if (p.phase === 'brake') {
-    const ready = Police.inside(Police.projected(p));
+    const stop = Police.projected(p);
+    const ready = Police.inside(stop);
     panel(-half, 5, w, 45, ink, ready ? mint : gold);
-    text(ready ? 'HOLD BRAKE NOW' : Police.projected(p) < Police.bay[0] ? 'WAIT FOR THE STRIPES' : 'BRAKE!', 0, 12, 1.65, ready ? mint : gold);
+    text(ready ? 'HOLD BRAKE NOW' : stop < Police.bay[0] ? 'WAIT FOR THE STRIPES' : 'BRAKE!', 0, 12, 1.65, ready ? mint : gold);
     text('STOP IN THE STRIPES', 0, 33, 1.2);
     panel(-39, 161, 78, 22, ink);
     text(Math.round(p.speed * 3.6) + ' KM/H', 0, 167, 1.45, white);
@@ -221,17 +223,17 @@ function drawPoliceHud(g, view, game, region, touch) {
     text('FIND LICENCE + INSURANCE', 0, 10, 1.45, gold);
     text(touch ? 'TAP BOTH DOCUMENTS' : 'ARROWS TO MOVE / SPACE TO PICK', 0, 30, 1.1);
     const cell = (w - 12) / 3;
-    p.items.forEach(([label], i) => {
+    p.items.forEach(({ id, label }, i) => {
       const x = (i % 3 - 1) * cell, y = 49 + Math.floor(i / 3) * 63;
       const found = p.found.includes(i);
       panel(x - cell / 2 + 2, y, cell - 4, 59, found ? '#165450' : purple,
         found ? mint : i === p.cursor ? gold : ink);
-      policeProp(g, label, x, y + 21);
+      policeProp(g, id, x, y + 21);
       text(found ? 'FOUND' : label, x, y + 41, 1.18, found ? mint : white, cell - 10);
       control('item' + i, label, x, y, cell - 4, 59, 'item' + i);
     });
     text(p.found.length + '/2 FOUND', 0, 179, 1.15, mint);
-    const joke = p.joke || 'Two documents. Six things. Go!';
+    const joke = p.joke || PoliceDialogue.search;
     const cut = joke.length > 31 ? joke.lastIndexOf(' ', 31) : joke.length;
     text(joke.slice(0, cut), 0, 199, 1.14, peach);
     text(joke.slice(cut).trim(), 0, 213, 1.14, peach);

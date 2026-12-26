@@ -1,11 +1,9 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures.cjs');
 const { useLineup } = require('./lineup.cjs');
 
 useLineup(true);
 
 test('the three standalone games work on wide and narrow screens', async ({ page, hasTouch }) => {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
   const button = name => page.getByRole('button', { name, exact: true });
   const select = name => hasTouch ? button(name).tap() : button(name).press('Enter');
   const games = ['401 EXPRESS', 'SPEED CAMERA HELL', 'COFFEE RUSH'];
@@ -28,7 +26,6 @@ test('the three standalone games work on wide and narrow screens', async ({ page
       await expect(button('GAME MODES')).toBeVisible();
     }
   }
-  expect(errors).toEqual([]);
 });
 
 test('Game Modes and Cheat Codes offer only the active games', async ({ page, hasTouch }) => {
@@ -140,8 +137,6 @@ test('standalone 401 offers Next Drive twice and then a new run', async ({ page,
 
 test('Daily Commute finishes after the café and replays the drive', async ({ page, hasTouch }) => {
   const button = name => page.getByRole('button', { name, exact: true });
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
   // Run the real animation loop at ten frames per second with a fixed Toronto date.
   await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
   await page.addInitScript(() => {
@@ -165,7 +160,6 @@ test('Daily Commute finishes after the café and replays the drive', async ({ pa
   await button('REPLAY').click();
   await page.clock.runFor(200);
   await expect(button('START NOW')).toBeVisible();
-  expect(errors).toEqual([]);
 });
 
 test('500003 clears all twelve photos, earns the full POLICE bonus and replays', async ({ page, hasTouch }) => {
@@ -230,4 +224,62 @@ test('500003 clears all twelve photos, earns the full POLICE bonus and replays',
   await select('REPLAY');
   await page.clock.runFor(200);
   await expect(button('START NOW')).toBeVisible();
+});
+
+test('losing focus pauses the camera timer and clears a held pedal', async ({ page, hasTouch }) => {
+  const button = name => page.getByRole('button', { name, exact: true });
+  await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
+  await page.goto('/');
+  await page.clock.pauseAt(new Date('2026-12-26T12:01:00Z'));
+  // Observe the live camera state without replacing the input or simulation.
+  await page.evaluate(() => {
+    const init = SpeedTrap.init;
+    SpeedTrap.init = function (state, random) {
+      init.call(this, state, random);
+      window.cameraState = state;
+    };
+  });
+  const sample = () => page.evaluate(() => {
+    const { remaining, task } = window.cameraState;
+    return { remaining, speed: task.speed, photos: task.photos.length };
+  });
+  await page.keyboard.press('2');
+  await page.clock.runFor(100);
+  await button('START NOW').click();
+  await page.clock.runFor(100);
+  const touch = hasTouch && await page.context().newCDPSession(page);
+  const hold = async () => {
+    if (!touch) return page.keyboard.down('ArrowUp');
+    const { x, y, width, height } = await button('BRAKE').boundingBox();
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart', touchPoints: [{ x: x + width / 2, y: y + height / 2 }],
+    });
+  };
+  await hold();
+  await page.clock.runFor(250);
+  const held = await sample();
+  expect(hasTouch ? held.speed < 65 : held.speed > 80).toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await page.clock.runFor(5000);
+  await expect(button('RESUME')).toBeVisible();
+  expect(await sample()).toEqual(held);
+  await page.keyboard.press('Escape');
+  await page.clock.runFor(300);
+  const resumed = await sample();
+  expect(resumed.remaining).toBeLessThan(held.remaining);
+  expect(Math.abs(resumed.speed - held.speed)).toBeLessThan(2);
+  if (touch) {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await hold();
+    await page.clock.runFor(200);
+    const braking = await sample();
+    expect(braking.speed).toBeLessThan(resumed.speed - 5);
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await page.clock.runFor(300);
+    expect(Math.abs((await sample()).speed - braking.speed)).toBeLessThan(2);
+  } else await page.keyboard.up('ArrowUp');
+  await page.setViewportSize({ width: 400, height: 720 });
+  await page.clock.runFor(2500);
+  await expect(button('Pause drive')).toBeInViewport();
+  expect((await sample()).photos).toBe(1);
 });

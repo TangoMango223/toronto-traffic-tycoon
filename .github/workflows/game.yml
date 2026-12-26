@@ -1,6 +1,9 @@
 name: Game checks
 
 on:
+  schedule:
+    - cron: '27 8 * * *'
+  workflow_dispatch:
   pull_request:
     branches: [develop, main]
   push:
@@ -10,11 +13,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: game-${{ github.ref }}
+  group: game-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  game:
+  quality:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -35,11 +38,40 @@ jobs:
           node-version: 24
       - name: Check JavaScript syntax
         run: |
-          for file in js/*.js tests/*.cjs tests/browser/*.cjs; do
+          for file in js/*.js js/assets/*.js scripts/*.cjs tests/*.cjs tests/browser/*.cjs; do
             node --check "$file"
           done
-      - name: Run game tests
-        run: node --test tests/*.test.cjs
+      - run: npm ci --prefix tests/browser --ignore-scripts
+      - name: Lint game and test code
+        run: tests/browser/node_modules/.bin/eslint -c tests/browser/eslint.config.cjs js scripts/*.cjs tests/*.cjs tests/browser/*.cjs
+      - run: node scripts/check-docs.cjs
+
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Run game tests with gameplay coverage
+        shell: bash
+        run: |
+          node --test --experimental-test-coverage --test-coverage-include='js/**/*.js' tests/*.test.cjs | tee "$RUNNER_TEMP/tests.log"
+          grep 'all files' "$RUNNER_TEMP/tests.log" >> "$GITHUB_STEP_SUMMARY"
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
       - name: Validate Vercel build
         run: node tests/browser/build.cjs
       - name: Install Playwright and headless Chromium
@@ -47,6 +79,30 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps --only-shell chromium
+      - name: Check Firefox, WebKit and 401 rendering before release
+        if: github.base_ref == 'main' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        working-directory: tests/browser
+        run: |
+          npx playwright install --with-deps firefox webkit
+          npx playwright test --config extended.config.cjs
       - name: Test keyboard and touch controls
         working-directory: tests/browser
         run: npx playwright test
+      - name: Save browser failures
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-failures
+          path: tests/browser/test-results/
+          retention-days: 7
+
+  game:
+    if: always()
+    needs: [quality, simulation, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every check to pass
+        env:
+          RESULTS: ${{ join(needs.*.result, ',') }}
+        run: test "$RESULTS" = success,success,success

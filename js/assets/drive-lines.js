@@ -1,0 +1,40 @@
+'use strict';
+
+// Each pool consumes one random draw at the start of a drive. Keep the order
+// stable, including the two old 407 slots, to preserve the radio and sign text.
+const DriveLines = {
+  cone: ['THAT CONE HAD SENIORITY.', 'YOU HIT THE SITE SUPERVISOR.', 'THAT WAS A UNION CONE.'],
+  tire: ['FREE WINTER TIRE!', 'WHO LOST A WHEEL?', 'SPARE PARTS FROM OSHAWA.'],
+  hole: [
+    "FRONT WHEEL'S IN ETOBICOKE.",
+    'REXDALE CLAIMS A HUBCAP.',
+    'THAT HOLE HAS A POSTAL CODE.',
+  ],
+  car: ["CONGRATS. YOU'RE THE DELAY.", 'VAUGHAN IS JUDGING YOU.', 'INSURANCE JUST TYPED...'],
+  truck: ['NOW SHIPPING TO BRAMPTON.', 'FREE DELIVERY TO MISSISSAUGA.', 'YOU ARE THE CARGO NOW.'],
+  near: ['SOMEONE LET YOU MERGE?!', 'PURE KENNEDY ROAD.', 'MIRRORS ARE OPTIONAL.'],
+  streak: [
+    'THE 401 IS MOVING. CALL THE NEWS.',
+    'NORTH YORK APPLAUDS.',
+    'EVEN THE GPS IS SHOCKED.',
+  ],
+  coffee: ['DOUBLE-DOUBLE. SINGLE LID.', 'CUPHOLDER? THAT IS YOUR LAP.'],
+  toll: ['YOUR BILL BEAT YOU HOME.', 'FASTER THAN YOUR PAYCHEQUE!'],
+  skip: ['KEPT YOUR CASH. LOST TUESDAY.', 'THE FREE ROUTE COSTS THURSDAY.'],
+  gps: ['RECALCULATING... GIVING UP.', 'GPS HAS LEFT THE CHAT.'],
+
+  radio: [
+    '401 SLOW. DVP STUCK.',
+    'GARDINER ON BREAK.',
+    'QEW CRAWLING. 400 TOO.',
+    '427? FLY INSTEAD.',
+    '404 AND HWY 7 JAMMED.',
+  ],
+  message: [
+    'COLLISION AT YONGE. IT IS YOU.',
+    'SLOW DOWN. MOVE OVER.',
+    'DRIVE SAFE. TEXT LATER.',
+    'HOV 2+ NO MANNEQUINS.',
+  ],
+  landmark: ['YORKDALE', 'HUMBER RIVER', 'DON VALLEY', 'TORONTO ZOO', 'WONDERLAND', 'PEARSON'],
+};

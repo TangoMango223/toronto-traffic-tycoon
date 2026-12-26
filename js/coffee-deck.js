@@ -2,238 +2,37 @@
 
 const CoffeeDeck = (() => {
   const directions = ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'];
-  const menu = [
-    'DOUBLE DOUBLE',
-    'LARGE REGULAR',
-    'TRIPLE TRIPLE',
-    'ICED COFFEE',
-    'FRENCH VANILLA',
-    'BREAKFAST SANDWICH',
-    'TEN DONUT HOLES',
-    'EXTRA LARGE SMALL COFFEE',
-    'HOT ICED COFFEE',
-    'DECAF ESPRESSO',
-    '47 DONUT HOLES',
-    'COFFEE WITH NO COFFEE',
-    'SIX CREAM NINE SUGAR',
-    'ONE INDIVIDUAL ICE CUBE',
-    "YESTERDAY'S BAGEL",
-    'EMOTIONAL SUPPORT MUFFIN',
-    'FAMILY-SIZED HASH BROWN',
-    'THE USUAL ON A FIRST VISIT',
-    'BRAMPTON BREAKFAST',
-    'MARKHAM MORNING RUSH',
-    'MISSISSAUGA MEGA MEAL',
-    'SCARBOROUGH SPECIAL',
-    'BAY STREET EXPENSE ACCOUNT',
-    '401 SURVIVAL KIT',
-    'VAUGHAN MILLS SHOPPING FUEL',
-    'PEARSON AIRPORT COFFEE',
-  ];
-  const prizes = [
-    'FREE COFFEE',
-    'FREE DONUT',
-    'OFFICE HERO',
-    'GAS MONEY',
-    'HIGHWAY MIRACLE',
-    'GOLDEN CUP',
-    'GRAND PRIZE',
-  ];
-  // Opening time and fastest playable time, by skill. Watching a shuffle is free.
-  const budgets = {
-    order: [2.65, 1.95],
-    tip: [1.95, 1.32],
-    catch: [3.25, 2.55],
-    brake: [2.65, 1.9],
-    pay: [1.8, 1.25],
-    reverse: [3.45, 2.95],
-    lid: [2.4, 1.8],
-    match: [1.85, 1.18],
-    upsell: [2.35, 1.75],
-    coins: [2.85, 2.1],
-    rim: [2.5, 1.8],
-    balance: [3.6, 3.1],
-    sugar: [2.8, 2.25],
-    stir: [2.15, 1.55],
-    swap: [1.65, 1.1],
-    brace: [2.7, 2.1],
-    pass: [2.9, 2.4],
-    wallet: [2.35, 1.85],
-    dodge: [3.45, 2.6],
-    donut: [1.08, 0.72],
-    heist: [1.55, 1],
-    office: [3.9, 3.35],
-    goose: [2.4, 1.8],
-    mobile: [2.7, 2],
-    machine: [3.95, 3.4],
+  const { menu, prizes, shifts, cards } = CoffeeLines;
+  // Keep the order within each pool stable for replays.
+  const rules = {
+    order: { opening: 2.65, floor: 1.95, miss: 'wrong' },
+    tip: { opening: 1.95, floor: 1.32, miss: 'delay' },
+    catch: { opening: 3.25, floor: 2.55, miss: 'spill' },
+    brake: { opening: 2.65, floor: 1.9, miss: 'disaster' },
+    pay: { opening: 1.8, floor: 1.25, miss: 'delay' },
+    reverse: { opening: 3.45, floor: 2.95, miss: 'disaster' },
+    lid: { opening: 2.4, floor: 1.8, miss: 'spill' },
+    match: { opening: 1.85, floor: 1.18, miss: 'wrong' },
+    upsell: { opening: 2.35, floor: 1.75, miss: 'wrong' },
+    coins: { opening: 2.85, floor: 2.1, miss: 'delay' },
+    rim: { opening: 2.5, floor: 1.8, miss: 'prize' },
+    balance: { opening: 3.6, floor: 3.1, miss: 'disaster' },
+    sugar: { opening: 2.8, floor: 2.25, miss: 'wrong' },
+    stir: { opening: 2.15, floor: 1.55, miss: 'wrong' },
+    swap: { opening: 1.65, floor: 1.1, miss: 'wrong' },
+    brace: { opening: 2.7, floor: 2.1, miss: 'spill' },
+    pass: { opening: 2.9, floor: 2.4, miss: 'spill' },
+    wallet: { opening: 2.35, floor: 1.85, miss: 'theft' },
+    dodge: { opening: 3.45, floor: 2.6, miss: 'delay' },
+    donut: { opening: 1.08, floor: 0.72, miss: 'wrong' },
+    heist: { special: true, opening: 1.55, floor: 1, miss: 'theft' },
+    office: { special: true, opening: 3.9, floor: 3.35, miss: 'disaster' },
+    goose: { special: true, opening: 2.4, floor: 1.8, miss: 'spill' },
+    mobile: { special: true, opening: 2.7, floor: 2, miss: 'delay' },
+    machine: { special: true, opening: 3.95, floor: 3.4, miss: 'wrong' },
   };
-  // Command, action, punchlines and miss category.
-  const cards = {
-    order: [
-      'ORDER UP!',
-      'COPY THE ARROWS FAST',
-      'THEY SPEAK DRIVE-THRU!',
-      'GRAVY IN A CUP.',
-      'wrong',
-    ],
-    tip: [
-      'TIP THE LEAST!',
-      'PICK LOWEST TIP',
-      'RENT MONEY SAVED!',
-      'THE CASHIER RETIRED.',
-      'delay',
-    ],
-    catch: ['CATCH BOTH!', '← → AIM FOR SHADOWS', 'STICK THE LANDING!', 'LAP LATTE!', 'spill'],
-    brake: [
-      'BRAKE!',
-      'SPACE IN STRIPES',
-      'PERFECTLY PARALLEL!',
-      'BUMPER ESPRESSO!',
-      'disaster',
-    ],
-    pay: [
-      'CARD DECLINED!',
-      'TAP SPACE X5',
-      'THE BANK CAVED!',
-      'TERMINAL ATE YOUR CARD.',
-      'delay',
-    ],
-    reverse: [
-      'BACK IT UP!',
-      'HOLD ↓',
-      'CLEAR BY A BAGEL!',
-      'MINIVAN KISS!',
-      'disaster',
-    ],
-    lid: [
-      "WHERE'S MY LID?",
-      'SPACE IN STRIPES',
-      'SEALED WITH A CLICK!',
-      'COFFEE FOUNTAIN!',
-      'spill',
-    ],
-    match: [
-      "THAT'S NOT MINE!",
-      'MATCH THE DRINK',
-      'THAT ONE IS YOURS!',
-      "SOMEONE ELSE'S DECAF.",
-      'wrong',
-    ],
-    upsell: [
-      'DECLINE THE UPSELL!',
-      'COPY EACH NO ARROW',
-      'NOT EVEN A HASH BROWN!',
-      'BREAKFAST FOR TWELVE.',
-      'wrong',
-    ],
-    coins: [
-      'EXACT CHANGE!',
-      'COUNT CHANGE WITH 2 COINS',
-      'EXACTLY CANADIAN!',
-      'COUNTING OUT NICKELS...',
-      'delay',
-    ],
-    rim: ['ROLL THE RIM!', 'SPACE IN STRIPES', 'WINNER!', 'PLEASE BUY AGAIN.', 'prize'],
-    balance: [
-      'BALANCE IT!',
-      '← → CENTRE THE NEEDLE',
-      'STEADY',
-      'FOUR DRINKS. ONE LAP.',
-      'disaster',
-    ],
-    sugar: [
-      'TOO MUCH SUGAR!',
-      'HOLD SPACE',
-      'JUST SIX SUGARS!',
-      'SUGAR WITH A HINT OF COFFEE.',
-      'wrong',
-    ],
-    stir: [
-      'STIR IT!',
-      'TAP ← → ← → ← →',
-      'WHIRLPOOL APPROVED!',
-      'SUGAR ICEBERG.',
-      'wrong',
-    ],
-    swap: [
-      'CUP SWAP!',
-      'FOLLOW THE STAR',
-      'FOUND YOUR CAFFEINE!',
-      'DECAF. AGAIN.',
-      'wrong',
-    ],
-    brace: [
-      'BRACE!',
-      'HOLD SPACE',
-      'SUSPENSION OPTIONAL!',
-      'WINDSHIELD LATTE!',
-      'spill',
-    ],
-    pass: [
-      'PASS THE COFFEE!',
-      'HOLD SPACE',
-      'HANDOFF COMPLETE!',
-      'PASSENGER WEARS IT.',
-      'spill',
-    ],
-    wallet: [
-      'SAVE YOUR WALLET!',
-      'HOLD SPACE',
-      'PAWS OFF MY PAYCHEQUE!',
-      'RACCOON POCKETS $2.',
-      'theft',
-    ],
-    dodge: [
-      'DODGE THE RECEIPT!',
-      '← → FIND THE GAP',
-      'PAPERLESS AT LAST!',
-      'BURIED IN PAPERWORK.',
-      'delay',
-    ],
-    donut: [
-      'LAST DONUT!',
-      'WAIT FOR OPEN',
-      'THE LAST ONE IS YOURS!',
-      'HE ATE IT. FULL EYE CONTACT.',
-      'wrong',
-    ],
-    heist: [
-      'RACCOON HEIST!',
-      'FOLLOW THE WALLET',
-      'WALLET RECOVERED!',
-      'THE PERFECT CRIME.',
-      'theft',
-    ],
-    office: [
-      'OFFICE ORDER!',
-      '← → CENTRE THE NEEDLE',
-      'STEADY',
-      'HR WOULD LIKE A WORD.',
-      'disaster',
-    ],
-    goose: [
-      'THE GOOSE!',
-      'SPACE IN STRIPES',
-      'HONK DENIED!',
-      'HONK IF YOU LOVE LAUNDRY.',
-      'spill',
-    ],
-    mobile: [
-      'MOBILE ORDER!',
-      '← BUY   → WAIT',
-      'YOUR ORDER IS HERE!',
-      '',
-      'delay',
-    ],
-    machine: [
-      'BROKEN MACHINE!',
-      'HOLD SPACE TO FILL',
-      'PRESSURE UNDER CONTROL!',
-      'HALF A COFFEE. FULL PRICE.',
-      'wrong',
-    ],
-  };
-  const kinds = Object.keys(cards);
+  const regularOrders = Object.keys(rules).filter(kind => !rules[kind].special);
+  const specialOrders = Object.keys(rules).filter(kind => rules[kind].special);
   const employees = {
     REGULAR: [],
     TRAINEE: ['match', 'swap'],
@@ -243,13 +42,7 @@ const CoffeeDeck = (() => {
     OWNER: ['coins', 'tip'],
     GREG: ['wallet', 'donut', 'heist'],
   };
-  const shifts = [
-    'MORNING SHIFT',
-    'BREAKFAST RUSH',
-    'UNDERSTAFFED',
-    'MANAGER CALLED IN',
-    'FRANCHISE COLLAPSE',
-  ];
+  const staff = [...Object.keys(employees).filter(name => name !== 'GREG'), 'REGULAR', 'REGULAR'];
   const variants = {
     winter: 'brake',
     spring: 'catch',
@@ -260,6 +53,7 @@ const CoffeeDeck = (() => {
   };
   function deal(s, random) {
     const pick = (list) => list[Math.floor(random() * list.length)];
+    // This older deck draws even the last item. Changing the draw count changes replay codes.
     function shuffle(list) {
       const pool = list.slice(),
         out = [];
@@ -270,14 +64,13 @@ const CoffeeDeck = (() => {
     }
     const rush = s.rush;
     const special = rush ? rush.visit % 10 === 0 : random() < 0.1;
-    const staff = Object.keys(employees);
-    const server = random() < 0.1 ? 'GREG' : pick([...staff.slice(0, -1), 'REGULAR', 'REGULAR']);
-    const pool = (special ? kinds.slice(20) : kinds.slice(0, 20)).filter((k) => k !== rush?.last);
+    const server = random() < 0.1 ? 'GREG' : pick(staff);
+    const pool = (special ? specialOrders : regularOrders).filter((k) => k !== rush?.last);
     const favourites = employees[server].filter((k) => pool.includes(k));
     const kind = pick(favourites.length && random() < 0.34 ? favourites : pool);
-    const [cue, hint, win, loss, miss] = cards[kind];
+    const { cue, hint, win, loss } = cards[kind];
     const band = Math.min(4, Math.floor((rush?.wins || 0) / 3));
-    const [opening, floor] = budgets[kind];
+    const { opening, floor, miss } = rules[kind];
     const seconds = opening - (opening - floor) * (rush ? band / 4 : pick([0.25, 0.5, 0.75]));
     // Standalone visits sample the window variations. An unthemed commute stays neutral.
     const theme =
@@ -299,14 +92,7 @@ const CoffeeDeck = (() => {
       variant,
       shift: shifts[band],
       food: pick(menu),
-      speech:
-        server === 'GREG'
-          ? pick([
-              'WE ARE ONE EMPLOYEE.',
-              'DO NOT COUNT US.',
-              'GREG IS A PRO.',
-            ])
-          : 'NEXT IN LINE!',
+      speech: server === 'GREG' ? pick(CoffeeLines.greg) : CoffeeLines.greeting,
     };
     const choices = directions.slice(0, 3);
     const sides = [directions[0], directions[2]];
@@ -360,7 +146,7 @@ const CoffeeDeck = (() => {
         }
         break;
       }
-      case 'catch':
+      case 'catch': {
         const side = pick([-1, 1]);
         c.landings = [side * (0.37 + random() * 0.26), -side * (0.39 + random() * 0.26)];
         c.half = pick([0.145, 0.17, 0.185]);
@@ -371,6 +157,7 @@ const CoffeeDeck = (() => {
           c.detail = 'DRIFT ' + (c.drift > 0 ? '→' : '←');
         }
         break;
+      }
       case 'reverse':
         c.vehicle = pick(['SUV', 'MINIVAN', 'COURIER']);
         c.distance = pick([10, 11, 12]);
@@ -459,5 +246,5 @@ const CoffeeDeck = (() => {
     }
     return c;
   }
-  return { deal, kinds, prizes, directions, budgets };
+  return { deal, directions };
 })();
