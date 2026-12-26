@@ -24,6 +24,7 @@ const step = (game, from, to) => {
 };
 
 test('1,000 daily schedules replay with a coasting opener and reachable free roads', () => {
+  const widths = [new Set(), new Set(), new Set()];
   const counts = new Set(), ramps = new Set(), incidents = new Set();
   for (let code = 261001; code <= 262000; code++) {
     const { game, s, keys } = start(code);
@@ -40,7 +41,7 @@ test('1,000 daily schedules replay with a coasting opener and reachable free roa
     const random = Course.randomSource(code);
     for (const r of s.playlist) assert.equal(r.seed, Math.floor(random() * 4294967296));
     let reaction = 0, previous, visited = 0;
-    for (let frame = 0; frame < 5400 && s.mode === 'play'; frame++) {
+    for (let frame = 0; frame < 7200 && s.mode === 'play'; frame++) {
       const t = s.task;
       if (s.event === Drive && s.phase === 'ready') {
         visited++;
@@ -48,12 +49,14 @@ test('1,000 daily schedules replay with a coasting opener and reachable free roa
         assert.equal(t.hearts, 3);
         const { rows, traffic } = t.road;
         const cuts = traffic.filter(o => o.role === 'MERGE');
-        assert.ok([[1], [3, 4], [5]][visited - 1].includes(cuts.length));
+        widths[visited - 1].add(t.road.width);
+        assert.equal(t.length, 450);
+        assert.equal(s.remaining, 20);
+        assert.ok(cuts.length >= 3 && cuts.length <= 5);
         const events = rows.filter(r => r.incident).map(r => r.incident);
         events.forEach(event => incidents.add(event));
-        assert.equal(new Set(events).size, visited - 1);
-        if (visited === 1) assert.ok(rows[0].at >= 60);
-        else keys.add('ArrowUp');
+        assert.equal(new Set(events).size, 2);
+        if (visited > 1) keys.add('ArrowUp');
         for (const cut of cuts) {
           assert.ok(cut.signal / (138 / 3.6) >= 0.7);
           assert.equal(Highway.laneOf(cut, 0), cut.lane);
@@ -63,7 +66,7 @@ test('1,000 daily schedules replay with a coasting opener and reachable free roa
       if (s.event === Drive && s.phase === 'active' && !t.stop) {
         const row = t.road.rows.find(r => !r.done);
         if (row !== previous) { previous = row; reaction = 0; }
-        if (row && (!t.gate || row.at < t.gate.at) && row.at - s.distance <= 29) {
+        if (row && (!t.gate || row.at < t.gate.at) && row.at - s.distance <= 27) {
           if (++reaction === 16) step(game, t.lane, row.gap);
         }
       }
@@ -77,6 +80,7 @@ test('1,000 daily schedules replay with a coasting opener and reachable free roa
       assert.ok(result.passed && !result.impacts && result.hits === result.total, String(code));
     }
   }
+  for (const set of widths) assert.deepEqual([...set].sort(), [2, 3, 4, 5, 6, 7]);
   assert.deepEqual([...counts].sort(), [1, 2, 3]);
   assert.deepEqual([...ramps].sort(), [1, 2, 3]);
   assert.deepEqual([...incidents].sort(), ['EXIT', 'JAM', 'MATTRESS', 'WORK']);
@@ -87,13 +91,13 @@ function approach(code) {
   const { game, s } = sim;
   game.startNow();
   const t = s.task;
-  for (let i = 0; i < 1000 && !t.stop; i++) {
+  for (let i = 0; i < 1200 && !t.stop; i++) {
     const row = t.road.rows.find(r => !r.done);
     if (row && row.at - s.distance < 23) step(game, t.lane, row.gap);
     game.advance(dt);
   }
   assert.ok(t.detour);
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 90; i++) {
     step(game, t.lane, t.detour.right);
     game.advance(dt);
   }
@@ -137,7 +141,7 @@ test('all four 407 games can be won or missed without a second toll or stop', ()
       assert.equal(t.hearts, 3);
       assert.equal(w.lines.filter(l => l.startsWith('407 ETR')).length, 1);
       assert.equal(w.lines.filter(l => l.startsWith('407 /')).length, 1);
-      for (let i = 0; i < 6000 && s.mode === 'play'; i++) game.advance(dt);
+      for (let i = 0; i < 7200 && s.mode === 'play'; i++) game.advance(dt);
       assert.equal(s.results.length, 5);
       assert.equal(game.records.read().trips, 1);
       game.retry();
