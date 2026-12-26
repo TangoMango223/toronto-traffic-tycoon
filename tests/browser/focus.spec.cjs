@@ -139,16 +139,56 @@ test('Daily Commute finishes after the café and replays the drive', async ({ pa
   await page.clock.pauseAt(new Date('2026-12-26T12:01:00Z'));
   if (hasTouch) await button('DAILY COMMUTE').tap();
   else await page.keyboard.press('Enter');
-  await page.clock.runFor(85000);
+  await page.clock.runFor(120000);
   await expect(button('REPLAY')).toBeVisible();
   await expect(button('RANDOM DAY')).toHaveCount(0);
   await expect(button('NEXT DRIVE')).toHaveCount(0);
   await button('RECEIPT').click();
   await expect(page.locator('#account')).toContainText('401 DRIVE 1');
+  await expect(page.locator('#account')).toContainText(/CAMERAS \/ (?:[0-4]\/4\s*){3}/);
   await expect(page.locator('#account')).toContainText('STILL IN LINE');
   await button('BACK').click();
   await button('REPLAY').click();
   await page.clock.runFor(200);
   await expect(button('START NOW')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('500003 clears all twelve photos using the pedals and repeats on replay', async ({ page, hasTouch }) => {
+  const button = name => page.getByRole('button', { name, exact: true });
+  const select = name => hasTouch ? button(name).tap() : button(name).press('Enter');
+  await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 100);
+  });
+  await page.goto('/');
+  await expect(button('CHEAT CODES')).toBeVisible();
+  await page.clock.pauseAt(new Date('2026-12-26T12:01:00Z'));
+  await select('CHEAT CODES');
+  await page.locator('#code').fill('500003');
+  await select('PLAY CODE');
+  await page.clock.runFor(200);
+  await select('START NOW');
+  // Signed tenths of a second on gas (+) or brake (-), then coast to the flash.
+  const holds = [2, -6, -6, 10, -7, -5, 8, -9, 3, -4, 1, 5];
+  for (const [i, hold] of holds.entries()) {
+    const key = hold > 0 ? 'ArrowUp' : 'ArrowDown';
+    const duration = Math.abs(hold) * 100;
+    if (hasTouch) {
+      const pad = await button(hold > 0 ? 'GAS' : 'BRAKE').boundingBox();
+      await page.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2);
+      await page.mouse.down();
+    } else await page.keyboard.down(key);
+    await page.clock.runFor(duration);
+    if (hasTouch) await page.mouse.up();
+    else await page.keyboard.up(key);
+    await page.clock.runFor([3000, 2600, 2400][Math.floor(i / 4)] - duration);
+  }
+  await page.clock.runFor(3200);
+  await select('RECEIPT');
+  await expect(page.locator('#account')).toContainText('CAMERAS / 4/4 4/4 4/4');
+  await select('BACK');
+  await select('REPLAY');
+  await page.clock.runFor(200);
+  await expect(button('START NOW')).toBeVisible();
 });

@@ -96,7 +96,7 @@ test('focused Daily always plays one 401, camera and café visit, even on repeat
     assert.equal(s.day, 'DAILY COMMUTE');
     assert.equal(s.task.drive.ramp, false);
     assert.equal(s.wallet.solo, true);
-    for (let i = 0; i < 4000 && s.stage < 2; i++) {
+    for (let i = 0; i < 4800 && s.stage < 2; i++) {
       if (s.phase === 'ready') game.startNow();
       game.advance(1 / 60);
       if (s.task.stop) assert.ok(['coast', 'done'].includes(s.task.stop.kind));
@@ -114,7 +114,7 @@ test('focused Daily always plays one 401, camera and café visit, even on repeat
     game.retry();
     assert.deepEqual(s.playlist, route);
     assert.equal(s.event, Drive);
-    for (let i = 0; i < 5400 && s.mode === 'play'; i++) game.advance(1 / 60);
+    for (let i = 0; i < 7800 && s.mode === 'play'; i++) game.advance(1 / 60);
     assert.equal(s.mode, 'finish');
     assert.equal(s.results.length, 3);
     assert.equal(s.results[2].passed, false);
@@ -362,6 +362,124 @@ test('a missed standalone coffee shows zero play points and both finish bonuses'
   assert.equal(state.scoreParts, null);
 });
 
+function focusCameras(seed = 500003) {
+  const keys = new Set();
+  const game = createGame({ reset: () => keys.clear(), down: key => keys.has(key) }, { threeGameFocus: true });
+  game.start(seed, SpeedTrap);
+  game.startNow();
+  return { game, state: game.state, t: game.state.task, keys };
+}
+
+test('camera courses always leave time and room to change speed, including after a miss', () => {
+  const lengths = new Set(), events = new Set();
+  for (let seed = 500000; seed < 500300; seed++) {
+    const { game, state, t } = focusCameras(seed);
+    const count = t.cameraRounds.length;
+    lengths.add(count);
+    assert.equal(t.shots.length, count * 4);
+    assert.ok(Math.abs(state.remaining - [12, 22.4, 32][count - 1]) < 1e-8);
+    const seen = new Set();
+    t.shots.forEach(({ round, low, high, seconds, event }, i) => {
+      assert.equal(round, Math.floor(i / 4));
+      assert.ok([[14], [8, 10], [4, 6]][round].includes(high - low));
+      const previous = t.shots[i - 1];
+      if (previous) assert.ok(low - previous.high >= 10 || previous.low - high >= 10);
+      const centre = (low + high) / 2;
+      const early = event === 'hold' ? 0.6 : event === 'coast' ? 0.3 : 0;
+      assert.ok(Math.max(centre, 120 - centre) / 53 + 0.5 <= seconds - early);
+      if (event) {
+        assert.ok(!seen.has(event));
+        seen.add(event);
+        events.add(event);
+      }
+      if (i % 4 === 3) assert.equal(seen.size, [0, 1, 3][round]);
+    });
+    game.retry();
+    assert.deepEqual(state.task.shots, t.shots);
+  }
+  assert.deepEqual(lengths, new Set([1, 2, 3]));
+  assert.deepEqual(events, new Set(['dip', 'hold', 'coast']));
+});
+
+test('one shared camera goal and one bonus across one, two or three rounds', () => {
+  const lengths = new Set();
+  for (let seed = 500000; seed < 500100 && lengths.size < 3; seed++) {
+    const count = focusCameras(seed).t.cameraRounds.length;
+    if (lengths.has(count)) continue;
+    lengths.add(count);
+    for (const passed of [true, false]) {
+      const { game, state, t } = focusCameras(seed);
+      const hits = 3 * count - Number(!passed);
+      for (const [i, shot] of t.shots.entries()) {
+        // Miss the first photos, then recover. Land at the centre after coasting.
+        t.speed = i < t.shots.length - hits ? 0 :
+          (shot.low + shot.high) / 2 - 1.8 * shot.seconds - (shot.event === 'dip' ? 6.2 : 0);
+        game.advance(shot.seconds);
+      }
+      assert.equal(state.phase, 'result');
+      assert.equal(state.results.length, 1);
+      const result = state.results[0];
+      assert.equal(result.passed, passed);
+      assert.equal(result.points, passed ? 250 : 0);
+      assert.equal(result.total, count * 4);
+      assert.equal(result.hits, hits);
+      assert.equal(result.cameraRounds.reduce((a, b) => a + b), hits);
+      assert.equal(state.remaining, 0);
+    }
+  }
+  assert.equal(lengths.size, 3);
+});
+
+test('School Zone checks the whole hold, freezes on pause and charges at most once', () => {
+  for (const [start, end, outcome] of [[50, 60, 'CLEAR'], [49, 55, 'HOLD MISSED'], [61, 62, '$65 FINE']]) {
+    const { game, state, t } = focusCameras();
+    game.advance(14);
+    assert.equal(t.shots[4].event, 'hold');
+    const cost = state.cost;
+    t.speed = start;
+    game.advance(0.1);
+    game.pause();
+    game.advance(10);
+    assert.ok(Math.abs(t.countdown - 0.5) < 1e-8);
+    game.pause();
+    t.speed = end - 0.9;
+    game.advance(0.5);
+    assert.equal(t.photos[4].outcome, outcome);
+    assert.equal(state.cost - cost, end > 60 ? 65 : 0);
+  }
+});
+
+test('Spadina checks both pedals and even a press released between frames', () => {
+  for (const action of ['release', 'tap', 'both']) {
+    const { game, keys, t } = focusCameras();
+    game.advance(24.5);
+    assert.equal(t.shots[8].event, 'coast');
+    t.speed = 55;
+    if (action === 'tap') game.press('ArrowDown');
+    if (action === 'both') keys.add('ArrowUp').add('ArrowDown');
+    game.advance(0.3);
+    assert.equal(t.photos[8].outcome, action === 'release' ? 'CLEAR' : 'PEDAL DOWN');
+    assert.equal(t.failure, null);
+  }
+});
+
+test('Don Valley Dip speeds up coasting only for its last second', () => {
+  const { game, keys, t } = focusCameras();
+  game.advance(28.4);
+  assert.equal(t.shots[10].event, 'dip');
+  t.speed = 49;
+  game.advance(0.3);
+  assert.ok(Math.abs(t.speed - (49 + 0.2 * 1.8 + 0.1 * 8)) < 1e-8);
+  keys.add('ArrowDown');
+  game.advance(0.1);
+  keys.clear();
+  game.advance(0.8);
+  assert.equal(t.photos[10].outcome, 'CLEAR');
+  const speed = t.speed;
+  game.advance(1);
+  assert.ok(Math.abs(t.speed - speed - 1.8) < 1e-8);
+});
+
 test('camera readings keep their original target and the last flash expires after pause', () => {
   const { game, state } = run(500003);
   game.advance(2);
@@ -418,7 +536,8 @@ function respond({ keys, game, state }) {
       break;
     }
     case SpeedTrap: {
-      const diff = t.limits[t.photos.length] - 10 - t.speed;
+      const { low, high } = t.shots[t.photos.length];
+      const diff = (low + high) / 2 - t.speed;
       if (Math.abs(diff) > 2) keys.add(diff > 0 ? 'ArrowUp' : 'ArrowDown');
       break;
     }
@@ -1297,7 +1416,7 @@ test('the remaining guide codes still match the listed openings', () => {
     assert.equal(state.playlist.length, code >= 900000 ? 1 : 5);
     return state.task;
   };
-  assert.deepEqual(Array.from(opening(500003).limits.slice(0, 2)), [50, 80]);
+  assert.deepEqual(Array.from(opening(500003).shots.slice(0, 2), s => [s.low, s.high]), [[30, 50], [60, 80]]);
   assert.equal(run(500007).state.event, Drive);
   const ikea = opening(500014);
   assert.equal(ikea.venue, 'IKEA NORTH YORK');
