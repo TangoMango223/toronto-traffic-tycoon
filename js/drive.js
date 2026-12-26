@@ -100,7 +100,9 @@ const Drive = (() => {
     t.gate = road.gates[0];
     // An independent draw leaves traffic, destinations and the toll game intact.
     const draw = Course.randomSource(s.playlist[s.stage].seed ^ 0x401e17);
-    t.exitBoss = draw() < 0.7 ? bosses[Math.floor(draw() * bosses.length)] : null;
+    t.finalDrive = s.previousDrives?.length === 2;
+    const offerBoss = draw() < 0.7 || t.finalDrive;
+    t.exitBoss = offerBoss ? bosses[Math.floor(draw() * bosses.length)] : null;
   }
   function collide(s, item, actions) {
     const t = s.task;

@@ -405,7 +405,8 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
         ],
         s.phaseTime / game.readySeconds,
       );
-      strip(t.drive.number === 2 ? 'RECALCULATING... BACK ON THE 401'
+      strip(t.finalDrive ? 'EXIT BOSS AHEAD / KEEP 1 HEART'
+        : t.drive.number === 2 ? 'RECALCULATING... BACK ON THE 401'
         : t.drive.daily ? t.road.report : graphics.look.arrival || t.radio, 33, white, 1);
     } else if (s.phase === 'result') {
       const res = s.results.at(-1);

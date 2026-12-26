@@ -28,6 +28,10 @@ The last stop is one 15-second Coffee Rush visit. A miss still leads to the thre
 - Pause Random Day, Parking, Coffee Run, Gas Run, TTC Sardines and Union Sprint. Hide the old menus, replay codes, Garage and commute Records. Block paused games through shortcuts and alternate starts too.
 - Keep Replay and New Run within the selected game. Keep the Coffee Rush streak record. Leave commute history, saved funds, upgrades and replay codes intact.
 
+## Highway verification
+
+The [road tests](../../tests/highway-chaos.test.cjs) compared 100 seeds after two misses. The second drive matched Daily. Every third drive kept the same layout and drew a boss, with all three bosses represented. Replay preserved each draw. In Chromium with touch enabled, two missed drives led to a seven-lane finale on seed `500007`. A honk and five moves right cleared Canadian Standoff at Markham Road for 100 points.
+
 ## Restore the full game
 
 Set `threeGameFocus` to `false` in [main.js](../../js/main.js) and reload the local game or rebuild the site. Check the original title, shortcuts, replay codes and saved records. Both configurations use the same game files and storage keys.

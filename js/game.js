@@ -319,7 +319,7 @@ function createGame(input, { threeGameFocus = false } = {}) {
     start(state.seed, state.practice, !!state.rush, state.previousDrives);
   }
   function canContinueDrive() {
-    return state.mode === 'finish' && state.practice === Drive && state.previousDrives.length < 2;
+    return state.mode === 'finish' && state.practice === Drive && !state.task.finalDrive;
   }
   function nextDrive() {
     if (!canContinueDrive()) return;

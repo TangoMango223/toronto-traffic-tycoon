@@ -122,6 +122,7 @@ test('standalone 401 offers three fresh drives with Daily rules and replays just
     assert.deepEqual(s.previousDrives, previousDrives);
     if (round === 2) game.startNow();
     else driveToFinish(game);
+    if (round === 3) assert.ok(s.task.exitRun?.kind);
     for (let i = 0; i < 2700 && s.mode === 'play'; i++) game.advance(dt);
     assert.equal(s.mode, 'finish');
     assert.equal(s.results[0].passed, round !== 2);
@@ -136,6 +137,32 @@ test('standalone 401 offers three fresh drives with Daily rules and replays just
   game.start(261225);
   assert.equal(s.previousDrives, null);
   assert.equal(s.playlist.length, 3);
+});
+
+test('only the third standalone round guarantees a boss, even after two misses', () => {
+  const game = createGame({ reset() {}, down: () => false }, { threeGameFocus: true });
+  const s = game.state;
+  const history = [{ seed: 500022, passed: false }, { seed: 500032, passed: false }];
+  const seen = new Set();
+  for (let code = 261201; code <= 261300; code++) {
+    game.start(code);
+    const daily = s.task;
+    game.start(code, Drive, false, history.slice(0, 1));
+    assert.equal(s.task.exitBoss, daily.exitBoss);
+    game.start(code, Drive, false, history);
+    const { exitBoss } = s.task;
+    assert.ok(exitBoss);
+    assert.deepEqual(s.task.road, daily.road);
+    game.retry();
+    assert.equal(s.task.exitBoss, exitBoss);
+    seen.add(exitBoss);
+    if (code === 261224) {
+      assert.equal(daily.exitBoss, null);
+      driveToFinish(game);
+      assert.equal(s.task.exitRun.kind, exitBoss);
+    }
+  }
+  assert.deepEqual([...seen].sort(), ['BLINDING LIGHTS', 'BLINKER TAX', 'CANADIAN STANDOFF']);
 });
 
 test('three-stop Daily sends the driver straight to an optional exit before cameras', () => {
