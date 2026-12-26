@@ -105,6 +105,12 @@ node scripts/check-docs.cjs
 node --test --experimental-test-coverage --test-coverage-include='js/**/*.js' tests/*.test.cjs
 ```
 
+### Visual review and accessibility
+
+Chromium runs axe and keyboard focus checks on the title and three menus. The [visual workflow](.github/workflows/visual.yml) compares eleven offline screens against the PR base using a fixed clock and replay codes. Changes are advisory. If a comparison fails, open the job log and download `visual-review` within seven days for the original, proposed and difference images. No screenshots go into the game.
+
+To reproduce the comparison from `tests/browser`, run `node build.cjs` and then `VISUAL_BASE=/path/to/base-checkout npx playwright test -c visual.config.cjs`. Point the variable at the root of a clean checkout of the base revision.
+
 ## Release notes
 
 [CHANGELOG.md](CHANGELOG.md) is the source for player-facing release notes. Write from the playable changes you verified. Leave out spec numbers, design documents, tickets, commit lists and test reports. Skip internal refactors, tooling and documentation edits unless they change how someone plays.
