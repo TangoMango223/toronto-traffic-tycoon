@@ -4,7 +4,7 @@
 
 Play the three active games sideways in an Android browser. Keep the road, camera dial and café floor visible between the player's thumbs, even with browser controls on screen. Start with Chrome on Android phones and check the layout on an Android tablet.
 
-Christine approved Android play for the three-game build. This supersedes the [mobile pause](../008-mobile-availability/spec.md) for that configuration. iPhone support belongs in a separate PR. Other mobile devices keep the notice.
+Christine approved Android play for the three-game build. This supersedes the [mobile pause](../008-mobile-availability/spec.md) for that configuration. See the separate [iPhone and iPad spec](../016-apple-landscape/spec.md) for Apple devices. Other mobile devices keep the notice.
 
 ## From the first tap
 

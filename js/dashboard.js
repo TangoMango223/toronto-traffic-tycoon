@@ -56,7 +56,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     const balance = money(w.cash);
     const km = w.range > 21 ? 62 : Math.ceil(w.range);
     const combo = t.hearts ? 'X' + Math.min(4, Math.max(1, t.combo)) + ' CLEAN' : 'LIMP 60';
-    if (input.android && !input.swipes) {
+    if (input.mobile && !input.swipes) {
       // Use the gap between steering and pedals so the HUD never hides the car.
       const mid = center - buttonWidth / 2;
       panel(mid - 64, height - 38, 128, 34, ink);
