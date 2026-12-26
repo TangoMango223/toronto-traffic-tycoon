@@ -681,7 +681,13 @@ test('1,000 seeded highways are repeatable, varied and beatable at full throttle
       prev = row.gap;
     }
     for (const g of r.gates) {
-      assert.ok(rows.find(row => row.at > g.at).at - g.at >= 27);
+      if (g.final) {
+        assert.equal(g.at, t.length);
+        assert.equal(g.lane, rows.at(-1).gap);
+        assert.ok(g.at - rows.at(-1).at >= 27);
+      } else {
+        assert.ok(rows.find(row => row.at > g.at).at - g.at >= 27);
+      }
       assert.equal(g.signs.length, g.lanes.length);
       assert.equal(g.signs.filter((sign) => String(sign) === String(r.target)).length, 1);
       assert.equal(g.signs[g.lanes.indexOf(g.lane)], r.target);
@@ -793,7 +799,9 @@ test('401 Express can dodge or recover before the Kennedy exit on practice seed 
     if (dodge) game.press('ArrowRight');
     coastTo(52);
     if (!dodge) {
-      assert.equal(s.task.delta, 40);
+      // The first truck boosts the draft before the 60% impact.
+      assert.equal(road.rows[0].items[0].type, 'truck');
+      assert.equal(s.task.delta, 68);
       game.press('ArrowRight');
     }
     coastTo(58);

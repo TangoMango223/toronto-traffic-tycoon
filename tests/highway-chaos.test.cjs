@@ -97,25 +97,6 @@ function driveToFinish(game) {
   }
 }
 
-test('a ninth lane still leaves time to signal and cross from the far left to the exit', () => {
-  const { game, s, keys } = start(501221);
-  game.start(501221, Drive);
-  const t = s.task;
-  assert.equal(t.road.width, 8);
-  assert.equal(t.road.gates[1].signs.length, 9);
-  driveToFinish(game);
-  assert.equal(t.exitRun.kind, 'BLINKER TAX');
-  assert.equal(t.exitRun.right - t.lane, 8);
-  keys.add('Space');
-  for (let i = 0; i < 90; i++) game.advance(dt);
-  keys.delete('Space');
-  keys.add('ArrowRight');
-  for (let i = 0; i < 240 && t.exitRun.won === undefined; i++) game.advance(dt);
-  assert.equal(t.exitRun.won, true);
-  assert.equal(t.hearts, 3);
-  assert.equal(t.wrong, 0);
-});
-
 test('standalone 401 offers three fresh drives with Daily rules and replays just the current one', () => {
   const game = createGame({ reset() {}, down: () => false }, { threeGameFocus: true });
   const s = game.state;
@@ -123,7 +104,6 @@ test('standalone 401 offers three fresh drives with Daily rules and replays just
   const daily = s.task;
   game.start(261225, Drive);
   assert.deepEqual(s.task.road, daily.road);
-  assert.equal(s.task.exitBoss, daily.exitBoss);
   const seeds = new Set();
   for (let round = 1; round <= 3; round++) {
     assert.equal(s.previousDrives.length, round - 1);
@@ -137,11 +117,15 @@ test('standalone 401 offers three fresh drives with Daily rules and replays just
     assert.equal(s.task, task);
     game.retry();
     assert.deepEqual(s.task.road, task.road);
-    assert.equal(s.task.exitBoss, task.exitBoss);
     assert.deepEqual(s.previousDrives, previousDrives);
     if (round === 2) game.startNow();
     else driveToFinish(game);
-    if (round === 3) assert.ok(s.task.exitRun?.kind);
+    if (round !== 2) {
+      assert.equal(s.distance, 750);
+      assert.equal(s.task.stop.kind, 'coast');
+      assert.equal(s.task.stop.duration, 1.1);
+      assert.equal(s.task.wrong, 0);
+    }
     for (let i = 0; i < 2700 && s.mode === 'play'; i++) game.advance(dt);
     assert.equal(s.mode, 'finish');
     assert.equal(s.results[0].passed, round !== 2);
@@ -158,62 +142,14 @@ test('standalone 401 offers three fresh drives with Daily rules and replays just
   assert.equal(s.playlist.length, 3);
 });
 
-test('only the third standalone round guarantees a boss, even after two misses', () => {
+test('Daily Commute proceeds directly from the exit to cameras', () => {
   const game = createGame({ reset() {}, down: () => false }, { threeGameFocus: true });
-  const s = game.state;
-  const history = [{ seed: 500022, passed: false }, { seed: 500032, passed: false }];
-  const seen = new Set();
-  for (let code = 261201; code <= 261300; code++) {
-    game.start(code);
-    const daily = s.task;
-    game.start(code, Drive, false, history.slice(0, 1));
-    assert.equal(s.task.exitBoss, daily.exitBoss);
-    game.start(code, Drive, false, history);
-    const { exitBoss } = s.task;
-    assert.ok(exitBoss);
-    assert.deepEqual(s.task.road, daily.road);
-    game.retry();
-    assert.equal(s.task.exitBoss, exitBoss);
-    seen.add(exitBoss);
-    if (code === 261224) {
-      assert.equal(daily.exitBoss, null);
-      driveToFinish(game);
-      assert.equal(s.task.exitRun.kind, exitBoss);
-    }
-  }
-  assert.deepEqual([...seen].sort(), ['BLINDING LIGHTS', 'BLINKER TAX', 'CANADIAN STANDOFF']);
-});
-
-test('three-stop Daily sends the driver straight to an optional exit before cameras', () => {
-  const keys = new Set();
-  const game = createGame({ reset: () => keys.clear(), down: k => keys.has(k) }, { threeGameFocus: true });
-  const s = game.state;
-  for (const code of [261224, 261225]) {
-    game.start(code);
-    const t = s.task;
-    driveToFinish(game);
-    assert.equal(s.distance, 750);
-    assert.ok(t.passed && !t.detour);
-    if (code === 261225) {
-      assert.equal(t.exitRun.kind, 'BLINKER TAX');
-      assert.ok(t.exitRun.right - t.lane >= 5);
-      keys.add('ArrowRight');
-      keys.add('Space');
-    } else {
-      assert.equal(t.exitRun, undefined);
-    }
-    for (let i = 0; i < 600 && s.event === Drive; i++) game.advance(dt);
-    if (t.exitRun) assert.equal(t.exitRun.won, true);
-    assert.equal(s.event, SpeedTrap);
-    assert.equal(s.results.length, 1);
-    assert.equal(s.results[0].passed, true);
-  }
   game.start(261225);
-  game.startNow();
-  const failed = s.task;
-  for (let i = 0; i < Drive.duration * 60 && !failed.stop; i++) game.advance(dt);
-  assert.equal(failed.passed, false);
-  assert.equal(failed.exitRun, undefined);
+  driveToFinish(game);
+  const s = game.state;
+  assert.ok(s.task.passed && !s.task.detour);
+  for (let i = 0; s.event === Drive && i < 240; i++) game.advance(dt);
+  assert.equal(s.event, SpeedTrap);
 });
 
 function approach(code) {
@@ -229,14 +165,44 @@ function approach(code) {
   return sim;
 }
 
-test('real exit numbers and all three exit challenges replay without rerolling the road', () => {
-  const choices = new Map();
-  const signs = new Map();
+test('1,000 standalone roads replay the same events, openings and real exits', () => {
+  const choices = new Set(), counts = new Set(), signs = new Map();
+  let overlaps = 0;
   for (let code = 500000; code < 501000; code++) {
     const { game, s } = start(code);
     game.start(code, Drive);
-    const { exitBoss, road } = s.task;
-    choices.set(exitBoss, (choices.get(exitBoss) || 0) + 1);
+    const { road } = s.task;
+    const { events, rows } = road;
+    counts.add(events.length);
+    assert.equal(new Set(events.map(e => e.kind)).size, events.length);
+    assert.ok(events.some(e => e.kind === (road.opening ? 'EXPAND' : 'BUILD')));
+    let previousEnd = 100;
+    for (const e of events) {
+      choices.add(e.kind);
+      assert.ok(e.start >= 100 && e.end <= 650);
+      if (e.kind === 'LIGHTS') {
+        if (events.some(o => o !== e && o.start < e.end && o.end > e.start)) overlaps++;
+        continue;
+      }
+      assert.ok(e.start >= previousEnd);
+      previousEnd = e.end;
+      const group = rows.filter(r => r.event === e.kind);
+      assert.equal(group.length, e.kind === 'AMBULANCE' ? 1 : 2);
+      assert.equal(group.at(-1).at, e.end);
+      assert.ok(group[0].at - e.start >= 27);
+      for (const row of group) {
+        assert.ok(!row.incident && row.free.includes(row.gap));
+        if (e.kind === 'COSTCO') assert.equal(row.items.filter(o => o.costco).length, 1);
+        if (e.kind === 'EXPAND') assert.ok(row.items.every(o => o.jam));
+        if (e.kind === 'BUILD') {
+          assert.equal(row.items.filter(o => o.type === 'cone').length, Math.min(3, row.block.length));
+        }
+        if (e.kind === 'AMBULANCE') {
+          assert.equal(row.items.find(o => o.role === 'AMBULANCE').lane, e.lane);
+          assert.notEqual(row.gap, e.lane);
+        }
+      }
+    }
     for (const gate of road.gates) {
       for (const [name, number] of gate.signs) {
         if (signs.has(name)) assert.equal(signs.get(name), number);
@@ -244,11 +210,11 @@ test('real exit numbers and all three exit challenges replay without rerolling t
       }
     }
     game.retry();
-    assert.equal(s.task.exitBoss, exitBoss);
     assert.deepEqual(s.task.road, road);
   }
-  assert.equal(choices.size, 4);
-  assert.ok(choices.get(null) >= 250 && choices.get(null) <= 350);
+  assert.deepEqual([...choices].sort(), ['AMBULANCE', 'BUILD', 'COSTCO', 'EXPAND', 'LIGHTS']);
+  assert.deepEqual([...counts].sort(), [2, 3, 4]);
+  assert.ok(overlaps);
   assert.equal(signs.get('YONGE'), '369');
   assert.equal(signs.get('DVP / 404'), '375');
   assert.equal(signs.get('KENNEDY'), '379');
@@ -256,70 +222,84 @@ test('real exit numbers and all three exit challenges replay without rerolling t
   assert.equal(new Set(signs.values()).size, 16);
 });
 
-test('free exit challenges need both the action and the lane, and settle only once', () => {
-  for (const [code, boss, number] of [
-    [500021, 'BLINKER TAX', '362'],
-    [500015, 'BLINDING LIGHTS', '387'],
-    [500009, 'CANADIAN STANDOFF', '378'],
-  ]) {
-    for (const attempt of ['win', 'wrong lane', 'no action']) {
-      const { game, s, keys } = approach(code);
-      const t = s.task;
-      for (let i = 0; i < 40 && t.detour; i++) game.advance(dt);
-      const e = t.exitRun;
-      assert.equal(e.kind, boss);
-      assert.equal(t.road.target[1], number);
-      const { score, remaining, minutes, distance } = s;
-      const { wrong, hearts } = t;
-      const fuel = s.wallet.range;
-      game.pause();
-      const frozen = JSON.stringify(e);
-      game.advance(8);
-      assert.equal(JSON.stringify(e), frozen);
-      game.pause();
-      const frames = n => { for (let i = 0; i < n; i++) game.advance(dt); };
-      game.press('ArrowLeft');
-      frames(16);
-      if (attempt !== 'no action') {
-        if (boss === 'BLINKER TAX') {
-          keys.add('Space');
-          frames(32);
-          keys.delete('Space');
-          frames(1);
-          assert.equal(e.signal, 0);
-          keys.add('Space');
-          frames(74);
-        } else if (boss === 'BLINDING LIGHTS') {
-          game.press('ArrowDown');
-          assert.equal(e.open, false);
-          frames(21); // Clear the 320 ms retry lock while still inside the band.
-          game.press('ArrowDown');
-        } else {
-          game.press('Space');
-          assert.equal(e.open, false);
-          frames(50);
-          game.press('Space');
-        }
-        assert.ok(e.open);
-      }
-      if (attempt !== 'wrong lane') game.press('ArrowRight');
-      for (let i = 0; i < 370 && e.won === undefined; i++) game.advance(dt);
-      const won = attempt === 'win';
-      assert.equal(e.won, won);
-      game.press('Space');
-      frames(30);
-      assert.equal(s.score, score + (won ? 100 : 0));
-      assert.equal(s.minutes, minutes + (won ? 0 : 3));
-      assert.equal(t.wrong, wrong + (won ? 0 : 1));
-      assert.equal(t.hearts, hearts);
-      assert.ok(t.passed);
-      assert.equal(s.remaining, remaining);
-      assert.equal(s.distance, distance);
-      assert.equal(s.wallet.range, fuel);
-      assert.equal(s.wallet.lines.filter(l => l.startsWith(boss + ' / EXIT ' + number)).length, 1);
-      frames(60);
-      assert.equal(t.stop.kind, 'gas');
-    }
+function enterRoadAt(code, distance, lane) {
+  const sim = start(code);
+  const { game, s } = sim;
+  game.start(code, Drive);
+  game.startNow();
+  const t = s.task;
+  s.distance = distance;
+  t.lane = s.position = lane;
+  for (const row of t.road.rows) row.done = row.at < distance;
+  for (const item of s.traffic) item.done = item.at < distance;
+  t.road.gates[0].done = true;
+  t.gate = t.road.gates[1];
+  t.changed = distance >= t.road.change;
+  return sim;
+}
+
+test('high beams track one lane, pause and clear after a sustained lane change', () => {
+  const { game, s } = enterRoadAt(500007, 151, 0);
+  game.advance(dt);
+  assert.ok(s.task.glare);
+  game.press('ArrowRight');
+  game.advance(0.31);
+  assert.equal(s.position, 1);
+  assert.ok(s.task.glare);
+  game.pause();
+  game.advance(2);
+  assert.ok(s.task.glare);
+  game.pause();
+  game.advance(0.35);
+  assert.equal(s.task.glare, false);
+  game.press('ArrowLeft');
+  game.advance(0.25);
+  assert.equal(s.task.glare, false);
+});
+
+test('a honk makes just one Costco van yield and respects the normal cooldown', () => {
+  const { game, s } = enterRoadAt(500001, 465, 0);
+  game.advance(dt);
+  const vans = s.traffic.filter(o => o.costco);
+  assert.equal(s.task.alert.kind, 'COSTCO');
+  game.press('Space');
+  game.press('Space');
+  assert.ok(vans[0].yielded && !vans[1].yielded);
+  assert.equal(s.task.rage, Drive.honkRage);
+  game.advance(0.65);
+  game.press('Space');
+  assert.ok(vans[1].yielded);
+});
+
+test('let the ambulance through or get a single three-minute delay without damage', () => {
+  for (const block of [false, true]) {
+    const { game, s } = enterRoadAt(500001, 185, 1);
+    const { task: t, minutes } = s;
+    game.advance(dt);
+    assert.equal(t.alert.kind, 'AMBULANCE');
+    assert.equal(t.alert.lane, t.lane);
+    if (!block) step(game, t.lane, t.road.rows.find(r => r.event === 'AMBULANCE').gap);
+    game.advance(1.1);
+    assert.equal(t.alert, undefined);
+    assert.equal(t.hearts, 3);
+    assert.equal(s.minutes - minutes, block ? 3 : 0);
+    assert.equal(s.hits, block ? 0 : 1);
+  }
+});
+
+test('the 750 m exit settles once on the normal clock even across nine lanes', () => {
+  for (const correct of [false, true]) {
+    const { game, s } = enterRoadAt(500057, 738, 0);
+    const { task: t, score, minutes } = s;
+    assert.equal(t.gate.lanes.length, 9);
+    t.lane = s.position = correct ? t.gate.lane : t.gate.lanes.find(l => l !== t.gate.lane);
+    game.advance(0.8);
+    assert.ok(t.passed && t.stop.kind === 'coast');
+    assert.equal(t.wrong, correct ? 0 : 1);
+    assert.equal(s.minutes - minutes, correct ? 0 : 3);
+    assert.equal(s.score - score, correct ? 100 : 0);
+    assert.equal(t.hearts, 3);
+    assert.equal(t.gate, undefined);
   }
 });
 
@@ -354,7 +334,6 @@ test('all four 407 games can be won or missed without a second toll or stop', ()
         game.advance(dt);
       }
       assert.equal(t.detour, null);
-      assert.equal(t.exitRun, undefined);
       assert.equal(s.score, score + (win ? 150 : 0), String(code));
       assert.equal(s.remaining, remaining);
       assert.equal(w.range, range);
