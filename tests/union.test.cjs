@@ -4,7 +4,7 @@ const loadGame = require('./load-game.cjs');
 const solve = require('./union-driver.cjs');
 const { Union, Sardines, Course, createGame } = loadGame();
 
-const [L, R, U, D] = Union.directions;
+const [L, R, U] = Union.directions;
 function start(code = 500017) {
   const keys = new Set();
   const game = createGame({ reset: () => keys.clear(), down: k => keys.has(k) });

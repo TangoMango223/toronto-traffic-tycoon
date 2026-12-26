@@ -29,8 +29,7 @@ const PitStop = (() => {
     show(s.task, 'gas', 4);
   }
   function claim(s, insured) {
-    const t = s.task,
-      w = s.wallet;
+    const w = s.wallet;
     if (insured) {
       const terms = Wallet.claimTerms(s, true);
       const reversal = w.credit - terms.credit;

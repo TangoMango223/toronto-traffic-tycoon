@@ -44,17 +44,6 @@ function createInterface(graphics, game, input, menus, looks) {
   }
   function logo() {
     // A hand-cut, forward slanted marquee with separate extrusion and highlight passes.
-    const glyph = {
-      O: [126, 255, 231, 231, 231, 231, 231, 255, 126],
-      T: [255, 255, 60, 60, 60, 60, 60, 60, 60],
-      A: [60, 126, 231, 231, 255, 255, 231, 231, 231],
-      R: [254, 255, 231, 231, 254, 252, 238, 231, 231],
-      F: [255, 255, 224, 224, 254, 254, 224, 224, 224],
-      I: [255, 255, 60, 60, 60, 60, 60, 255, 255],
-      C: [126, 255, 231, 224, 224, 224, 231, 255, 126],
-      N: [195, 227, 243, 251, 255, 223, 207, 199, 195],
-      Y: [231, 231, 231, 126, 60, 60, 60, 60, 60],
-    };
     const u = Math.min(height / 306, width / (wide ? 392 : 325)),
       y = Math.max(stackRecords ? 64 : 38, height * (wide ? 0.05 : 0.097));
     function word(str, top, sx, sy, first) {
@@ -72,7 +61,7 @@ function createInterface(graphics, game, input, menus, looks) {
               : ['#ff9163', '#ff4a2c', '#e61e35'];
           const b = [1.04, 0.51, 0.96, 0][pass] * sx;
           for (let j = 0; j < 9; j++) {
-            const row = glyph[ch][j],
+            const row = TitleGlyphs[ch][j],
               c = [ink, '#722144', ink, colors[j < 1 ? 0 : j < 5 ? 1 : 2]][pass];
             for (let i = 0; i < 8; i++) {
               if (!(row & (128 >> i))) {
@@ -293,61 +282,8 @@ function createInterface(graphics, game, input, menus, looks) {
     region(id, name, left, y, w, h, play);
   }
   function gameIcon(id, accent, cx, cy, u) {
-    const icon = id === 'drive' ? [
-      '            ',
-      '   aaaaaa   ',
-      '  akbbbbka  ',
-      '  akbbbbka  ',
-      ' aaaaaaaaaa ',
-      'aaaaaaaaaaaa',
-      'awwkkkkkkwwa',
-      'aggkkkkkkgga',
-      'aaaaaaaaaaaa',
-      ' kk  ww  kk ',
-      ' kk      kk ',
-      '            ',
-    ] : id === 'camera' ? [
-      '          g ',
-      '  aaa   g gg',
-      '  awa    g  ',
-      'aaaaaaaaaaaa',
-      'awaaakkkaaaa',
-      'aaakkbbbkaaa',
-      'aaakbwbbkaaa',
-      'aaakbbbbkaaa',
-      'aaaakkkkaaaa',
-      'aaaaaaaaaaaa',
-      '     ww     ',
-      '     ww     ',
-    ] : id === 'union' ? [
-      '  aaaaaaaa  ',
-      ' awkkggkkwa ',
-      ' aaaaaaaaaa ',
-      ' akkkaakkka ',
-      ' akbbaabbka ',
-      ' akbbaabbka ',
-      ' aaaaaaaaaa ',
-      ' wggwwwwggw ',
-      '  kkkkkkkk  ',
-      '   w    w   ',
-      '  wwwwwwww  ',
-      ' w        w ',
-    ] : [
-      '    w   w   ',
-      '   w   w    ',
-      '    w   w   ',
-      '  wwwwwwww  ',
-      ' wwwwwwwwww ',
-      '  aaaaaaaa  ',
-      '  aaawwaaa  ',
-      '  aawwwwaa  ',
-      '   aawwaa   ',
-      '   aaaaaa   ',
-      '   wwwwww   ',
-      '   wwwwww   ',
-    ];
     const colors = { a: accent, w: white, k: ink, g: gold, b: '#76b4ef' };
-    icon.forEach((line, j) => {
+    GameIcons[id].forEach((line, j) => {
       for (let i = 0; i < line.length; i++) {
         const color = colors[line[i]];
         if (color) box(cx + (i - 6) * 2 * u, cy + (j - 6) * 2 * u, 2 * u, 2 * u, color);

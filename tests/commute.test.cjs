@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const loadGame = require('./load-game.cjs');
 const {
-  Highway, Wallet, PitStop, Course, createGame, Drive, Parking, CoffeeShop, CoffeeDeck,
+  Highway, Wallet, PitStop, Course, createGame, Drive, Parking, CoffeeShop,
   CoffeeRush, coffeePrompt, SpeedTrap, Union, Sardines,
 } = loadGame();
 

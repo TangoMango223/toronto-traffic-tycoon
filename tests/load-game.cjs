@@ -15,7 +15,7 @@ module.exports = function loadGame(localStorage) {
   for (const script of scripts) script.runInContext(context);
   return new Script(`({
     createGame, createRecords, Course, Wallet, Highway, Drive, Express, PitStop,
-    Parking, ParkingArt, CoffeeShop, CoffeeDeck, CoffeeRush, coffeePrompt,
+    Parking, ParkingArt, CoffeeShop, CoffeeRush, coffeePrompt,
     SpeedTrap, Sardines, Union,
   })`).runInContext(context);
 };
