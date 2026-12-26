@@ -91,29 +91,34 @@ function createInput() {
       list.append(button);
     }
 
-    const shortcuts = { KeyR: game.randomDay, KeyC: game.coffeeRun, KeyH: game.coffeeRush, KeyG: game.gasRun };
-    const modeList = $('modeChoices');
-    choice(modeList, 'DAILY COMMUTE', "Today’s five stops", 'Enter', game.start);
-    choice(modeList, 'RANDOM DAY', 'Five shuffled stops', 'R', shortcuts.KeyR);
-    choice(modeList, 'COFFEE RUSH', 'Three lives, one streak', 'H', shortcuts.KeyH);
-    modeList.firstElementChild.autofocus = true;
+    const shortcuts = game.threeGameFocus
+      ? { Digit1: () => game.practice(Drive), Digit2: () => game.practice(SpeedTrap),
+          Digit3: game.coffeeRush, KeyH: game.coffeeRush }
+      : { KeyR: game.randomDay, KeyC: game.coffeeRun, KeyH: game.coffeeRush, KeyG: game.gasRun };
+    if (!game.threeGameFocus) {
+      const modeList = $('modeChoices');
+      choice(modeList, 'DAILY COMMUTE', "Today’s five stops", 'Enter', game.start);
+      choice(modeList, 'RANDOM DAY', 'Five shuffled stops', 'R', shortcuts.KeyR);
+      choice(modeList, 'COFFEE RUSH', 'Three lives, one streak', 'H', shortcuts.KeyH);
+      modeList.firstElementChild.autofocus = true;
 
-    const singles = $('singleChoices');
-    choice(singles, Drive.name, 'Dodge traffic for 350 m', '', () => game.practice(Drive));
-    choice(singles, Parking.name, 'Park in two of three lots', '', () => game.practice(Parking));
-    choice(singles, CoffeeShop.name, 'One drive-thru order', 'C', shortcuts.KeyC);
-    choice(singles, SpeedTrap.name, 'Beat three of four flashes', '', () => game.practice(SpeedTrap));
-    choice(singles, Sardines.name, 'Fit your backpack on board', '', () => game.practice(Sardines));
-    choice(singles, Union.name, 'Catch the train', '', () => game.practice(Union));
-    choice(singles, GasRun.name, 'Stop the pump at $20.00', 'G', shortcuts.KeyG);
+      const singles = $('singleChoices');
+      choice(singles, Drive.name, 'Dodge traffic for 350 m', '', () => game.practice(Drive));
+      choice(singles, Parking.name, 'Park in two of three lots', '', () => game.practice(Parking));
+      choice(singles, CoffeeShop.name, 'One drive-thru order', 'C', shortcuts.KeyC);
+      choice(singles, SpeedTrap.name, 'Beat three of four flashes', '', () => game.practice(SpeedTrap));
+      choice(singles, Sardines.name, 'Fit your backpack on board', '', () => game.practice(Sardines));
+      choice(singles, Union.name, 'Catch the train', '', () => game.practice(Union));
+      choice(singles, GasRun.name, 'Stop the pump at $20.00', 'G', shortcuts.KeyG);
 
-    for (const { code, title } of Course.featured) {
-      const count = Course.build(code).length;
-      choice($('codeChoices'), String(code), title, count === 1 ? '1 stop' : count + ' stops', () => {
-        $('code').value = code;
-        describeCode();
-        $('codeForm').querySelector('button').focus();
-      });
+      for (const { code, title } of Course.featured) {
+        const count = Course.build(code).length;
+        choice($('codeChoices'), String(code), title, count === 1 ? '1 stop' : count + ' stops', () => {
+          $('code').value = code;
+          describeCode();
+          $('codeForm').querySelector('button').focus();
+        });
+      }
     }
     function describeCode() {
       const field = $('code');
@@ -174,8 +179,8 @@ function createInput() {
       ) {
         return;
       }
-      const launchDaily = k === 'Enter' && e.target.id === 'lookButton' && e.target.dataset.returned;
-      if (!launchDaily && e.target.tagName === 'BUTTON' && (k === 'Enter' || k === 'Space')) {
+      const launchDefault = k === 'Enter' && e.target.id === 'lookButton' && e.target.dataset.returned;
+      if (!launchDefault && e.target.tagName === 'BUTTON' && (k === 'Enter' || k === 'Space')) {
         return;
       }
       e.preventDefault();
@@ -198,6 +203,9 @@ function createInput() {
           game.pause();
         } else if (state.mode === 'finish') {
           if (k === 'Enter') game.retry();
+        } else if (game.threeGameFocus) {
+          if (state.mode === 'help') game.changeMode('title');
+          else game.practice(Drive);
         } else {
           game.start();
         }

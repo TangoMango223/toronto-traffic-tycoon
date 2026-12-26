@@ -1,6 +1,6 @@
 'use strict';
 
-function createGame(input) {
+function createGame(input, { threeGameFocus = false } = {}) {
   const state = { mode: 'title', seed: Course.dailyCode(), position: 0, distance: 0 };
   const records = createRecords();
   const instructionTimes = [2, 5, 10, 15, 30, 0];
@@ -49,6 +49,8 @@ function createGame(input) {
   }
   function start(seed = Course.dailyCode(), practice = false, rush = false) {
     if (practice === true) practice = Drive;
+    // Guard before building a commute or opening a wallet, including for replay codes.
+    if (threeGameFocus && !rush && practice !== Drive && practice !== SpeedTrap) return;
     // Pick the game explicitly. A shuffled day can leave out either transit game.
     const playlist = rush ? [{ event: CoffeeRush, seed }]
       : practice ? [{ event: practice, seed: Course.randomSource(seed)() * 4294967296 }]
@@ -320,6 +322,7 @@ function createGame(input) {
   }
   return {
     state,
+    threeGameFocus,
     records,
     start,
     practice: (event = Drive) => start(Course.randomCode(state.seed), event),

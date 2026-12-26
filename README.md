@@ -1,14 +1,22 @@
 # [![Toronto Traffic Tycoon](docs/images/banner.png)](https://toronto-traffic-tycoon.vercel.app/)
 
-Three hearts on the 401, one shot at the drive-thru and a backpack that takes up half the subway. I made this five-round pixel-art game for fun. It’s my personal hobby project about commuting in the Greater Toronto Area.
+Dodge traffic on the 401, beat the speed cameras or catch the 504 with a double double in hand. I made this pixel-art game for fun. It’s my personal hobby project about commuting in the Greater Toronto Area.
 
-**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** on a laptop or desktop. Press **Enter** for today’s commute, or choose **Game Modes → Union Sprint** to start at Union Station.
+**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** on a laptop or desktop. Pick a game directly on the title screen.
+
+| Game | Key | First move |
+| --- | --- | --- |
+| 401 Express | 1 or Enter | Tap ← or → to change lanes. Reach 350 m in 16 seconds with a heart left. |
+| Speed Camera Hell | 2 | Hold ↓ to brake or ↑ to accelerate. Hit the green band on three of four flashes. |
+| Coffee Rush | 3 or H | Follow the footprints and press Space to order. Grab your cup at the striped mat and run right for the streetcar. |
+
+We’re [focusing on these three games](specs/012-three-game-focus/spec.md) for now. Full commutes, other games, replay codes, Records and Garage are paused. Your saves stay in this browser. [Playtest tracker](specs/012-three-game-focus/tasks.md)
 
 [Mobile play](specs/008-mobile-availability/spec.md) is paused on phones and tablets, both online and offline. Touchscreen laptops still work.
 
 ## Screenshots
 
-Choose any of these games under **Game Modes → Single Games**. Each plays on its own.
+These screenshots include games from the full lineup. The café game currently on the title screen is Coffee Rush.
 
 | 401 Express | Parking |
 | :---: | :---: |
@@ -26,13 +34,16 @@ Choose any of these games under **Game Modes → Single Games**. Each plays on i
 
 1. Download and unzip the project, or clone this repository.
 2. Open [`toronto-traffic-tycoon.html`](toronto-traffic-tycoon.html) in your browser. Keep `game.css` and the `js/` folder beside it.
-3. Press **Enter** for today’s commute.
+3. Select a game or press **Enter** for 401 Express.
 
 Once downloaded, the game runs without a server, build step or internet connection.
 
 **Controls** · Move with the arrow keys or WASD. Press **Space** for the action on screen and **P** or **Esc** to pause. On a touchscreen computer, use the on-screen buttons. The game is silent and pauses when you switch away.
 
 **[Instruction time](specs/009-instruction-timing/spec.md)** · Press **Enter** or choose **Start now** to skip the countdown. **Settings** on the title or pause screen lets you change the 10-second default or choose **Wait for me**. Coffee Rush shows instructions only on the first visit. [Timing checks](specs/009-instruction-timing/tasks.md)
+
+<details>
+<summary>Full lineup reference · includes modes paused during the three-game playtest</summary>
 
 ## Choose a mode
 
@@ -156,6 +167,8 @@ Records stay in this browser on this site. Clearing site data erases them. If th
 
 - **Wallet** · After the first drive of a full commute, **Gas or Gamble** and **Midnight Hike** give you four seconds to choose **← Queue** or **→ Fast**. Check your cash after repairs. Press **Space** twice or tap **Skip** then **Confirm** to skip early. The first skip or unaffordable choice adds three seconds once. Running out of time skips gas. Check **Receipt** at the finish. Net earnings fund **Garage** upgrades in Random Day. Daily Commute always uses a stock car.
 - **Scenery** · The **Look** button shows the current skyline. Press **T** or select **Look** to preview [Retro Sunset, Night Shift and Lake Effect](specs/005-commute-themes/spec.md). Choose with Left/Right, then Enter to apply or Esc to cancel. **Auto** follows the Toronto date or run code.
+
+</details>
 
 ## About this project
 
