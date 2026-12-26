@@ -2,7 +2,7 @@
 
 **Active for playtesting** · [Tracker](tasks.md) · [Game](../../toronto-traffic-tycoon.html) · [Design principles](../../.specify/memory/constitution.md)
 
-Christine wants to improve the instructions and feel of three games before reopening the rest. Give each game a direct start from the title. Keep the existing standalone rules and scores.
+Christine wants to improve the instructions and feel of three games before reopening the rest. Start a standalone game through [Game Modes](../014-game-menus/spec.md) or its title shortcut. Keep the existing standalone rules and scores.
 
 | Game | Goal | Title shortcut |
 | --- | --- | --- |
@@ -24,8 +24,8 @@ The last stop is one 15-second Coffee Rush visit. A miss still leads to the thre
 
 ## Availability
 
-- Show these three games on the title with keyboard and touchscreen laptop controls. Keep Look, Settings, How to play, fullscreen, pause, restart and the [mobile notice](../008-mobile-availability/spec.md).
-- Pause Random Day, Parking, Coffee Run, Gas Run, TTC Sardines and Union Sprint. Hide the old menus, replay codes, Garage and commute Records. Block paused games through shortcuts and alternate starts too.
+- Show these three games inside Game Modes with keyboard and touchscreen laptop controls. Keep Look, Settings, How to play, fullscreen, pause, restart and the [mobile notice](../008-mobile-availability/spec.md).
+- Pause Random Day, Parking, Coffee Run, Gas Run, TTC Sardines and Union Sprint. Keep only the three listed Cheat Codes. Hide the old menus, Garage and commute Records. Block paused games through shortcuts and alternate starts too.
 - Keep Replay and New Run within the selected game. Keep the Coffee Rush streak record. Leave commute history, saved funds, upgrades and replay codes intact.
 
 ## Highway verification
