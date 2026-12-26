@@ -1,6 +1,6 @@
 # 013 · POLICE encounter implementation plan
 
-**Draft for review** · [Player experience and sketch](spec.md#police--round-three-boss-proposal) · [Decisions](spec.md#police) · [Tracker](tasks.md)
+**Approved for playtesting** · [Player experience and sketch](spec.md#police--round-three-boss) · [Decisions](spec.md#police) · [Tracker](tasks.md)
 
 ## 1 · Preserve the camera game
 

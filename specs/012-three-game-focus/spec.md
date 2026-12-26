@@ -7,7 +7,7 @@ Christine wants to improve the instructions and feel of three games before reope
 | Game | Goal | Title shortcut |
 | --- | --- | --- |
 | [401 Express](../002-driving/spec.md) | Dodge traffic and reach 750 m in 33 seconds with a heart left. | 1 |
-| [Speed Camera Hell](../013-speed-camera-hell/spec.md) | Clear 75% of the flashes over one to three rounds in one stop. | 2 |
+| [Speed Camera Hell](../013-speed-camera-hell/spec.md) | Clear 75% of flashes. Standalone always reaches the round-three POLICE boss. Daily draws one to three rounds. | 2 |
 | [Coffee Rush](../004-coffee-run/spec.md#coffee-rush-from-the-customer-side) | Order, collect the right cup and catch the streetcar. | 3 or H |
 
 ## Standalone 401 Express

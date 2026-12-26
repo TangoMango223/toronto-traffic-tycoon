@@ -14,7 +14,7 @@ Keep **↑ / W** for gas and **↓ / S** for brake, with the same two pads on to
 
 ## One stop, up to three rounds
 
-The current build draws the length once from the camera seed in both modes. The [approved standalone change](#police) takes effect with the boss. Give one round a 1 in 6 chance, two rounds a 2 in 6 chance and three rounds a 3 in 6 chance. This gives players frequent chances to try the hardest bands. Show the length and pass target before play.
+Standalone always plays three rounds. Daily draws the length once from the camera seed. Give one round a 1 in 6 chance, two rounds a 2 in 6 chance and three rounds a 3 in 6 chance. This gives players frequent chances to try the hardest bands. Show the length and pass target before play.
 
 | Round | Target centres in km/h | Safe range around centre | Time per flash | Example signs in order |
 | --- | --- | --- | --- | --- |
@@ -98,9 +98,9 @@ In a 65–75 zone, a reading of 64 during the hold breaks it. Returning to 70 be
 - Choose the events and bands together. Allow at least 0.5 seconds to react from either 0 or 120 km/h before driving to the band centre at 53 km/h per second. For Streetcar and School Zone, the driver must be able to reach it before the marked interval starts. Redraw an incompatible sequence before play.
 - Pause freezes the interval and preserves any broken hold or pedal violation. Each photo has one outcome. A final speed above the band costs $65 once. Below the band shows **TOO SLOW**. In range, show the event failure or **CLEAR**. Save that reason with the photo.
 
-## POLICE · Round-three boss proposal
+## POLICE · Round-three boss
 
-**Design for review.** The game above is playable. This encounter would replace the proposed six-camera Gauntlet. Christine enjoyed the harder camera game, so keep all twelve photos and all three events.
+Keep all twelve photos and all three events. The [roadside encounter](plan.md) follows the final flash and shares the camera scorecard. Its timers do not count toward ETA.
 
 ### The reveal
 
@@ -179,7 +179,7 @@ Earn **three smiles across three questions** for the third check. Each question 
 
 Each phase earns points independently. For the first playtest, try **+150** for stopping in the stripes, **+150** for finding both documents and **+150** for earning three smiles. Show the points after each phase. A miss leaves previous points intact. Finishing the encounter adds **+50** once, even if all three phases time out.
 
-| Phases passed | Proposed total | Officer’s parting words |
+| Phases passed | Bonus total | Officer’s parting words |
 | --- | --- | --- |
 | 3/3 | +500 | “Perfect. Can you parallel park my cruiser?” |
 | 2/3 | +350 | “Two out of three. Better than my turn signals.” |
@@ -198,8 +198,8 @@ The encounter adds no ticket or time penalty. Keep the camera fines, 9/12 pass t
 
 **Christine’s direction** · Guarantee a boss in round three. Use only **POLICE**. End with a friendly, silly conversation where the officer answers the player. Christine liked the speed-camera playtest.
 
-**Proposed for approval** · Keep the encounter at the end of round three and leave the first two rounds alone. Try the five personalities, five-second replies and phase rewards above.
+**Approved for playtesting** · Keep the encounter at the end of round three and leave the first two rounds alone. Try the five personalities, five-second replies and phase rewards above.
 
 **Christine approved** · Every standalone run reaches round three and includes the POLICE boss regardless of score.
 
-**Christine’s scoring direction** · Give each phase its own reward, with a smaller reward possible at 0/3. The 50-point finish and 150 points per check are proposed tuning values.
+**Christine’s scoring direction** · Give each phase its own reward, with a smaller reward possible at 0/3. Christine approved +50 for finishing and +150 per successful phase. Playtest the timing and jokes before further tuning.
