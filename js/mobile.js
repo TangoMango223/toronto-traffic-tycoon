@@ -1,8 +1,31 @@
 'use strict';
 
 // A modal also blocks the title shortcuts and any open settings or code form.
-function bindAndroidScreen(game) {
-  document.body.classList.add('android');
+function bindMobileScreen(game, apple) {
+  document.body.classList.add('mobile');
+  if (apple) {
+    document.querySelector('#rotate p').textContent =
+      'If the screen stays upright, turn off Rotation Lock in Control Center.';
+  }
+  // The iOS keyboard can shrink and pan the visual viewport without resizing the canvas.
+  const viewport = window.visualViewport;
+  const codes = document.getElementById('codes');
+  const field = document.getElementById('code');
+  function fitKeyboard() {
+    const typing = codes.open && document.activeElement === field && viewport.height < innerHeight - 60;
+    codes.classList.toggle('typing', typing);
+    if (!typing) return;
+    codes.style.setProperty('--visible-top', viewport.offsetTop + 'px');
+    codes.style.setProperty('--visible-height', viewport.height + 'px');
+    const bounds = field.getBoundingClientRect();
+    codes.scrollTop += bounds.top + bounds.height / 2 - viewport.offsetTop - viewport.height / 2;
+  }
+  if (viewport) {
+    viewport.addEventListener('resize', fitKeyboard);
+    viewport.addEventListener('scroll', fitKeyboard);
+    field.addEventListener('focus', fitKeyboard);
+    codes.addEventListener('close', fitKeyboard);
+  }
   const prompt = document.getElementById('rotate');
   prompt.oncancel = e => e.preventDefault();
   function pause() {
@@ -17,17 +40,16 @@ function bindAndroidScreen(game) {
       pause();
       if (!prompt.open) prompt.showModal();
     } else if (prompt.open) prompt.close();
-    return prompt.open;
   }
   return { update, get blocked() { return prompt.open; } };
 }
 
-const toggleGameFullscreen = async android => {
+const toggleGameFullscreen = async mobile => {
   // Either request can be declined. Landscape browser play stays available.
   try {
     if (document.fullscreenElement) return await document.exitFullscreen();
     await document.documentElement.requestFullscreen();
-    if (android && document.fullscreenElement) await screen.orientation?.lock?.('landscape');
+    if (mobile && document.fullscreenElement) await screen.orientation?.lock?.('landscape');
   } catch {
     // No retry without a fresh tap.
   }

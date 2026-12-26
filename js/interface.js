@@ -8,10 +8,15 @@ function createInterface(graphics, game, input, menus, looks) {
   const { state } = game;
   const controls = document.getElementById('controls');
   const buttons = {};
+  const standalone = matchMedia('(display-mode: standalone)');
+  function canFullscreen() {
+    return !!document.fullscreenEnabled && typeof document.documentElement.requestFullscreen === 'function' &&
+      !navigator.standalone && !standalone.matches;
+  }
   let hover = '',
     frame = 0;
   const reports = createReports(game, looks);
-  const touchArt = input.android && createTouchArt(graphics);
+  const touchArt = input.mobile && createTouchArt(graphics);
   const dashboard = createDashboard(graphics, game, input, cornerButtons, touchPads);
   let width, height, center, wide, viewport, lastTitle, stackRecords, target;
   function resize(view) {
@@ -24,8 +29,8 @@ function createInterface(graphics, game, input, menus, looks) {
     // The road moves behind a static title. Repaint the large overlay only on changes.
     const title = state.mode === 'title';
     if (title && lastTitle?.look === graphics.look && lastTitle.hover === hover &&
-        lastTitle.fullscreen === document.fullscreenEnabled) return;
-    lastTitle = title ? { look: graphics.look, hover, fullscreen: document.fullscreenEnabled } : null;
+        lastTitle.fullscreen === canFullscreen()) return;
+    lastTitle = title ? { look: graphics.look, hover, fullscreen: canFullscreen() } : null;
     graphics.beginInterface();
     frame++;
     if (title) {
@@ -231,7 +236,7 @@ function createInterface(graphics, game, input, menus, looks) {
       buttons.look.setAttribute('aria-label', caption + ' (T)');
     }
   }
-  function androidCorners() {
+  function mobileCorners() {
     const size = Math.max(target, 26);
     let right = width - 6;
     function icon(id, label, action) {
@@ -244,10 +249,10 @@ function createInterface(graphics, game, input, menus, looks) {
     lookButton();
     icon('help', 'How to play', () => game.changeMode('help'));
     icon('settings', 'SETTINGS', () => menus.openSettings(buttons.daily));
-    if (document.fullscreenEnabled) icon('full', 'Toggle fullscreen', () => toggleGameFullscreen(true));
+    if (canFullscreen()) icon('full', 'Toggle fullscreen', () => toggleGameFullscreen(true));
   }
   function cornerButtons() {
-    if (input.android) return androidCorners();
+    if (input.mobile) return mobileCorners();
     const y = state.mode === 'title' ? 10 : 8,
       b = 17,
       a = width - b - 9;
@@ -255,7 +260,7 @@ function createInterface(graphics, game, input, menus, looks) {
     for (let i = 0; i < 2; i++) {
       const x = a - i * 21,
         id = i ? (state.mode === 'title' ? 'help' : 'pause') : 'full';
-      if (id === 'full' && !document.fullscreenEnabled) {
+      if (id === 'full' && !canFullscreen()) {
         continue;
       }
       panel(x, y, b, b, hover === id ? '#564576' : '#251f43e6', ink, 1);
@@ -346,7 +351,7 @@ function createInterface(graphics, game, input, menus, looks) {
     if (focused) {
       buttons.daily.setAttribute('aria-description', 'Play all three games in order');
       cornerButtons();
-      if (!input.android) actionButton('settings', 'SETTINGS', width - 92, 8, 72, 21, () => menus.openSettings(buttons.daily));
+      if (!input.mobile) actionButton('settings', 'SETTINGS', width - 92, 8, 72, 21, () => menus.openSettings(buttons.daily));
       return;
     }
     const offset = (stacked ? 58 : 157) * u;
@@ -367,12 +372,12 @@ function createInterface(graphics, game, input, menus, looks) {
     letters(text, center, y, size, color, 0, size * 0.2);
   }
   function touchPads(pads = state.event.controls) {
-    const split = input.android && state.event === SpeedTrap;
+    const split = input.mobile && state.event === SpeedTrap;
     const right = input.swipes && !split;
-    const steering = input.android && !input.swipes && state.event === Drive;
+    const steering = input.mobile && !input.swipes && state.event === Drive;
     const maxWidth = split ? viewport.pedalWidth : right ? viewport.actionWidth
       : steering ? viewport.buttonWidth : pads.length === 1 ? 135 : 70;
-    const w = Math.min((width - (input.android ? 20 : 10)) / pads.length, maxWidth);
+    const w = Math.min((width - (input.mobile ? 20 : 10)) / pads.length, maxWidth);
     const h = viewport.padHeight, y = height - h - 4;
     pads.forEach(([key, caption], i) => {
       if (!key) return;
@@ -436,7 +441,7 @@ function createInterface(graphics, game, input, menus, looks) {
       }
       const need = goal - state.hits, left = total - n;
       const status = need <= 0 ? 'PASSED' : need > left ? 'GOAL MISSED' : 'NEED ' + need + ' OF ' + left + ' LEFT';
-      if (input.android) {
+      if (input.mobile) {
         const tally = state.hits + '/' + total + ' CLEAR    ' + Wallet.money(state.wallet.cash);
         const size = Math.min(1.25, (width - 2 * viewport.pedalWidth - 28) / (6 * Math.max(tally.length, status.length)));
         letters(tally, center, height - 33, size, white);
@@ -457,7 +462,7 @@ function createInterface(graphics, game, input, menus, looks) {
   function hud() {
     if (state.phase === 'active' && state.task.police) {
       drawPoliceHud(graphics, viewport, game, region, input.touch);
-      if (input.android && state.task.police.phase === 'brake') touchPads([SpeedTrap.controls[0]]);
+      if (input.mobile && state.task.police.phase === 'brake') touchPads([SpeedTrap.controls[0]]);
       cornerButtons();
       return;
     }
@@ -599,7 +604,7 @@ function createInterface(graphics, game, input, menus, looks) {
     const pads = input.touch && (state.event === SpeedTrap ||
       (state.event === CoffeeShop && CoffeeShop.canHoldEarly(state.task.card.kind)));
     const h = Math.max(26, target);
-    const y = height - h - 5 - (pads && (!input.android || width < 420) ? viewport.padHeight + 3 : 0);
+    const y = height - h - 5 - (pads && (!input.mobile || width < 420) ? viewport.padHeight + 3 : 0);
     const timed = game.instructionTime > 0;
     const extra = (timed ? 76 : 0) + (input.touch ? 0 : 52);
     const left = center - (extra + 105) / 2;
@@ -620,7 +625,7 @@ function createInterface(graphics, game, input, menus, looks) {
     }
     box(0, 0, width, height, '#18112c99');
     const shortRun = state.playlist?.length === 1;
-    if (input.android && state.mode === 'pause') {
+    if (input.mobile && state.mode === 'pause') {
       const size = Math.max(31, target), top = (height - 3 * size - 12) / 2 + 12;
       panel(center - 128, top - 36, 256, 3 * size + 58, '#29213f', graphics.look.accent, 2);
       letters('PAUSED', center, top - 27, 2.2, gold);
@@ -628,8 +633,10 @@ function createInterface(graphics, game, input, menus, looks) {
       actionButton('restart', 'RESTART', center - 60, top + size + 6, 112, size, game.retry);
       actionButton('home', 'TITLE', center + 60, top + size + 6, 112, size, () => game.changeMode('title'));
       const bottom = top + 2 * (size + 6);
-      actionButton('pauseSettings', 'SETTINGS', center - 60, bottom, 112, size, () => menus.openSettings(buttons.resume));
-      if (document.fullscreenEnabled) {
+      const full = canFullscreen();
+      actionButton('pauseSettings', 'SETTINGS', full ? center - 60 : center, bottom, full ? 112 : 232, size,
+        () => menus.openSettings(buttons.resume));
+      if (full) {
         actionButton('full', 'FULLSCREEN', center + 60, bottom, 112, size, () => toggleGameFullscreen(true));
       }
       return;
@@ -690,7 +697,7 @@ function createInterface(graphics, game, input, menus, looks) {
       const actions = y + h - 67 - extraHeight;
       const more = actions + primaryH + 7;
       // Fit the three results, camera tally and two totals above both rows of buttons.
-      const compactDaily = input.android && state.focusDaily && actions - y < 158;
+      const compactDaily = input.mobile && state.focusDaily && actions - y < 158;
       const step = compactDaily ? Math.floor((actions - y - 48) / 6) : 15;
       const first = shortRun ? 62 : compactDaily ? 48 : 56;
       if (state.rush) {
@@ -718,10 +725,10 @@ function createInterface(graphics, game, input, menus, looks) {
         const bonus = cameras.policePoints ? ' / POLICE +' + cameras.policePoints : '';
         row(cameraTally(cameras.cameraRounds) + bonus, compactDaily ? first + 3 * step : shortRun ? 78 : 108, gold);
       }
-      const scoreY = compactDaily ? first + 4 * step : actions - y - (input.android ? 32 : 43);
+      const scoreY = compactDaily ? first + 4 * step : actions - y - (input.mobile ? 32 : 43);
       row(reports.scoreLine(), scoreY, mint);
       const totals = 'COFFEE ' + state.coffee + '%   ETA ' + game.eta() + ' MIN   ';
-      row(totals + Wallet.money(state.wallet.net), scoreY + (input.android ? step : 20), gold);
+      row(totals + Wallet.money(state.wallet.net), scoreY + (input.mobile ? step : 20), gold);
       if (state.focusDaily) {
         actionButton('again', 'REPLAY', center, actions, 204, primaryH, game.retry, true);
       } else if (game.canContinueDrive()) {

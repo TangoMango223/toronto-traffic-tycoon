@@ -3,6 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Traffic Tycoon" />
     <title>Toronto Traffic Tycoon</title>
     <meta name="description" content="An unofficial pixel-art game about commuting in Toronto. A personal hobby project made for fun." />
     <link rel="stylesheet" href="game.css" />
@@ -39,7 +42,7 @@
     <script defer src="js/course.js"></script>
     <script defer src="js/records.js"></script>
     <script defer src="js/game.js"></script>
-    <script defer src="js/android.js"></script>
+    <script defer src="js/mobile.js"></script>
     <script defer src="js/input.js"></script>
     <script defer src="js/graphics.js"></script>
     <script defer src="js/looks.js"></script>
@@ -118,7 +121,7 @@
       <p id="timingStatus" aria-live="polite"></p>
       <h3 id="playerNameTitle">PLAYER NAME</h3>
       <div id="nameChoices" role="group" aria-labelledby="playerNameTitle"></div>
-      <div id="androidControls" hidden>
+      <div id="mobileControls" hidden>
         <h3 id="movementTitle">MOVEMENT</h3>
         <div id="movementChoices" role="group" aria-labelledby="movementTitle"></div>
       </div>
@@ -146,6 +149,7 @@
           id="code"
           type="text"
           inputmode="numeric"
+          enterkeyhint="go"
           placeholder="1–6 digits"
           pattern="0*[1-9][0-9]*"
           required

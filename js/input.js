@@ -1,11 +1,11 @@
 'use strict';
 
-function createInput(android = false) {
+function createInput(mobile = false) {
   const keys = new Set(),
     pads = new Map();
   const $ = (id) => document.getElementById(id);
-  let touch = android || navigator.maxTouchPoints > 0;
-  let swipes = android, clearGesture;
+  let touch = mobile || navigator.maxTouchPoints > 0;
+  let swipes = mobile, clearGesture;
   function reset() {
     keys.clear();
     pads.clear();
@@ -40,10 +40,14 @@ function createInput(android = false) {
     const settings = $('settings');
     const timingKey = 'toronto-traffic-tycoon-instruction-time';
     const nameKey = 'toronto-traffic-tycoon-player-name';
-    const movementKey = 'toronto-traffic-tycoon-android-movement';
+    const movementKey = 'toronto-traffic-tycoon-mobile-movement';
     let sessionOnly = false;
     try {
-      if (android) swipes = window.localStorage.getItem(movementKey) !== 'buttons';
+      if (mobile) {
+        const savedMovement = window.localStorage.getItem(movementKey) ??
+          window.localStorage.getItem('toronto-traffic-tycoon-android-movement');
+        swipes = savedMovement !== 'buttons';
+      }
       const saved = window.localStorage.getItem(timingKey);
       if (saved && String(Number(saved)) === saved) game.setInstructionTime(Number(saved));
       const name = window.localStorage.getItem(nameKey);
@@ -79,9 +83,9 @@ function createInput(android = false) {
       $('timingChoices').append(button);
       return button;
     });
-    if (android) {
+    if (mobile) {
       clearGesture = bindSwipes($('display'), game, pads, () => swipes);
-      $('androidControls').hidden = false;
+      $('mobileControls').hidden = false;
       for (const style of ['swipes', 'buttons']) {
         const button = addButton($('movementChoices'), () => {
           swipes = style === 'swipes';
@@ -91,7 +95,7 @@ function createInput(android = false) {
       }
     }
     function syncSettings() {
-      if (android) {
+      if (mobile) {
         const [gestures, buttons] = $('movementChoices').children;
         gestures.setAttribute('aria-pressed', swipes);
         buttons.setAttribute('aria-pressed', !swipes);
@@ -230,7 +234,7 @@ function createInput(android = false) {
     };
     const mapping = { KeyA: 'ArrowLeft', KeyD: 'ArrowRight', KeyW: 'ArrowUp', KeyS: 'ArrowDown' };
     addEventListener('keydown', (e) => {
-      if (android && $('rotate').open) return;
+      if (mobile && $('rotate').open) return;
       if ($('records').open || $('account').open || $('lookPicker').open || codes.open || settings.open) {
         return;
       }
@@ -323,7 +327,7 @@ function createInput(android = false) {
     down,
     bind,
     bindPad,
-    android,
+    mobile,
     get swipes() { return swipes; },
     get touch() {
       return touch;
