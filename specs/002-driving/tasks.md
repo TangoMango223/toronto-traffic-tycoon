@@ -24,7 +24,7 @@
 - [x] T19 [US4, US11] Confirm the 407 outcome and show the cash, debt and premium for both insurance choices.
 - [x] T21 [US3, US7, US11] Integrate [011](../011-highway-chaos/tasks.md) driving progression and optional 407 games.
 - [x] T22 [US3, US7, US8] Extend each drive, vary traffic across 2–7 lanes and keep driver labels off.
-- [ ] T23 (codex, in progress) [US5] Draw real Toronto exits and one of two surprise exit challenges.
+- [ ] T23 (codex, in progress) [US5] Draw real Toronto exits and one of three surprise exit challenges.
 - [x] T16 [US3, US7] Make 401 traffic harder and less predictable while keeping a clean route for every code.
 - [x] T17 [US1, US10, US11] Trim 401 cards, pump prompts and Garage copy.
 - [x] T18 [US10] Add standalone Gas Run, separate modes from replay codes and make gas skips deliberate.

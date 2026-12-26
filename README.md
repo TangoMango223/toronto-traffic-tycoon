@@ -64,6 +64,14 @@ To try again right away, press **P** and choose **Restart**.
 
 Follow your passenger’s exit number at the split. A wrong exit adds three minutes. You can still pass the drive.
 
+**Last chance to exit** can appear when you finish on the free 401. You have six seconds to open a gap and steer into the far-right lane for 100 points.
+
+- **Blinker Tax** — Hold **Space** or **Signal** for 1.2 seconds.
+- **Blinding Lights** — Press **↓** or **Dim** when the mirror pointer reaches the marked band.
+- **Canadian Standoff** — Once both drivers stop, press **Space** or **Honk** to break the tie.
+
+To try each one, enter `500021` for Blinker Tax, `500015` for Blinding Lights or `500009` for Canadian Standoff. Finish the first drive with a heart left and let the 407 offer expire. A missed ramp adds three minutes and leaves your hearts alone.
+
 **Back on the 401?** You get three fresh hearts each time. Roads vary from two to seven lanes. Watch for bouncing tires and sudden cut-ins. Brake for a phantom jam or a last-second exit. Watch for loose mattresses and merge where the roadwork arrows point.
 
 **Take the 407** by finishing the drive that leads to the blue ramp. Move to the far right and press **Space** again or tap **Take 407** within two seconds. Check the toll first. Waiting keeps you on the free 401. Taking the ramp saves 12 minutes and starts a surprise six-second game worth 150 points. The ramp only appears in full commutes.

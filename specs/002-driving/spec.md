@@ -39,14 +39,24 @@ Use a quick reaction on each distinct event. Examples include “Someone let you
 
 ## US5 · Read the signs (you can't)
 
-The 401 sign wall is a boss fight. Overhead gantries stack destinations faster than anyone can read them at speed: EXPRESS / COLLECTOR, EXIT 359 YONGE ST, 400 NORTH BARRIE, 427 SOUTH AIRPORT, DVP SOUTH DOWNTOWN, 407 ETR TOLL, TORONTO ZOO, NEXT EXIT 12 KM. Player feedback (Dec 24): the confusion of so many signs for where to turn is a core GTA joke and should be playable, not just decoration.
+Use [Toronto 401 interchange numbers](https://www.thekingshighway.ca/MILEAGE/Hwy401chart.htm) on two sign gantries. Lane assignments and distances are compressed for the game. Show the target at each split. The second gantry includes a nearby exit number. Both splits use the same destination as the final exit.
 
-- At the start of the round, the passenger names the target: “We need the 400 North.” Or: “Airport. 427 South. Don't miss it.”
-- Two gantries pass during the run. A third is an option for later testing. Each shows one destination panel per lane. Only one lane leads to the target. Commit to a lane before the gore point (the painted split) or you have chosen a scenic tour.
-- Escalate the confusion fairly: the first gantry is readable, the second adds look-alike destinations (DOWNTOWN via DVP vs DOWNTOWN via Gardiner; 401 EAST and 401 WEST on the same sign), and the route number distinguishes the correct panel. A truck briefly hiding a panel remains a proposal. Keep icons, arrows and the first word large so it is a reaction test, not a reading exam.
 - Countdown markers sell the panic: 800 m, 400 m, EXIT ONLY, then the split. Crossing the gore point late (the last-second swerve across the painted triangle) counts as a near miss, not an impact, but adds a “Gore point. Bold.” reaction and a small delay.
 - Wrong exit never costs a heart. It costs time and dignity: +3 minutes, GPS says “Recalculating… recalculating… giving up,” and the receipt gains a line such as “Scenic tour of Scarborough” or “Etobicoke, unexpectedly.”
-- Sign destinations rotate by code so replays teach the map: Yonge, Kennedy, Warden, Dufferin, Keele, Jane, Islington, Kipling, Don Mills, Morningside, Markham Rd, plus 400 Barrie, 427 Airport, DVP Downtown, QEW Hamilton and the Toronto Zoo.
+
+### Last chance to exit
+
+After a successful 450 m drive, a seeded draw gives 70% of free 401 finishes one challenge, split evenly among the three below. The other 30% coast normally. A paid 407 trip replaces the exit challenge. Resolve the 407 choice first and keep the saved 401 clock, fuel, hearts and result intact. Replays keep the same destination and challenge.
+
+Give the player six seconds to clear the obstruction and steer into the rightmost lane. Keep steering active throughout. Show the actual exit number and destination, a countdown, a short instruction and a visible gap. No labels over cars.
+
+| Boss | What happens | How to clear it |
+| --- | --- | --- |
+| Blinker Tax | A driver guards the ramp until the turn signal has been on long enough. | Hold Space or Signal for 1.2 seconds without releasing. |
+| Blinding Lights | A pickup fills the rearview mirror with steady high beams. Keep glare inside the mirror. | Press Down or Dim when the pointer enters the marked band. Retry a miss. |
+| Canadian Standoff | Two drivers stop to let each other merge. | Wait for the pair to stop, then honk once with Space or Honk. |
+
+Steer into the open ramp for 100 points and a visible turn. A timeout adds one wrong exit and three minutes without taking a heart or undoing the drive. Show the outcome on the road and log it once on the receipt.
 
 ## US6 · GTA mentions everywhere
 
@@ -150,6 +160,9 @@ All 447 first impacts in the middle run came on the first row after a split. At 
 **450 m retest.** Repeating the 400 ms test after the split on the same 1,000 seeds produced 1,000 clean finishes with both exits. The shortest gap after an exit is now 27 m, about 0.70 s at full speed. Replay `500007` starts with six lanes, opens a seventh and includes a phantom jam at 104 m and a loose mattress at 282 m.
 
 ## Decisions for review
+
+**Exit bosses.** Christine chose Blinker Tax, Blinding Lights and Canadian Standoff. Try the 70% draw and six-second window with keyboard and touchscreen controls.
+
 
 **Approved direction · Dec 25.** Christine wants longer drives with 2–7 lanes, more random obstacles, no labels over drivers and no Daily difficulty ramp for now. The first tuning pass uses 450 m in 20 seconds. Is that enough time for the traffic to build? The three-second cap on driving after the last heart is a playtest setting to keep idle commutes short.
 

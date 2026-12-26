@@ -13,7 +13,7 @@
 
 - `js/wallet.js` records cents, time costs, credit, earnings and upgrades. The code draws the wallet and prices. Daily Commute uses a stock car and a balance fixed by that code. Friday pay and rent use the encoded date for Daily and the current Toronto date for Random Day. A claim raises the next Random Day premium by $6 per hit, capped at $30 total. Random Day renewals discount previous premiums by 25% after the drive. Only positive net earnings go to garage savings. Upgrades and premiums persist in this browser when local storage is available. Debt settles on the day's statement.
 - `js/pitstop.js` runs the insurance choice, gas fork and one randomized pump task after the 401. Timeouts pay out of pocket and skip gas. Skipping consumes another 10 km of range. An empty tank costs 25 minutes. Four quick pushes save ten. The pump's $20 stop is a timing challenge. The receipt charges the displayed 12 L price.
-- `js/game.js` handles the end of each round, the push prompt, pay and results. A successful drive needs 450 m and a remaining heart. A missed split adds three minutes independently of collisions.
+- `js/game.js` handles the end of each round, the push prompt, pay and results. A successful drive needs 450 m and a remaining heart. A missed split adds three minutes independently of collisions. On the free route, Drive can run a seeded exit challenge during the final coast before gas or insurance.
 - `js/interface.js` exposes the receipt and garage. The account uses fictional money only.
 - [Coffee Run](../004-coffee-run/spec.md) can award Highway Miracle. `js/wallet.js` refunds up to $25 on a toll already paid or applies the credit to a later 407 charge. The receipt records unused credit at the finish.
 
