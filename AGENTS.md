@@ -11,7 +11,7 @@ Christine can ask either agent to take the other role. The same rules apply to b
 
 ## Spec index
 
-**Current focus · [Spec 012](specs/012-three-game-focus/spec.md)** limits play to 401 Express, Speed Camera Hell and Coffee Rush. Prioritize their instructions and gameplay until Christine reopens other modes. The statuses and replay checks below also cover games preserved behind the flag.
+**Current focus · [Spec 012](specs/012-three-game-focus/spec.md)** limits Daily Commute and standalone play to 401 Express, Speed Camera Hell and Coffee Rush. Prioritize their instructions and gameplay until Christine reopens other modes. The statuses and replay checks below also cover games preserved behind the flag.
 
 | Spec | Status | Tracker |
 | --- | --- | --- |

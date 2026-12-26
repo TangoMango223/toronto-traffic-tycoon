@@ -2,15 +2,15 @@
 
 Dodge traffic on the 401, beat the speed cameras or catch the 504 with a double double in hand. I made this pixel-art game for fun. It’s my personal hobby project about commuting in the Greater Toronto Area.
 
-**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** on a laptop or desktop. Pick a game directly on the title screen.
+**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** on a laptop or desktop. Press **Enter** for **Daily Commute**. Play the three stops below in order, ending with one café visit. The route resets at Toronto midnight. Choose a game on its own to practise, or play Coffee Rush with three lives.
 
 | Game | Key | First move |
 | --- | --- | --- |
-| 401 Express | 1 or Enter | Tap ← or → to change lanes. Reach 350 m in 16 seconds with a heart left. |
+| 401 Express | 1 | Tap ← or → to change lanes. Reach 350 m in 16 seconds with a heart left. |
 | Speed Camera Hell | 2 | Hold ↓ to brake or ↑ to accelerate. Hit the green band on three of four flashes. |
 | Coffee Rush | 3 or H | Follow the footprints and press Space to order. Grab your cup at the striped mat and run right for the streetcar. |
 
-We’re [focusing on these three games](specs/012-three-game-focus/spec.md) for now. Full commutes, other games, replay codes, Records and Garage are paused. Your saves stay in this browser. [Playtest tracker](specs/012-three-game-focus/tasks.md)
+We’re [focusing on these three games](specs/012-three-game-focus/spec.md) for now. Random Day, other games, replay codes, Records and Garage are paused. Your saves stay in this browser. [Playtest tracker](specs/012-three-game-focus/tasks.md)
 
 [Mobile play](specs/008-mobile-availability/spec.md) is paused on phones and tablets, both online and offline. Touchscreen laptops still work.
 
@@ -34,7 +34,7 @@ These screenshots include games from the full lineup. The café game currently o
 
 1. Download and unzip the project, or clone this repository.
 2. Open [`toronto-traffic-tycoon.html`](toronto-traffic-tycoon.html) in your browser. Keep `game.css` and the `js/` folder beside it.
-3. Select a game or press **Enter** for 401 Express.
+3. Select a game or press **Enter** for Daily Commute.
 
 Once downloaded, the game runs without a server, build step or internet connection.
 
