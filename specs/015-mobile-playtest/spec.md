@@ -57,5 +57,6 @@ Teach each gesture on the [ready screen](../009-instruction-timing/spec.md). A t
 
 - **Which platform first?** Christine chose Android first, with iPhone in a separate PR.
 - **How should it play?** Christine supported landscape play with swipes, few buttons and a usable browser layout even without fullscreen.
-- **Proposed for playtesting** · Open directly on the title with optional fullscreen. Try a tap to honk and swipe-and-hold to walk. Check for accidental honks and missed pickup tiles before settling the gestures.
+- **Playtest controls** · Open directly on the title with optional fullscreen. Try a tap to honk and swipe-and-hold to walk. Check for accidental honks and missed pickup tiles before settling the gestures.
 - **Implementation** · Christine approved the Android trial on this branch. Use swipes by default and include optional directional pads in Settings for playtesting. Christine handles production release.
+- **Artwork** · Christine requested clearer pedal icons and a review of the three game icons. The pedals differ in shape and colour. Keep their labels visible when pressed.

@@ -1,6 +1,6 @@
 # Android browser checks · 015
 
-[Draft](spec.md) · [Tracker](tasks.md)
+[Spec](spec.md) · [Tracker](tasks.md)
 
 ## Existing controls in Android profiles
 
@@ -20,12 +20,12 @@ Measurements are rounded CSS pixels. Extra width alone did nothing for the heigh
 - In Chromium at 568 × 320, timed touch holds cleared 12/12 on `500003`. Tapping both documents and the replies earned +500 for POLICE. Reply rows measured 41 high.
 - Chromium accepted simultaneous Gas and steering on `500007`. During a viewport rotation with both touches still down, the car continued into a second lane and the clock advanced. Cancelling the touches cleared both. Rotating while holding Gas in cameras also let speed climb. A resize alone gives no protection if the browser keeps the touches alive.
 
-## Implementation after approval
+## Android implementation
 
-1. In [startup](../../js/main.js), keep a separate Android trial switch alongside the existing pause. Check the three-game flag before allowing the trial. Identify the device independently of viewport size. Keep the notice for other mobile devices and preserve narrow desktop and touchscreen laptop play. Use the same check for offline and hosted starts.
+1. In [startup](../../js/main.js), allow Android play only with the three-game flag. Identify the device independently of viewport size. Keep the notice for other mobile devices and preserve narrow desktop and touchscreen laptop play. Use the same check for offline and hosted starts.
 2. Use [game.pause](../../js/game.js) only when playing, including instructions. Clear held inputs and pending taps on interruption. A burst of blur, visibility, fullscreen and orientation events must leave the game paused once. Restore the same clock and seed on Resume. A browser bar resize or opening the keyboard in a dialog must never start or pause a run.
-3. Size [the canvas](../../js/graphics.js) and [overlaid buttons](../../js/interface.js) together. Draw scenery to the edges. Keep actions inside [Chrome's safe area](https://developer.chrome.com/docs/css-ui/edge-to-edge) with a [48 × 48 CSS pixel target](https://web.dev/articles/accessible-tap-targets) and space between neighbours. Test both landscape directions. Reflow compact menus, results and the four POLICE answers. Keep touch areas distinct from adjacent rows.
-4. In [input.js](../../js/input.js), track each finger from its starting surface until release or cancellation. A steering swipe cannot take over a held pedal. Try a 20 CSS pixel threshold along the dominant axis and one lane per swipe. Honk only on a short stationary road tap. Ignore ambiguous drags and cancelled taps. In the café, delay repeat briefly so flicks stop on one tile. Reuse existing movement and scoring rules.
+3. Size [the canvas](../../js/graphics.js) and [overlaid buttons](../../js/interface.js) together. Use the same safe rectangle for art and input. Keep actions inside [Chrome's safe area](https://developer.chrome.com/docs/css-ui/edge-to-edge) with a [48 × 48 CSS pixel target](https://web.dev/articles/accessible-tap-targets) and space between neighbours. Test both landscape directions. Reflow compact menus, results and the four POLICE answers. Keep touch areas distinct from adjacent rows.
+4. In [android.js](../../js/android.js) and [input.js](../../js/input.js), track each finger from its starting surface until release or cancellation. A steering swipe cannot take over a held pedal. Use a 20 CSS pixel threshold along the dominant axis and one lane per swipe. Honk only on a short stationary road tap. Ignore ambiguous drags and cancelled taps. In the café, use the existing 160 ms step interval to distinguish a flick from a held walk. Reuse existing movement and scoring rules.
 
 ## Fullscreen and orientation
 
@@ -42,4 +42,4 @@ A normal page load cannot reliably enter fullscreen. Call [requestFullscreen](ht
 | Frame pacing | Use the [five-second drive sample](../../tests/browser/performance.cjs) on `500007`. Compare three runs before and after on the same Android phone in the same mode. Record average fps and 95th percentile frame interval. Investigate repeat samples above the project's 50 ms warning threshold. |
 | Regression | Keep [notice tests](../../tests/browser/mobile.spec.cjs) for the disabled trial and other mobile devices. Verify desktop keyboard, touchscreen laptop, Daily, replay, saved records and offline start. |
 
-Record Android version, browser, device, viewport and navigation mode for hardware trials. Check gesture navigation and three-button navigation. A desktop Chromium profile cannot validate Android's system UI or frame pacing.
+The [Android browser suite](../../tests/browser/android.spec.cjs) covers the touch paths, orientation and fullscreen failures. Record Android version, browser, device, viewport and navigation mode for hardware trials. Check gesture navigation and three-button navigation. A desktop Chromium profile cannot validate Android's system UI or frame pacing.

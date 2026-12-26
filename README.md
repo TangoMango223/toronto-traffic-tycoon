@@ -4,11 +4,11 @@ Can you survive the 401, dodge a $65 ticket and still catch the 504 with a doubl
 
 **[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** · [Play offline](#play-offline) · [Cheat Codes](#cheat-codes) · [Controls and settings](#controls-and-settings) · [Release notes](CHANGELOG.md)
 
-Play on a desktop or laptop. Touch controls work on touchscreen laptops. Phones and tablets show a [mobile pause notice](specs/008-mobile-availability/spec.md). This guide covers the `develop` build. The live game follows releases from `main`.
+Play on a desktop, laptop or [Android device in landscape](#android-controls). Touchscreen laptops keep their on-screen controls. Other phones and tablets show a [mobile pause notice](specs/008-mobile-availability/spec.md). This guide covers the `develop` build. The live game follows releases from `main`.
 
 ## Daily Commute
 
-Press **Enter** on the title screen. Drive once, face one to three rounds of cameras, then make one 15-second café run. A miss still gets you to the next stop. Everyone gets the same route until midnight in Toronto.
+Tap **Daily Commute** or press **Enter** on the title screen. Drive once, face one to three rounds of cameras, then make one 15-second café run. A miss still gets you to the next stop. Everyone gets the same route until midnight in Toronto.
 
 | [401 Express](#401-express) | [Speed Camera Hell](#speed-camera-hell) | [Coffee Rush](#coffee-rush) |
 | :---: | :---: | :---: |
@@ -91,6 +91,18 @@ Open **Cheat Codes**, choose a challenge or type its six digits, then select **P
 - **Start early** with **Enter** or **Start now**. In **Settings**, change the 10-second instruction timer or select **Wait for me**. Coffee Rush shows instructions only on the first visit.
 - **Change your order name** in **Settings → Player name** on the title or pause screen. Pick **John Smith** or **Jane Smith**. The browser remembers your choice when it can save settings.
 - **Change the skyline** with **T** or **Look** on the title screen. Preview with **← / →**, apply with **Enter** or cancel with **Esc**. **Auto** follows the Toronto date or run code.
+
+### Android controls
+
+Turn your phone or tablet sideways. Play in the browser or tap the fullscreen icon on the title screen if available. Rotating upright, leaving fullscreen or switching apps pauses a run. Turn back and tap **Resume**.
+
+| Game | How to play |
+| --- | --- |
+| 401 Express | Swipe left or right for one lane. Tap the road to honk. Hold the red Brake or green Gas pedal with your other thumb. |
+| Speed Camera Hell | Hold Brake on the left or Gas on the right. Lift to coast. At the roadside stop, hold Brake, then tap your documents and replies. |
+| Coffee Rush | Swipe one tile or swipe and hold to keep walking. Tap Order, Donut or Grab when it appears. Walk into the 504 with your cup. |
+
+Prefer arrows? Choose **Settings → Movement → Buttons** on the title or pause screen.
 
 ## Play offline
 
@@ -274,6 +286,6 @@ Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game che
 | [Speed Camera Hell](specs/013-speed-camera-hell/spec.md) and [round-three bonus](specs/013-speed-camera-hell/spec.md#police--round-three-boss) | [013](specs/013-speed-camera-hell/tasks.md) |
 | [Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side) | [004](specs/004-coffee-run/tasks.md) |
 | [Instruction timing](specs/009-instruction-timing/spec.md) and [device support](specs/008-mobile-availability/spec.md) | [009](specs/009-instruction-timing/tasks.md) · [008](specs/008-mobile-availability/tasks.md) |
-| [Android landscape play proposal](specs/015-mobile-playtest/spec.md) | [015](specs/015-mobile-playtest/tasks.md) |
+| [Android landscape play](specs/015-mobile-playtest/spec.md) | [015](specs/015-mobile-playtest/tasks.md) |
 
 The [spec index](AGENTS.md#spec-index) also covers the [five-stop commute](specs/001-commute-microgames/spec.md) and its [tracker](specs/001-commute-microgames/tasks.md).
