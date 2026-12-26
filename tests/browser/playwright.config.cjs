@@ -6,7 +6,9 @@ module.exports = defineConfig({
     command: 'python3 -m http.server 4173 --bind 127.0.0.1 --directory ../../dist',
     url: baseURL,
   },
-  use: { baseURL },
+  forbidOnly: !!process.env.CI,
+  reporter: process.env.CI ? [['list'], ['junit', { outputFile: 'test-results/results.xml' }]] : 'list',
+  use: { baseURL, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
     { name: 'desktop', testIgnore: 'mobile.spec.cjs' },
     { name: 'touch desktop', testIgnore: 'mobile.spec.cjs', use: { hasTouch: true } },

@@ -1,11 +1,9 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures.cjs');
 const { useLineup } = require('./lineup.cjs');
 
 useLineup(false);
 
 test('all seven single games open directly and return to the title', async ({ page, hasTouch }) => {
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
   const button = name => page.getByRole('button', { name, exact: true });
   const select = control => hasTouch ? control.tap() : control.click();
@@ -20,7 +18,6 @@ test('all seven single games open directly and return to the title', async ({ pa
     await select(button('Pause drive'));
     await select(button('TITLE'));
   }
-  expect(errors).toEqual([]);
 });
 
 test('codes preview the run before launch, even for a featured example', async ({ page }) => {

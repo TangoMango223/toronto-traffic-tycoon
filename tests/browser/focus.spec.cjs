@@ -1,11 +1,9 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures.cjs');
 const { useLineup } = require('./lineup.cjs');
 
 useLineup(true);
 
 test('the three standalone games work on wide and narrow screens', async ({ page, hasTouch }) => {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
   const button = name => page.getByRole('button', { name, exact: true });
   const select = name => hasTouch ? button(name).tap() : button(name).press('Enter');
   const games = ['401 EXPRESS', 'SPEED CAMERA HELL', 'COFFEE RUSH'];
@@ -28,7 +26,6 @@ test('the three standalone games work on wide and narrow screens', async ({ page
       await expect(button('GAME MODES')).toBeVisible();
     }
   }
-  expect(errors).toEqual([]);
 });
 
 test('Game Modes and Cheat Codes offer only the active games', async ({ page, hasTouch }) => {
@@ -140,8 +137,6 @@ test('standalone 401 offers Next Drive twice and then a new run', async ({ page,
 
 test('Daily Commute finishes after the café and replays the drive', async ({ page, hasTouch }) => {
   const button = name => page.getByRole('button', { name, exact: true });
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
   // Run the real animation loop at ten frames per second with a fixed Toronto date.
   await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
   await page.addInitScript(() => {
@@ -165,7 +160,6 @@ test('Daily Commute finishes after the café and replays the drive', async ({ pa
   await button('REPLAY').click();
   await page.clock.runFor(200);
   await expect(button('START NOW')).toBeVisible();
-  expect(errors).toEqual([]);
 });
 
 test('500003 clears all twelve photos, earns the full POLICE bonus and replays', async ({ page, hasTouch }) => {

@@ -1,8 +1,6 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures.cjs');
 
 test('Coffee Rush orders, picks up and catches the streetcar', async ({ page, hasTouch }) => {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
   // 900006 starts with three matching orders on the left and pickup at the left mat.
   await page.addInitScript(() => { Math.random = () => 0.000065; });
   await page.clock.install({ time: new Date('2026-12-24T12:00:00Z') });
@@ -54,5 +52,4 @@ test('Coffee Rush orders, picks up and catches the streetcar', async ({ page, ha
     localStorage.getItem('toronto-traffic-tycoon-rush-best'))).toBe('1');
   await advance(750);
   await expect(button('START NOW')).toHaveCount(0);
-  expect(errors).toEqual([]);
 });
