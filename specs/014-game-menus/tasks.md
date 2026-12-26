@@ -4,4 +4,4 @@
 
 - [x] T01 · Restore Game Modes and Cheat Codes for the three active games.
 - [x] T02 · Verify code selection, invalid codes, keyboard, touch, offline play and the full lineup.
-- [ ] T03 (codex, in progress) · Move the three illustrated game buttons from the title screen into Game Modes and test both menus.
+- [x] T03 · Move the three illustrated game buttons from the title screen into Game Modes and test both menus.
