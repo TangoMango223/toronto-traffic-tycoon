@@ -19,11 +19,11 @@
 ## Round-three POLICE encounter
 
 - [x] T11 Draft the roadside encounter, conversation examples, screen sketch and implementation plan for Christine.
-- [ ] T18 (codex, in progress) Record the guaranteed standalone finale and distinguish the two proposed reward options.
+- [x] T18 Record the guaranteed standalone finale and distinguish the two proposed reward options.
 
 ### Proposed implementation after approval
 
-- [ ] T12 Record Christine’s choices on frequency, pacing and outcomes. Align the camera and Daily rules.
+- [ ] T12 Record Christine’s remaining choices on pacing and outcomes. Align the camera and Daily rules.
 - [ ] T13 Add the guaranteed round-three reveal and striped stopping bay. Preserve all twelve photos.
 - [ ] T14 Build the glove compartment with two documents, four distractions and responses to wrong picks.
 - [ ] T15 Write and test all five personalities, their clues, timed questions, reactions and smile scoring.

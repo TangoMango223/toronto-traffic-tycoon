@@ -4,7 +4,7 @@
 
 ## 1 · Preserve the camera game
 
-Keep the current photo sequence as a regression test. In [cameras.js](../../js/cameras.js), record the final photo and then enter the encounter once for an eligible run. Stop reading the photo array while the encounter owns the controls. Return completion to [game.js](../../js/game.js) only after the verdict. Keep the final photo count, goal and remaining camera time intact.
+Guarantee three rounds in standalone, preserving the random draw for Daily and the fixed photo sequence for code `500003`. In [cameras.js](../../js/cameras.js), record the final photo and then enter the encounter once for an eligible run. Stop reading the photo array while the encounter owns the controls. Return completion to [game.js](../../js/game.js) only after the verdict. Keep the final photo count, goal and remaining camera time intact.
 
 Derive a separate random stream from the camera seed. Preselect the glove box, officer, three distinct questions and shuffled replies before the encounter. Keep the café seed independent. Replaying the same inputs must produce the same outcome at different frame rates.
 
@@ -22,7 +22,7 @@ Record three booleans for the stop, documents and conversation. Settle the agree
 
 ## 4 · Verify and playtest
 
-1. Exercise one-, two- and three-round seeds, all hits, all misses, both lineup flags, restart and replay. Verify exactly one encounter on qualifying runs and no change to the original four-photo replay.
-2. Test each outcome, a timeout in every phase, boundary inputs and held keys across transitions. Verify that a penalty never posts twice, including after pause.
+1. Check that standalone seeds which previously drew one or two rounds now reach the boss. Exercise all three Daily lengths, all hits, all misses, both lineup flags, restart and replay. Verify exactly one encounter on qualifying runs and no change to the original four-photo replay.
+2. Test each outcome, a timeout in every phase, boundary inputs and held keys across transitions. Verify that the outcome never posts twice, including after pause.
 3. Extend the [browser tests](../../tests/browser/focus.spec.cjs) through the encounter. Keep the twelve-clear drive on `500003`, check the receipt, then replay. Allow time for an idle Daily to reach Coffee Rush. Test keyboard, touchscreen laptop, narrow desktop, reduced motion, offline play and the mobile notice.
 4. Run the commute suite, full Node suite, build and Chromium checks. Give Christine a local playtest to judge the stopping window, time to read four answers and whether the jokes land even on a miss.

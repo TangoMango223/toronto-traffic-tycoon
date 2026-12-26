@@ -14,7 +14,7 @@ Keep **↑ / W** for gas and **↓ / S** for brake, with the same two pads on to
 
 ## One stop, up to three rounds
 
-Use the same rules in standalone play and Daily Commute. Draw the length once from the camera seed. Give one round a 1 in 6 chance, two rounds a 2 in 6 chance and three rounds a 3 in 6 chance. This gives players frequent chances to try the hardest bands. Show the length and pass target before play.
+The current build draws the length once from the camera seed in both modes. The [approved standalone change](#police) takes effect with the boss. Give one round a 1 in 6 chance, two rounds a 2 in 6 chance and three rounds a 3 in 6 chance. This gives players frequent chances to try the hardest bands. Show the length and pass target before play.
 
 | Round | Target centres in km/h | Safe range around centre | Time per flash | Example signs in order |
 | --- | --- | --- | --- | --- |
@@ -106,7 +106,7 @@ In a 65–75 zone, a reading of 64 during the hold breaks it. Returning to 70 be
 
 After the last flash of round three, the rearview mirror fills with a little cruiser. Its roof lights alternate slowly. The sign reads **POLICE · PULL OVER**. Use **POLICE** everywhere on the cruiser, badge and dialogue. Keep the lights steady for reduced motion and show the same written cue in every theme.
 
-- Every run that reaches round three gets the encounter, even after eight misses. Shorter runs finish as usual. Keep the current round draw in Daily and standalone for the first test. Code `500003` always gets the boss.
+- Standalone always plays all three rounds and triggers POLICE once, even after twelve misses. This includes key **2**, Game Modes, New Run and code `500003`. Daily keeps its weighted draw and triggers POLICE only on three-round days.
 - Keep the last photo visible long enough to read its outcome. A driver with 12 clears gets a different opener. “Twelve perfect photos. Could you take one of me? I keep blinking.”
 - The officer is friendly, a little tired and in on the joke. Let the props and awkward small talk carry the comedy. No threats, insults, impoundment or speed-memory quiz.
 
@@ -175,7 +175,9 @@ Earn **three smiles across three questions** for the third check. Each question 
 - “What’s rattling back there?” → “My emergency bag of bags.” → “Good. You’re prepared.”
 - “Anything else I should know?” → “My parking expires in 43 seconds.” → “Oh. We both need to wrap this up.”
 
-### One roadside outcome
+### Roadside outcomes under review
+
+**Ticket option** · The table shows one extra consequence based on the number of successful phases. A $65 camera ticket plus a $65 roadside ticket would cost $130 in the temporary wallet.
 
 | Checks earned | Proposed result | Officer’s parting words |
 | --- | --- | --- |
@@ -184,15 +186,15 @@ Earn **three smiles across three questions** for the third check. Each question 
 | 1 | $250 ticket | “I can see why you keep the Canadian Tire money.” |
 | 0 | +45 fictional commute minutes, no ticket | “First, a brief history of the zipper merge…” |
 
-Show each check and apply exactly one outcome. The lecture is an instant time penalty. Preserve the camera pass threshold of 9/12, the existing photo fines and one scorecard entry. For example, a driver with eight clears and three roadside checks still misses the camera goal and earns the 500-point bonus. Daily continues to Coffee Rush. Replay repeats the stop, item layout, officer, questions and answer positions.
+**Bonus-only option** · Three checks earn +500 points. With fewer checks the officer delivers a joke without adding a fine or delay. Earlier camera tickets still count.
+
+Show each check and apply exactly one outcome. If selected, the lecture adds time to the fictional ETA instantly. Preserve the camera pass threshold of 9/12, the existing photo fines and one scorecard entry. For example, a driver with eight clears and three roadside checks still misses the camera goal and earns the 500-point bonus. Daily continues to Coffee Rush. Replay repeats the stop, item layout, officer, questions and answer positions.
 
 ## Decisions for review
 
 **Christine approved** Don Valley Dip, Spadina Streetcar and School Zone for the first playtest using only gas and brake.
 
-**Playtest defaults** · Use the weighted draw in both modes and score 75% across the stop. Confirm these choices after playing.
-
-Keep the shared 75% goal for this draft so the roadside verdict can stand on its own.
+**Playtest default** · Keep the shared 75% goal. The roadside verdict is separate.
 
 ### POLICE
 
@@ -200,5 +202,6 @@ Keep the shared 75% goal for this draft so the roadside verdict can stand on its
 
 **Proposed for approval** · Keep the encounter at the end of round three and leave the first two rounds alone. Try the five personalities, five-second replies and three-check outcome table above.
 
-1. Keep the current draw with `500003` for guaranteed practice, or make every standalone run reach round three?
-2. Keep the proposed tickets and lecture, or make the encounter bonus-only so a great camera run can’t end with a second fine?
+**Christine approved** · Every standalone run reaches round three and includes the POLICE boss regardless of score.
+
+**Open question** · Should the roadside encounter use the ticket option or the bonus-only option?
