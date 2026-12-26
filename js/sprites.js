@@ -222,10 +222,14 @@ function createSprites(graphics) {
           for (let j = -24; j < 17; j += 4) {
             box(10, j, 52, 1, dark);
           }
-          box(32, -25, 1, 46, dark);
-          box(10, -13, 52, 21, '#603973');
-          letters('OOPS!', 36, -9, 1.8, gold);
-          box(11, 14, 49, 2, red);
+          box(35, -25, 2, 44, ink);
+          for (const x of [24, 46]) {
+            box(x, -24, 2, 37, dark);
+            box(x - 1, 6, 4, 3, ink);
+          }
+          for (let x = 11; x < 60; x += 7) {
+            box(x, 14, 7, 3, x % 2 ? red : white);
+          }
         }
       }
       if (player) {

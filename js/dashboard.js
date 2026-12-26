@@ -80,7 +80,10 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     const ahead = row ? row.at - s.distance : Infinity;
     const merge = row?.items.find((o) => !o.yielded && o.role === 'MERGE');
     const warning = merge && ahead <= merge.signal && ahead > merge.end;
-    if (distance < 55) {
+    // Let the immediate incident speak before showing the next exit.
+    const incident = row?.incident && ahead < distance && ahead <= 29 &&
+      (row.incident === 'EXIT' ? merge : row.items.some(o => !o.yielded));
+    if (distance < 55 && !incident) {
       const span = Math.min(width - 8, 435) / g.signs.length;
       const countdown = distance > 35 ? '800 M' : distance > 16 ? '400 M' : 'EXIT ONLY!';
       strip('FIND ' + road.target.join(' ') + ' / ' + countdown, y, white, 1.16);
@@ -97,7 +100,14 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
           selected ? 2 : 1,
         );
         line(route, y + 18, white, 1.4, span - 7, x);
-        line(name, y + 32, white, 1.02, span - 6, x);
+        // Wrap multi-word destinations on narrow six- and seven-lane roads.
+        if (span < 46 && name.includes(' ')) {
+          const [first, second] = name.split(' ');
+          line(first, y + 28, white, 0.85, span - 6, x);
+          line(second, y + 35, white, 0.85, span - 6, x);
+        } else {
+          line(name, y + 32, white, 1.02, span - 6, x);
+        }
         for (let j = 0; j < 5; j++) {
           box(x - 5 + j, y + 43 + j, 10 - 2 * j, 1.25, selected ? gold : white);
         }
@@ -109,9 +119,9 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       } else {
         strip(t.tollResult === 'locked' ? '407 LOCKED / STAYED ON 401' : '401 / FREE ROUTE', y);
       }
-    } else if (row?.incident && ahead <= 29 && row.items.some(o => !o.yielded)) {
+    } else if (incident) {
       const cue = {
-        EXIT: 'LATE EXIT! BRAKE OR HONK',
+        EXIT: s.horn || t.rage + Drive.honkRage >= 100 ? 'LATE EXIT! BRAKE' : 'LATE EXIT! BRAKE OR HONK',
         JAM: 'PHANTOM JAM! BRAKE OR DODGE',
         MATTRESS: 'LOOSE MATTRESS! DODGE',
         WORK: 'ROADWORK / MERGE ' + (row.gap < t.lane ? '←' : row.gap > t.lane ? '→' : 'OK'),

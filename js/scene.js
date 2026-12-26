@@ -1,7 +1,7 @@
 'use strict';
 
 function createScene(graphics, sprites, state) {
-  const { ctx, box, line, oval, letters, label, draw } = graphics;
+  const { ctx, box, line, oval, letters, draw } = graphics;
   const { ink, gold, mint } = graphics.palette;
   const { round, floor } = Math;
   const { cars, cone, cup, drawSign } = sprites;
@@ -353,6 +353,22 @@ function createScene(graphics, sprites, state) {
             draw(cone, x + b * a, y, b * 0.31);
           }
           break;
+        case 'tire': {
+          const spin = reduced.matches ? 0 : time * 9;
+          const r = w * 0.29;
+          const cy = y - r * (1 + 0.55 * Math.abs(Math.sin(spin * 0.6)));
+          shadow(x, y, r * 1.3);
+          oval(x - r * 0.32, cy, r, r, ink);
+          oval(x, cy, r, r, '#3e384c');
+          oval(x, cy, r * 0.83, r * 0.83, ink);
+          oval(x, cy, r * 0.56, r * 0.56, '#dad3c4');
+          for (let i = 0; i < 5; i++) {
+            const a = spin + i * Math.PI * 0.4;
+            oval(x + Math.cos(a) * r * 0.36, cy + Math.sin(a) * r * 0.36, r * 0.13, r * 0.13, ink);
+          }
+          oval(x, cy, r * 0.14, r * 0.14, gold);
+          break;
+        }
         case 'hole':
           oval(x, y, w * 0.56, w * 0.18, '#b98270');
           oval(x, y - 1, w * 0.51, w * 0.165, ink);
@@ -442,7 +458,6 @@ function createScene(graphics, sprites, state) {
           );
         }
       }
-      label('HONK!', x, y - w * 0.74, Math.min(2.1, w * 0.036), gold);
     }
   }
 

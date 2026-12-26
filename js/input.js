@@ -99,7 +99,7 @@ function createInput() {
     modeList.firstElementChild.autofocus = true;
 
     const singles = $('singleChoices');
-    choice(singles, Drive.name, 'Dodge traffic for 350 m', '', () => game.practice(Drive));
+    choice(singles, Drive.name, 'Dodge traffic for ' + Drive.metres + ' m', '', () => game.practice(Drive));
     choice(singles, Parking.name, 'Park in two of three lots', '', () => game.practice(Parking));
     choice(singles, CoffeeShop.name, 'One drive-thru order', 'C', shortcuts.KeyC);
     choice(singles, SpeedTrap.name, 'Beat three of four flashes', '', () => game.practice(SpeedTrap));

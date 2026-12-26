@@ -4,12 +4,14 @@ const Drive = (() => {
   const honkRage = 39;
   const impacts = {
     cone: [0.2, 0.25, 15, 16],
+    tire: [0.35, 0.45, 35, 16],
     hole: [0.35, 0.45, 35, 16],
     car: [0.45, 0.6, 75, 20],
     truck: [0.6, 0.8, 75, 20],
   };
   const jokes = {
     cone: ['THAT CONE HAD SENIORITY.', 'YOU HIT THE SITE SUPERVISOR.', 'THAT WAS A UNION CONE.'],
+    tire: ['FREE WINTER TIRE!', 'WHO LOST A WHEEL?', 'SPARE PARTS FROM OSHAWA.'],
     hole: [
       "FRONT WHEEL'S IN ETOBICOKE.",
       'REXDALE CLAIMS A HUBCAP.',
@@ -57,8 +59,7 @@ const Drive = (() => {
   }
   function init(s, random) {
     const drive = s.playlist[s.stage].drive ?? { number: 1, count: 1 };
-    const road = drive.daily ? Highway.daily(random, drive.number) : Highway.build(random);
-    s.remaining = [16, 11, 10][drive.number - 1];
+    const road = Highway.build(random);
     Object.assign(s, {
       speed: 88,
       braking: false,
@@ -71,7 +72,7 @@ const Drive = (() => {
     Object.assign(t, {
       road,
       drive,
-      length: drive.number === 1 ? 350 : 230,
+      length: Drive.metres,
       hearts: 3,
       shield: 0,
       rage: 0,
@@ -117,6 +118,8 @@ const Drive = (() => {
     actions.miss(line, fee, spill, 'REPAIR / ' + item.type.toUpperCase());
     say(s, line, false, t.hearts ? 5 : 6);
     if (!t.hearts) {
+      // Give the hazards time to flash without making a lost run play out in full.
+      s.remaining = Math.min(s.remaining, 3);
       Wallet.post(s, 'PRESTO / GO TRAIN', -330);
       if (!s.wallet.owned.includes('presto')) {
         Wallet.note(s, 'PRESTO RELOAD LINE', 3);
@@ -149,6 +152,8 @@ const Drive = (() => {
       (o) => !o.done && o.at - s.distance <= 54 && ['90 KM/H', 'MERGE'].includes(o.role),
     );
     if (car) {
+      const row = t.road.rows.find(r => r.at === car.at);
+      if (row?.incident === 'EXIT') row.cleared = true;
       car.yielded = true;
       car.yieldAt = s.distance;
       car.done = true;
@@ -194,7 +199,7 @@ const Drive = (() => {
 
     actions.hit();
     s.score += 25 * (Math.min(4, t.combo) - 1);
-    const near = live.every((o) => Math.abs(o.lane - s.position) < 1.12) && live.length === 2;
+    const near = live.filter(o => Math.abs(o.lane - s.position) < 1.12).length === 2;
     if (near) {
       t.near++;
       s.score += 50 * Math.min(4, t.combo);
@@ -284,7 +289,7 @@ const Drive = (() => {
     s.speed += Math.max(-94 * dt, Math.min(target - s.speed, (s.bump > 0 ? 12 : 44) * dt));
     const travel = Math.min(t.length - s.distance, (s.speed * dt) / 3.6);
     s.distance += travel;
-    const total = 350 + 230 * (t.drive.count - 1);
+    const total = t.length * t.drive.count;
     Wallet.burn(s, (travel * 12) / total);
     if (!t.changed && s.distance >= t.road.change) {
       t.changed = true;
@@ -297,10 +302,13 @@ const Drive = (() => {
     }
     for (const row of t.road.rows) {
       if (!row.done && (row.incident === 'JAM' || row.incident === 'EXIT') &&
-          row.at - s.distance <= 29 && s.braking && !row.items[0].yielded) {
+          row.at - s.distance <= 29 && s.braking && !row.cleared) {
         row.braked = (row.braked || 0) + dt;
         if (row.braked >= 0.25) {
+          row.cleared = true;
           for (const item of row.items) {
+            // Only the swerving car clears an exit. Other obstacles stay put.
+            if (row.incident === 'EXIT' && item.role !== 'MERGE') continue;
             Object.assign(item, { yielded: true, done: true, yieldAt: s.distance });
           }
           say(s, 'NICE BRAKES. WHO TAUGHT YOU?', true, 3);
@@ -323,8 +331,9 @@ const Drive = (() => {
   return {
     name: '401 EXPRESS',
     command: 'DODGE TRAFFIC!',
-    tip: '350 M IN 16 S / KEEP 1 HEART',
-    duration: 16,
+    tip: '450 M IN 20 S / KEEP 1 HEART',
+    metres: 450,
+    duration: 20,
     win: 'YOU BEAT THE 401!',
     lose: 'TIME UP. STILL ON THE 401.',
     controls: [
