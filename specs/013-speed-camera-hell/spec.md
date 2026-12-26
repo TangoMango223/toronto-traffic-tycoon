@@ -175,20 +175,18 @@ Earn **three smiles across three questions** for the third check. Each question 
 - “What’s rattling back there?” → “My emergency bag of bags.” → “Good. You’re prepared.”
 - “Anything else I should know?” → “My parking expires in 43 seconds.” → “Oh. We both need to wrap this up.”
 
-### Roadside outcomes under review
+### Roadside points
 
-**Ticket option** · The table shows one extra consequence based on the number of successful phases. A $65 camera ticket plus a $65 roadside ticket would cost $130 in the temporary wallet.
+Each phase earns points independently. For the first playtest, try **+150** for stopping in the stripes, **+150** for finding both documents and **+150** for earning three smiles. Show the points after each phase. A miss leaves previous points intact. Finishing the encounter adds **+50** once, even if all three phases time out.
 
-| Checks earned | Proposed result | Officer’s parting words |
+| Phases passed | Proposed total | Officer’s parting words |
 | --- | --- | --- |
-| 3 | Verbal warning and +500 points | “Off you go. Say hi to the bus.” |
-| 2 | $65 ticket | “Here’s one more receipt.” |
-| 1 | $250 ticket | “I can see why you keep the Canadian Tire money.” |
-| 0 | +45 fictional commute minutes, no ticket | “First, a brief history of the zipper merge…” |
+| 3/3 | +500 | “Perfect. Can you parallel park my cruiser?” |
+| 2/3 | +350 | “Two out of three. Better than my turn signals.” |
+| 1/3 | +200 | “You know what? We both learned something.” |
+| 0/3 | +50 | “We’ll call that a practice stop. Want a mint?” |
 
-**Bonus-only option** · Three checks earn +500 points. With fewer checks the officer delivers a joke without adding a fine or delay. Earlier camera tickets still count.
-
-Show each check and apply exactly one outcome. If selected, the lecture adds time to the fictional ETA instantly. Preserve the camera pass threshold of 9/12, the existing photo fines and one scorecard entry. For example, a driver with eight clears and three roadside checks still misses the camera goal and earns the 500-point bonus. Daily continues to Coffee Rush. Replay repeats the stop, item layout, officer, questions and answer positions.
+The encounter adds no ticket or time penalty. Keep the camera fines, 9/12 pass threshold and single scorecard entry. A driver who misses the bay, finds both documents and earns three smiles gets 350 points regardless of the camera result. Daily continues to Coffee Rush. Replay repeats the stop, item layout, officer, questions and answer positions.
 
 ## Decisions for review
 
@@ -200,8 +198,8 @@ Show each check and apply exactly one outcome. If selected, the lecture adds tim
 
 **Christine’s direction** · Guarantee a boss in round three. Use only **POLICE**. End with a friendly, silly conversation where the officer answers the player. Christine liked the speed-camera playtest.
 
-**Proposed for approval** · Keep the encounter at the end of round three and leave the first two rounds alone. Try the five personalities, five-second replies and three-check outcome table above.
+**Proposed for approval** · Keep the encounter at the end of round three and leave the first two rounds alone. Try the five personalities, five-second replies and phase rewards above.
 
 **Christine approved** · Every standalone run reaches round three and includes the POLICE boss regardless of score.
 
-**Open question** · Should the roadside encounter use the ticket option or the bonus-only option?
+**Christine’s scoring direction** · Give each phase its own reward, with a smaller reward possible at 0/3. The 50-point finish and 150 points per check are proposed tuning values.

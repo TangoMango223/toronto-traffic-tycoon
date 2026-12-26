@@ -16,13 +16,13 @@ Derive a separate random stream from the camera seed. Preselect the glove box, o
 
 Use classic deferred scripts if the scene or dialogue needs its own file. Keep the offline entry point working. Route the new scenes before the normal camera dial and scoreboard in [interface.js](../../js/interface.js). Use the existing [input handling](../../js/input.js) and touch controls. Clear held inputs between scenes and questions. Pause freezes timers, response text and selections. Follow [instruction timing](../009-instruction-timing/spec.md) for the initial preview and show each new action before starting its timer.
 
-## 3 · Settle once
+## 3 · Score each phase once
 
-Record three booleans for the stop, documents and conversation. Settle the agreed outcome once through the existing score and [wallet](../../js/wallet.js). Keep it separate from photo hits, streaks and the normal stop bonus. Exclude instructions and reaction text from elapsed driving time. Include a single labelled receipt line and keep Daily at three stops. The temporary wallet must leave saved progress alone.
+Record the points for stopping, documents and conversation separately. Show each award as the phase ends. Add the completion points once at the verdict and show the total on the receipt. Do not add the phase points again at the verdict. Keep photo hits, streaks, camera fines and the normal stop bonus independent. Leave the wallet balance and ETA unchanged by the encounter, including the time spent reading replies. Keep Daily at three stops.
 
 ## 4 · Verify and playtest
 
 1. Check that standalone seeds which previously drew one or two rounds now reach the boss. Exercise all three Daily lengths, all hits, all misses, both lineup flags, restart and replay. Verify exactly one encounter on qualifying runs and no change to the original four-photo replay.
-2. Test each outcome, a timeout in every phase, boundary inputs and held keys across transitions. Verify that the outcome never posts twice, including after pause.
+2. Test all eight pass and miss combinations against totals of 50, 200, 350 and 500. Check timeouts, boundary inputs, held keys and pause. Verify no duplicate awards, extra fines or ETA changes.
 3. Extend the [browser tests](../../tests/browser/focus.spec.cjs) through the encounter. Keep the twelve-clear drive on `500003`, check the receipt, then replay. Allow time for an idle Daily to reach Coffee Rush. Test keyboard, touchscreen laptop, narrow desktop, reduced motion, offline play and the mobile notice.
 4. Run the commute suite, full Node suite, build and Chromium checks. Give Christine a local playtest to judge the stopping window, time to read four answers and whether the jokes land even on a miss.
