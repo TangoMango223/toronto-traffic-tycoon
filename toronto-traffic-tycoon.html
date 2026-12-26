@@ -39,6 +39,7 @@
     <script defer src="js/course.js"></script>
     <script defer src="js/records.js"></script>
     <script defer src="js/game.js"></script>
+    <script defer src="js/android.js"></script>
     <script defer src="js/input.js"></script>
     <script defer src="js/graphics.js"></script>
     <script defer src="js/looks.js"></script>
@@ -47,6 +48,7 @@
     <script defer src="js/dashboard.js"></script>
     <script defer src="js/assets/menu-art.js"></script>
     <script defer src="js/reports.js"></script>
+    <script defer src="js/touch-art.js"></script>
     <script defer src="js/interface.js"></script>
     <script defer src="js/main.js"></script>
   </head>
@@ -60,9 +62,20 @@
         </div>
       </main>
     </template>
-    <canvas id="world" aria-label="Toronto Traffic Tycoon, a real-time Toronto driving game"></canvas>
-    <canvas id="display" aria-hidden="true"></canvas>
-    <div id="controls"></div>
+    <dialog id="rotate" aria-labelledby="rotateTitle">
+      <div class="mobileNotice">
+        <div>
+          <strong>Toronto Traffic Tycoon</strong>
+          <h1 id="rotateTitle">Turn your device sideways to play</h1>
+          <p>If the screen stays upright, turn on Auto-rotate in Android.</p>
+        </div>
+      </div>
+    </dialog>
+    <div id="playfield">
+      <canvas id="world" aria-label="Toronto Traffic Tycoon, a real-time Toronto driving game"></canvas>
+      <canvas id="display" aria-hidden="true"></canvas>
+      <div id="controls"></div>
+    </div>
     <dialog id="lookPicker" aria-labelledby="lookTitle">
       <h2 id="lookTitle">COMMUTE LOOK</h2>
       <div id="lookChoices"></div>
@@ -105,6 +118,10 @@
       <p id="timingStatus" aria-live="polite"></p>
       <h3 id="playerNameTitle">PLAYER NAME</h3>
       <div id="nameChoices" role="group" aria-labelledby="playerNameTitle"></div>
+      <div id="androidControls" hidden>
+        <h3 id="movementTitle">MOVEMENT</h3>
+        <div id="movementChoices" role="group" aria-labelledby="movementTitle"></div>
+      </div>
     </dialog>
     <dialog id="account" aria-labelledby="accountTitle"></dialog>
     <dialog id="modes" class="titleMenu" aria-labelledby="modeTitle">

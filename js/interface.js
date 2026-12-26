@@ -11,12 +11,13 @@ function createInterface(graphics, game, input, menus, looks) {
   let hover = '',
     frame = 0;
   const reports = createReports(game, looks);
+  const touchArt = input.android && createTouchArt(graphics);
   const dashboard = createDashboard(graphics, game, input, cornerButtons, touchPads);
-  let width, height, center, wide, viewport, lastTitle, stackRecords;
+  let width, height, center, wide, viewport, lastTitle, stackRecords, target;
   function resize(view) {
     viewport = view;
     lastTitle = null;
-    ({ width, height, center, wide } = view);
+    ({ width, height, center, wide, target } = view);
     stackRecords = width < 390;
   }
   function render() {
@@ -46,7 +47,7 @@ function createInterface(graphics, game, input, menus, looks) {
   function logo() {
     // A hand-cut, forward slanted marquee with separate extrusion and highlight passes.
     const u = Math.min(height / 306, width / (wide ? 392 : 325)),
-      y = Math.max(stackRecords ? 64 : 38, height * (wide ? 0.05 : 0.097));
+      y = Math.max(stackRecords ? 64 : 38, target + 14, height * (wide ? 0.05 : 0.097));
     function word(str, top, sx, sy, first) {
       const left = center - ((str.length * 9 - 1) * sx) / 2;
       for (let pass = 0; pass < 4; pass++) {
@@ -222,7 +223,7 @@ function createInterface(graphics, game, input, menus, looks) {
         box(x + w - 11 + i, y + 11 + i, 7 - 2 * i, 1, look.accent);
       }
     }
-    region('look', 'LOOK (T)', x, y, w, h, looks.open);
+    region('look', 'LOOK (T)', x, y, w, Math.max(h, target), looks.open);
     const caption = 'LOOK ' + look.name;
     if (buttons.look.title !== caption) {
       buttons.look.id = 'lookButton';
@@ -230,7 +231,23 @@ function createInterface(graphics, game, input, menus, looks) {
       buttons.look.setAttribute('aria-label', caption + ' (T)');
     }
   }
+  function androidCorners() {
+    const size = Math.max(target, 26);
+    let right = width - 6;
+    function icon(id, label, action) {
+      right -= size;
+      touchArt.corner(id, right, 5, size);
+      region(id, label, right, 5, size, size, action);
+      right -= 5;
+    }
+    if (state.mode !== 'title') return icon('pause', 'Pause drive', game.pause);
+    lookButton();
+    icon('help', 'How to play', () => game.changeMode('help'));
+    icon('settings', 'SETTINGS', () => menus.openSettings(buttons.daily));
+    if (document.fullscreenEnabled) icon('full', 'Toggle fullscreen', () => toggleGameFullscreen(true));
+  }
   function cornerButtons() {
+    if (input.android) return androidCorners();
     const y = state.mode === 'title' ? 10 : 8,
       b = 17,
       a = width - b - 9;
@@ -249,11 +266,7 @@ function createInterface(graphics, game, input, menus, looks) {
             box(x + 8.5 + j * 4 - 0.7, y + 8.5 + k * 4 - (k > 0 ? 2 : 0), 1.4, 3, white);
           }
         }
-        region(id, 'Toggle fullscreen', x, y, b, b, () =>
-          document.fullscreenElement
-            ? document.exitFullscreen()
-            : document.documentElement.requestFullscreen(),
-        );
+        region(id, 'Toggle fullscreen', x, y, b, b, () => toggleGameFullscreen(false));
       } else if (id === 'help') {
         letters('?', x + 8.5, y + 4, 1.25, white, 0, 0.35);
         region(id, 'How to play', x, y, b, b, () => game.changeMode('help'));
@@ -283,11 +296,14 @@ function createInterface(graphics, game, input, menus, looks) {
     region(id, name, left, y, w, h, play);
   }
   function gameIcon(id, accent, cx, cy, u) {
-    const colors = { a: accent, w: white, k: ink, g: gold, b: '#76b4ef' };
-    GameIcons[id].forEach((line, j) => {
+    const colors = { a: accent, w: white, k: ink, g: gold, b: '#76b4ef',
+      s: '#565781', o: '#ed742c', r: '#e5354b' };
+    const rows = GameIcons[id];
+    const pixel = (id === 'union' ? 2 : 1.5) * u;
+    rows.forEach((line, j) => {
       for (let i = 0; i < line.length; i++) {
         const color = colors[line[i]];
-        if (color) box(cx + (i - 6) * 2 * u, cy + (j - 6) * 2 * u, 2 * u, 2 * u, color);
+        if (color) box(cx + (i - line.length / 2) * pixel, cy + (j - rows.length / 2) * pixel, pixel, pixel, color);
       }
     });
   }
@@ -321,8 +337,8 @@ function createInterface(graphics, game, input, menus, looks) {
     const stacked = width < height;
     const u = stacked ? Math.min(width / 248, height / 400, 1.32)
       : Math.min(width / 394, height / 270, 1.32);
-    const primary = 31 * u;
-    const secondary = 25 * u;
+    const primary = Math.max(31 * u, target);
+    const secondary = Math.max(25 * u, target);
     const row = height - (stacked && !focused ? 51 : 10) * u - secondary;
     actionButton('daily', 'DAILY COMMUTE', center, row - primary - 5 * u, 224 * u, primary, game.start, true);
     actionButton('modes', 'GAME MODES', center - 58 * u, row, 108 * u, secondary, menus.openModes);
@@ -330,7 +346,7 @@ function createInterface(graphics, game, input, menus, looks) {
     if (focused) {
       buttons.daily.setAttribute('aria-description', 'Play all three games in order');
       cornerButtons();
-      actionButton('settings', 'SETTINGS', width - 92, 8, 72, 21, () => menus.openSettings(buttons.daily));
+      if (!input.android) actionButton('settings', 'SETTINGS', width - 92, 8, 72, 21, () => menus.openSettings(buttons.daily));
       return;
     }
     const offset = (stacked ? 58 : 157) * u;
@@ -351,23 +367,33 @@ function createInterface(graphics, game, input, menus, looks) {
     letters(text, center, y, size, color, 0, size * 0.2);
   }
   function touchPads(pads = state.event.controls) {
-    const w = Math.min((width - 10) / pads.length, pads.length === 1 ? 135 : 70);
-    const h = Math.min(height * 0.092, 34),
-      y = height - h - 4;
+    const split = input.android && state.event === SpeedTrap;
+    const right = input.swipes && !split;
+    const steering = input.android && !input.swipes && state.event === Drive;
+    const maxWidth = split ? viewport.pedalWidth : right ? viewport.actionWidth
+      : steering ? viewport.buttonWidth : pads.length === 1 ? 135 : 70;
+    const w = Math.min((width - (input.android ? 20 : 10)) / pads.length, maxWidth);
+    const h = viewport.padHeight, y = height - h - 4;
     pads.forEach(([key, caption], i) => {
       if (!key) return;
-      const x = center + (i - (pads.length - 1) / 2) * w;
-      panel(
-        x - w / 2 + 1,
-        y,
-        w - 2,
-        h,
-        input.down(key) ? white : key === 'Space' ? mint : gold,
-        ink,
-        1.5,
-      );
-      const size = Math.min((w - 9) / (caption.length * 6), caption.length === 1 ? 2 : 1.4);
-      letters(caption, x, y + h / 2 - size * 3.5, size, ink, 0, size * 0.2);
+      const x = split ? (i ? width - 10 - w / 2 : 10 + w / 2)
+        : steering && i < 2 ? 10 + (i + 0.5) * w
+        : right || steering ? width - 10 - (pads.length - i - 0.5) * w
+        : center + (i - (pads.length - 1) / 2) * w;
+      if (touchArt) touchArt.pad(caption, x, y, w, h, input.down(key));
+      else {
+        panel(
+          x - w / 2 + 1,
+          y,
+          w - 2,
+          h,
+          input.down(key) ? white : key === 'Space' ? mint : gold,
+          ink,
+          1.5,
+        );
+        const size = Math.min((w - 9) / (caption.length * 6), caption.length === 1 ? 2 : 1.4);
+        letters(caption, x, y + h / 2 - size * 3.5, size, ink, 0, size * 0.2);
+      }
       region(state.event.name + key + caption, caption, x - w / 2, y, w, h, null, key);
     });
   }
@@ -408,9 +434,17 @@ function createInterface(graphics, game, input, menus, looks) {
         banner('LAST ' + photo.speed + ' KM/H / ' + photo.band + ' / ' + caption,
           offset + 37, 1.08, photo.outcome === 'CLEAR' ? mint : '#ff957a');
       }
-      const footer = input.touch ? height - Math.min(height * 0.092, 34) - 24 : height - 28;
       const need = goal - state.hits, left = total - n;
       const status = need <= 0 ? 'PASSED' : need > left ? 'GOAL MISSED' : 'NEED ' + need + ' OF ' + left + ' LEFT';
+      if (input.android) {
+        const tally = state.hits + '/' + total + ' CLEAR    ' + Wallet.money(state.wallet.cash);
+        const size = Math.min(1.25, (width - 2 * viewport.pedalWidth - 28) / (6 * Math.max(tally.length, status.length)));
+        letters(tally, center, height - 33, size, white);
+        letters(status, center, height - 18, size, need > left ? '#ff957a' : mint);
+        touchPads();
+        return;
+      }
+      const footer = input.touch ? height - viewport.padHeight - 24 : height - 28;
       const scale = Math.min(1.15, (width - 26) / 234);
       panel(6, footer, width - 12, 19, ink);
       letters(state.hits + '/' + total + ' CLEAR', 12, footer + 6, scale, white, -1);
@@ -423,6 +457,7 @@ function createInterface(graphics, game, input, menus, looks) {
   function hud() {
     if (state.phase === 'active' && state.task.police) {
       drawPoliceHud(graphics, viewport, game, region, input.touch);
+      if (input.android && state.task.police.phase === 'brake') touchPads([SpeedTrap.controls[0]]);
       cornerButtons();
       return;
     }
@@ -563,17 +598,18 @@ function createInterface(graphics, game, input, menus, looks) {
     // Keep the coffee hold and camera pads available during the countdown.
     const pads = input.touch && (state.event === SpeedTrap ||
       (state.event === CoffeeShop && CoffeeShop.canHoldEarly(state.task.card.kind)));
-    const y = height - 31 - (pads ? Math.min(height * 0.092, 34) + 3 : 0);
+    const h = Math.max(26, target);
+    const y = height - h - 5 - (pads && (!input.android || width < 420) ? viewport.padHeight + 3 : 0);
     const timed = game.instructionTime > 0;
     const extra = (timed ? 76 : 0) + (input.touch ? 0 : 52);
     const left = center - (extra + 105) / 2;
-    panel(left, y, extra + 105, 26, ink);
+    panel(left, y, extra + 105, h, ink);
     if (timed) {
-      letters('AUTO ' + Math.ceil(state.phaseTime) + 'S', left + 38, y + 8, 1.32, mint);
-      box(left + 5, y + 21, 66 * state.phaseTime / game.readySeconds, 2, mint);
+      letters('AUTO ' + Math.ceil(state.phaseTime) + 'S', left + 38, y + h / 2 - 5, 1.32, mint);
+      box(left + 5, y + h - 5, 66 * state.phaseTime / game.readySeconds, 2, mint);
     }
     const x = left + (timed ? 76 : 0);
-    actionButton('startNow', 'START NOW', x + 52.5, y, 105, 26, game.startNow, true);
+    actionButton('startNow', 'START NOW', x + 52.5, y, 105, h, game.startNow, true);
     if (!input.touch) letters('ENTER', x + 131, y + 9, 1.22, white);
   }
   function overlay() {
@@ -584,10 +620,26 @@ function createInterface(graphics, game, input, menus, looks) {
     }
     box(0, 0, width, height, '#18112c99');
     const shortRun = state.playlist?.length === 1;
+    if (input.android && state.mode === 'pause') {
+      const size = Math.max(31, target), top = (height - 3 * size - 12) / 2 + 12;
+      panel(center - 128, top - 36, 256, 3 * size + 58, '#29213f', graphics.look.accent, 2);
+      letters('PAUSED', center, top - 27, 2.2, gold);
+      actionButton('resume', 'RESUME', center, top, 232, size, game.pause, true);
+      actionButton('restart', 'RESTART', center - 60, top + size + 6, 112, size, game.retry);
+      actionButton('home', 'TITLE', center + 60, top + size + 6, 112, size, () => game.changeMode('title'));
+      const bottom = top + 2 * (size + 6);
+      actionButton('pauseSettings', 'SETTINGS', center - 60, bottom, 112, size, () => menus.openSettings(buttons.resume));
+      if (document.fullscreenEnabled) {
+        actionButton('full', 'FULLSCREEN', center + 60, bottom, 112, size, () => toggleGameFullscreen(true));
+      }
+      return;
+    }
+    const primaryH = Math.max(26, target), secondaryH = Math.max(23, target);
+    const extraHeight = primaryH + secondaryH - 49;
     const w = Math.min(300, width - 14),
       h = state.mode === 'pause' ? 154
-        : state.mode === 'help' ? 168
-        : state.event === GasRun ? 140 : shortRun ? 206 : 248,
+        : state.mode === 'help' ? Math.max(168, target + 138)
+        : state.event === GasRun ? 140 : Math.min(height - 8, (shortRun ? 206 : 248) + extraHeight),
       x = center - w / 2,
       y = (height - h) / 2;
     panel(x - 2, y - 2, w + 4, h + 4, ink);
@@ -608,8 +660,8 @@ function createInterface(graphics, game, input, menus, looks) {
         row('401  /  DODGE TRAFFIC FOR ' + Drive.metres + ' M', 42, gold, 1.2);
         row('CAMERA  /  CLEAR 75% OF ALL FLASHES', 60, mint, 1.2);
         row('RUSH  /  ORDER, GRAB YOUR CUP AND RUN', 78, '#ffad62', 1.2);
-        row(input.touch ? 'USE THE BUTTONS. PAUSE AT TOP RIGHT.' : 'ARROWS OR WASD   SPACE TO ACT   P TO PAUSE', 101);
-        actionButton('back', 'BACK', center, y + 124, 110, 28, home, true);
+        row(input.swipes ? 'SWIPE TO MOVE / TAP ROAD TO HONK' : input.touch ? 'USE THE BUTTONS. PAUSE AT TOP RIGHT.' : 'ARROWS OR WASD   SPACE TO ACT   P TO PAUSE', 101);
+        actionButton('back', 'BACK', center, y + 124, 110, Math.max(28, target), home, true);
         return;
       }
       row('5 STOPS. BEAT THE CLOCK.', 44, mint, 1.3);
@@ -635,6 +687,12 @@ function createInterface(graphics, game, input, menus, looks) {
         const label = pb.improved ? 'NEW PERSONAL BEST!' : 'PERSONAL BEST ' + pb.best + ' PTS';
         row(label + (pb.sessionOnly ? ' / SESSION ONLY' : ''), 40, mint, 1.15);
       }
+      const actions = y + h - 67 - extraHeight;
+      const more = actions + primaryH + 7;
+      // Fit the three results, camera tally and two totals above both rows of buttons.
+      const compactDaily = input.android && state.focusDaily && actions - y < 158;
+      const step = compactDaily ? Math.floor((actions - y - 48) / 6) : 15;
+      const first = shortRun ? 62 : compactDaily ? 48 : 56;
       if (state.rush) {
         const record = 'RECORD ' + state.rush.record + (state.rush.sessionOnly ? ' / SESSION ONLY' : '');
         row('BEST STREAK ' + state.wallet.best + ' / ' + record, 55, mint, 1.34);
@@ -646,7 +704,7 @@ function createInterface(graphics, game, input, menus, looks) {
         row(state.task.receipt, 75);
       } else {
         state.results.forEach((result, i) => {
-          const at = y + (shortRun ? 62 : 56) + i * 15;
+          const at = y + first + i * step;
           letters(result.name, x + 14, at, 1.1, white, -1);
           const tally = result.impacts === undefined
             ? result.hits + '/' + result.total
@@ -658,26 +716,26 @@ function createInterface(graphics, game, input, menus, looks) {
       const cameras = state.results.find(result => result.cameraRounds);
       if (cameras) {
         const bonus = cameras.policePoints ? ' / POLICE +' + cameras.policePoints : '';
-        row(cameraTally(cameras.cameraRounds) + bonus, shortRun ? 78 : 108, gold);
+        row(cameraTally(cameras.cameraRounds) + bonus, compactDaily ? first + 3 * step : shortRun ? 78 : 108, gold);
       }
-      row(reports.scoreLine(), h - 110, mint);
-      const actions = y + h - 67;
+      const scoreY = compactDaily ? first + 4 * step : actions - y - (input.android ? 32 : 43);
+      row(reports.scoreLine(), scoreY, mint);
       const totals = 'COFFEE ' + state.coffee + '%   ETA ' + game.eta() + ' MIN   ';
-      row(totals + Wallet.money(state.wallet.net), h - 90, gold);
+      row(totals + Wallet.money(state.wallet.net), scoreY + (input.android ? step : 20), gold);
       if (state.focusDaily) {
-        actionButton('again', 'REPLAY', center, actions, 204, 26, game.retry, true);
+        actionButton('again', 'REPLAY', center, actions, 204, primaryH, game.retry, true);
       } else if (game.canContinueDrive()) {
-        actionButton('again', 'REPLAY', center - 54, actions, 102, 26, game.retry, true);
-        actionButton('new', 'NEXT DRIVE', center + 54, actions, 102, 26, game.nextDrive);
+        actionButton('again', 'REPLAY', center - 54, actions, 102, primaryH, game.retry, true);
+        actionButton('new', 'NEXT DRIVE', center + 54, actions, 102, primaryH, game.nextDrive);
       } else {
-        actionButton('again', 'REPLAY', center - 54, actions, 102, 26, game.retry, true);
+        actionButton('again', 'REPLAY', center - 54, actions, 102, primaryH, game.retry, true);
         actionButton(
           'new',
           state.rush || solo || state.practice ? 'NEW RUN' : 'RANDOM DAY',
           center + 54,
           actions,
           102,
-          26,
+          primaryH,
           state.rush
             ? game.coffeeRush
             : solo
@@ -691,13 +749,13 @@ function createInterface(graphics, game, input, menus, looks) {
         'copy',
         state.cardCopied ? 'COPIED!' : 'COPY CARD',
         center - 76,
-        actions + 33,
+        more,
         72,
-        23,
+        secondaryH,
         reports.copyCard,
       );
-      actionButton('statement', 'RECEIPT', center, actions + 33, 74, 23, reports.openReceipt);
-      actionButton('home', 'TITLE', center + 76, actions + 33, 72, 23, home);
+      actionButton('statement', 'RECEIPT', center, more, 74, secondaryH, reports.openReceipt);
+      actionButton('home', 'TITLE', center + 76, more, 72, secondaryH, home);
     }
   }
   return { resize, render };

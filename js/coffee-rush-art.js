@@ -12,7 +12,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
   const playerName = game.playerName.toUpperCase();
   const verb = CoffeeRush.action(t), streetcar = s.remaining.toFixed(1) + 'S';
   const red = '#ed3945', plum = '#48213e', cherry = '#951f40', cream = '#ffe4ad';
-  const pad = intro || !input.touch ? 34 : Math.min(height * 0.092, 34) + 6;
+  const pad = intro || !input.touch ? Math.max(34, view.target + 8) : view.padHeight + 6;
   const scale = Math.min(width / 442, (height - pad - 62) / 182);
   const top = 31 + (height - pad - 62 - 182 * scale) / 2;
   const narrow = top > 84;
@@ -298,7 +298,8 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
   const w = Math.min(width - 56, 435), left = (width - 50 - w) / 2;
   const action = verb ? (input.touch ? 'TAP ' : 'SPACE ') + verb : '';
   let title = 'PICK A LINE', hint = 'MOVE TO THE FOOTPRINTS';
-  if (intro) hint = 'MOVE WITH ARROWS / ' + (input.touch ? 'TAP' : 'SPACE') + ' TO ORDER AND GRAB / CATCH THE 504';
+  if (intro && input.swipes) hint = 'SWIPE TO STEP / HOLD TO WALK / TAP ORDER AND GRAB';
+  else if (intro) hint = 'MOVE WITH ARROWS / ' + (input.touch ? 'TAP' : 'SPACE') + ' TO ORDER AND GRAB / CATCH THE 504';
   else if (t.result) {
     title = t.result;
     hint = t.cup && s.hits ? (t.donut ? '+100 DONUT! / ' : '') + 'STREAK X' + s.streak : rush ? 'LOST A LIFE' : 'MISSED THE 504';
@@ -343,6 +344,10 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
   if (!intro && t.age < t.noticeUntil && !t.result) hint = t.notice;
   text(hint, center, mid, 1.58, width - 10, white);
   if (input.touch && !intro && !t.result) {
+    if (input.swipes) {
+      if (verb) touchPads([['Space', verb]]);
+      return;
+    }
     const pads = CoffeeRush.directions.map((key, i) => [key, ['←', '→', 'UP', 'DOWN'][i]]);
     pads.push([verb ? 'Space' : null, verb]);
     touchPads(pads);

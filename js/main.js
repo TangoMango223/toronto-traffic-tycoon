@@ -2,20 +2,20 @@
 
 // Classic deferred scripts let the game run directly from a local file.
 (() => {
-  // Temporary mobile pause. Check the device once, before binding any game controls.
-  const mobilePlayPaused = true;
-  const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  // Specs 012 and 015. The full lineup still uses the mobile notice.
+  const threeGameFocus = true;
+  const android = navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator.userAgent);
+  const androidPlay = android && threeGameFocus;
+  const mobile = navigator.userAgentData?.mobile || /iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   const iPadDesktopMode = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
   const smallTouchScreen = matchMedia('(pointer: coarse) and (hover: none)').matches &&
     Math.min(screen.width, screen.height) <= 600;
-  if (mobilePlayPaused && (mobile || iPadDesktopMode || smallTouchScreen)) {
+  if (!androidPlay && (android || mobile || iPadDesktopMode || smallTouchScreen)) {
     document.body.replaceChildren(document.getElementById('mobileNotice').content);
     return;
   }
 
-  const input = createInput();
-  // Spec 012. Set to false to restore the full lineup, menus and replay codes.
-  const threeGameFocus = true;
+  const input = createInput(androidPlay);
   const game = createGame(input, { threeGameFocus });
   const menus = input.bind(game);
   const graphics = createGraphics(
@@ -28,11 +28,14 @@
   const scene = createScene(graphics, sprites, game.state);
   const hud = createInterface(graphics, game, input, menus, looks);
 
+  const field = document.getElementById('playfield');
+  const mobileScreen = androidPlay ? bindAndroidScreen(game) : null;
   let title, density;
   function resize() {
     title = game.state.mode === 'title';
     density = devicePixelRatio;
-    const view = graphics.resize(title, density);
+    if (mobileScreen?.update()) return;
+    const view = graphics.resize(title, density, androidPlay ? field : null);
     scene.resize(view);
     hud.resize(view);
   }
@@ -42,6 +45,10 @@
   function loop(now) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    if (mobileScreen?.blocked) {
+      requestAnimationFrame(loop);
+      return;
+    }
     if (game.state.mode !== 'pause') {
       animationTime += dt;
     }
@@ -58,7 +65,8 @@
     hud.render();
     requestAnimationFrame(loop);
   }
-  addEventListener('resize', resize);
+  if (androidPlay) new ResizeObserver(resize).observe(field);
+  else addEventListener('resize', resize);
   resize();
   requestAnimationFrame(loop);
 })();
