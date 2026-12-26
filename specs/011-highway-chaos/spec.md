@@ -2,7 +2,7 @@
 
 **Playable · tuning open** · [Tasks](tasks.md) · [Daily Commute](../001-commute-microgames/spec.md) · [Driving and wallet](../002-driving/spec.md) · [Game](../../toronto-traffic-tycoon.html)
 
-**Current playtest** · [Spec 012](../012-three-game-focus/spec.md) gives Daily Commute one 401 drive, one camera round and one café visit. Standalone 401 Express offers up to three drives. Both use the [same traffic and optional final exit](../002-driving/spec.md#last-chance-to-exit). The repeat schedule, replay menu and toll games below apply only to the full lineup.
+**Current playtest** · [Spec 012](../012-three-game-focus/spec.md) gives Daily Commute one 401 drive, one camera round and one café visit. Standalone 401 Express offers up to three drives. Both use the [same traffic and marked final exit](../002-driving/spec.md#take-the-exit-in-traffic). The repeat schedule, replay menu and toll games below apply only to the full lineup.
 
 **Full lineup** · A Daily Commute can put you back on the highway up to three times. Pause the difficulty ramp. Any drive can be chaotic. Taking the 407 should put you on a different road with a surprise game. Never put names or captions over traffic.
 
@@ -26,7 +26,7 @@ Keep Random Day’s existing shuffle, transit choice, practice modes and feature
 
 ## Driving without a difficulty ramp
 
-Every Daily drive uses the [401 Express generator](../002-driving/spec.md#us3--unpredictable-traffic-beatable-runs). Each road covers 750 m in 33 seconds with 2–7 lanes, two exits, 5–8 cut-ins and three distinct incidents. Drive number still determines the instruction and receipt labels. It no longer sets road width, time or hazards.
+Every Daily drive uses the [401 Express generator](../002-driving/spec.md#us3--unpredictable-traffic-beatable-runs). Each road covers 750 m in 33 seconds with 2–9 lanes, two exits, 5–8 cut-ins and three distinct incidents. About 2% of drives reach nine lanes. Drive number still determines the instruction and receipt labels. It no longer sets road width, time or hazards.
 
 An incident can replace an ordinary traffic row. Never stack two required reactions in the same space. Keep three fresh hearts per drive and the existing third-hit failure, recovery and automatic advance. A failed drive still counts toward the schedule. Avoid free points from repeating the same obstacle.
 
@@ -36,6 +36,20 @@ An incident can replace an ordinary traffic row. Never stack two required reacti
 | Mattress delivery | A strap snaps and the roof load starts bouncing. Its shadow marks the landing lane. | Move out of the shadow. The mattress and the car share one impact limit. |
 | Phantom jam | Brake lights ripple toward you. The lane strip shows the opening. | Brake for a quarter second or slip through the opening. |
 | Fifth season | A flashing arrow board and tapering cones close a lane. | Merge on the indicated side before the taper ends. |
+
+### Road events
+
+Deal two to four distinct events per seed in addition to ordinary obstacles and single-row incidents. Use metres so braking gives the player more time. The width change determines which of the first two events fits. Choose the others without replacement. Preserve the planned gap, 27 m reaction distance and one-lane reachability. Give urgent warnings priority over jokes.
+
+| Event | Traffic and player response |
+| --- | --- |
+| Ontario Construction Season | The right lane ends. Cones taper across up to three blocked lanes and the arrow boards funnel traffic through a gap. Follow the openings. Nobody is working. |
+| Just One More Lane | The left lane opens, sometimes taking the road to eight or nine. Two rows of brake lights immediately clog the wider road. Ontario has solved traffic again. |
+| The Costco Exit | Two loaded vehicles cut in one after the other. Watch the signals and steer for their vacated lanes or honk. |
+| Blinding Lights | A pickup fills the mirror. Steady glare limits traffic visibility to 54 m for up to 100 m of road. Stay out of the pickup’s lane for 0.45 seconds to shake it. Keep nearby hazards and the lane strip visible. |
+| Emergency Vehicle | An ambulance approaches from behind in the marked lane. Traffic squeezes aside. Get out of its path before it passes. Blocking it costs three minutes once, with no heart lost. |
+
+Keep the first gantry clear before bringing up the mirror. Pause freezes all movement. Replay repeats the deck, positions, exit and traffic. No event starts after the final approach. Test opening and narrowing roads, event combinations, the latest possible warning and the final exit on keyboard and touch.
 
 **Fairness** · Give at least 0.7 s from the first visible warning to a required move at maximum speed, longer for two moves. Block impossible draws before play. Validate the actual occupied lanes throughout each moving hazard. Allow a driver 250 ms to react, then use real steering speed, braking and horn cooldown. Require a clean path without upgrades, damage protection or buying a toll. A missed exit still costs time and never takes a heart.
 

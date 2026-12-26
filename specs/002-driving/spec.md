@@ -27,7 +27,7 @@ At low speed a collision must still slow the car. The old 40 km/h floor could ac
 
 ## US3 · Unpredictable traffic, beatable runs
 
-Each seed draws 19–21 unevenly spaced rows. Leave at least one opening per row and mix cars, trucks, cones, potholes and bouncing tires with three different [incidents](../011-highway-chaos/spec.md#driving-without-a-difficulty-ramp). A tire has the same impact and recovery as a pothole. Show drivers through movement, lights and cargo. Keep labels off vehicles.
+Each seed draws 19–21 unevenly spaced rows. Leave at least one opening per row and mix cars, trucks, cones, potholes and bouncing tires with three different single-row [incidents](../011-highway-chaos/spec.md#driving-without-a-difficulty-ramp). A tire has the same impact and recovery as a pothole. Show drivers through movement, lights and cargo. Keep labels off vehicles.
 
 Vary tight clusters, both exits and the coffee pickup. Without the horn or brake, even the shortest clean route needs at least 15, 16 or 17 lane changes on roads with 19, 20 or 21 rows respectively. Break up long left-right loops. Holding either edge should cost all three hearts.
 
@@ -39,24 +39,18 @@ Use a quick reaction on each distinct event. Examples include “Someone let you
 
 ## US5 · Read the signs (you can't)
 
-Use [Toronto 401 interchange numbers](https://www.thekingshighway.ca/MILEAGE/Hwy401chart.htm) on two sign gantries. Lane assignments and distances are compressed for the game. Show the target at each split. The second gantry includes a nearby exit number. Both splits use the same destination as the final exit.
+Use [Toronto 401 interchange numbers](https://www.thekingshighway.ca/MILEAGE/Hwy401chart.htm) on two sign gantries. Lane assignments and distances are compressed for the game. Show the target at each split. The second gantry includes a nearby exit number. The first split and the final exit share a destination.
 
-- Countdown markers sell the panic: 800 m, 400 m, EXIT ONLY, then the split. Crossing the gore point late (the last-second swerve across the painted triangle) counts as a near miss, not an impact, but adds a “Gore point. Bold.” reaction and a small delay.
+- The first gantry counts down through 800 m, 400 m and EXIT ONLY. Crossing the gore point late (the last-second swerve across the painted triangle) counts as a near miss, not an impact, but adds a “Gore point. Bold.” reaction and a small delay.
 - Wrong exit never costs a heart. It costs time and dignity: +3 minutes, GPS says “Recalculating… recalculating… giving up,” and the receipt gains a line such as “Scenic tour of Scarborough” or “Etobicoke, unexpectedly.”
 
-### Last chance to exit
+### Take the exit in traffic
 
-After a successful 750 m drive, draw one challenge on 70% of free 401 finishes. The other 30% coast normally. Standalone drive three always draws a challenge when the player reaches the exit with a heart left, regardless of either previous result. Choose evenly among the three below. A failed drive skips the exit. A paid 407 trip replaces the exit challenge. Resolve the 407 choice first and keep the saved 401 clock, fuel, hearts and result intact. Replays keep the same destination and challenge.
+From 650 m, name the destination, count down the actual metres and mark the correct lane on the final gantry. Paint that lane green with chevrons and a stripe at 750 m. The final traffic opening feeds it directly. Cross the stripe in that lane without a separate turn or extra input. Keep steering, gas, braking and the horn live. A clean exit gives 100 points and $5. A late crossing adds one minute. Missing it adds three minutes. Settle each gantry once. Follow the usual coast and results flow with no extra clock.
 
-Give the player six seconds to clear the obstruction and steer into the rightmost lane. Keep steering active throughout. Show the actual exit number and destination, a countdown, a short instruction and a visible gap. No labels over cars.
+### Road events
 
-| Boss | What happens | How to clear it |
-| --- | --- | --- |
-| Blinker Tax | A driver guards the ramp until the turn signal has been on long enough. | Hold Space or Signal for 1.2 seconds without releasing. |
-| Blinding Lights | A pickup fills the rearview mirror with steady high beams. Keep glare inside the mirror. | Press Down or Dim when the pointer enters the marked band. Retry a miss. |
-| Canadian Standoff | Two drivers stop to let each other merge. | Wait for the pair to stop, then honk once with Space or Honk. |
-
-Steer into the open ramp for 100 points and a visible turn. A timeout adds one wrong exit and three minutes without taking a heart or undoing the drive. Show the outcome on the road and log it once on the receipt.
+Each seed deals two to four of the five [highway events](../011-highway-chaos/spec.md#road-events). Leave the first 100 m for ordinary traffic. Between 100 and 650 m, announce incidents on the overhead board and let them change what the driver sees or where traffic moves. One emergency or lane closure at a time. Headlight glare may overlap another event. Keep the lane strip and destination readable. No extra lives, separate phase or special controls. Use the same rules on all three standalone drives and in Daily Commute.
 
 ## US6 · GTA mentions everywhere
 
@@ -80,9 +74,9 @@ Place-name and landmark jokes should rotate through signs, commentary, intro car
 
 The initial lane count varies by code. Once per run, a new lane opens on the left or the right lane closes. Larger closures and exit-only conversions remain design ideas.
 
-- Every mode draws a starting width of 2–7 lanes. Stay in that range after the width change. Replays preserve the draw.
+- Every drive stays between two and nine lanes. For this playtest, 93% of roads stay within two to seven lanes, 5% reach eight and 2% reach nine. Nine-lane roads widen from eight to nine or narrow from nine to eight in equal shares. The draw is the same in every mode and round. Replays keep the same road. On eight- and nine-lane stretches, align the lane strip with the exit panels. If space is tight, keep the full destination in the banner and show just the exit number on each panel.
 - A warning announces a lane ending, an Express transfer or a faster HOV lane on the left. A four-to-two squeeze with construction barrels and a forced right-hand exit under a gantry are proposals.
-- Narrow roads (2 lanes) mean fewer escape routes but lighter traffic; wide roads (6–7 lanes) mean more traffic personalities and longer exit-panic crossings. Difficulty comes from the combination, not lane count alone.
+- Narrow roads (2 lanes) mean fewer escape routes but lighter traffic; wide roads (6–9 lanes) mean more traffic personalities and longer exit-panic crossings. Difficulty comes from the combination, not lane count alone.
 - Fairness rules carry over from US3 at every width: a reachable route always exists, a forced move crosses at most one lane per row, sign gantries show one panel per available lane group, and the road stays readable on phone-width screens (lanes narrow, cars do not shrink below legibility).
 - Possible squeeze jokes include “Four lanes to two. Bold strategy.”, “The collector giveth, construction taketh away.”
 
@@ -104,7 +98,7 @@ A lot of GTA drivers watch gas prices like a stock ticker and will cross town to
 
 - **Gas as a resource:** alongside coffee, cost and minutes, the car burns gas across the commute. The range estimate lies like the ETA does (“62 km to empty” for a suspiciously long time, then 9). Low-fuel light is a warning, not an instant fail.
 - **The cheap-gas fork:** a price sign appears mid-route or between rounds: station A at 141.9 with a three-car queue, station B at 156.9 and empty. Cheap costs minutes, expensive costs dollars, skipping both risks running dry. The receipt does the honest math: “Saved $1.80. Spent 22 minutes.”
-- **Costco gas queue** as the boss version: cheapest price in the GTA, longest line, hose-reach puzzle (your tank is on the wrong side), and one driver who leaves to get a hot dog. Vaughan and Markham locations name-dropped in commentary.
+- **Costco gas queue** as a possible variation: cheapest price in the GTA, longest line, hose-reach puzzle (your tank is on the wrong side), and one driver who leaves to get a hot dog. Vaughan and Markham locations name-dropped in commentary.
 - **Pump micro-prompts** (reuse Coffee Run inputs): stop the pump at exactly $20.00, decline the car-wash upsell three times, pick regular when the car clearly does not need premium, squeegee the windshield before the light changes.
 - **Gas Run.** Choose Game Modes → Gas Run or press G to go straight to the pump. Stop at $20.00 with Space or the Stop button for 150 points. Use the same three-second meter and timing window as the commute. Show the amount and outcome, with replay and title actions. This standalone game needs no code, drive, upgrade or cash. It leaves the wallet and five-stop schedules alone.
 - **Station choice.** After a full-day drive, Gas or Gamble and Midnight Hike offer the same choice. Show a four-second countdown. Add three seconds once if the player tries to skip or chooses a station they cannot afford. Require a second Space or Skip tap before skipping early. Either affordable station still works after the first tap. Explain when neither is affordable. A timeout skips without buying anything.
@@ -134,7 +128,7 @@ Prices and purchases only bite if money is finite. The commute runs on a wallet:
 4. Confirm that timing out before the line fails, even with hearts remaining. Compare the HUD and receipt with the actual impact count.
 5. Check desktop and phone controls. Read the punchline without losing sight of traffic. Pause during recovery and confirm the timers freeze.
 6. Sign confusion: for 1,000 codes, confirm the target destination is always reachable from the starting lane, look-alike panels never make two lanes correct, and a wrong exit adds minutes and a receipt line but never a heart. The route number must distinguish similar destinations. Test icon-only navigation separately if added.
-7. Lane widths: for 1,000 codes, confirm every width from 2–7 lanes occurs, mid-run squeezes and openings always leave a reachable route, and the road stays legible at phone width.
+7. Lane widths: for 1,000 codes, confirm every width from 2–9 lanes occurs, mid-run squeezes and openings always leave a reachable route, and the road stays legible in a narrow desktop window.
 8. Future seasonal driving checks. Confirm each theme changes palette, obstacle mix, handling and commentary together, and the same code always reproduces the same theme.
 9. Gas: confirm cheap-vs-fast station choices trade minutes against dollars on the receipt, the range estimate never strands the player without warning, and running dry costs minutes but never a heart or the whole day.
 10. Money: for each starting wallet, confirm a full commute is always completable (free slow options never lock), unaffordable purchases grey out instead of silently failing, debt and interest appear on the receipt, and earnings, prices and upgrades persist correctly between days.
@@ -161,20 +155,18 @@ All 447 first impacts in the middle run came on the first row after a split. At 
 
 ### 750 m playtest
 
-For codes 261001 through 262000, a simulated player waited 400 ms after seeing each row or cut-in signal and held the chosen lane through each split. All 1,000 roads had a clean route through both splits at cruising speed and again at full throttle. These timings exclude the instruction card and exit challenge.
+For codes 261001 through 262000, a simulated player waited 400 ms after seeing each row or cut-in signal and held the chosen lane through each split. All 1,000 roads had a clean route through both splits at cruising speed and again at full throttle. These historical timings cover the drive alone, before the road events were added.
 
 | Input | Median drive | Observed range |
 | --- | --- | --- |
 | Steer only | 30.55 s | 28.63–30.68 s |
 | Hold gas and steer | 19.78 s | 19.78–19.90 s |
 
-The same 1,000 seeds drew 234 Blinker Tax, 243 Blinding Lights, 226 Canadian Standoff and 297 ordinary finishes. These counts describe the sample. The game draws independently for each road.
-
-In Chromium, the standalone 401 button led to each challenge with a fixed test seed. Keyboard controls cleared the mirror at Morningside. Touchscreen controls opened Warden with a honk and Keele with a held signal. A separate test covered crossing five lanes to reach the ramp before Daily continued to cameras. The [highway tests](../../tests/highway-chaos.test.cjs) also check missed actions, wrong lanes, pause and one-time penalties.
-
 ## Decisions for review
 
-**Exit bosses.** Christine chose Blinker Tax, Blinding Lights and Canadian Standoff. Christine requested a guaranteed boss on the third standalone drive. Keep the 70% draw for earlier drives and Daily. Try the six-second window with keyboard and touchscreen controls.
+**Dec 26.** Christine chose random highway events in place of standalone encounters. Keep the expanded road, use a marked final exit within the drive and joke about Ontario solving congestion by adding another lane. The earlier exit draw and round-three exception are retired.
+
+**Lane limit.** Christine raised the maximum from seven to nine and asked that nine lanes be rare. Try one nine-lane stretch in about 50 drives.
 
 **Approved direction · Dec 25.** Christine wants longer drives with 2–7 lanes, more random obstacles, no labels over drivers and no Daily difficulty ramp for now. Christine found the 450 m pass too short. Try 750 m with a 33-second deadline, keeping the spacing and adding more traffic. The three-second cap on driving after the last heart is a playtest setting to keep idle commutes short.
 
