@@ -1,19 +1,27 @@
-# 015 · Landscape mobile play
+# 015 · Android landscape play
 
 **Draft for Christine** · [Tracker](tasks.md) · [Findings and plan](plan.md) · [Current mobile pause](../008-mobile-availability/spec.md) · [Three-game playtest](../012-three-game-focus/spec.md)
 
-Try the three active games with the phone held sideways. Keep the road, camera dial and café floor visible between the player's thumbs. The [current pause](../008-mobile-availability/spec.md) stays in place until Christine approves a change.
+Play the three active games sideways in an Android browser. Keep the road, camera dial and café floor visible between the player's thumbs, even with browser controls on screen. Start with Chrome on Android phones and check the layout on an Android tablet.
+
+This proposal leaves the [current pause](../008-mobile-availability/spec.md) in place. The Android trial would apply only to the three-game build. iPhone support belongs in a separate PR. Other mobile devices keep the notice.
 
 ## From the first tap
 
 - In portrait, show **Turn your device sideways to play** with a rotation cue. If the screen stays upright, suggest checking rotation lock. No clock runs behind the prompt.
-- In landscape, offer **Play fullscreen** where supported and **Play in browser** everywhere. Either opens the title. If fullscreen fails, continue in the browser. Never require installation.
-- Rotating upright during a run pauses the game and clears every held control. Turn back and tap **Resume** to continue the same round. Keep the same protection when leaving fullscreen or switching apps. Returning to the title or a menu preserves that screen.
+- In landscape, open the title directly. Offer **Fullscreen** when available. A tap requests fullscreen and then tries to keep the game sideways. If either request fails, keep playing in the space available. No installation or extra start screen.
+- Returning to a portrait layout during a run pauses the game and clears every held control. Turn back and tap **Resume** to continue the same round. Keep the same protection when leaving fullscreen or switching apps. Keep the current menu and any typed code through a resize.
 - Keep Daily Commute, [Game Modes and Cheat Codes](../014-game-menus/spec.md), settings, help, results and replay usable by touch. Keep the three games' rules, timing, scores and seeds. Keep desktop shortcuts, narrow windows and touchscreen laptop controls as they are.
+
+## Playing with Android controls visible
+
+- Keep Pause, the clock and touch controls clear of camera cutouts and the Android navigation bar in either landscape direction. Wide screens show more scenery. Keep steering distance and café step size consistent.
+- Start swipes inside the scene. Never require a swipe from an edge where Android handles Back. If Back exits fullscreen during play, pause once and leave fullscreen off until the player asks again.
+- Keep the game still under the player's fingers when the browser bars change height. Let menus scroll on short screens. When entering a Cheat Code, keep the field and Play Code reachable with the keyboard open.
 
 ## Two-thumb sketch
 
-These are instruction screens. Once play starts, the gesture hints disappear. Pause stays in the top right. Fullscreen moves into the pause menu during play.
+These are instruction screens. Once play starts, the gesture hints disappear. Pause stays in the top right. Fullscreen remains available from the pause menu on supported browsers.
 
 ```text
 401 EXPRESS      ♥ ♥ ♥       420 / 750 m      15.0 s   [Ⅱ]
@@ -47,8 +55,7 @@ Teach each gesture on the [ready screen](../009-instruction-timing/spec.md). A t
 
 ## Decisions for review
 
-Christine asked to explore landscape-only play, swipes, minimal buttons and fullscreen on phones. These choices are open.
-
-1. Try landscape-only on both phones and tablets, with an explicit Resume after rotating back?
-2. Try a road tap for Honk and swipe-and-hold for long café walks, with the existing directional buttons available in Settings?
-3. Offer fullscreen on the first tap where available, with ordinary browser play as the fallback?
+- **Which platform first?** Christine chose Android first, with iPhone in a separate PR.
+- **How should it play?** Christine supported landscape play with swipes, few buttons and a usable browser layout even without fullscreen.
+- **Proposed for playtesting** · Open directly on the title with optional fullscreen. Try a tap to honk and swipe-and-hold to walk. Check for accidental honks and missed pickup tiles before settling the gestures.
+- **Still open** · Should Settings also offer directional pads for players who prefer buttons?

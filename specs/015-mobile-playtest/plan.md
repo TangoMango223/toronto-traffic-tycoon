@@ -1,36 +1,45 @@
-# Mobile feasibility · 015
+# Android browser checks · 015
 
 [Draft](spec.md) · [Tracker](tasks.md)
 
-## What works today
+## Existing controls in Android profiles
 
-I tested the build at `ce5b110` in Playwright Chromium and WebKit. I switched off the pause only in the browser's copy of [main.js](../../js/main.js). These are emulated touch viewports. A successful scripted tap says little about how a real thumb will feel.
+I checked the build from `ce5b110` in Playwright Chromium. All three landscape profiles showed the pause notice and no game canvas. I then switched off the pause only in the test browser's copy of [main.js](../../js/main.js). Each profile opened all three games through Game Modes, accepted a tap on Honk, Brake or Up, and returned to the title through Pause.
 
-All three games opened through Game Modes, accepted a touch control and returned to the title through Pause. Sizes below are rounded CSS pixels from the actual buttons over the canvas.
+| Emulated profile | Viewport | Pause | Sampled pad |
+| --- | --- | --- | --- |
+| Galaxy S5 | 640 × 360 | 23 × 23 | 93 × 33 |
+| Galaxy S24 | 780 × 360 | 23 × 23 | 93 × 33 |
+| Pixel 8 | 863 × 360 | 23 × 23 | 93 × 33 |
 
-| Viewport | Pause | Pad height |
-| --- | --- | --- |
-| 320 × 568 | 22 × 22 | 44 |
-| 390 × 844 | 27 × 27 | 54 |
-| 568 × 320 | 20 × 20 | 29 |
-| 844 × 390 | 25 × 25 | 36 |
-| 768 × 1024 | 47 × 47 | 94 |
-| 1024 × 768 | 38 × 38 | 71 |
+Measurements are rounded CSS pixels. Extra width alone did nothing for the height of the buttons. These tests cover existing taps. Swipes, system gestures, fullscreen, hardware performance and thumb reach still need validation.
 
-- At 568 × 250, simulating reduced height from browser bars, Pause shrank to 16 × 16 and café pads to 23 high. The last Game Modes card extended below the initial view. Both engines completed an idle Daily Commute through the receipt and a successful touch café visit on `900006`.
+## Earlier touch experiments
+
+- At 568 × 250, simulating reduced height from browser bars, Pause shrank to 16 × 16 and café pads to 23 high. The last Game Modes card extended below the initial view. Chromium and WebKit completed an idle Daily Commute through the receipt and a successful touch café visit on `900006`.
 - In Chromium at 568 × 320, timed touch holds cleared 12/12 on `500003`. Tapping both documents and the replies earned +500 for POLICE. Reply rows measured 41 high.
 - Chromium accepted simultaneous Gas and steering on `500007`. During a viewport rotation with both touches still down, the car continued into a second lane and the clock advanced. Cancelling the touches cleared both. Rotating while holding Gas in cameras also let speed climb. A resize alone gives no protection if the browser keeps the touches alive.
 
 ## Implementation after approval
 
-1. Keep [startup](../../js/main.js) responsible for the device check. Limit the experiment to the three-game build. Preserve the notice outside that scope. Use the current viewport for layout after identifying a mobile device. A short desktop window or an onscreen keyboard alone must never trigger a mobile pause.
-2. Use [game.pause](../../js/game.js) for an active run, including instructions. Guard against toggling an already paused game back on. Clear pointer capture and gesture state on interruption, cancel and phase changes. Ignore stale releases. Test switching apps, exiting fullscreen and rotating in quick succession.
-3. Give [the canvas](../../js/graphics.js) and [its button overlays](../../js/interface.js) one play area inside the safe insets. Keep the background full bleed. Aim for at least 44 × 44 CSS pixels per action, with gaps. Reflow short menus and results, including the four POLICE answers. Let dialogs scroll when needed. Keep code entry and Play Code reachable above the keyboard.
-4. In [input.js](../../js/input.js), assign each pointer to the surface it starts on. Keep the existing press, hold and release paths. Try a 20 CSS pixel threshold along the dominant axis for a swipe. Recognize steering as soon as it crosses. A short stationary tap can honk on release. Ignore ambiguous drags. For café movement, try a short delay before holding through repeated steps so a flick cannot skip the pickup mat. Tune on hardware.
-5. Run [mobile notice checks](../../tests/browser/mobile.spec.cjs) for the paused build. For the trial, extend touch coverage with real pointer sequences for swipes, simultaneous holds, cancellation, pause and rotation. Check all three codes, Daily, replay, saved records and offline launch. Repeat on an iPhone, Android phone and tablet before changing the default. Verify the desktop and touchscreen laptop suites unchanged.
+1. In [startup](../../js/main.js), keep a separate Android trial switch alongside the existing pause. Check the three-game flag before allowing the trial. Identify the device independently of viewport size. Keep the notice for other mobile devices and preserve narrow desktop and touchscreen laptop play. Use the same check for offline and hosted starts.
+2. Use [game.pause](../../js/game.js) only when playing, including instructions. Clear held inputs and pending taps on interruption. A burst of blur, visibility, fullscreen and orientation events must leave the game paused once. Restore the same clock and seed on Resume. A browser bar resize or opening the keyboard in a dialog must never start or pause a run.
+3. Size [the canvas](../../js/graphics.js) and [overlaid buttons](../../js/interface.js) together. Draw scenery to the edges. Keep actions inside [Chrome's safe area](https://developer.chrome.com/docs/css-ui/edge-to-edge) with a [48 × 48 CSS pixel target](https://web.dev/articles/accessible-tap-targets) and space between neighbours. Test both landscape directions. Reflow compact menus, results and the four POLICE answers. Keep touch areas distinct from adjacent rows.
+4. In [input.js](../../js/input.js), track each finger from its starting surface until release or cancellation. A steering swipe cannot take over a held pedal. Try a 20 CSS pixel threshold along the dominant axis and one lane per swipe. Honk only on a short stationary road tap. Ignore ambiguous drags and cancelled taps. In the café, delay repeat briefly so flicks stop on one tile. Reuse existing movement and scoring rules.
 
-## Fullscreen limits
+## Fullscreen and orientation
 
 A normal page load cannot reliably enter fullscreen. Call [requestFullscreen](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen) directly from a player tap when supported, then try [landscape lock](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock) after success. Catch both failures independently. The rotation prompt works without either API. Do not loop on rejection or force re-entry after a player exits.
 
-Plan for [iPhone Safari without canvas fullscreen](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API#browser_compatibility). Offer [Add to Home Screen → Open as Web App](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios) as an optional way to reduce browser chrome. Check safe areas and gestures there too. No service worker or app installation is needed for the first browser trial.
+## How to verify the trial
+
+| Check | Pass condition |
+| --- | --- |
+| Launch and rotate | Portrait blocks timers and shortcuts. Either landscape direction opens the title. Leaving a run clears touches, and Resume returns to the same challenge. |
+| Browser controls | Try normal play, denied fullscreen, failed lock and Back from fullscreen. No clipped actions, abandoned holds or automatic retries. Check the numeric keyboard and all three listed codes. |
+| Gestures | Use Chromium touch sequences for the [three scenarios](tasks.md). Check two simultaneous fingers, cancelled swipes and a fresh tap immediately after Resume. |
+| Small and wide layouts | Repeat the profiles above plus 568 × 250 with reduced height and 1024 × 768 for a tablet. Verify legibility with browser bars visible and hidden. |
+| Frame pacing | Use the [five-second drive sample](../../tests/browser/performance.cjs) on `500007`. Compare three runs before and after on the same Android phone in the same mode. Record average fps and 95th percentile frame interval. Investigate repeat samples above the project's 50 ms warning threshold. |
+| Regression | Keep [notice tests](../../tests/browser/mobile.spec.cjs) for the disabled trial and other mobile devices. Verify desktop keyboard, touchscreen laptop, Daily, replay, saved records and offline start. |
+
+Record Android version, browser, device, viewport and navigation mode for hardware trials. Check gesture navigation and three-button navigation. A desktop Chromium profile cannot validate Android's system UI or frame pacing.
