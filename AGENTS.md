@@ -64,6 +64,8 @@ If either branch moved, repeat the sync, diff review and tests above. Push updat
 
 **Current focus · [Spec 012](specs/012-three-game-focus/spec.md)** limits Daily Commute and standalone play to 401 Express, Speed Camera Hell and Coffee Rush. Prioritize their instructions and gameplay until Christine reopens other modes. The statuses and replay checks below also cover games preserved behind the flag.
 
+**[014 · Game Modes and Cheat Codes](specs/014-game-menus/spec.md)** · Active for playtesting · [Tasks](specs/014-game-menus/tasks.md). During the three-game playtest, use these menus in place of the full replay list.
+
 | Spec | Status | Tracker |
 | --- | --- | --- |
 | [001 · Five-round commute and replay codes](specs/001-commute-microgames/spec.md) | Playable | [Tasks](specs/001-commute-microgames/tasks.md) |

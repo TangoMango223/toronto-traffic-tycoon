@@ -29,14 +29,56 @@ test('the three standalone games work on wide and narrow screens', async ({ page
   expect(errors).toEqual([]);
 });
 
+test('Game Modes and Cheat Codes offer only the active games', async ({ page, hasTouch }) => {
+  const button = name => page.getByRole('button', { name, exact: true });
+  const select = locator => hasTouch ? locator.tap() : locator.press('Enter');
+  const games = ['401 EXPRESS', 'SPEED CAMERA HELL', 'COFFEE RUSH'];
+  const codes = ['500007', '500003', '900006'];
+  await page.goto('/');
+  for (const menu of ['GAME MODES', 'CHEAT CODES']) {
+    const modes = menu === 'GAME MODES';
+    await page.setViewportSize({ width: modes ? 1280 : 400, height: 720 });
+    const choices = page.locator(modes ? '#modeChoices button' : '#codeChoices button');
+    await select(button(menu));
+    await expect(choices).toHaveCount(3);
+    await expect(choices).toContainText(games);
+    if (modes) {
+      await page.keyboard.press('Escape');
+    } else {
+      for (const code of ['500000', '500017', '900000', '261226']) {
+        await page.locator('#code').fill(code);
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#codeSummary')).toContainText('listed codes');
+      }
+      await select(button('BACK'));
+    }
+    await expect(button(menu)).toBeFocused();
+    for (const [i, name] of games.entries()) {
+      await select(button(menu));
+      if (modes || hasTouch) await select(choices.nth(i));
+      else await page.locator('#code').fill(codes[i]);
+      if (!modes) {
+        await expect(page.locator('#code')).toHaveValue(codes[i]);
+        await expect(page.locator('#codeSummary')).toHaveText(name);
+        await select(button('PLAY CODE'));
+      }
+      await select(button('START NOW'));
+      if (hasTouch) await expect(button(['HONK', 'BRAKE', 'UP'][i])).toBeVisible();
+      await select(button('Pause drive'));
+      await select(button('TITLE'));
+    }
+  }
+});
+
 test('only active games launch, including after help and settings', async ({ page }) => {
   const button = name => page.getByRole('button', { name, exact: true });
   await page.goto('/');
   await expect(button('401 EXPRESS')).toBeVisible();
   await expect(page.locator('#controls button')).toHaveText([
-    'DAILY COMMUTE', '401 EXPRESS', 'SPEED CAMERA HELL', 'COFFEE RUSH', 'LOOK (T)', 'Toggle fullscreen', 'How to play', 'SETTINGS',
+    'DAILY COMMUTE', 'GAME MODES', 'CHEAT CODES',
+    '401 EXPRESS', 'SPEED CAMERA HELL', 'COFFEE RUSH', 'LOOK (T)', 'Toggle fullscreen', 'How to play', 'SETTINGS',
   ]);
-  await expect(page.locator('#modeChoices button, #singleChoices button, #codeChoices button')).toHaveCount(0);
+  await expect(page.locator('#singleChoices button')).toHaveCount(0);
   for (const key of ['r', 'g', 'c']) await page.keyboard.press(key);
   await button('How to play').click();
   await expect(button('DAILY')).toHaveCount(0);

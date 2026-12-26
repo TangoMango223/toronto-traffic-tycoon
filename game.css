@@ -252,6 +252,7 @@ button:focus-visible {
 #codeForm span { text-align: right }
 #codeSummary { grid-column: 1 / -1; color: #dfd8f4; font-weight: normal }
 #codeForm input {
+  grid-column: 1;
   min-width: 0;
   height: 100%;
   font: bold 16px monospace;
