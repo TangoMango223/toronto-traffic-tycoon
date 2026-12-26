@@ -17,6 +17,7 @@ test('Coffee Rush orders, picks up and catches the streetcar', async ({ page, ha
       await advance(delay);
     }
   };
+  if (hasTouch && !await button('COFFEE RUSH').isVisible()) await button('GAME MODES').tap();
   await act('h', 'COFFEE RUSH');
   await act('Enter', 'START NOW');
   await act('a', '←', 3);

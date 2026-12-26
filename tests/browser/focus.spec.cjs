@@ -13,6 +13,8 @@ test('the three standalone games work on wide and narrow screens', async ({ page
   for (const width of [1280, 400]) {
     await page.setViewportSize({ width, height: 720 });
     for (const name of games) {
+      await expect(button(name)).toBeHidden();
+      await select('GAME MODES');
       await expect(button(name)).toBeInViewport({ ratio: 1 });
       await select(name);
       await select('START NOW');
@@ -23,7 +25,7 @@ test('the three standalone games work on wide and narrow screens', async ({ page
       }
       await select('Pause drive');
       await select('TITLE');
-      await expect(button('401 EXPRESS')).toBeVisible();
+      await expect(button('GAME MODES')).toBeVisible();
     }
   }
   expect(errors).toEqual([]);
@@ -41,10 +43,16 @@ test('Game Modes and Cheat Codes offer only the active games', async ({ page, ha
     const choices = page.locator(modes ? '#modeChoices button' : '#codeChoices button');
     await select(button(menu));
     await expect(choices).toHaveCount(3);
-    await expect(choices).toContainText(games);
     if (modes) {
+      for (const [i, name] of games.entries()) await expect(choices.nth(i)).toHaveAccessibleName(name);
+      for (const [width, height] of [[1280, 720], [400, 720], [480, 320]]) {
+        await page.setViewportSize({ width, height });
+        await expect(choices.locator('canvas:visible')).toHaveCount(3);
+        for (const choice of await choices.all()) await expect(choice).toBeInViewport({ ratio: 1 });
+      }
       await page.keyboard.press('Escape');
     } else {
+      await expect(choices).toContainText(games);
       for (const code of ['500000', '500017', '900000', '261226']) {
         await page.locator('#code').fill(code);
         await page.keyboard.press('Enter');
@@ -73,10 +81,10 @@ test('Game Modes and Cheat Codes offer only the active games', async ({ page, ha
 test('only active games launch, including after help and settings', async ({ page }) => {
   const button = name => page.getByRole('button', { name, exact: true });
   await page.goto('/');
-  await expect(button('401 EXPRESS')).toBeVisible();
+  await expect(button('GAME MODES')).toBeVisible();
   await expect(page.locator('#controls button')).toHaveText([
     'DAILY COMMUTE', 'GAME MODES', 'CHEAT CODES',
-    '401 EXPRESS', 'SPEED CAMERA HELL', 'COFFEE RUSH', 'LOOK (T)', 'Toggle fullscreen', 'How to play', 'SETTINGS',
+    'LOOK (T)', 'Toggle fullscreen', 'How to play', 'SETTINGS',
   ]);
   await expect(page.locator('#singleChoices button')).toHaveCount(0);
   for (const key of ['r', 'g', 'c']) await page.keyboard.press(key);
@@ -95,7 +103,7 @@ test('only active games launch, including after help and settings', async ({ pag
     await expect(button('START NOW')).toBeVisible();
     await page.keyboard.press('p');
     await button('TITLE').click();
-    await expect(button('401 EXPRESS')).toBeVisible();
+    await expect(button('GAME MODES')).toBeVisible();
   }
 });
 
@@ -107,8 +115,9 @@ test('standalone 401 offers Next Drive twice and then a new run', async ({ page,
     window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 100);
   });
   await page.goto('/');
-  await expect(button('401 EXPRESS')).toBeVisible();
+  await expect(button('GAME MODES')).toBeVisible();
   await page.clock.pauseAt(new Date('2026-12-26T12:01:00Z'));
+  await select('GAME MODES');
   await select('401 EXPRESS');
   for (let round = 1; round <= 3; round++) {
     await page.clock.runFor(200);

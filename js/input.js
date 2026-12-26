@@ -74,8 +74,18 @@ function createInput() {
       timingButtons[game.instructionTimes.indexOf(game.instructionTime)].focus();
     }
 
-    function choice(list, name, detail, badge, launch) {
+    function addButton(list, launch) {
       const button = document.createElement('button');
+      button.onclick = () => {
+        if (list.closest('dialog') === modes) modes.close();
+        launch();
+      };
+      list.append(button);
+      return button;
+    }
+
+    function choice(list, name, detail, badge, launch) {
+      const button = addButton(list, launch);
       const description = document.createElement('small');
       description.textContent = detail;
       button.append(name, description);
@@ -84,11 +94,6 @@ function createInput() {
         tag.textContent = badge;
         button.append(tag);
       }
-      button.onclick = () => {
-        if (list.closest('dialog') === modes) modes.close();
-        launch();
-      };
-      list.append(button);
     }
 
     const shortcuts = game.threeGameFocus
@@ -97,20 +102,26 @@ function createInput() {
       : { KeyR: game.randomDay, KeyC: game.coffeeRun, KeyH: game.coffeeRush, KeyG: game.gasRun };
     const modeList = $('modeChoices');
     const activeCodes = new Map();
+    const gameCards = [];
     if (game.threeGameFocus) {
       for (const heading of modes.querySelectorAll('h3')) heading.hidden = true;
       $('codeTitle').textContent = 'CHEAT CODES';
       $('codeForm').querySelector('label').textContent = 'Cheat code';
       $('todayCode').parentElement.hidden = true;
       $('code').placeholder = '6 digits';
+      modes.classList.add('gameCards');
       const games = [
-        [Drive, 'Dodge traffic on the 401', 500007],
-        [SpeedTrap, 'Match your speed at each flash', 500003],
-        [CoffeeRush, 'Grab your cup and catch the 504', 900006],
+        [Drive, 'drive', Drive.metres + ' M IN ' + Drive.duration + ' SECONDS', 500007],
+        [SpeedTrap, 'camera', 'HIT GREEN 3 OF 4', 500003],
+        [CoffeeRush, 'rush', 'GRAB CUP. CATCH 504', 900006],
       ];
-      games.forEach(([event, detail, code], i) => {
+      games.forEach(([event, id, goal, code], i) => {
         const key = String(i + 1);
-        choice(modeList, event.name, detail, key, shortcuts['Digit' + key]);
+        const button = addButton(modeList, shortcuts['Digit' + key]);
+        button.setAttribute('aria-label', event.name);
+        button.setAttribute('aria-description', goal);
+        button.setAttribute('aria-keyshortcuts', key);
+        gameCards.push({ button, id, name: event.name, goal, key });
         activeCodes.set(String(code), event);
         codeChoice(code, event.name);
       });
@@ -262,7 +273,7 @@ function createInput() {
       }
     });
 
-    return { openCode, openSettings, openModes: () => modes.showModal() };
+    return { gameCards, openCode, openSettings, openModes: () => modes.showModal() };
   }
   return {
     reset,
