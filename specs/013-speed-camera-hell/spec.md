@@ -1,12 +1,12 @@
 # 013 · Speed Camera Hell
 
-**Three events approved · tuning proposed** · [Tracker](tasks.md) · [Current camera rules](../001-commute-microgames/spec.md#us2--five-different-reflexes--p1) · [Three-game playtest](../012-three-game-focus/spec.md) · [Dashboard](../../js/cameras.js)
+**Local playtest · tuning open** · [Tracker](tasks.md) · [Current camera rules](../001-commute-microgames/spec.md#us2--five-different-reflexes--p1) · [Three-game playtest](../012-three-game-focus/spec.md) · [Dashboard](../../js/cameras.js)
 
 Christine wants to keep gas and brake, allow up to three rounds per mode and make the safe range narrower and less predictable as play continues. The three events below are approved for the first playtest. The timings, event frequency and pass target are starting points for tuning.
 
 ## What changes at the wheel
 
-Today the four targets always go low, high, low, high. Each spans 20 km/h, and each flash comes after three seconds. Once you know the pattern, you can start braking before you even read the next sign.
+In the full lineup the four targets always go low, high, low, high. Each spans 20 km/h, and each flash comes after three seconds. Once you know the pattern, you can start braking before you even read the next sign.
 
 Try this sequence instead. You clear **64–70**, brake to **45–49**, then see **28–34**. If you hit gas out of habit, the camera catches you. The challenge is reading the next sign and judging when to let go.
 
@@ -26,7 +26,7 @@ Use the same rules in standalone play and Daily Commute. Draw the length once fr
 - Reveal the sign and full countdown together. Lock both until the flash. Even the largest change should leave time to react. At today's 53 km/h per second, going from 0 to 90 takes about 1.7 seconds, leaving 0.7 seconds on the shortest clock.
 - Show [instructions](../009-instruction-timing/spec.md) once. After the fourth flash, advance the round counter and show the next target immediately. No extra input, speed reset or reading clock. Pause freezes speed, timing and pending effects.
 - Daily uses the Toronto date. Replay and Restart repeat the count, bands and events. New Run deals a fresh standalone seed. Other stops keep their seeds. Daily still goes from the 401 to cameras to one Coffee Rush visit, even after a miss.
-- Apply these rules to the active lineup. The [Game Modes menu](../014-game-menus/spec.md) and key **2** start the same standalone game. **Cheat Codes → 500003** repeats a fixed challenge, including event order. With the focus flag off, preserve the original four shots on the full route.
+- Apply these rules to the active lineup. The [Game Modes menu](../014-game-menus/spec.md) and key **2** start the same standalone game. **Cheat Codes → 500003** repeats all three rounds with a fixed event order. With the focus flag off, preserve the original four shots on the full route.
 
 ## Dashboard sketch
 
@@ -98,7 +98,7 @@ In a 65–75 zone, a reading of 64 during the hold breaks it. Returning to 70 be
 
 **Christine approved** Don Valley Dip, Spadina Streetcar and School Zone for the first playtest using only gas and brake.
 
-**Open questions**
+**Playtest defaults** · Use the weighted draw in both modes and score 75% across the stop. Confirm these choices after playing.
 
 1. Should both modes draw one to three rounds as proposed, or should standalone always give players all three for practice?
 2. Is a shared 75% goal right, or should the player have to clear three of four in **each** round?
