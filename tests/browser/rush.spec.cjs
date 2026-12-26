@@ -66,3 +66,19 @@ test('Rush keeps a session record through Replay and New Run if storage is full'
   });
   expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe('1');
 });
+
+test('Rush reads the original save until a current record exists', async ({ page }) => {
+  await page.goto('/');
+  const read = () => page.evaluate(() => {
+    const game = createGame({ reset() {} }, { threeGameFocus: true });
+    game.coffeeRush();
+    return game.state.rush.record;
+  });
+  await page.evaluate(() => localStorage.setItem('traffic-hell-rush-best', '7'));
+  await page.reload();
+  expect(await read()).toBe(7);
+  await page.evaluate(key => localStorage.setItem(key, '9'), key);
+  await page.reload();
+  expect(await read()).toBe(9);
+  expect(await page.evaluate(() => localStorage.getItem('traffic-hell-rush-best'))).toBe('7');
+});
