@@ -4,7 +4,9 @@
 
 ## Unreleased
 
-No player-facing changes yet.
+### Added
+
+- **Coffee Rush** — Switch lines when the office calls, match your cup’s lid and dodge passengers leaving the 504. Race the goose for a +200 window seat in Daily and every third standalone visit.
 
 ## 2026-12-26 · Copy Card feedback
 
