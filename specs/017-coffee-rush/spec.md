@@ -1,6 +1,6 @@
 # 017 · Coffee Rush — Last Seat on the 504
 
-**Draft for Christine · proposed playtest** · [Tracker](tasks.md) · [Current café](../004-coffee-run/spec.md#coffee-rush-from-the-customer-side) · [Three-game lineup](../012-three-game-focus/spec.md) · [Game](../../toronto-traffic-tycoon.html)
+**Approved for playtesting · tuning open** · [Tracker](tasks.md) · [Current café](../004-coffee-run/spec.md#coffee-rush-from-the-customer-side) · [Three-game lineup](../012-three-game-focus/spec.md) · [Game](../../toronto-traffic-tycoon.html)
 
 You’ve got your double double. The upper aisle is full of people getting off the 504. There’s a gap behind the last suitcase. **A Canada goose with a little briefcase is making a beeline for the only window seat.** Cut through the gap for the seat or take the long way and ride standing up. Either way, get on that streetcar.
 
@@ -30,11 +30,11 @@ Keep **pick a line → order → grab your cup → board** on one clock. The 504
 
 - **Standalone** keeps three lives and endless streaks. Count visits including misses. Even two opening misses lead to the goose on visit three. For each later group of three, shuffle the events again. Deal one on each visit and bring back the goose on the third. Avoid the same event on adjacent visits. Keep the existing clock of 15 seconds minus one per three wins, down to 11. Keep the short automatic transition and show instructions only before visit one.
 - **Daily** stays one 15-second café visit at stop three. Give it the rope, one event and the goose. A missed ride still takes you to the three-stop results. Daily never spends a standalone life or writes a Rush record.
-- **Practice** keeps 900006’s fast left line, left cup and existing opening inputs. Propose Office Run on visit two, then Double Take and Let Them Off on visit three. Replay and Restart go back to the same opening visit. New Run deals a new shift. Leave the five-stop lineup and drive-thru unchanged.
+- **Practice** keeps 900006’s fast left line, left cup and existing opening inputs. Use Office Run on visit two, then Double Take and Let Them Off on visit three. Replay and Restart go back to the same opening visit. New Run deals a new shift. Leave the five-stop lineup and drive-thru unchanged.
 
 ### Try the same opening twice on 900006
 
-The first two visits currently open with three matching orders on the left and the office order on the right. Both pay off the same left turn. In this draft, visit one still rewards that instinct. On visit two the left customer adds a floor’s worth of coffee. The right cashier waves the office through. Switch right and pay at three seconds, or stay left and pay at six.
+The first two visits currently open with three matching orders on the left and the office order on the right. Both pay off the same left turn. In the playtest, visit one still rewards that instinct. On visit two the left customer adds a floor’s worth of coffee. The right cashier waves the office through. Switch right and pay at three seconds, or stay left and pay at six.
 
 On visit three, the left till has one iced order. Pay there at two seconds. Your slip has a star. At three seconds the star appears on the left mat. The donut is still in reach. At five seconds both baristas call your name and riders crowd the upper exit. Grab the star, take the lower opening and board by 8.5 seconds. Miss the seat by a tenth and you still have 6.4 seconds to catch the ride.
 
@@ -107,8 +107,4 @@ Keep the visit timer largest. Put the small seat countdown beside the seat icon.
 
 ## Decisions for review
 
-All changes above are proposals. Christine’s decisions are open.
-
-1. **How often should the goose appear?** I’d try every third standalone visit and every Daily finale so a Daily player gets the payoff in one commute.
-2. **What should the race cost?** I’d keep the seat worth +200 and let a standing passenger keep their streak. Try the 8.5-second target before changing the main clock.
-3. **Which events should go into the first playtest?** I’d try all three, with the familiar first visit on 900006 as the comparison.
+**Christine approved implementation for playtesting.** Include all three events. Keep the opening visit on 900006 familiar. Race the goose every third standalone visit and on the Daily finale. Award +200 for a window seat by 8.5 seconds. Keep the streak when boarding without the seat. Check the timing on both keyboard and touch.
