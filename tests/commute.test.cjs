@@ -1248,11 +1248,15 @@ function walkCafe({game, state: s}, axis, target) {
 function catchStreetcar(sim, donut) {
   const {game, state: s} = sim, t = s.task;
   game.startNow();
-  const line = t.lines.findIndex(q => q.seconds === 2);
+  if (t.office) game.advance(0.8);
+  const line = t.lines.findIndex(q => q.seconds <= 3);
   walkCafe(sim, 'x', CoffeeRush.tills[line]);
-  walkCafe(sim, 'y', t.lines[line].drinks.length);
+  while (t.line !== line && s.phase === 'active') {
+    game.press('ArrowUp');
+    game.advance(0.2);
+  }
   assert.equal(t.line, line);
-  game.advance(2 - t.age);
+  game.advance(t.lines[line].seconds - t.age);
   assert.equal(CoffeeRush.action(t), 'ORDER');
   const cost = s.cost, lines = s.wallet.lines.length;
   game.press('Space');
@@ -1269,7 +1273,8 @@ function catchStreetcar(sim, donut) {
   if (!CoffeeRush.ready(t)) game.advance(3 - CoffeeRush.brew(t));
   game.press('Space');
   assert.ok(t.cup);
-  walkCafe(sim, 'y', 1);
+  if (t.rope) walkCafe(sim, 'x', 8);
+  walkCafe(sim, 'y', t.seatRow || 1);
   walkCafe(sim, 'x', 12);
   assert.equal(s.phase, 'result');
   assert.equal(s.hits, 1);
