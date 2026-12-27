@@ -12,16 +12,25 @@ function shift(seed = 900006, focus = true) {
     game.advance(s.remaining);
     game.advance(0.71);
   }
+  function tick(seconds) {
+    // Vary frame boundaries without skipping collisions between steps.
+    let frame = 0;
+    while (seconds > 1e-9) {
+      const dt = Math.min(seconds, [0.016, 0.009, 0.02][frame++ % 3]);
+      game.advance(dt);
+      seconds -= dt;
+    }
+  }
   function walk(axis, target) {
     const t = s.task;
     for (let i = 0; i < 18 && t[axis] !== target && !t.result; i++) {
       const right = t[axis] < target;
       game.press(axis === 'x' ? right ? 'ArrowRight' : 'ArrowLeft' : right ? 'ArrowDown' : 'ArrowUp');
-      game.advance(0.18);
+      tick(0.18);
     }
     assert.equal(t[axis], target);
   }
-  return { game, s, held, skip, walk };
+  return { game, s, held, skip, walk, tick };
 }
 function cards(t) {
   return [t.office && 'office', t.mark && 'double', t.riderRow && 'riders'].filter(Boolean);
@@ -99,7 +108,7 @@ test('250 shifts leave a clean route from either till and half a second to spare
   const pairs = new Set();
   for (let seed = 900000; seed < 900250; seed++) {
     for (const route of ['left', 'right', 'race']) {
-      const { game, s, skip, walk } = shift(seed);
+      const { game, s, skip, walk, tick } = shift(seed);
       skip();
       const race = route === 'race';
       if (race) s.rush.wins = 12;
@@ -109,19 +118,19 @@ test('250 shifts leave a clean route from either till and half a second to spare
       assert.equal(s.remaining, race ? 11 : 15);
       assert.notEqual(t.riderRow, t.seatRow);
       // Allow 300 ms to read the opening or the phone before committing.
-      game.advance(t.office ? 1.1 : 0.3);
+      tick(t.office ? 1.1 : 0.3);
       const i = race ? t.lines.findIndex(q => q.seconds <= 3) : Number(route === 'right');
       walk('x', CoffeeRush.tills[i]);
       while (t.line < 0 && !t.result) {
         game.press('ArrowUp');
-        game.advance(0.18);
+        tick(0.18);
       }
-      game.advance(Math.max(0, t.lines[i].seconds - t.age));
+      tick(t.lines[i].seconds - t.age);
       game.press('Space');
       assert.ok(t.ordered !== null);
-      game.advance(1.3);
+      tick(1.3);
       walk('x', t.pickup);
-      game.advance(3.3 - CoffeeRush.brew(t));
+      tick(3.3 - CoffeeRush.brew(t));
       game.press('Space');
       walk('x', 8);
       walk('y', t.seatRow);
@@ -212,6 +221,7 @@ test('the first opening decides the ticket, a tie wins, and missing the ride los
       game.press('ArrowRight');
       assert.equal(t.ticket, row === 3);
       Object.assign(t, { x: 11, y: 3, age });
+      s.remaining = t.duration - age;
       game.press('ArrowRight');
       game.advance(0.01);
       const won = row === 3 && age <= 8.5;

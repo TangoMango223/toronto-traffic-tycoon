@@ -79,6 +79,16 @@ Earn **50 points** for finishing plus **150** for each successful part, up to **
 
 **Donut bonus** · Grab the last donut on the left while your coffee brews for **100 extra points** if you make it aboard.
 
+Your first standalone visit teaches the route. Visit two adds one event and a rope across the counter shortcut. Visit three combines the other two events. Later visits shuffle one event at a time. Daily gives you one event on your single café visit.
+
+| Watch for | What to do |
+| --- | --- |
+| Office Run | The quick order just became an office order. Compare both wait times and step sideways to switch lines. |
+| Double Take | Two people have your name. Match the star or ring on your order to the lid, or wait a second for the other customer to go first. |
+| Let Them Off | Riders are coming through the red arrows. Take the opening pointing toward the 504. |
+
+**Last seat on the 504** · On every third standalone visit and in Daily, a goose races you for the window seat. Carry your cup through the opening marked with a striped ticket and board within **8.5 seconds** of the start for **+200**. Your first crossing counts. Grab the donut too for **+300** total. If the goose gets there first, you can still board before the main timer expires and keep your streak.
+
 Standalone shifts start at 15 seconds per visit. Every three wins take a second off the clock, down to 11 seconds. Your best streak stays in this browser when storage is available.
 
 ## Cheat Codes
@@ -89,7 +99,7 @@ Open **Cheat Codes**, choose a challenge or type its six digits, then select **P
 | --- | --- | --- |
 | `500007` | 401 Express | Find Markham Road, exit 383, in the same traffic. |
 | `500003` | Speed Camera Hell | Aim for 83–97 km/h first. Repeat all twelve targets, events and the same finale. |
-| `900006` | Coffee Rush | Start in the fast left line and pick up on the left. |
+| `900006` | Coffee Rush | Start left, switch right on visit two, then match the star and take the lower opening on visit three. |
 
 ## Controls and settings
 
@@ -199,7 +209,7 @@ Use the [same driving controls](#401-express) on each visit.
 
 ### [Standalone Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side)
 
-Press **H** to play with three lives. The [Coffee Rush controls and scoring](#coffee-rush) are the same in both lineups.
+Press **H** to play with three lives. The full lineup keeps the original café with the [same controls](#coffee-rush) and donut bonus. The events and window seat race are exclusive to the three-game playtest.
 
 ### [Speed Camera Hell in the five-stop commute](specs/001-commute-microgames/spec.md#us2--five-different-reflexes--p1)
 
@@ -298,7 +308,7 @@ Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game che
 | [401 Express](specs/002-driving/spec.md) and [road events](specs/011-highway-chaos/spec.md#road-events) | [002](specs/002-driving/tasks.md) · [011](specs/011-highway-chaos/tasks.md) |
 | [Speed Camera Hell](specs/013-speed-camera-hell/spec.md) and [round-three bonus](specs/013-speed-camera-hell/spec.md#police--round-three-boss) | [013](specs/013-speed-camera-hell/tasks.md) |
 | [Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side) | [004](specs/004-coffee-run/tasks.md) |
-| [Coffee Rush · Last Seat on the 504](specs/017-coffee-rush/spec.md) · Draft for review | [017](specs/017-coffee-rush/tasks.md) |
+| [Coffee Rush · Last Seat on the 504](specs/017-coffee-rush/spec.md) | [017](specs/017-coffee-rush/tasks.md) |
 | [Instruction timing](specs/009-instruction-timing/spec.md) and [device support](specs/008-mobile-availability/spec.md) | [009](specs/009-instruction-timing/tasks.md) · [008](specs/008-mobile-availability/tasks.md) |
 | [Android landscape play](specs/015-mobile-playtest/spec.md) | [015](specs/015-mobile-playtest/tasks.md) |
 | [iPhone and iPad landscape play](specs/016-apple-landscape/spec.md) | [016](specs/016-apple-landscape/tasks.md) |

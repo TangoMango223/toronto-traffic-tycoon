@@ -4,11 +4,11 @@
 
 You’ve got your double double. The upper aisle is full of people getting off the 504. There’s a gap behind the last suitcase. **A Canada goose with a little briefcase is making a beeline for the only window seat.** Cut through the gap for the seat or take the long way and ride standing up. Either way, get on that streetcar.
 
-## What gets predictable
+## What made the original café predictable
 
 I played [900006](../../README.md#cheat-codes) and tried the same shortcut across 250 simulated opening visits. Walk along the counter after pickup, then step down at the door. The crowd never touches that row. Even the six-second line gives you enough time.
 
-| Route in the current game | Boarded | Time left on the 15-second clock |
+| Route in the original game | Boarded | Time left on the 15-second clock |
 | --- | --- | --- |
 | Fast line, straight to the cup | 250/250 | 8.38–8.78 s |
 | Fast line, last donut too | 250/250 | 7.58–8.78 s |
@@ -34,7 +34,7 @@ Keep **pick a line → order → grab your cup → board** on one clock. The 504
 
 ### Try the same opening twice on 900006
 
-The first two visits currently open with three matching orders on the left and the office order on the right. Both pay off the same left turn. In the playtest, visit one still rewards that instinct. On visit two the left customer adds a floor’s worth of coffee. The right cashier waves the office through. Switch right and pay at three seconds, or stay left and pay at six.
+The first two visits open with three matching orders on the left and the office order on the right. The original café rewarded the same left turn twice. Visit one still rewards that instinct. On visit two the left customer adds a floor’s worth of coffee. The right cashier waves the office through. Switch right and pay at three seconds, or stay left and pay at six.
 
 On visit three, the left till has one iced order. Pay there at two seconds. Your slip has a star. At three seconds the star appears on the left mat. The donut is still in reach. At five seconds both baristas call your name and riders crowd the upper exit. Grab the star, take the lower opening and board by 8.5 seconds. Miss the seat by a tenth and you still have 6.4 seconds to catch the ride.
 
@@ -66,7 +66,7 @@ The goose already [sits in the window](../../js/coffee-rush-art.js). Start with 
 
 **Race for the seat.** If the seat is still available at payment, mark one of the two openings with a striped seat ticket. Go through it with your cup and board before the goose sits down for **+200**. Boarding by any other route still wins the visit. On Let Them Off, put the ticket on the clear opening. The first step from column 9 into column 10 carrying coffee decides the route. The marked row gives you the ticket automatically. Any other row forfeits it, including the back aisle. No extra tap.
 
-**Give the goose a fair start.** Try a finish **8.5 seconds after the visit begins**, independent of when you order or grab. Show the seat and deadline from the start. If you’re still waiting for coffee, the goose will happily sit down first. Animate its approach along a separate platform strip so it never blocks the floor. On a tie, give the ticket holder the seat.
+**Give the goose a fair start.** The goose reaches the seat **8.5 seconds after the visit begins**, independent of when you order or grab. Show the seat and deadline from the start. If you’re still waiting for coffee, the goose will happily sit down first. Animate its approach along a separate platform strip so it never blocks the floor. On a tie, give the ticket holder the seat.
 
 **Keep the main clock running.** When the goose wins, show it settling into the window with its briefcase on the next seat. Clear the ticket at the deadline or after taking another route. While carrying coffee, switch the hint to **STANDING ROOM · BOARD →**. Otherwise keep showing the current order or pickup instruction. Keep both openings usable. No loss of time, points, lives or coffee for losing the race. If you win, the goose stands in the aisle reading a tiny newspaper upside down. Try a single line on the result strip.
 
@@ -102,7 +102,7 @@ Keep the visit timer largest. Put the small seat countdown beside the seat icon.
 
 - Boarding with the cup on the final frame counts. Award the usual hit, streak and time bonus once. Add **+100** for the donut and **+200** for the seat independently on boarding. A missed ride forfeits both, even with the ticket. Never multiply the extras by the streak. Show each earned bonus once on the receipt and copied card. Keep one $2 charge, the temporary wallet, existing save keys and ETA rules.
 - Shuffle each three-visit event set from the shift seed. Draw lid marks, rider lane and ticket from the visit seed, independently of chatter and the other games. Use the Daily café seed for the single Daily draw. Replay the same inputs at different frame rates. A name, theme or control change cannot reroll the room.
-- Every deal needs a clean path from either till at 15 seconds and a fast-line path to the seat at 11 seconds. Include real walking speed, the brew and a 0.3-second reaction allowance per new cue. Keep at least 0.5 seconds of slack on the tested seat route. Reroll conflicting traffic before play. A donut plus seat can be harder. Verify that both are reachable together on 900006’s third visit.
+- Every deal needs a clean path from either till at 15 seconds and a fast-line path to the seat at 11 seconds. Include real walking speed, the brew and a 0.3-second reaction allowance per new cue. Keep at least 0.5 seconds of slack on the tested seat route. Choose crossing offsets before play that keep the turn at column 8 clear during pickup. A donut plus seat can be harder. Verify that both are reachable together on 900006’s third visit.
 - Try 900006 twice. Can a new player board after losing the race and explain what happened? Can a returning player choose a different opening and take the seat? Check the first three visits, an 11-second shift, one Daily result and a replay offline. [Tracker](tasks.md) lists the boundary cases.
 
 ## Decisions for review

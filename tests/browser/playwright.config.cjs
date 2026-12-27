@@ -15,12 +15,12 @@ module.exports = defineConfig({
     { name: 'touch desktop', testIgnore: mobileTests, use: { hasTouch: true } },
     {
       name: 'android',
-      testMatch: ['android.spec.cjs', 'offline.spec.cjs'],
+      testMatch: ['android.spec.cjs', 'offline.spec.cjs', 'last-seat.spec.cjs'],
       use: { ...devices['Galaxy S24 landscape'], deviceScaleFactor: 1 },
     },
     {
       name: 'iphone',
-      testMatch: ['apple.spec.cjs', 'offline.spec.cjs'],
+      testMatch: ['apple.spec.cjs', 'offline.spec.cjs', 'last-seat.spec.cjs'],
       use: { ...devices['iPhone 14 landscape'], browserName: 'chromium', deviceScaleFactor: 1 },
     },
     {

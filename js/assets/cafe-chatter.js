@@ -24,7 +24,7 @@ const RushLines = {
   top: 'TOP GAP',
   bottom: 'LOWER GAP',
   match: 'MATCH THE LID',
-  standing: 'STANDING ROOM',
+  standing: 'THE GOOSE GOT THERE FIRST.',
   taken: 'SEAT TAKEN',
   seatBonus: '+200 WINDOW SEAT',
   bothBonus: '+300 SEAT + DONUT',

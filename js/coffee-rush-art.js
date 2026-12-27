@@ -433,7 +433,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
       if (ready) title = RushLines.double;
       hint = (verb === 'GRAB' && ready ? action : RushLines.match) + ' / ' + t.mark;
     }
-  } else if (t.switched && !verb) {
+  } else if (t.switched && t.age < 6 && !verb) {
     title = RushLines.office;
     hint = RushLines.switch;
   } else if (t.line >= 0) {

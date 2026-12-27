@@ -66,7 +66,12 @@ test('focused Daily always plays one 401, camera and café visit, even on repeat
     assert.equal(s.phase, 'ready');
     assert.equal(s.remaining, 15);
     assert.equal(s.rush, null);
+    assert.equal([s.task.office, s.task.mark, s.task.riderRow].filter(Boolean).length, 1);
+    assert.ok(s.task.seatRow);
+    const minutes = s.minutes;
     catchStreetcar({ game, state: s }, false);
+    assert.equal(s.task.seatWon, true);
+    assert.equal(s.minutes, minutes);
     game.advance(game.resultSeconds);
     assert.equal(s.mode, 'finish');
     assert.equal(s.results.length, 3);
