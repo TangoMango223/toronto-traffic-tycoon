@@ -85,6 +85,7 @@ If either branch moved, repeat the sync, diff review and tests above. Push updat
 | [013 · Speed Camera Hell](specs/013-speed-camera-hell/spec.md) | Playable, tuning open | [Tasks](specs/013-speed-camera-hell/tasks.md) |
 | [015 · Android landscape play](specs/015-mobile-playtest/spec.md) | Android playtest | [Tasks](specs/015-mobile-playtest/tasks.md) |
 | [016 · iPhone and iPad landscape play](specs/016-apple-landscape/spec.md) | Apple playtest | [Tasks](specs/016-apple-landscape/tasks.md) |
+| [017 · Coffee Rush · Last Seat on the 504](specs/017-coffee-rush/spec.md) | Draft for review | [Tasks](specs/017-coffee-rush/tasks.md) |
 
 Use the next number for new specs. Never renumber existing ones. Update this index in the PR that adds a spec or changes its status.
 
