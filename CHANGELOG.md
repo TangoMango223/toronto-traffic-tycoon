@@ -6,6 +6,14 @@
 
 No player-facing changes yet.
 
+## 2026-12-26 · Coffee Rush — Last Seat on the 504
+
+### Added
+
+- **Coffee Rush** — Switch lines when the office calls, match your cup’s lid and dodge passengers leaving the 504. Race the goose for a +200 window seat in Daily and every third standalone visit.
+
+**Try it** · Enter `900006` in Cheat Codes. Start left, switch right on visit two, then match the star and take the lower opening on visit three.
+
 ## 2026-12-26 · Copy Card feedback
 
 ### Fixed

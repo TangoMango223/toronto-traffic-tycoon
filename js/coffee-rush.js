@@ -4,6 +4,47 @@
 const CoffeeRush = (() => {
   const directions = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
   const tills = [3, 9], mats = [5, 7];
+  const gate = 10, seatDeadline = 8.5;
+  const openings = [1, 3];
+  const events = ['office', 'double', 'riders'];
+  const seatOpen = t => t.seatRow && t.ticket !== false && t.age <= seatDeadline + 1e-7;
+  const decoy = t => t.mark && ready(t) && brew(t) < 4 - 1e-7 && !t.cup;
+
+  // Draw only after the original room is dealt. Neither chatter nor player actions
+  // consume this stream, and the first three visits use every event exactly once.
+  function deal(s, random) {
+    const t = s.task, r = s.rush;
+    if (!s.threeGameFocus) return;
+    const practice = s.seed === 900006 && r?.visit <= 3;
+    let cards;
+    if (r) {
+      const index = (r.visit - 1) % 3;
+      if (index === 0) {
+        const deck = practice ? events : Course.shuffled(events, random);
+        // Visit four must repeat visit two to avoid both events on visit three.
+        if (r.visit === 4) {
+          const first = deck.indexOf(r.deck[0]);
+          [deck[0], deck[first]] = [deck[first], deck[0]];
+        } else if (r.deck && deck[0] === r.deck[2]) {
+          [deck[0], deck[1]] = [deck[1], deck[0]];
+        }
+        r.deck = deck;
+      }
+      if (r.visit === 1) return;
+      cards = r.visit === 2 ? [r.deck[0]] : r.visit === 3 ? r.deck.slice(1) : [r.deck[index]];
+    } else cards = [events[Math.floor(random() * events.length)]];
+
+    t.rope = true;
+    t.office = cards.includes('office');
+    if (cards.includes('double')) t.mark = practice || random() < 0.5 ? 'STAR' : 'RING';
+    if (cards.includes('riders')) t.riderRow = practice ? 1 : openings[Math.floor(random() * 2)];
+    if (!r || r.visit % 3 === 0) {
+      t.seatRow = t.riderRow ? 4 - t.riderRow : openings[Math.floor(random() * 2)];
+    }
+    // At brew +3 to +5, these offsets keep the commuter and luggage
+    // west of the turn at column 8. Riders use the opposite opening.
+    t.crossing = 10 + Math.floor(random() * 3);
+  }
   const queues = [
     { drinks: ['12'], seconds: 6, cue: 'OFFICE X12' },
     { drinks: ['?', 'HOT'], seconds: 6, cue: 'STILL DECIDING' },
@@ -28,6 +69,7 @@ const CoffeeRush = (() => {
       ordered: null, cup: false, donut: false, result: '', chatterCount: 0,
       talk,
     });
+    deal(s, random);
   }
   function waiting(t, i) {
     const q = t.lines[i], left = q.seconds - t.age;
@@ -60,17 +102,22 @@ const CoffeeRush = (() => {
     };
     const walk = (time, speed) => Math.max(0, time * speed);
     const other = 12 - t.pickup;
-    const steps = walk(p - 1, 4);
-    if (steps <= 2) add(other, 3 - steps, 'chris');
-    else if (steps < 5) add(other, 1 + Math.max(0, steps - 4), 'chris');
-    else add(other + steps - 5, 2, 'chris');
+    if (t.mark) {
+      if (p >= 3 && p < 4.75 && !t.cup) add(other, 1 + Math.abs(p - 4) * 3, 'twin');
+    } else {
+      const steps = walk(p - 1, 4);
+      if (steps <= 2) add(other, 3 - steps, 'chris');
+      else if (steps < 5) add(other, 1 + Math.max(0, steps - 4), 'chris');
+      else add(other + steps - 5, 2, 'chris');
+    }
     const rival = Math.max(0, 8 - walk(p, 8 / 2.65));
     if (p < 2.65) add(rival, 3, 'donut');
     else add(walk(p - 3.15, 3), Math.min(4, 3 + (p - 2.65) * 2), 'rival');
     // Keep crossing traffic in the exit aisle even when Chris has left.
-    const commuter = 13 - (walk(p, 2.5) + (t.crowdSeed + 5)) % 16;
+    const offset = t.crossing ?? t.crowdSeed;
+    const commuter = 13 - (walk(p, 2.5) + offset + 5) % 16;
     add(commuter, 1, 'commuter');
-    const bag = (t.crowdSeed + walk(p, 2)) % 16;
+    const bag = (offset + walk(p, 2)) % 16;
     add(bag, 2, 'case');
     add(bag - 1, 2, 'bag');
     const bike = 13 - (walk(p - 0.5, 3) + t.crowdSeed) % 16;
@@ -78,6 +125,12 @@ const CoffeeRush = (() => {
     if (t.group && p >= 3) {
       const leader = walk(p - 3, 3.5);
       for (let i = 0; i < 3; i++) add(leader - i, 1, 'batch');
+    }
+    if (t.riderRow && p >= 3.8) {
+      for (let i = 0; i < 2; i++) {
+        const x = 12 + i - (p - 3.8) * 4;
+        if (x >= 9) add(x, t.riderRow, 'rider');
+      }
     }
     return people;
   }
@@ -108,6 +161,13 @@ const CoffeeRush = (() => {
     if (t.age + 1e-7 < t.next || t.result) return;
     const x = t.x + [-1, 1, 0, 0][d], y = t.y + [0, 0, -1, 1][d];
     if (x < 0 || x > 12 || y < 0 || y > 5) return;
+    if (t.rope && t.ordered !== null && x === gate && (y === 0 || y === 2)) {
+      message(t, RushLines.rope);
+      return;
+    }
+    if (t.cup && x === gate && t.x === gate - 1 && seatOpen(t) && t.ticket === undefined) {
+      t.ticket = y === t.seatRow;
+    }
     if (t.ordered === null) {
       const i = tills.indexOf(x);
       if (i >= 0 && y < waiting(t, i)) {
@@ -123,7 +183,10 @@ const CoffeeRush = (() => {
     move(t, x, y);
     t.next = t.age + 0.16;
     if (atExit(t)) {
-      if (t.cup) t.result = 'CAUGHT THE 504!';
+      if (t.cup) {
+        t.result = 'CAUGHT THE 504!';
+        t.seatWon = !!(t.ticket && seatOpen(t));
+      }
       else message(t, t.ordered === null ? 'ORDER FIRST!' : 'FORGOT YOUR COFFEE!');
     }
   }
@@ -149,7 +212,9 @@ const CoffeeRush = (() => {
         say(s, 'donut', 'donut');
         break;
       case 'GRAB':
-        if (t.x !== t.pickup && brew(t) >= 1) {
+        if (t.mark && ready(t) && t.x !== t.pickup) {
+          message(t, decoy(t) ? RushLines.wrong : RushLines.gone);
+        } else if (!t.mark && t.x !== t.pickup && brew(t) >= 1) {
           message(t, brew(t) < 2 ? "THAT'S CHRIS'S!" : 'CHRIS TOOK THAT ONE!');
           say(s, 'wrong', 'chris');
         } else if (!ready(t)) message(t, 'STILL BREWING!');
@@ -166,6 +231,13 @@ const CoffeeRush = (() => {
     if (!t.result) {
       t.age = Math.min(t.duration, t.age + dt);
       s.remaining = Math.max(0, t.duration - t.age);
+      if (t.office && !t.switched && t.age >= 0.8 - 1e-7) {
+        t.switched = true;
+        t.lines = t.lines.map(q => q.seconds === 2
+          ? { ...q, seconds: 6, cue: RushLines.office }
+          : { ...q, seconds: 3, cue: RushLines.wave });
+        message(t, RushLines.phone);
+      }
       if (t.line >= 0 && waiting(t, t.line) < t.y) move(t, t.x, waiting(t, t.line));
       const d = t.direction !== undefined && actions.down(directions[t.direction]) ? t.direction :
         directions.findIndex(key => actions.down(key));
@@ -182,6 +254,10 @@ const CoffeeRush = (() => {
     }
     if (t.result) {
       actions.hit();
+      if (t.seatWon) {
+        s.score += 200;
+        Wallet.note(s, RushLines.seat);
+      }
       if (t.donut) {
         s.score += 100;
         Wallet.note(s, 'LAST DONUT +100 PTS');
@@ -200,5 +276,6 @@ const CoffeeRush = (() => {
     g.box(-edge, -bottom, edge * 2, bottom * 2, '#3c203b');
   }
   return { name: 'COFFEE RUSH', goal: 1, total: 1, duration: 15, init, press, update, draw,
-    tills, mats, directions, waiting, brew, ready, action, crowd, donutAvailable };
+    tills, mats, directions, waiting, brew, ready, action, crowd, donutAvailable,
+    openings, gate, seatOpen, seatDeadline, decoy };
 })();

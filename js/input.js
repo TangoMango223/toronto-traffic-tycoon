@@ -158,7 +158,7 @@ function createInput(mobile = false) {
         [SpeedTrap, 'camera', 'CLEAR 75% OF FLASHES', 500003,
           'Practise all three rounds with the same speed targets and events.'],
         [CoffeeRush, 'rush', 'GRAB CUP. CATCH 504', 900006,
-          'Start in the fast left line, pick up on the left and race for the 504.'],
+          'Start in the fast left line. Race the goose for a window seat on visit three.'],
       ];
       games.forEach(([event, id, goal, code, tip], i) => {
         const key = String(i + 1);
