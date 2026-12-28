@@ -22,7 +22,7 @@ function createCameraHud({ graphics, game, input, cornerButtons, touchPads, regi
     });
   }
   function cameraHud(t, offset) {
-    const goal = t.cameraRounds.length * 3, total = t.shots.length;
+    const goal = t.required, total = t.shots.length;
     const n = t.photos.length;
     const shot = t.shots[n];
     const special = cameraEvents[shot.event];

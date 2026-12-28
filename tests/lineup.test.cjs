@@ -35,7 +35,7 @@ test('camera cue chooses the pedal, first band and pass mark from this run', () 
   for (const [rounds, low, high, arrow, pedal] of [
     [1, 23, 37, '↓', 'BRAKE'], [2, 53, 67, '↓', 'BRAKE'], [3, 83, 97, '↑', 'GAS'],
   ]) {
-    const task = { speed: 72, cameraRounds: Array(rounds), shots: Array(rounds * 4).fill({ low, high }) };
+    const task = { speed: 72, required: rounds * 3, cameraRounds: Array(rounds), shots: Array(rounds * 4).fill({ low, high }) };
     for (const touch of [true, false]) {
       const cue = camera.ready({ task }, { touch });
       assert.ok(cue.title.endsWith('CLEAR ' + rounds * 3 + '/' + rounds * 4));
