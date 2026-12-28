@@ -15,6 +15,7 @@
 - [x] T08 Teach the handoff before the first pull, guide both decisions on the door and verify fast taps.
 - [x] T09 Drag from a pile to the bottom left to throw out or bottom right to give. Check taps, keyboard, missed drops, repeated inputs and rotation during a pull.
 - [x] T10 Remove the timed pull and centering. Verify immediate drops and selection in place.
+- [ ] T11 (codex, in progress) Verify mobile safe areas and make every reply register on the first press after a drag.
 
 ## Local verification
 
