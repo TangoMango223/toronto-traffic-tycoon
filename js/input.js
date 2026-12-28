@@ -160,12 +160,10 @@ function createInput(mobile = false) {
       }
     }
 
-    const shortcuts = game.threeGameFocus
-      ? { Digit1: () => game.practice(Drive), Digit2: () => game.practice(SpeedTrap),
-          Digit3: game.coffeeRush, KeyH: game.coffeeRush }
-      : { KeyR: game.randomDay, KeyC: game.coffeeRun, KeyH: game.coffeeRush, KeyG: game.gasRun };
+    const shortcuts = game.threeGameFocus ? {} :
+      { KeyR: game.randomDay, KeyC: game.coffeeRun, KeyH: game.coffeeRush, KeyG: game.gasRun };
     const modeList = $('modeChoices');
-    const activeCodes = new Map();
+    const { byCode, byKey, cards } = game.lineup;
     const gameCards = [];
     if (game.threeGameFocus) {
       for (const heading of modes.querySelectorAll('h3')) heading.hidden = true;
@@ -174,22 +172,13 @@ function createInput(mobile = false) {
       $('todayCode').parentElement.hidden = true;
       $('code').placeholder = '6 digits';
       modes.classList.add('gameCards');
-      const games = [
-        [Drive, 'drive', Drive.metres + ' M IN ' + Drive.duration + ' SECONDS', 500007,
-          'Practise lane changes in the same traffic on the way to Markham Rd.'],
-        [SpeedTrap, 'camera', 'CLEAR 75% OF FLASHES', 500003,
-          'Practise all three rounds with the same speed targets and events.'],
-        [CoffeeRush, 'rush', 'GRAB CUP. CATCH 504', 900006,
-          'Start in the fast left line. Race the goose for a window seat on visit three.'],
-      ];
-      games.forEach(([event, id, goal, code, tip], i) => {
-        const key = String(i + 1);
+      for (const [shortcut, card] of byKey) shortcuts[shortcut] = () => game.launch(card);
+      cards.forEach(({ event, id, goal, code, tip, key }) => {
         const button = addButton(modeList, shortcuts['Digit' + key]);
         button.setAttribute('aria-label', event.name);
         button.setAttribute('aria-description', goal);
         button.setAttribute('aria-keyshortcuts', key);
         gameCards.push({ button, id, name: event.name, goal, key });
-        activeCodes.set(String(code), { event, tip });
         codeChoice(code, tip, event.name);
       });
     } else {
@@ -222,8 +211,8 @@ function createInput(mobile = false) {
     function describeCode() {
       const field = $('code');
       if (game.threeGameFocus) {
-        const challenge = activeCodes.get(field.value);
-        const error = field.value && !challenge ? 'Choose one of the three listed codes.' : '';
+        const challenge = byCode.get(field.value);
+        const error = field.value && !challenge ? 'Choose one of the listed codes.' : '';
         field.setCustomValidity(error);
         $('codeSummary').textContent = challenge ? challenge.event.name + ' · ' + challenge.tip
           : error || 'Choose or enter a code to practise the same challenge every time.';
@@ -248,11 +237,11 @@ function createInput(mobile = false) {
     $('codeForm').onsubmit = (e) => {
       e.preventDefault();
       const value = $('code').value;
-      const event = activeCodes.get(value)?.event;
-      if (game.threeGameFocus && !event) return;
+      const card = byCode.get(value);
+      if (game.threeGameFocus && !card) return;
       codes.close();
-      if (event === CoffeeRush) game.start(Number(value), false, true);
-      else game.start(Number(value), event);
+      if (game.threeGameFocus) game.launch(card, Number(value));
+      else game.start(Number(value));
     };
     const mapping = { KeyA: 'ArrowLeft', KeyD: 'ArrowRight', KeyW: 'ArrowUp', KeyS: 'ArrowDown' };
     addEventListener('keydown', (e) => {

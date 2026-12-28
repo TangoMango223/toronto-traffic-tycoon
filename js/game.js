@@ -1,6 +1,6 @@
 'use strict';
 
-function createGame(input, { threeGameFocus = false } = {}) {
+function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}) {
   const state = { threeGameFocus, mode: 'title', seed: Course.dailyCode(), position: 0, distance: 0 };
   state.difficulty = Difficulty.defaultLevel;
   // Retain unsaved records in this tab when switching levels.
@@ -60,11 +60,14 @@ function createGame(input, { threeGameFocus = false } = {}) {
     if (practice === true) practice = Drive;
     // Guard before building a commute or opening a wallet, including for replay codes.
     const focusDaily = threeGameFocus && !rush && !practice && seed < 500000;
-    if (threeGameFocus && !focusDaily && !rush && practice !== Drive && practice !== SpeedTrap) return;
+    if (threeGameFocus && !focusDaily) {
+      const card = lineup.byEvent.get(rush ? CoffeeRush : practice);
+      if (!card || !!card.rush !== rush) return;
+    }
     // Pick the game explicitly. A shuffled day can leave out either transit game.
     const playlist = rush ? [{ event: CoffeeRush, seed }]
       : practice ? [{ event: practice, seed: Course.randomSource(seed)() * 4294967296 }]
-      : focusDaily ? Course.focusDay(seed) : Course.build(seed);
+      : focusDaily ? Course.focusDay(seed, lineup) : Course.build(seed);
     const day = rush ? 'COFFEE RUSH' : practice ? practice.name
       : seed >= 900000 ? 'COFFEE RUN' : seed >= 500000 ? 'RANDOM DAY' : 'DAILY COMMUTE';
     Object.assign(state, {
@@ -354,6 +357,11 @@ function createGame(input, { threeGameFocus = false } = {}) {
   return {
     state,
     threeGameFocus,
+    lineup,
+    launch(card, seed) {
+      if (card.rush) start(seed ?? Course.coffeeCode(state.seed), false, true);
+      else start(seed ?? Course.randomCode(state.seed), card.event);
+    },
     get records() { return records.get(state.difficulty.id); },
     setDifficulty,
     start,
