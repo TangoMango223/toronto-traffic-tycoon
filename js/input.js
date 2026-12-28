@@ -173,12 +173,12 @@ function createInput(mobile = false) {
       $('code').placeholder = '6 digits';
       modes.classList.add('gameCards');
       for (const [shortcut, card] of byKey) shortcuts[shortcut] = () => game.launch(card);
-      cards.forEach(({ event, id, goal, code, tip, key, color }) => {
+      cards.forEach(({ event, id, icon = id, goal, code, tip, key, color }) => {
         const button = addButton(modeList, shortcuts['Digit' + key]);
         button.setAttribute('aria-label', event.name);
         button.setAttribute('aria-description', goal);
         button.setAttribute('aria-keyshortcuts', key);
-        gameCards.push({ button, id, name: event.name, goal, key, color });
+        gameCards.push({ button, id: icon, name: event.name, goal, key, color });
         codeChoice(code, tip, event.name);
       });
     } else {

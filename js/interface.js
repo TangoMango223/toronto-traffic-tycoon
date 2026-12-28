@@ -17,7 +17,8 @@ function createInterface(graphics, game, input, menus, looks) {
     frame = 0;
   const reports = createReports(game, looks);
   const touchArt = input.mobile && createTouchArt(graphics);
-  const dashboard = createDashboard(graphics, game, input, cornerButtons, touchPads);
+  const renderers = new Map();
+  const tools = { graphics, game, input, cornerButtons, touchPads, region, banner, roundHeader, standardHud };
   let width, height, center, wide, viewport, lastTitle, stackRecords, target;
   function resize(view) {
     viewport = view;
@@ -375,9 +376,10 @@ function createInterface(graphics, game, input, menus, looks) {
     letters(text, center, y, size, color, 0, size * 0.2);
   }
   function touchPads(pads = state.event.controls) {
-    const split = input.mobile && state.event === SpeedTrap;
+    const layout = game.lineup.byEvent.get(state.event)?.padLayout;
+    const split = input.mobile && layout === 'split';
     const right = input.swipes && !split;
-    const steering = input.mobile && !input.swipes && state.event === Drive;
+    const steering = input.mobile && !input.swipes && layout === 'steering';
     const maxWidth = split ? viewport.pedalWidth : right ? viewport.actionWidth
       : steering ? viewport.buttonWidth : pads.length === 1 ? 135 : 70;
     const w = Math.min((width - (input.mobile ? 20 : 10)) / pads.length, maxWidth);
@@ -405,64 +407,7 @@ function createInterface(graphics, game, input, menus, looks) {
       region(state.event.name + key + caption, caption, x - w / 2, y, w, h, null, key);
     });
   }
-  function cameraResults(photos) {
-    const w = Math.min(83, (width - 10) / SpeedTrap.total);
-    const y = height - 53;
-    photos.forEach(({ speed, band, outcome }, i) => {
-      const x = center + (i - (photos.length - 1) / 2) * w;
-      const color = outcome === 'CLEAR' ? mint : '#ff957a';
-      panel(x - w / 2 + 2, y, w - 4, 46, ink, color, 1.5);
-      letters(speed + ' KM/H', x, y + 6, 1, white);
-      letters(band, x, y + 19, 1, gold);
-      letters(outcome, x, y + 32, Math.min(1, (w - 10) / (6 * outcome.length)), color);
-    });
-  }
-  function cameraTally(rounds) {
-    return rounds.map((hits, i) => 'R' + (i + 1) + ' ' + hits + '/4').join('   ');
-  }
-
-  function cameraHud(t, offset) {
-    const goal = t.cameraRounds.length * 3, total = t.shots.length;
-    const n = t.photos.length;
-    const shot = t.shots[n];
-    const special = cameraEvents[shot.event];
-    const photo = t.photos.at(-1);
-    if (special) {
-      drawCameraCue(graphics, center, offset - 3, t, special, shot.event);
-    } else {
-      banner(input.touch ? 'MATCH THE TARGET' : SpeedTrap.hint(), offset, 1.35, white);
-    }
-    if (photo) {
-      const caption = photo.outcome === 'TOO SLOW' ? state.toast.text : photo.outcome;
-      banner('LAST ' + photo.speed + ' KM/H / ' + photo.band + ' / ' + caption,
-        offset + 37, 1.08, photo.outcome === 'CLEAR' ? mint : '#ff957a');
-    }
-    const need = goal - state.hits, left = total - n;
-    const status = need <= 0 ? 'PASSED' : need > left ? 'GOAL MISSED' : 'NEED ' + need + ' OF ' + left + ' LEFT';
-    if (input.mobile) {
-      const tally = state.hits + '/' + total + ' CLEAR    ' + Wallet.money(state.wallet.cash);
-      const size = Math.min(1.25, (width - 2 * viewport.pedalWidth - 28) / (6 * Math.max(tally.length, status.length)));
-      letters(tally, center, height - 33, size, white);
-      letters(status, center, height - 18, size, need > left ? '#ff957a' : mint);
-      touchPads();
-      return;
-    }
-    const footer = input.touch ? height - viewport.padHeight - 24 : height - 28;
-    const scale = Math.min(1.15, (width - 26) / 234);
-    panel(6, footer, width - 12, 19, ink);
-    letters(state.hits + '/' + total + ' CLEAR', 12, footer + 6, scale, white, -1);
-    letters(status, center, footer + 6, scale, need > left ? '#ff957a' : mint);
-    letters(Wallet.money(state.wallet.cash), width - 12, footer + 6, scale, gold, 1);
-    if (input.touch) touchPads();
-  }
-
   function hud(cue) {
-    if (state.phase === 'active' && state.task.police) {
-      drawPoliceHud(graphics, viewport, game, region, input.touch);
-      if (input.mobile && state.task.police.phase === 'brake') touchPads([SpeedTrap.controls[0]]);
-      cornerButtons();
-      return;
-    }
     if (state.event === GasRun) {
       cornerButtons();
       const cue = input.touch ? 'TAP STOP AT $20.00' : 'SPACE AT $20.00';
@@ -489,14 +434,8 @@ function createInterface(graphics, game, input, menus, looks) {
     if (state.phase === 'recall' || state.event === Parking) {
       return ParkingArt.hud(graphics, game, input, viewport, cornerButtons, touchPads, actionButton);
     }
-    if (state.event === CoffeeRush) {
-      return drawRushHud(graphics, game, input, viewport, cornerButtons, touchPads, cue);
-    }
     if (state.event === CoffeeShop) {
       return drawCoffeeHud(graphics, game, input, viewport, cornerButtons, touchPads);
-    }
-    if (state.event === Drive) {
-      return dashboard(viewport);
     }
     if (state.event === Union) {
       return drawUnionHud(graphics, game, input, viewport, cornerButtons, touchPads);
@@ -504,23 +443,28 @@ function createInterface(graphics, game, input, menus, looks) {
     if (state.event === Sardines) {
       return drawSardinesHud(graphics, game, input, viewport, cornerButtons, touchPads);
     }
+    const event = state.event;
+    if (event.createHud) {
+      if (!renderers.has(event)) renderers.set(event, event.createHud(tools));
+      return renderers.get(event)(viewport, cue);
+    }
+    standardHud(roundHeader());
+  }
+
+  // Draw the common clock, score and result. A game can supply its own label and body.
+  function roundHeader(title, duration = state.event.duration, flash = '#ff3c3138') {
     const { event, phase } = state;
     const scale = clamp(width / 360, 0.8, 1.12);
     const count = state.playlist.length;
     const round = state.stage + 1;
-    const camera = state.task.cameraRounds;
     const fraction = phase === 'active'
-      ? state.remaining / (camera ? state.task.duration : event.duration)
+      ? state.remaining / duration
       : state.phaseTime / (phase === 'ready' ? game.readySeconds : state.task.resultSeconds ?? game.resultSeconds);
     if (state.flash > 0) {
-      box(0, 0, width, height, event === SpeedTrap ? '#fffbe54a' : '#ff3c3138');
+      box(0, 0, width, height, flash);
     }
     panel(7, 7, width - 61, 19, ink);
-    const index = camera && Math.min(state.task.photos.length, state.task.shots.length - 1);
-    const info = camera
-      ? (width >= 345 ? ['BLOOR', 'DUFFERIN', 'DVP'][Math.floor(index / 4)] + ' / ' : '') +
-        'ROUND ' + (1 + Math.floor(index / 4)) + '/' + camera.length + '  PHOTO ' + (1 + index % 4) + '/4'
-      : round + '/' + count + ' ' + event.name;
+    const info = title ?? round + '/' + count + ' ' + event.name;
     letters(info, 12, 13, Math.min(1 * scale, (width - 135) / (info.length * 6)), white, -1);
     const low = state.wallet.range <= 12 && !state.wallet.dry;
     letters(
@@ -543,11 +487,14 @@ function createInterface(graphics, game, input, menus, looks) {
       banner(result.passed ? event.win : event.lose, offset, 2, accent);
       const outcome = result.passed ? ' PASS  +' + result.points + ' PTS' : ' MISS';
       banner(result.hits + '/' + result.total + outcome, offset + 21, 1.2);
-      if (camera) banner(cameraTally(camera), offset + 39, 1.1, white);
-      if (event === SpeedTrap) cameraResults(state.task.photos.slice(-4));
-      return;
     }
-    if (camera) return cameraHud(state.task, offset);
+    return offset;
+  }
+
+  function standardHud(offset, feedback) {
+    const { event, phase } = state;
+    if (phase === 'result') return;
+    const scale = clamp(width / 360, 0.8, 1.12);
     if (phase === 'ready') {
       banner(event.command, offset, 2, gold);
     }
@@ -580,14 +527,8 @@ function createInterface(graphics, game, input, menus, looks) {
     if (input.touch) {
       touchPads();
     }
-    const photo = event === SpeedTrap && state.task.photos.at(-1);
-    if (photo) {
-      const caption = photo.outcome === 'TOO SLOW' ? state.toast.text : photo.outcome;
-      banner(
-        'LAST PHOTO  ' + photo.speed + ' KM/H  /  ' + photo.band + '  /  ' + caption,
-        offset + 24, 1.2, photo.outcome === 'CLEAR' ? mint : '#ff957a',
-      );
-    } else if (state.toastTime > 0) {
+    if (feedback) feedback(offset);
+    else if (state.toastTime > 0) {
       banner(
         state.toast.text,
         Math.min(height * 0.8, footer - 14),
@@ -654,10 +595,10 @@ function createInterface(graphics, game, input, menus, looks) {
       panel(left, y, w, h, ink, graphics.look.accent, 2);
       letters('HOW TO PLAY', center, y + 11, 2.1, gold);
       const descriptions = [];
-      cards.forEach(({ id, event, color, help }, i) => {
+      cards.forEach(({ id, icon = id, event, color, help }, i) => {
         const mid = y + 34 + (i + 0.5) * step;
         box(left + 6, mid - step / 2, w - 12, step - 3, '#302748');
-        gameIcon(id, color, left + 32, mid - 2, Math.min(1, step / 37));
+        gameIcon(icon, color, left + 32, mid - 2, Math.min(1, step / 37));
         letters(event.name, left + 59, mid - 15, 1.4, color, -1);
         const hint = help(input);
         descriptions.push(event.name + '. ' + hint);
@@ -731,9 +672,10 @@ function createInterface(graphics, game, input, menus, looks) {
       }
       const actions = y + h - 67 - extraHeight;
       const more = actions + primaryH + 7;
-      // Fit the three results, camera tally and two totals above both rows of buttons.
+      // Fit the results, camera tally and two totals above both rows of buttons.
       const compactDaily = input.mobile && state.focusDaily && actions - y < 158;
-      const step = compactDaily ? Math.floor((actions - y - 48) / 6) : 15;
+      const stops = state.results.length;
+      const step = compactDaily ? Math.floor((actions - y - 48) / (stops + 3)) : 15;
       const first = shortRun ? 62 : compactDaily ? 48 : 56;
       if (state.rush) {
         const record = 'RECORD ' + state.rush.record + (state.rush.sessionOnly ? ' / SESSION ONLY' : '');
@@ -758,9 +700,9 @@ function createInterface(graphics, game, input, menus, looks) {
       const cameras = state.results.find(result => result.cameraRounds);
       if (cameras) {
         const bonus = cameras.policePoints ? ' / POLICE +' + cameras.policePoints : '';
-        row(cameraTally(cameras.cameraRounds) + bonus, compactDaily ? first + 3 * step : shortRun ? 78 : 108, gold);
+        row(cameraTally(cameras.cameraRounds) + bonus, compactDaily ? first + stops * step : shortRun ? 78 : Math.max(108, first + stops * step), gold);
       }
-      const scoreY = compactDaily ? first + 4 * step : actions - y - (input.mobile ? 32 : 43);
+      const scoreY = compactDaily ? first + (stops + 1) * step : actions - y - (input.mobile ? 32 : 43);
       row(reports.scoreLine(), scoreY, mint);
       const totals = 'COFFEE ' + state.coffee + '%   ETA ' + game.eta() + ' MIN   ';
       row(totals + Wallet.money(state.wallet.net), scoreY + (input.mobile ? step : 20), gold);

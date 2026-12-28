@@ -36,26 +36,7 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
       state.event = null;
     }
   }
-  const rushRecords = new Map();
-  function rushRecord(best = 0) {
-    const { id } = state.difficulty;
-    const key = Difficulty.recordKey('toronto-traffic-tycoon-rush-best', id);
-    const last = rushRecords.get(id);
-    let record = best, sessionOnly = false;
-    try {
-      const saved = Number(window.localStorage.getItem(key) ??
-        (id === 'hard' ? window.localStorage.getItem('traffic-hell-rush-best') : null));
-      const previous = Number.isSafeInteger(saved) && saved >= 0 ? saved : 0;
-      // Retry an unsaved streak, but respect a cleared save after a successful write.
-      record = Math.max(best, previous, last?.sessionOnly ? last.record : 0);
-      if (record > previous) window.localStorage.setItem(key, String(record));
-    } catch {
-      record = Math.max(record, last?.record ?? 0);
-      sessionOnly = true;
-    }
-    rushRecords.set(id, { record, sessionOnly });
-    return rushRecords.get(id);
-  }
+  const rushRecord = createRushRecords();
   function start(seed = Course.dailyCode(), practice = false, rush = false, previousDrives = []) {
     if (practice === true) practice = Drive;
     // Guard before building a commute or opening a wallet, including for replay codes.
@@ -72,7 +53,7 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
       : seed >= 900000 ? 'COFFEE RUN' : seed >= 500000 ? 'RANDOM DAY' : 'DAILY COMMUTE';
     Object.assign(state, {
       seed,
-      rush: rush ? { lives: 3, wins: 0, visit: 1, ...rushRecord() } : null,
+      rush: rush ? { lives: 3, wins: 0, visit: 1, ...rushRecord(state.difficulty.id) } : null,
       practice,
       previousDrives: practice === Drive ? previousDrives : null,
       driveLabel: practice === Drive ? 'DRIVE ' + (previousDrives.length + 1) + '/3' : null,
@@ -168,31 +149,18 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
     state.phaseTime = state.rush ? 0.7 : state.task.resultSeconds ?? resultSeconds;
   }
   function endRound() {
-    const { event, hits } = state;
-    const { task: t, wallet: w } = state;
+    const { event, wallet: w } = state;
     if (event.standalone) {
       state.results.push(event.finish(state));
       changeMode('finish');
       return;
     }
-    const driving = event === Drive;
-    const passed = driving ? t.passed : hits >= (t.cameraRounds ? t.cameraRounds.length * 3 : event.goal);
-    if (t.cameraRounds) {
-      if (t.police) Wallet.note(state, 'POLICE / +' + t.police.points + ' PTS');
-      Wallet.note(state, 'CAMERAS / ' + t.cameraRounds.map(n => n + '/4').join('  '));
-    }
-    if (driving) {
-      Wallet.note(
-        state,
-        '401 ' + (state.driveLabel || 'DRIVE ' + t.drive.number) + ' / ' + state.misses + ' IMPACTS / ' + hits + ' CLEAN / ' + t.wrong + ' WRONG EXITS',
-      );
-    } else if (!w.solo) {
+    const result = Round.result(state);
+    const { passed, points } = result;
+    if (!event.ownsFuel && !w.solo) {
       Wallet.burn(state, 4);
-      if (event === Parking) {
-        Parking.settle(state);
-      }
+      if (event === Parking) Parking.settle(state);
     }
-    const points = passed ? 250 + Math.round(state.remaining * 10) : 0;
     state.score += points;
     if (event === CoffeeShop) CoffeeTill.finishVisit(state, points);
     if (!passed) {
@@ -208,18 +176,10 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
       } else {
         r.lives--;
       }
-      Object.assign(r, rushRecord(w.best));
+      Object.assign(r, rushRecord(state.difficulty.id, w.best));
     }
-    state.results.push({
-      name: driving && t.drive.count > 1 ? '401 DRIVE ' + t.drive.number
-        : state.rush ? t.result : event === Parking ? t.venue : event.name,
-      hits,
-      total: driving ? t.road.rows.length : t.cameraRounds ? t.shots.length : event.total,
-      ...(t.cameraRounds && { cameraRounds: t.cameraRounds, policePoints: t.police?.points }),
-      passed,
-      points,
-      impacts: driving ? state.misses : undefined,
-    });
+    if (event === Parking) result.name = state.task.venue;
+    state.results.push(result);
     if (w.dry && w.pushes === undefined) {
       w.pushes = 0;
       state.phase = 'push';
@@ -241,11 +201,8 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
   }
   function startNow() {
     if (state.mode !== 'play' || state.phase !== 'ready') return;
-    if (state.event === CoffeeShop) {
-      CoffeeShop.beginPlay(state, actions);
-    } else if (state.event === CoffeeRush || state.event === Parking || state.event === Union) {
-      input.reset();
-    }
+    if (state.event === Parking || state.event === Union) input.reset();
+    state.event.beginPlay?.(state, actions);
     state.phaseTime = 0;
     state.phase = 'active';
   }
@@ -317,18 +274,7 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
     if (state.event === Parking && state.task.rearm) {
       return;
     }
-    // The roadside bonus has its own timers and never affects commute ETA.
-    if (!state.task.police) state.elapsed += dt;
-    const ownsClock = state.event === Drive || state.event === CoffeeShop || state.event.ownsClock;
-    if (!ownsClock) {
-      state.remaining = Math.max(0, state.remaining - dt);
-    }
-    state.toastTime -= dt;
-    state.shake = Math.max(0, state.shake - dt);
-    const finished = state.event.update(state, dt, actions);
-    if (finished || (!ownsClock && state.remaining <= 0)) {
-      endRound();
-    }
+    if (Round.advance(state, dt, actions)) endRound();
   }
   function eta() {
     return state.minutes + Math.floor(state.elapsed / 6);

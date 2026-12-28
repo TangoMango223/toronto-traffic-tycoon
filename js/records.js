@@ -62,3 +62,25 @@ function createRecords(level = 'hard') {
 
   return { finish, read, get sessionOnly() { return sessionOnly; } };
 }
+
+function createRushRecords() {
+  const rushRecords = new Map();
+  return function rushRecord(id, best = 0) {
+    const key = Difficulty.recordKey('toronto-traffic-tycoon-rush-best', id);
+    const last = rushRecords.get(id);
+    let record = best, sessionOnly = false;
+    try {
+      const saved = Number(window.localStorage.getItem(key) ??
+        (id === 'hard' ? window.localStorage.getItem('traffic-hell-rush-best') : null));
+      const previous = Number.isSafeInteger(saved) && saved >= 0 ? saved : 0;
+      // Retry an unsaved streak, but respect a cleared save after a successful write.
+      record = Math.max(best, previous, last?.sessionOnly ? last.record : 0);
+      if (record > previous) window.localStorage.setItem(key, String(record));
+    } catch {
+      record = Math.max(record, last?.record ?? 0);
+      sessionOnly = true;
+    }
+    rushRecords.set(id, { record, sessionOnly });
+    return rushRecords.get(id);
+  };
+}

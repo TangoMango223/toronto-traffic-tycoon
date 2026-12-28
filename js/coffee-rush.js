@@ -276,6 +276,11 @@ const CoffeeRush = (() => {
     g.box(-edge, -bottom, edge * 2, bottom * 2, '#3c203b');
   }
   return { name: 'COFFEE RUSH', goal: 1, total: 1, duration: 15, init, press, update, draw,
+    beginPlay(s, actions) { actions.reset(); },
+    outcome(s) { return { name: s.rush ? s.task.result : this.name }; },
+    createHud({ graphics, game, input, cornerButtons, touchPads }) {
+      return (view, cue) => drawRushHud(graphics, game, input, view, cornerButtons, touchPads, cue);
+    },
     tills, mats, directions, waiting, brew, ready, action, crowd, donutAvailable,
     openings, gate, seatOpen, seatDeadline, decoy };
 })();
