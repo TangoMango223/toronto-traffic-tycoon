@@ -19,9 +19,9 @@
 
 - [x] T08 Register the current games and test all entry points, collisions between codes and shortcuts, Daily seed order and disabled games.
 - [x] T09 Extract shared drawing and input components with two real consumers. Check keyboard focus, touch targets, held controls, rotation and offline use.
-- [ ] T10 Document the round interface and migrate Coffee Rush. Verify Daily and standalone progression, receipts, bonuses, records and replay.
-- [ ] T11 Prove reuse in Speed Camera Hell and 401 Express. Preserve encounter clocks, scoring and full-lineup play. Check storage failures and existing saves.
-- [ ] T12 Add and remove a test-only game following the contributor guide. Verify both lineups, browser coverage, build size and visual comparisons.
+- [ ] T10 (codex, in progress) Document the round interface and migrate Coffee Rush. Verify Daily and standalone progression, receipts, bonuses, records and replay.
+- [ ] T11 (codex, in progress) Prove reuse in Speed Camera Hell and 401 Express. Preserve encounter clocks, scoring and full-lineup play. Check storage failures and existing saves.
+- [ ] T12 (codex, in progress) Add and remove a test-only game following the contributor guide. Verify both lineups, browser coverage, build size and visual comparisons.
 
 ## First-time players
 
