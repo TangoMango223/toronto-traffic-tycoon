@@ -12,6 +12,7 @@
 - [x] T05 Connect follow-ups to answers. Check every branch, timeout, smile total, award combination and Daily handoff.
 - [x] T06 Update the old fixed-answer tests and check emulated phones and keyboard. Verify pause, rotation, accessibility and offline play across difficulties.
 - [x] T07 Align the player guide, original encounter notes and release notes with the approved implementation.
+- [ ] T08 (codex, in progress) Teach the handoff before the first pull, guide both decisions on the door and verify fast taps after a swipe.
 
 ## Local verification
 

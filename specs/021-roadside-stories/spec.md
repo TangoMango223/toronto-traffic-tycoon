@@ -16,10 +16,10 @@ On replay `500003` the officer wants a 2019 receipt and ketchup. In this 568 × 
 
 | Open the compartment | Inspect the bottle on the door |
 | --- | --- |
-| ![The dashboard shows the requested pictures above loose objects.](../../docs/images/glove-box.png) | ![The bottle rests between Set aside and Give.](../../docs/images/glove-box-ketchup.png) |
+| ![The dashboard shows the requested pictures above loose objects.](../../docs/images/glove-box.png) | ![The bottle rests between Set aside and Give to officer.](../../docs/images/glove-box-ketchup.png) |
 
 - Keep both named pictures visible. Use the eight game seconds from the difficulty update. Reach for a visible object and pull down or hold it. Pulling one object takes 0.55 game seconds, even on a quick swipe. A brief tap cannot clear a pile. Use left and right to choose an object. Hold Space to pull. A button activation also works with assistive technology.
-- Show the object and its name on the open door. Tap Set aside or Give, or use the matching left or right arrow. Junk stays out of the way. Give a wrong item and the officer responds while the clock runs. Set a target aside and it goes back on top. Keep ticks for items already handed over. The same controls work with reduced motion.
+- Show the object and its name on the open door. Before the search, tell players to give both pictured items to the officer. Point to **Give to officer** for a match or **Set aside** for junk. Highlight the suggested button and describe the choice to screen readers. Tap it or press the matching left or right arrow. Junk stays out of the way. Give a wrong item and the officer responds while the clock runs. Set a target aside and it goes back on top. Keep ticks for items already handed over. The same controls work with reduced motion.
 - Place the requested items in separate parts of the compartment. Easy covers one with a single object. Medium covers both with one each. Hard covers one with two and the other with one. 6ix Hell covers each with two. Extra junk conceals the route. A player following the clues needs three to six pulls. Leave enough of each picture visible to identify it.
 - Freeze on pause or rotation. Cancel an interrupted grab without losing the object. Skip the search award on timeout and continue the same story.
 
@@ -114,3 +114,4 @@ For the clipboard officer, offer “Leftovers.” → “Efficient.” as the on
 - **How far should the conversation branch?** Recommend three turns with two routes through the middle and two endings per story. Keep the existing five officers. The lunch story is the sample for tone and reading speed.
 - **When can coding begin?** Christine authorized continuing in [PR #78](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/78) after rebasing onto develop. Keep the six requests, three turns and five personalities. Use the merged [difficulty rules](../020-6ix-hell/spec.md).
 - **How should the search get harder?** Christine found simple matching too easy and chose rummaging. She asked for a literal glove compartment with loose items pulled out slowly. The open door replaces the original matching tiles.
+- **How do players know what to hand over?** Christine asked for a more obvious handoff. Show the next action once an item is on the door. Keep both choices available and the hiding places unmarked.
