@@ -100,7 +100,7 @@ In a 65–75 zone, a reading of 64 during the hold breaks it. Returning to 70 be
 
 ## POLICE · Round-three boss
 
-Keep all twelve photos and all three events. The [roadside encounter](plan.md) follows the final flash and shares the camera scorecard. Its timers do not count toward ETA.
+Keep all twelve photos and the events selected by [difficulty](../020-6ix-hell/spec.md). The [roadside encounter](plan.md) follows the final flash and shares the camera scorecard. Its timers do not count toward ETA.
 
 ### The reveal
 
@@ -118,7 +118,7 @@ Early, late or out of time, the car settles safely and the scene continues. Earl
 
 ### 2 · Glove compartment
 
-**FIND LICENCE + INSURANCE** · Eight seconds. Spread six labelled items across two rows of three. Use arrows or WASD to move and Space to pick, or tap an item directly. Collect both documents in either order for the second check. Each correct pick stays ticked. The other four items come from a pool of junk.
+**FIND BOTH** · [Roadside stories](../021-roadside-stories/spec.md) replaces the fixed document search. Pull down or hold an object, then choose **Set aside** or **Give**. Use the arrow keys to choose, hold Space to pull, then press left to set aside or right to give. Find both requested items in either order within eight game seconds. A distraction on one run can be a target on the next.
 
 | Wrong item | Officer |
 | --- | --- |
@@ -126,9 +126,9 @@ Early, late or out of time, the car settles safely and the scene continues. Earl
 | Coffee receipt from 2019 | “A medium was HOW much?” |
 | Canadian Tire money | “I’m six dollars away from a canoe.” |
 | Single mitten | “Oh good. I’ve got the other one.” |
-| Ketchup packet | “Keep it. You never know.” |
+| Ketchup bottle | “Keep it. You never know.” |
 
-A wrong pick gets a quick reply while the clock runs. Keep the good finds and allow another try. On timeout, “Found them. They were under the other glove.” Move on either way.
+A wrong pick gets a quick reply while the clock runs. Keep the good finds and allow another try. On timeout the officer helps find whatever is missing. Move on either way.
 
 ### 3 · Talk your way out of it
 
@@ -142,7 +142,7 @@ Draw one officer for the encounter. Give a clue before the first question and ke
 | The Fellow Commuter | Folded detour map | “I left at seven. Yesterday.” |
 | The Costco Enthusiast | A suspiciously long receipt | “I went in for milk. I own a kayak now.” |
 
-Ask three different questions in random order. Give five seconds per question, starting when all four replies are visible. Use a fresh arrow press or tap the reply to answer. Keep the officer’s response on screen for two seconds before the next timer. A timeout earns no points and gets a gentle line such as “Take your time. I’ll do the talking.” Never pick an answer for the player.
+Ask three linked questions from the requested story. Give eight, six, five or four game seconds per question depending on difficulty, starting when all four replies are visible. Use a fresh arrow press or tap the reply to answer. Keep the officer’s response on screen for two seconds before the next timer. A timeout earns no points and gets a gentle line such as “Take your time. I’ll do the talking.” Never pick an answer for the player. The following examples show the original sketch. See [the lunch story](../021-roadside-stories/spec.md#sketch--one-receipt-two-conversations) for the branching design.
 
 ```text
  POLICE                  2/3     5s
@@ -177,7 +177,7 @@ Earn **three smiles across three questions** for the third check. Each question 
 
 ### Roadside points
 
-Each phase earns points independently. For the first playtest, try **+150** for stopping in the stripes, **+150** for finding both documents and **+150** for earning three smiles. Show the points after each phase. A miss leaves previous points intact. Finishing the encounter adds **+50** once, even if all three phases time out.
+Each phase earns points independently. For the first playtest, try **+150** for stopping in the stripes, **+150** for finding both requested items and **+150** for earning three smiles. Show the points after each phase. A miss leaves previous points intact. Finishing the encounter adds **+50** once, even if all three phases time out.
 
 | Phases passed | Bonus total | Officer’s parting words |
 | --- | --- | --- |
@@ -186,7 +186,7 @@ Each phase earns points independently. For the first playtest, try **+150** for 
 | 1/3 | +200 | “You know what? We both learned something.” |
 | 0/3 | +50 | “We’ll call that a practice stop. Want a mint?” |
 
-The encounter adds no ticket or time penalty. Keep the camera fines, 9/12 pass threshold and single scorecard entry. A driver who misses the bay, finds both documents and earns three smiles gets 350 points regardless of the camera result. Daily continues to Coffee Rush. Replay repeats the stop, item layout, officer, questions and answer positions.
+The encounter adds no ticket or time penalty. Keep the camera fines, difficulty-specific pass threshold and single scorecard entry. A driver who misses the bay, finds both requested items and earns three smiles gets 350 points regardless of the camera result. Daily continues to Coffee Rush. Replay repeats the stop, item layout, officer and answer positions for the same choices.
 
 ## Decisions for review
 

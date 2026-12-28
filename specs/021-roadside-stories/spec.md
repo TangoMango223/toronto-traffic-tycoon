@@ -12,21 +12,13 @@ The officer just read the receipt you handed over. The next question depends on 
 
 ## Sketch · rummage through the glove box
 
-Look into the open glove compartment on the passenger side. Spot the edge of a receipt behind a mitten. Pull the mitten out slowly, set it aside on the door and reach back for the paper.
+On replay `500003` the officer wants a 2019 receipt and ketchup. In this 568 × 250 capture on 6ix Hell, the receipt peeks out behind the TTC transfer and parking stub. Pull out the fob and licence to reach the ketchup.
 
-```text
-             FIND  2019 RECEIPT + KETCHUP
-       ═══ vents ════ passenger dash ═══ vents ═══
-            ╲  receipt    keys      paper  ╱
-             ╲   mitten      fob       tin╱
-              ╲    ↓ pull down           ╱
-                ────── hinge ───────────
-               /         MITTEN          \
-              /  SET ASIDE        GIVE    \
-             ────────── latch ──────────────
-```
+| Open the compartment | Inspect the bottle on the door |
+| --- | --- |
+| ![The dashboard shows the requested pictures above loose objects.](../../docs/images/glove-box.png) | ![The bottle rests between Set aside and Give.](../../docs/images/glove-box-ketchup.png) |
 
-- Keep both named pictures visible. Use the eight game seconds from the difficulty update. Reach for a visible object and pull down or hold it. Pulling one object takes just over half a game second, even on a quick swipe. A brief tap cannot clear a pile. Left and right select a reach, hold Space to pull. A button activation also works with assistive technology.
+- Keep both named pictures visible. Use the eight game seconds from the difficulty update. Reach for a visible object and pull down or hold it. Pulling one object takes 0.55 game seconds, even on a quick swipe. A brief tap cannot clear a pile. Left and right select a reach, hold Space to pull. A button activation also works with assistive technology.
 - Show the object and its name on the open door. Tap Set aside or Give, or use the matching left or right arrow. Junk stays out of the way. Give a wrong item and the officer responds while the clock runs. Set a target aside and it goes back on top. Keep ticks for items already handed over. The same controls work with reduced motion.
 - Place the requested items in separate parts of the compartment. Easy covers one with a single object. Medium covers both with one each. Hard covers one with two and the other with one. 6ix Hell covers each with two. Extra junk conceals the route. A player following the clues needs three to six pulls. Leave enough of each picture visible to identify it.
 - Freeze on pause or rotation. Cancel an interrupted grab without losing the object. Skip the search award on timeout and continue the same story.
@@ -81,7 +73,7 @@ Time travel asks what to bring back. Lunch asks about today. Each cell pairs wha
 | POLICE asks | Favourite · 2 | Sensible · 1 | Wild · 0 | Wild · 0 |
 | --- | --- | --- | --- | --- |
 | What should I bring back from 2019? | A case of those prices. → “I'll need the van.” | The menu. → “For the archives.” | My hairline. → “Get in line.” | A clear DVP. → “Pick a real year.” |
-| What's for lunch today? | Two Costco hot dogs. → “We're celebrating?” | A sandwich. → “I'll bring the ketchup.” | The receipt. → “High in fibre.” | Half a parking spot. → “We'll split it.” |
+| What's for lunch today? | Two Costco hot dogs. → “We're celebrating?” | A sandwich. → “I will bring the ketchup.” | The receipt. → “High in fibre.” | Half a parking spot. → “We'll split it.” |
 
 The first player might hear the time machine joke. The next might claim they paid for parking and end up splitting a parking spot for lunch. A final reply can call back to a choice the player actually made. Keep generic lines available when they took another route.
 
@@ -93,7 +85,7 @@ Keep the five visible props and their opening clues. On “What's for lunch toda
 | --- | --- |
 | Joke book | Toast and traffic jam. → “Spread it over six lanes.” |
 | Stacked cups | Coffee and a backup coffee. → “Finally. A balanced meal.” |
-| Clipboard | A sandwich. → “Thank you. One word fits.” |
+| Clipboard | A sandwich. → “I will bring the ketchup.” |
 | Detour map | Whatever's at the next exit. → “I packed for two days.” |
 | Long receipt | Two Costco hot dogs. → “We're celebrating?” |
 
@@ -107,10 +99,10 @@ For the clipboard officer, offer “Leftovers.” → “Efficient.” as the on
 - **Difficulty belongs to [PR #77](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/77).** At [30e13d2](https://github.com/TangoMango223/toronto-traffic-tycoon/commit/30e13d22b940785a60225a8f2dae1a50ce0df455), each question gets 8, 6, 5 or 4 game seconds on Easy, Medium, Hard or 6ix Hell. The glove box still gets 8 game seconds. On 6ix Hell, 4 seconds at 110% speed leaves about 3.6 real seconds to read and tap. Test the longest four choices at that pace. These values landed in `438a5d0`. Use the resulting clock and phase durations once. Start answer time only when all four replies are visible. Keep the reaction separate. Freeze time and choices on pause or rotation. Require a fresh press or tap after a transition.
 - **Writing lives in the [dialogue asset](../../js/assets/police-dialogue.js).** Keep each choice with its reply, destination and personality preference. Give each item a stable ID, picture, label and quip. Have the [view](../../js/police-art.js) read the current request. Keep stories offline and independent of the drawing code.
 
-## How to playtest after approval
+## How to playtest
 
 1. Try `500003` at every level that ships with #77. Check the familiar twelve-photo finish and a three-round Daily through the café. Compare the same seeded photos, times, pass result, wallet and next stop before and after. Verify all eight combinations of bonus checks, including a +50 finish.
-2. Try all six pairs in both orders. Check both layers, one action per tap and burial depth on every difficulty. Set a target aside, pull it back out, give a decoy and recover. Let the timer expire with zero or one found. Check a document as a decoy and yesterday's distraction as a target. Confirm consecutive New Runs change the pair, then retry and reproduce it.
+2. Try all six pairs in both orders. Check each layer, short taps, dragging, holding and burial depth on every difficulty. Set a target aside, pull it back out, give a decoy and recover. Let the timer expire with zero or one found. Check a document as a decoy and yesterday's distraction as a target. Confirm consecutive New Runs change the pair, then retry and reproduce it.
 3. Follow every branch with each prop. Check four unique choices, a response per answer, valid destinations and exactly three questions. Take only sensible replies, earn three smiles early, miss a turn and time out throughout. Repeat the same choices after retry. Change just one answer and check the follow-up.
 4. On a 568 × 250 phone, try the longest pair and replies at the shortest available timer. Test keyboard, touch, screen-reader labels, offline play, all looks and reduced motion. Check pause and rotation mid-search and mid-reply. Keep the existing 48 px mobile reply targets. Ask a new player to point to both requested items and explain why the officer asked the next question.
 5. Replace the fixed Licence, Insurance and three scripted replies in the [commute](../../tests/commute.test.cjs) and [mobile](../../tests/browser/android.spec.cjs) checks with the actual requests and branch choices. Keep at least one named replay with exact expected lines so a mismatched punchline fails the test.
@@ -121,4 +113,4 @@ For the clipboard officer, offer “Leftovers.” → “Efficient.” as the on
 - **How often should paperwork return?** Recommend one familiar request in six and a different pair on successive standalone New Runs. Keep exact replays repeatable.
 - **How far should the conversation branch?** Recommend three turns with two routes through the middle and two endings per story. Keep the existing five officers. The lunch story is the sample for tone and reading speed.
 - **When can coding begin?** Christine authorized continuing in [PR #78](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/78) after rebasing onto develop. Keep the six requests, three turns and five personalities. Use the merged [difficulty rules](../020-6ix-hell/spec.md).
-- **How should the search get harder?** Christine found simple matching too easy and chose rummaging. Move junk aside to expose a second layer. Christine clarified that the scene should be a literal glove compartment with loose items pulled out slowly. The open door replaces the original matching tiles.
+- **How should the search get harder?** Christine found simple matching too easy and chose rummaging. She asked for a literal glove compartment with loose items pulled out slowly. The open door replaces the original matching tiles.
