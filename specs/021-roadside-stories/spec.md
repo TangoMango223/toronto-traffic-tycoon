@@ -1,6 +1,6 @@
 # 021 · Speed Camera Hell · Roadside stories
 
-**In progress** · [Tracker](tasks.md) · [Current POLICE bonus](../013-speed-camera-hell/spec.md#police--round-three-boss) · [Difficulty PR #77](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/77)
+**Ready for playtest** · [Tracker](tasks.md) · [Current POLICE bonus](../013-speed-camera-hell/spec.md#police--round-three-boss) · [Difficulty PR #77](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/77)
 
 **POLICE** “Six bucks for lunch? Can you take me there?”
 
@@ -18,7 +18,7 @@ On replay `500003` the officer wants a 2019 receipt and ketchup. In this 568 × 
 | --- | --- |
 | ![The dashboard shows the requested pictures above loose objects.](../../docs/images/glove-box.png) | ![The bottle rests between Set aside and Give.](../../docs/images/glove-box-ketchup.png) |
 
-- Keep both named pictures visible. Use the eight game seconds from the difficulty update. Reach for a visible object and pull down or hold it. Pulling one object takes 0.55 game seconds, even on a quick swipe. A brief tap cannot clear a pile. Left and right select a reach, hold Space to pull. A button activation also works with assistive technology.
+- Keep both named pictures visible. Use the eight game seconds from the difficulty update. Reach for a visible object and pull down or hold it. Pulling one object takes 0.55 game seconds, even on a quick swipe. A brief tap cannot clear a pile. Use left and right to choose an object. Hold Space to pull. A button activation also works with assistive technology.
 - Show the object and its name on the open door. Tap Set aside or Give, or use the matching left or right arrow. Junk stays out of the way. Give a wrong item and the officer responds while the clock runs. Set a target aside and it goes back on top. Keep ticks for items already handed over. The same controls work with reduced motion.
 - Place the requested items in separate parts of the compartment. Easy covers one with a single object. Medium covers both with one each. Hard covers one with two and the other with one. 6ix Hell covers each with two. Extra junk conceals the route. A player following the clues needs three to six pulls. Leave enough of each picture visible to identify it.
 - Freeze on pause or rotation. Cancel an interrupted grab without losing the object. Skip the search award on timeout and continue the same story.
