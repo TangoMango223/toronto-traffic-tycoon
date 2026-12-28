@@ -50,13 +50,15 @@
       requestAnimationFrame(loop);
       return;
     }
-    if (game.state.mode !== 'pause') {
-      animationTime += dt;
-    }
     if (game.state.mode === 'play') {
+      // Recheck the phase at each substep, including the end of instructions.
       for (let i = 0; i < physicsSteps; i++) {
-        game.advance(dt / physicsSteps);
+        const step = Difficulty.seconds(game.state, dt / physicsSteps);
+        animationTime += step;
+        game.advance(step);
       }
+    } else {
+      animationTime += Difficulty.seconds(game.state, dt);
     }
     looks.sync();
     if (resizePending || title !== (game.state.mode === 'title') || (title && density !== devicePixelRatio)) {

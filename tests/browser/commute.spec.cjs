@@ -1,4 +1,4 @@
-const { test, expect } = require('./fixtures.cjs');
+const { test, expect, originalPace } = require('./fixtures.cjs');
 const { useLineup } = require('./lineup.cjs');
 
 useLineup(false);
@@ -78,6 +78,7 @@ test('instruction time and player name persist and can be changed while paused',
 test('coffee accepts taps after Start and cup picks after the shuffle', async ({ page, hasTouch }) => {
   const button = name => page.getByRole('button', { name, exact: true });
   const choose = name => hasTouch ? button(name).tap() : button(name).click();
+  await originalPace(page);
   await page.clock.install({ time: new Date('2026-12-24T12:00:00Z') });
   await page.goto('/');
   await page.clock.pauseAt(new Date('2026-12-24T12:01:00Z'));
@@ -155,6 +156,7 @@ test('Look follows the theme and stays usable after returning to the title', asy
 });
 
 test('a READY hold wins the wallet and stray Space leaves the scorecard open', async ({ page, hasTouch }) => {
+  await originalPace(page);
   await page.clock.install({ time: new Date('2026-12-24T12:00:00Z') });
   await page.goto('/');
   const button = name => page.getByRole('button', { name, exact: true });

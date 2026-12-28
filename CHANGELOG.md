@@ -4,7 +4,9 @@
 
 ## Unreleased
 
-No player-facing changes yet.
+### Added
+
+- **Difficulty** — Open **Settings** on the title screen. Medium gives you 25% more time to react, Easy gives you 60% more and Hard keeps the original pace. Each level has its own Coffee Rush record. Find your previous best under Hard.
 
 ## 2026-12-26 · Coffee Rush — Last Seat on the 504
 

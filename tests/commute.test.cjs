@@ -96,6 +96,7 @@ test('restoring all modes finds the same commute, garage and Rush saves', () => 
   function load(threeGameFocus) {
     const app = loadGame(localStorage);
     const game = app.createGame({ reset() {}, down: () => false }, { threeGameFocus });
+    game.setDifficulty('hard');
     return { ...app, game };
   }
   function finish(game) {
@@ -139,6 +140,7 @@ test('Toronto Traffic Tycoon reads earlier saves and prefers newer progress', ()
   function load() {
     const { Wallet, createGame } = loadGame(localStorage);
     const game = createGame({ reset() {} });
+    game.setDifficulty('hard');
     game.coffeeRush();
     return { wallet: Wallet, record: game.state.rush.record };
   }

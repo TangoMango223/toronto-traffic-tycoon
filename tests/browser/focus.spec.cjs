@@ -1,4 +1,4 @@
-const { test, expect } = require('./fixtures.cjs');
+const { test, expect, originalPace } = require('./fixtures.cjs');
 const { useLineup } = require('./lineup.cjs');
 
 useLineup(true);
@@ -111,6 +111,7 @@ test('only active games launch, including after help and settings', async ({ pag
 test('500007 reaches Markham cleanly, offers Next Drive twice and then a new run', async ({ page, hasTouch }) => {
   const button = name => page.getByRole('button', { name, exact: true });
   const select = name => hasTouch ? button(name).tap() : button(name).press('Enter');
+  await originalPace(page);
   await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
   await page.addInitScript(() => {
     window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 100);
@@ -196,7 +197,7 @@ test('Daily Commute shares the three-stop receipt and replays the drive', async 
   const [points, breakdown] = score.split(' / ');
   const lines = card.split('\n');
   expect(lines[0]).toBe('TORONTO TRAFFIC TYCOON - DAILY COMMUTE');
-  expect(lines[1]).toMatch(/^3 STOPS \/ /);
+  expect(lines[1]).toMatch(/^3 STOPS \/ MEDIUM \/ /);
   expect(lines[1].endsWith(' / ' + points)).toBe(true);
   expect(lines[2]).toBe(breakdown);
   expect(lines.slice(3, 6)).toEqual([
@@ -217,6 +218,7 @@ test('Daily Commute shares the three-stop receipt and replays the drive', async 
 test('500003 clears all twelve photos, earns the full POLICE bonus and replays', async ({ page, hasTouch }) => {
   const button = name => page.getByRole('button', { name, exact: true });
   const select = name => hasTouch ? button(name).tap() : button(name).press('Enter');
+  await originalPace(page);
   await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
   await page.addInitScript(() => {
     window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 100);
@@ -280,6 +282,7 @@ test('500003 clears all twelve photos, earns the full POLICE bonus and replays',
 
 test('losing focus pauses the camera timer and clears a held pedal', async ({ page, hasTouch }) => {
   const button = name => page.getByRole('button', { name, exact: true });
+  await originalPace(page);
   await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
   await page.goto('/');
   await page.clock.pauseAt(new Date('2026-12-26T12:01:00Z'));
