@@ -94,7 +94,7 @@ const Highway = (() => {
     const width = 2 + Math.floor(roll * 6);
     return { width, opening: width === 2 || (width < 7 && random() < 0.47) };
   }
-  function build(random) {
+  function build(random, rules = Difficulty.original.drive) {
     const pick = (arr) => arr[Math.floor(random() * arr.length)];
     const minRows = 19;
     const n = minRows + Math.floor(random() * 3);
@@ -172,13 +172,25 @@ const Highway = (() => {
     // the shortest road. Lights can share either window.
     const slots = [pick([4, 5]), split + 3];
     const deck = ['COSTCO', 'AMBULANCE', 'LIGHTS'];
-    const deals = pick([1, 2, 3]);
+    // Costco needs two cut-ins of its own. Keep room for the late exit.
+    if (rules.cutIns[0] < 3) deck.shift();
+    const eventCount = pick(rules.events);
+    const deals = Math.min(eventCount - 1, deck.length);
     for (let i = 0; i < deals; i++) {
       const kind = take(deck);
       if (kind === 'LIGHTS') {
         // The mirror and the overhead signs share the skyline.
-        const start = Math.max(gates[0].at, 110 + Math.floor(random() * 440));
-        events.push({ kind, start, end: start + 100 });
+        if (eventCount > 1 + deals) {
+          // Separate bursts of glare can coincide with each physical hazard.
+          const starts = [rows[5].at, rows[split + 3].at, rows[split].at];
+          for (const at of starts.slice(0, eventCount - deals)) {
+            const start = Math.max(gates[0].at, at - 45);
+            events.push({ kind, start, end: at + 15 });
+          }
+        } else {
+          const start = Math.max(gates[0].at, 110 + Math.floor(random() * 440));
+          events.push({ kind, start, end: start + 100 });
+        }
       } else if (kind === 'AMBULANCE') {
         const index = take(slots);
         const event = reserve(kind, index, 1);
@@ -199,7 +211,7 @@ const Highway = (() => {
     // lanes beside a blocked shoulder so the car never sweeps through traffic.
     const incidents = ['JAM', 'WORK', 'MATTRESS'];
     const merges = new Map();
-    const count = pick([5, 6, 7, 8]);
+    const count = pick(rules.cutIns);
     const exitsAvailable = [];
     for (const row of candidates) {
       for (const dir of [-1, 1]) {
@@ -229,7 +241,7 @@ const Highway = (() => {
       const lane = row.block.includes(from + 1) ? from + 1 : from - 1;
       merges.set(row, { lane, from, signal: 40, start: 32, end: 9, costco: true });
     }
-    while (merges.size < count) {
+    while (merges.size < count && candidates.length) {
       const row = take(candidates);
       const lanes = row.block.filter(l => row.free.some(f => Math.abs(f - l) === 1));
       const previous = rows[rows.indexOf(row) - 1].gap;
@@ -243,6 +255,20 @@ const Highway = (() => {
     for (const row of rows) {
       const merge = merges.get(row);
       const hazard = pick(row.block);
+      // Vary ordinary traffic only. Protect the winning route, the full
+      // sweep of a cut-in, the tire and all authored incidents.
+      if (!row.event && !row.incident && rules.density !== 1) {
+        if (rules.density < 1) {
+          row.block = row.block.filter(lane => lane === merge?.lane ||
+            (row === tireRow && lane === hazard) || random() < rules.density);
+        } else {
+          const extra = row.free.find(lane => lane !== row.gap && lane !== merge?.from);
+          if (extra !== undefined && random() < row.block.length * (rules.density - 1)) {
+            row.block.push(extra);
+          }
+        }
+        row.free = row.lanes.filter(lane => !row.block.includes(lane));
+      }
       row.items = row.block.map((lane) => {
         const cutIn = merge?.lane === lane;
         const loose = row.incident === 'MATTRESS' && lane === hazard;

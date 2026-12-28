@@ -9,8 +9,8 @@ async function opening(page, trial) {
     const paint = ctx.drawImage;
     let bottom, run;
     ctx.drawImage = function (sprite, x, y, w, h) {
-      // The closest 72 x 46 van is the centre vehicle 49 m ahead on 500007.
-      if (sprite.width === 72 && sprite.height === 46) bottom = Math.max(bottom, y + h);
+      // The first row on 500007 has a van or a truck 49 m ahead.
+      if (sprite.width === 72 && [46, 67].includes(sprite.height)) bottom = Math.max(bottom, y + h);
       return paint.apply(this, arguments);
     };
     const init = Drive.init;
@@ -48,7 +48,7 @@ function longestHold(rows) {
   return longest;
 }
 
-for (const [difficulty, look] of [['easy', 'sunset'], ['medium', 'lake'], ['hard', 'night']]) {
+for (const [difficulty, look] of [['easy', 'sunset'], ['medium', 'lake'], ['hard', 'night'], ['6ix-hell', 'night']]) {
   test('401 tyres follow the road on ' + difficulty + ' without changing distance', async ({ page }) => {
     await page.setViewportSize({ width: 568, height: 250 });
     await page.emulateMedia({ reducedMotion: 'reduce' });

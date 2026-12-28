@@ -101,7 +101,7 @@ test('standalone 401 offers three fresh drives with Daily rules and replays just
   const seeds = new Set();
   for (let round = 1; round <= 3; round++) {
     assert.equal(s.previousDrives.length, round - 1);
-    assert.equal(s.task.hearts, 3);
+    assert.equal(s.task.hearts, 4);
     assert.equal(s.remaining, 33);
     assert.equal(s.score, 0);
     assert.ok(s.wallet.solo && !s.task.drive.ramp);
@@ -381,4 +381,48 @@ test('idle three-drive days settle repairs once, offer one fill and respect timi
     assert.equal(s.parkingMemory, null);
     assert.equal(s.wallet.tollPaid, undefined);
   }
+});
+
+test('each difficulty keeps a clean path through traffic and counts only lost hearts', () => {
+  const totals = [];
+  for (const [level, hearts, exit, cuts, events] of [
+    ['easy', 5, 160, [1, 2], [1, 2]],
+    ['medium', 4, 130, [3, 4], [2, 3]],
+    ['hard', 3, 100, [5, 8], [2, 4]],
+    ['6ix-hell', 2, 75, [9, 11], [4, 6]],
+  ]) {
+    const game = createGame({ reset() {}, down: () => false }, { threeGameFocus: true });
+    game.setDifficulty(level);
+    const s = game.state;
+    const seen = new Set();
+    let total = 0;
+    for (let seed = 500000; seed < 500100; seed++) {
+      game.start(seed, Drive);
+      const t = s.task, road = t.road;
+      assert.equal(t.hearts, hearts);
+      assert.equal(t.exitWarning, exit);
+      const merges = road.traffic.filter(o => o.role === 'MERGE').length;
+      assert.ok(merges >= cuts[0] && merges <= cuts[1]);
+      total += road.traffic.length;
+      seen.add(road.events.length);
+      if (road.events.length > 4) {
+        assert.ok(road.events.some((e, i, list) => i && e.start < list[i - 1].end));
+      }
+      driveToFinish(game);
+      assert.equal(t.hearts, hearts, level + ' ' + seed);
+      assert.equal(s.wallet.impacts, 0);
+      assert.equal(t.wrong, 0);
+      assert.ok(t.passed);
+      game.changeMode('title');
+    }
+    assert.equal(Math.min(...seen), events[0]);
+    assert.equal(Math.max(...seen), events[1]);
+    totals.push(total);
+    game.start(500007, Drive);
+    game.startNow();
+    for (let i = 0; i < 2400 && !s.task.stop; i++) game.advance(dt);
+    assert.ok(s.wallet.impacts > 0);
+    assert.equal(s.wallet.impacts, hearts - s.task.hearts);
+  }
+  assert.ok(totals.every((n, i) => !i || n > totals[i - 1]));
 });

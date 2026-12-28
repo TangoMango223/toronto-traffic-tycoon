@@ -13,7 +13,7 @@ const PitStop = (() => {
     t.passed = t.hearts > 0 && s.distance >= t.length;
     const w = s.wallet;
     w.repairs = (w.repairs || 0) + t.repairs;
-    w.impacts = (w.impacts || 0) + 3 - t.hearts;
+    w.impacts = (w.impacts || 0) + t.maxHearts - t.hearts;
     if (t.drive.number === t.drive.count) {
       t.repairs = w.repairs;
       t.claimImpacts = w.impacts;
