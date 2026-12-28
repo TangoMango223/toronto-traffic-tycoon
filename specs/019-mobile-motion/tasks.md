@@ -10,7 +10,7 @@
 ## Motion trial
 
 - [x] T03 Capture comparable timing and movement samples on 500007, 500003 and 900006. Check Medium, Hard and Easy separately. Compare seeded outcomes under matching inputs and frame schedules.
-- [ ] T04 Choose one 401 experiment from the evidence. Check motion, sharp edges, reduced motion, touch alignment, pause and resume. Keep the baseline available for comparison.
+- [x] T04 Choose [one 401 experiment](plan.md#third-implementation--401-traffic) from the evidence. Check motion, sharp edges, reduced motion, touch alignment, pause and resume. Keep the baseline available for comparison.
 - [ ] T05 Compare on a physical iPhone in Safari. Record pacing, any hitch and the player’s preference. Repeat in both landscape directions.
 - [ ] T06 Repeat on a physical Android phone in Chrome. Record browser and fullscreen results separately. Keep missing device evidence open.
 - [ ] T07 Record the decision to retain, revise or revert the trial. Review any wider rollout with Christine.

@@ -26,7 +26,9 @@
   const sprites = createSprites(graphics);
   const looks = createLooks(graphics, sprites, game.state);
   looks.sync();
-  const scene = createScene(graphics, sprites, game.state);
+  // Spec 019 comparison. Read once at launch and never save it with a replay.
+  const alignTraffic = threeGameFocus && location.hash === '#401-motion';
+  const scene = createScene(graphics, sprites, game.state, { alignTraffic });
   const hud = createInterface(graphics, game, input, menus, looks);
 
   const field = document.getElementById('playfield');

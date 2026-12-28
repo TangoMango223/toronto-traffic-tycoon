@@ -80,7 +80,16 @@ test('turn sideways before starting, keep menus and allow optional buttons', asy
 });
 
 test('401 steers once while accelerating and rotation releases both fingers', async ({ page }) => {
-  const { start, tick, touch, point, tap } = await openGame(page);
+  await checkSteering(page, '/');
+});
+
+test('401 motion trial keeps swipe and pedal targets through rotation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await checkSteering(page, '/#401-motion');
+});
+
+async function checkSteering(page, url) {
+  const { start, tick, touch, point, tap } = await openGame(page, url);
   await start('500007');
   await tick(100);
   const gas = await point('GAS');
@@ -111,7 +120,7 @@ test('401 steers once while accelerating and rotation releases both fingers', as
   expect(await page.evaluate(() => window.run.horn)).toBe(0);
   await page.touchscreen.tap(280, 170);
   expect(await page.evaluate(() => window.run.horn)).toBeGreaterThan(0);
-});
+}
 
 test('landscape pedals, roadside documents and replies work on a short screen', async ({ page }) => {
   await page.setViewportSize({ width: 568, height: 250 });
