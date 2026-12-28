@@ -56,7 +56,7 @@ Run `git fetch origin --prune` and `git branch --merged origin/develop`. If your
 | [lineup.js](js/assets/lineup.js) | Active game cards, keyboard shortcuts, gestures, cheat codes, help and first moves |
 | [menu-art.js](js/assets/menu-art.js) | Title lettering and game icons |
 
-`js/main.js` connects input, game state and rendering in the animation loop. [Difficulty](js/difficulty.js) converts real time to game seconds before each physics step. Use the supplied `dt` for movement and deadlines in new minigames. Applying another multiplier or reading wall time inside a game would put its challenges out of sync. See [spec 018](specs/018-difficulty/spec.md) for pacing and record rules.
+`js/main.js` connects input, game state and rendering in the animation loop. [Difficulty](js/difficulty.js) converts real time to game seconds before each physics step. Use the supplied `dt` for movement and deadlines in new minigames. Applying another multiplier or reading wall time inside a game would put its challenges out of sync. For game-specific tuning, add a section to each level in `js/difficulty.js` and read it at setup with `Difficulty.rules(state)`, as in `Drive.init`. Keep the original values and random draws on Hard. Test repeatable courses and a winning path per level. See [spec 020](specs/020-6ix-hell/spec.md) for gameplay and [spec 018](specs/018-difficulty/spec.md) for record keys.
 
 | File | What to edit |
 | --- | --- |

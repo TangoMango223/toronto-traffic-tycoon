@@ -23,7 +23,8 @@ const Drive = (() => {
   }
   function init(s, random) {
     const drive = s.playlist[s.stage].drive ?? { number: 1, count: 1 };
-    const road = Highway.build(random);
+    const rules = Difficulty.rules(s).drive;
+    const road = Highway.build(random, rules);
     Object.assign(s, {
       speed: 88,
       braking: false,
@@ -37,7 +38,9 @@ const Drive = (() => {
       road,
       drive,
       length: Drive.metres,
-      hearts: 3,
+      hearts: rules.hearts,
+      maxHearts: rules.hearts,
+      exitWarning: rules.exit,
       shield: 0,
       rage: 0,
       check: 0,

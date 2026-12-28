@@ -102,12 +102,12 @@ const Police = (() => {
       case 'parked': enter(p, 'glove', 8, actions); break;
       case 'glove': documents(state, actions); break;
       case 'documents': enter(p, 'intro', 3, actions); break;
-      case 'intro': enter(p, 'question', 5, actions); break;
+      case 'intro': enter(p, 'question', Difficulty.rules(state).camera.answer, actions); break;
       case 'question': answer(state, null, actions); break;
       case 'reaction':
         if (p.index + 1 < p.questions.length) {
           p.index++;
-          enter(p, 'question', 5, actions);
+          enter(p, 'question', Difficulty.rules(state).camera.answer, actions);
         } else {
           award(state, p.smiles === 3);
           state.score += 50;

@@ -25,12 +25,12 @@ const GameCards = [
       const key = input.touch ? '' : gas ? '↑ ' : '↓ ';
       const pedal = gas ? 'GAS' : 'BRAKE';
       return {
-        title: SpeedTrap.name + '   CLEAR ' + task.cameraRounds.length * 3 + '/' + task.shots.length,
+        title: SpeedTrap.name + '   CLEAR ' + task.required + '/' + task.shots.length,
         action: 'HOLD ' + key + pedal + ' TO ' + low + '-' + high,
         goal: 'IN RANGE AT THE FLASH',
       };
     },
-    goal: 'CLEAR 75% OF FLASHES',
+    goal: 'MATCH THE SPEED',
     tip: 'Practise all three rounds with the same speed targets and events.',
     help: input => input.touch ? 'BRAKE OR GAS TO MATCH SPEED' : '↓ BRAKE   ↑ GAS   MATCH SPEED',
   },

@@ -1,10 +1,11 @@
-const { test, expect } = require('./fixtures.cjs');
+const { test, expect, originalPace } = require('./fixtures.cjs');
 
 test('ready cues follow the device, explain the actual round and leave play unobstructed', async ({ page, hasTouch, isMobile }, info) => {
   const button = name => page.getByRole('button', { name, exact: true });
   const select = name => hasTouch ? button(name).tap() : button(name).click();
   if (isMobile) await page.setViewportSize({ width: 568, height: 250 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await originalPace(page);
   await page.goto('/');
   if (!isMobile) await page.setViewportSize({ width: 400, height: 720 });
   await select('SETTINGS');

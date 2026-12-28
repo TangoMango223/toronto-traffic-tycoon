@@ -6,7 +6,7 @@ const cameraEvents = {
   hold: { name: 'SCHOOL ZONE', seconds: 0.6, cue: 'HOLD RANGE', live: 'HOLD RANGE' },
 };
 
-function cameraCourse(random, standalone) {
+function cameraCourse(random, standalone, rules) {
   const roll = random();
   const count = standalone || roll < 0.5 ? 3 : roll < 5 / 6 ? 2 : 1;
   const take = list => list.splice(Math.floor(random() * list.length), 1)[0];
@@ -15,7 +15,10 @@ function cameraCourse(random, standalone) {
   for (let r = 0; r < count; r++) {
     const slots = [0, 1, 2, 3];
     const round = slots.map(() => ({ seconds: [3, 2.6, 2.4][r], round: r }));
-    for (let i = 0; i < r; i++) round[take(slots)].event = take(events);
+    for (let i = 0; i < rules.specials[r]; i++) {
+      if (!events.length) events.push(...Object.keys(cameraEvents));
+      round[take(slots)].event = take(events);
+    }
     shots.push(...round);
   }
 
@@ -29,7 +32,8 @@ function cameraCourse(random, standalone) {
     const bands = [];
     for (let centre = 30; centre <= 90; centre += [15, 5, 1][round]) {
       if (Math.max(centre, 120 - centre) > reach) continue;
-      for (const radius of [[7], [4, 5], [2, 3]][round]) {
+      for (const base of [[7], [4, 5], [2, 3]][round]) {
+        const radius = base + rules.radius;
         const band = { low: centre - radius, high: centre + radius };
         if (!choices[i + 1] || choices[i + 1].some(next => apart(band, next))) bands.push(band);
       }
@@ -57,7 +61,7 @@ const SpeedTrap = {
     if (police) notes.push('POLICE / +' + police.points + ' PTS');
     notes.push('CAMERAS / ' + cameraRounds.map(n => n + '/4').join('  '));
     return {
-      passed: hits >= cameraRounds.length * 3, total: shots.length,
+      passed: hits >= task.required, total: shots.length,
       cameraRounds, policePoints: police?.points, notes,
     };
   },
@@ -76,7 +80,9 @@ const SpeedTrap = {
   init(state, random) {
     const t = state.task;
     if (state.threeGameFocus) {
-      t.shots = cameraCourse(random, state.practice === SpeedTrap);
+      const rules = Difficulty.rules(state).camera;
+      t.shots = cameraCourse(random, state.practice === SpeedTrap, rules);
+      t.required = Math.ceil(t.shots.length * rules.pass / 100);
       t.cameraRounds = Array(t.shots.length / 4).fill(0);
       t.resultSeconds = 3;
     } else {

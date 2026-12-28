@@ -75,7 +75,7 @@ function createScene(graphics, sprites, state, { alignTraffic = false } = {}) {
     const detour = route && state.task.detour;
     const extra = detour?.travel;
     const finish = route && !detour && state.task.gate?.final &&
-      state.distance >= state.task.length - 100 ? state.task.gate : null;
+      state.distance >= state.task.length - state.task.exitWarning ? state.task.gate : null;
     const travel = state.mode === 'title' ? time * 21 : state.distance + (extra || 0);
     ctx.drawImage(sky, round(-40 + curve * 0.68 - state.position * 5), 0);
     if (look === Looks.lake) {
@@ -280,7 +280,7 @@ function createScene(graphics, sprites, state, { alignTraffic = false } = {}) {
       }
       for (const g of route.gates) {
         const z = g.at - state.distance;
-        if (z < 0 || z > (g.final ? 100 : 54)) continue;
+        if (z < 0 || z > (g.final ? state.task.exitWarning : 54)) continue;
         if (g.final) {
           for (let ahead = z; ahead >= 0 && ahead + state.distance > route.rows.at(-2).at; ahead -= 12) {
             const p = project(ahead, g.lane);
@@ -486,10 +486,10 @@ function createScene(graphics, sprites, state, { alignTraffic = false } = {}) {
     ctx.rotate(state.steeringVelocity * 0.018 + Math.sin(40 * time) * state.shake * 0.22);
     vehicle(0, 0, w, 0, state.braking);
     if (route) {
-      if (state.task.hearts < 3) {
+      if (state.task.hearts < state.task.maxHearts) {
         line(-0.4 * w, -0.4 * w, -0.48 * w, -0.23 * w, ink, 3);
       }
-      if (state.task.hearts < 2) {
+      if (state.task.hearts < state.task.maxHearts - 1) {
         line(-0.37 * w, -0.1 * w, 0.35 * w, 0.03 * w, '#ddd3bb', 3);
       }
       if ((!state.task.hearts || state.wallet.dry) && Math.sin(time * 18) > 0) {

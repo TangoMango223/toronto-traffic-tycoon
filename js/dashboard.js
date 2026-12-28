@@ -21,7 +21,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     const small = width < 350;
     const span = width - 62;
     panel(7, 6, span, 23, ink);
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < t.maxHearts; i++) {
       const color =
         i < t.hearts
           ? red
@@ -38,9 +38,10 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
       box(x + 7, 11, 2, 2, color);
     }
     const speed = Math.round(s.speed) + (small ? '' : ' KM/H');
-    letters(speed, 55, 11, 1.17, white, -1, 0.21);
+    const offset = 13 * (t.maxHearts - 3);
+    letters(speed, 55 + offset, 11, 1.17, white, -1, 0.21);
     if (t.deltaTime > 0) {
-      letters('-' + t.delta, small ? 80 : 118, 11, 1.08, '#ff8a66', -1);
+      letters('-' + t.delta, (small ? 80 : 118) + offset, 11, 1.08, '#ff8a66', -1);
     }
     letters(Math.floor(s.distance) + '/' + t.length + 'M', span * 0.72, 12, small ? 0.8 : 1, white);
     letters(
@@ -89,7 +90,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     const incident = row?.incident && ahead < distance && ahead <= 29 &&
       (row.incident === 'EXIT' ? merge : row.items.some(o => !o.yielded));
     const signWidth = Math.min(width - 8, 435);
-    const final = g?.final && distance <= 100;
+    const final = g?.final && distance <= t.exitWarning;
     const cue = incident && {
       EXIT: canHonk ? 'LATE EXIT! BRAKE OR HONK' : 'LATE EXIT! BRAKE',
       JAM: 'PHANTOM JAM! BRAKE OR DODGE',

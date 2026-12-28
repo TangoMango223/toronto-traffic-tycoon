@@ -48,6 +48,7 @@ test('three-game focus rejects Random Day and Coffee Run codes and paused modes 
 test('focused Daily always plays one 401, camera and café visit, even on repeat-drive days', () => {
   const game = createGame({ reset() {}, down: () => false }, { threeGameFocus: true });
   const s = game.state;
+  game.setDifficulty('hard');
   game.start();
   assert.equal(s.seed, Course.dailyCode());
   for (const seed of [261011, 261225, 261226]) {
@@ -326,9 +327,10 @@ test('a missed standalone coffee shows zero play points and both finish bonuses'
   assert.equal(state.scoreParts, null);
 });
 
-function focusCameras(seed = 500003, daily = false) {
+function focusCameras(seed = 500003, daily = false, difficulty = 'hard') {
   const keys = new Set();
   const game = createGame({ reset: () => keys.clear(), down: key => keys.has(key) }, { threeGameFocus: true });
+  game.setDifficulty(difficulty);
   if (daily) {
     game.start(seed);
     game.startNow();
@@ -1548,5 +1550,59 @@ test('the remaining guide codes still match the listed openings', () => {
   assert.equal(train.complication, 'HASH BROWN');
   for (const [code, kind] of [[900009, 'coins'], [900047, 'swap'], [900052, 'reverse']]) {
     assert.equal(opening(code).card.kind, kind);
+  }
+});
+
+test('each level has reachable photo targets, whole-course pass marks and timed police questions', () => {
+  for (const [level, percent, width, specials, answer] of [
+    ['easy', 50, 22, [0, 0, 0], 8],
+    ['medium', 65, 18, [0, 0, 1], 6],
+    ['hard', 75, 14, [0, 1, 2], 5],
+    ['6ix-hell', 90, 12, [1, 2, 3], 4],
+  ]) {
+    const lengths = new Set();
+    for (const seed of [500003, ...Array.from({ length: 60 }, (_, i) => 261001 + i)]) {
+      const { game, t, keys, state } = focusCameras(seed, seed !== 500003, level);
+      lengths.add(t.shots.length);
+      const required = Math.ceil(t.shots.length * percent / 100);
+      assert.equal(t.required, required);
+      for (const hits of [required - 1, required]) {
+        assert.equal(SpeedTrap.outcome({ task: t, hits }).passed, hits === required);
+      }
+      assert.equal(t.shots[0].high - t.shots[0].low, width);
+      for (const r of t.cameraRounds.keys()) {
+        assert.equal(t.shots.filter(shot => shot.round === r && shot.event).length, specials[r]);
+      }
+      // Use the real pedals. Leave 0.5 seconds to react, then coast through the
+      // flash, including the extra downhill drift in the final second.
+      for (const shot of t.shots) {
+        game.advance(0.5);
+        const centre = (shot.low + shot.high) / 2;
+        const delta = centre - t.speed - 1.8 * t.countdown - (shot.event === 'dip' ? 6.2 : 0);
+        keys.add(delta > 0 ? 'ArrowUp' : 'ArrowDown');
+        const rate = delta > 0 ? 53 : -53;
+        let press = delta / (rate - 1.8);
+        // If the pedal stays down into the dip, gravity only takes over on release.
+        if (shot.event === 'dip' && press > t.countdown - 1) {
+          press = (centre - t.speed - 8 * t.countdown) / (rate - 8);
+        }
+        game.advance(press);
+        keys.clear();
+        game.advance(t.countdown);
+        assert.equal(t.photos.at(-1).outcome, 'CLEAR', level + ' ' + seed);
+      }
+      if (t.police) {
+        let questions = 0;
+        for (let i = 0; i < 16 && state.phase === 'active'; i++) {
+          if (t.police.phase === 'question') {
+            assert.equal(t.police.time, answer);
+            questions++;
+          }
+          game.advance(t.police.time);
+        }
+        assert.equal(questions, 3);
+      }
+    }
+    assert.equal(lengths.size, 3);
   }
 });
