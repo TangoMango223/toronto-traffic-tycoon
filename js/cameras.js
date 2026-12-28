@@ -53,6 +53,7 @@ function cameraCourse(random, standalone, rules) {
 
 const SpeedTrap = {
   ownsClock: true,
+  practiceVariant: Police.storyIndex,
   countsForEta(state) { return !state.task.police; },
   outcome({ task, hits }) {
     const { cameraRounds, police, shots } = task;

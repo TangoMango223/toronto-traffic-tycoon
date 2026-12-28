@@ -83,8 +83,10 @@ Each round has four photos. The bands shrink and the flash timer drops from **3.
 **POLICE** pulls you over every time you reach the twelfth flash, even after a perfect run.
 
 1. **Pull over.** When the marker reaches the stripes, hold **↓** to stop in the bay.
-2. **Find your licence and insurance.** Use the arrows and **Space** or tap the two documents. You have eight seconds. The Costco card can wait.
-3. **Earn three smiles in three questions.** Look at what the officer is holding for a clue. Press the arrow beside a reply or tap it. You get eight seconds per question on Easy, six on Medium, five on Hard and four on 6ix Hell. A sensible reply earns at least one smile. The officer’s favourite earns two.
+2. **Dig for both items.** Look for the two pictures above the glove compartment. Drag junk to **Throw out** at the bottom left. Drag a match to **Give to officer** at the bottom right. You can also tap an item, then tap its destination. On a keyboard, choose with **← / →**, press **Space**, then press **←** to throw out or **→** to give. You have eight game seconds. Higher difficulties bury the items deeper.
+3. **Earn three smiles in three questions.** The items start the conversation and your answers change the next question. Look at what the officer is holding for a clue. Press the arrow beside a reply or tap it. You get eight game seconds per question on Easy, six on Medium, five on Hard and four on 6ix Hell. A sensible reply earns at least one smile. The officer’s favourite earns two.
+
+**New Run** gives you a different request. **Replay** keeps the items, their hiding places and the officer. Try a different answer to hear another joke.
 
 Earn **50 points** for finishing plus **150** for each successful part, up to **500**. The stop adds no fines or commute time. Your photo score still decides whether you passed.
 
@@ -144,7 +146,7 @@ Turn your phone or tablet sideways. If your browser supports fullscreen, tap the
 | Game | How to play |
 | --- | --- |
 | 401 Express | Swipe left or right for one lane. Tap the road to honk. Hold the red Brake or green Gas pedal with your other thumb. |
-| Speed Camera Hell | Hold Brake on the left or Gas on the right. Lift to coast. At the roadside stop, hold Brake, then tap your documents and replies. |
+| Speed Camera Hell | Hold Brake on the left or Gas on the right. Lift to coast. At the roadside stop, hold Brake. Drag junk to the bottom left and requested items to the bottom right. Tap a reply to answer. |
 | Coffee Rush | Swipe one tile or swipe and hold to keep walking. Tap Order, Donut or Grab when it appears. Walk into the 504 with your cup. |
 
 Prefer arrows? Choose **Settings → Movement → Buttons** on the title or pause screen.
@@ -326,6 +328,8 @@ Found a bug or have a suggestion? [Open a GitHub issue](https://github.com/Tango
 Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game checks](CONTRIBUTING.md#game-checks) and [release workflow](CONTRIBUTING.md#vercel-deployments). Use a separate `feature/` branch and worktree for each task, including docs. Target `develop` with your PR.
 
 See [Spec 019](specs/019-mobile-motion/spec.md) for visual instructions, mobile motion and shared components. Follow the [tracker](specs/019-mobile-motion/tasks.md).
+
+[Spec 021](specs/021-roadside-stories/spec.md) covers the glove compartment and branching officer dialogue for Speed Camera Hell. [Tracker](specs/021-roadside-stories/tasks.md).
 
 | Current playtest | Tracker |
 | --- | --- |

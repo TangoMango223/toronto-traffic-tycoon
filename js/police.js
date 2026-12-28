@@ -6,26 +6,49 @@ const Police = (() => {
   const bay = [39, 54];
   const deceleration = 12;
   const lines = PoliceDialogue;
-  const documentIds = new Set(lines.documents.map(item => item.id));
+  const itemsById = new Map(lines.items.map(item => [item.id, item]));
 
+  function storyIndex(seed) {
+    return Math.floor(Course.randomSource(seed ^ 0x474c4f56)() * lines.stories.length);
+  }
+
+  function gloveBox(request, buried, random) {
+    const junk = Course.shuffled(lines.items.filter(item => !request.includes(item)), random);
+    const targets = Course.shuffled(request, random);
+    // Equal depths hide which two stacks contain the targets.
+    const depth = 1 + Math.max(...buried);
+    const stacks = Array.from({ length: 3 }, (_, i) =>
+      Array.from({ length: depth }, (_, j) => j === buried[i] ? targets[i] : junk.pop()));
+    return Course.shuffled(stacks, random);
+  }
   function start(state, actions) {
-    const random = Course.randomSource(state.playlist[state.stage].seed ^ 0x504f4c49);
-    const shuffled = items => Course.shuffled(items, random);
-    const [prop, opener] = shuffled(lines.officers)[0];
-    const decoys = shuffled(lines.distractions).slice(0, 4);
-    const items = shuffled([...lines.documents, ...decoys]);
-    const questions = shuffled(lines.cards).slice(0, 3).map(card => {
-      const pair = prop === 'form' ? [card.direct, card.backup] : [card[prop], card.direct];
-      const choices = [...pair, ...card.wild].map(([text, reply], i) => ({
-        text, reply, smiles: Math.max(0, 2 - i),
-      }));
-      return { ask: card.ask, choices: shuffled(choices) };
-    });
+    const seed = state.playlist[state.stage].seed;
+    const random = Course.randomSource(seed ^ 0x504f4c49);
+    const [prop, opener] = Course.shuffled(lines.officers, random)[0];
+    const story = storyIndex(seed);
+    const { targets } = lines.stories[story];
+    const request = targets.map(id => itemsById.get(id));
+    const stacks = gloveBox(request, Difficulty.rules(state).camera.buried, random);
     const p = state.task.police = {
-      prop, opener, items, questions, index: 0, smiles: 0, cursor: 0, found: [],
+      prop, opener, story, request, stacks, cursor: 0, found: [],
+      index: 0, next: 'start', smiles: 0,
       speed: 18, distance: 0, awards: [], points: 0,
     };
     enter(p, 'mirror', 3, actions);
+  }
+
+  function ask(state, actions) {
+    const p = state.task.police;
+    const card = lines.stories[p.story].questions[p.next];
+    const pair = p.prop === 'form' ? [card.direct, card.backup] : [card[p.prop], card.direct];
+    const choices = [...pair, ...card.wild].map(([text, reply, next], i) => ({
+      text, reply, next, smiles: Math.max(0, 2 - i),
+    }));
+    // Key the shuffle to the turn, independent of timeouts and wrong picks.
+    const seed = state.playlist[state.stage].seed ^ 0x54414c4b;
+    const random = Course.randomSource(seed + Math.imul(p.index, 0x9e3779b1));
+    p.question = { ask: card.ask, timeout: card.timeout, choices: Course.shuffled(choices, random) };
+    enter(p, 'question', Difficulty.rules(state).camera.answer, actions);
   }
 
   function enter(p, phase, time, actions) {
@@ -45,39 +68,59 @@ const Police = (() => {
     state.score += amount;
     p.points += amount;
   }
-  function documents(state, actions) {
+  function finishSearch(state, actions) {
     const p = state.task.police;
-    const ok = p.found.length === documentIds.size;
+    const ok = p.found.length === p.request.length;
     award(state, ok);
-    p.reply = ok ? lines.found : lines.missed;
-    enter(p, 'documents', 2.3, actions);
+    p.reply = ok ? lines.stories[p.story].found : p.found.length ? lines.missingOne : lines.missingBoth;
+    enter(p, 'searched', 2.3, actions);
   }
   function answer(state, choice, actions) {
     const p = state.task.police;
     p.reply = choice?.reply ?? lines.timeout;
+    p.next = choice ? choice.next : p.question.timeout;
     p.gain = choice?.smiles || 0;
     p.smiles = Math.min(3, p.smiles + p.gain);
     enter(p, 'reaction', 2, actions);
+  }
+  function reach(p, direction) {
+    for (let i = 0; i < p.stacks.length; i++) {
+      p.cursor = (p.cursor + direction + p.stacks.length) % p.stacks.length;
+      if (p.stacks[p.cursor].length) return;
+    }
+  }
+  function rummage(state, key, actions) {
+    const p = state.task.police;
+    // Selection stays in the pile. A direct drop selects and resolves in one input.
+    const lift = /^lift([0-2])(Left|Right)?$/.exec(key);
+    if (lift || key === 'Space') {
+      const i = lift ? Number(lift[1]) : p.cursor;
+      if (!p.stacks[i].length) return;
+      p.cursor = i;
+      p.joke = null;
+      p.inHand = p.stacks[i][0];
+      if (!lift?.[2]) return;
+      key = 'Arrow' + lift[2];
+    }
+    const give = key === 'ArrowRight';
+    if (!give && key !== 'ArrowLeft') return;
+    if (!p.inHand) return reach(p, give ? 1 : -1);
+    const item = p.inHand;
+    p.inHand = null;
+    const wanted = p.request.some(target => target.id === item.id);
+    if (wanted && !give) return;
+    p.stacks[p.cursor].shift();
+    if (wanted) p.found.push(item.id);
+    else if (give) p.joke = item.joke;
+    if (p.found.length === p.request.length) finishSearch(state, actions);
+    else if (!p.stacks[p.cursor].length) reach(p, 1);
   }
   function press(state, key, actions) {
     const p = state.task.police;
     const dir = directions.indexOf(key);
     if (p.phase === 'question' && dir >= 0) {
-      answer(state, p.questions[p.index].choices[dir], actions);
-    } else if (p.phase === 'glove') {
-      if (dir >= 0) {
-        const col = p.cursor % 3;
-        p.cursor = dir % 2 ? p.cursor - col + (col + (dir === 1 ? 1 : 2)) % 3 : (p.cursor + 3) % 6;
-        return;
-      }
-      if (/^item[0-5]$/.test(key)) p.cursor = Number(key[4]);
-      else if (key !== 'Space') return;
-      if (p.found.includes(p.cursor)) return;
-      const item = p.items[p.cursor];
-      p.joke = item.joke;
-      if (documentIds.has(item.id)) p.found.push(p.cursor);
-      if (p.found.length === documentIds.size) documents(state, actions);
-    }
+      answer(state, p.question.choices[dir], actions);
+    } else if (p.phase === 'glove') rummage(state, key, actions);
   }
   function update(state, dt, actions) {
     const p = state.task.police;
@@ -100,14 +143,14 @@ const Police = (() => {
     switch (p.phase) {
       case 'mirror': enter(p, 'brake', 5, actions); break;
       case 'parked': enter(p, 'glove', 8, actions); break;
-      case 'glove': documents(state, actions); break;
-      case 'documents': enter(p, 'intro', 3, actions); break;
-      case 'intro': enter(p, 'question', Difficulty.rules(state).camera.answer, actions); break;
+      case 'glove': finishSearch(state, actions); break;
+      case 'searched': enter(p, 'intro', 3, actions); break;
+      case 'intro': ask(state, actions); break;
       case 'question': answer(state, null, actions); break;
       case 'reaction':
-        if (p.index + 1 < p.questions.length) {
+        if (p.next) {
           p.index++;
-          enter(p, 'question', Difficulty.rules(state).camera.answer, actions);
+          ask(state, actions);
         } else {
           award(state, p.smiles === 3);
           state.score += 50;
@@ -120,5 +163,5 @@ const Police = (() => {
     }
     return false;
   }
-  return { start, update, press, projected, inside, directions, bay };
+  return { storyIndex, start, update, press, projected, inside, directions, bay };
 })();
