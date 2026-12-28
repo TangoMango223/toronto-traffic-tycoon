@@ -18,6 +18,10 @@ test('title and menus have labelled controls and return keyboard focus', async (
     await opener.press('Enter');
     await expect(page.getByRole('dialog')).toBeVisible();
     await check(name);
+    if (name === 'SETTINGS') {
+      await page.getByRole('button', { name: /release notes/i }).press('Enter');
+      await check('Release notes');
+    }
     await page.keyboard.press('Escape');
     // Closing Settings hands control back to the primary action.
     const target = name === 'SETTINGS' ? 'DAILY COMMUTE' : name;

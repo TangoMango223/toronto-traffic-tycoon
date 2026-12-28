@@ -129,9 +129,16 @@ function createInput(mobile = false) {
       const hint = game.instructionTime ? 'Start early with Enter or Start now.' : 'Press Enter or choose Start now to play.';
       $('timingStatus').textContent = hint + (sessionOnly ? ' This session only.' : '');
     }
+    function showReleaseNotes(visible) {
+      $('releaseNotes').hidden = !visible;
+      $('toggleNotes').setAttribute('aria-expanded', visible);
+    }
+    $('toggleNotes').onclick = () => showReleaseNotes($('releaseNotes').hidden);
+
     function openSettings(continueButton) {
       syncSettings();
       settings.onclose = () => continueButton.focus({ preventScroll: true });
+      showReleaseNotes(false);
       settings.showModal();
       const selected = state.mode === 'title' ? difficultyButtons[Difficulty.levels.indexOf(state.difficulty)]
         : timingButtons[game.instructionTimes.indexOf(game.instructionTime)];

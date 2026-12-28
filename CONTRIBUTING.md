@@ -159,7 +159,8 @@ To reproduce the comparison from `tests/browser`, run `node build.cjs` and then 
 
 1. In a docs PR against `develop`, move the release bullets from **Unreleased** to `## YYYY-MM-DD · Short title` using the planned Toronto release date. Put the newest entry first. Optionally end with a **Try it** line for a verified shortcut or code.
 2. Keep pending changes under **Unreleased**, or write “No player-facing changes yet.” Skip the dated entry and docs PR if nothing changed for players.
-3. Once the notes are on `develop`, use the same player-facing summary in the release PR. Keep the test result separate. If the date or scope changes, update the notes before the production merge.
+3. Refresh the three [README highlights](README.md#release-notes) and the matching list in [Settings](toronto-traffic-tycoon.html#releaseNotes). Put the newest first. Show the Toronto release date once above both lists and omit development labels. The [offline test](tests/browser/offline.spec.cjs) checks that the two lists match.
+4. Once the notes are on `develop`, use the same player-facing summary in the release PR. Keep the test result separate. If the date or scope changes, update the notes before the production merge.
 
 ## Vercel deployments
 

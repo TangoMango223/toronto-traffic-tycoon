@@ -1,19 +1,18 @@
 # Release notes
 
-<!-- Add player-facing changes under Unreleased. See CONTRIBUTING.md#release-notes for the template. -->
+<!-- See CONTRIBUTING.md#release-notes for the template. -->
 
-## Unreleased
+## 2026-12-28 · 6ix Hell and roadside stories
 
 ### Added
 
 - **6ix Hell** — Pick the toughest level in Settings. Dodge 401 cut-ins with two hearts, clear 11 of 12 camera flashes and beat a faster goose to the window seat.
+- **Settings** — Open **Release notes** from the title or pause screen to catch up on recent changes, even offline.
 
 ### Changed
 
 - **Speed Camera Hell** — Rummage through the glove compartment for two items after the twelfth flash. Each New Run brings a different request, and your replies steer the officer’s next question.
-
 - **Difficulty** — Easy and Medium now give you extra hearts and café lives, wider speed targets and more help picking a line. Medium remains the default. Hard keeps the original pace and challenges.
-
 - **Before each game** — Look for the arrows beside your car, the first target on the speedometer or the paths to the café queues. Choose **Wait for me** in Settings to take your time.
 - **How to play** — Match each game icon to a short tip for swipes, touch buttons or keyboard.
 
