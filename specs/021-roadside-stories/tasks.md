@@ -8,12 +8,13 @@
 
 - [x] T02 Recheck the merged camera rules and timers. Record Christine’s decisions and revise the spec before coding.
 - [x] T03 Write the item requests, quips, five officer variants and branching exchanges in the local dialogue asset. Review each route at the fastest pace.
-- [x] T04 Build the open glove compartment and slow pulls with visible clues and per-run targets. Verify fresh pairs, replay, burial depth, either order, interrupted pulls, wrong picks and timeouts.
+- [x] T04 Build the open glove compartment and direct pulls with visible clues and per-run targets. Verify fresh pairs, replay, burial depth, either order, interrupted pulls, wrong picks and timeouts.
 - [x] T05 Connect follow-ups to answers. Check every branch, timeout, smile total, award combination and Daily handoff.
 - [x] T06 Update the old fixed-answer tests and check emulated phones and keyboard. Verify pause, rotation, accessibility and offline play across difficulties.
 - [x] T07 Align the player guide, original encounter notes and release notes with the approved implementation.
 - [x] T08 Teach the handoff before the first pull, guide both decisions on the door and verify fast taps.
 - [x] T09 Drag from a pile to the bottom left to throw out or bottom right to give. Check taps, keyboard, missed drops, repeated inputs and rotation during a pull.
+- [ ] T10 (codex, in progress) Remove the timed pull and centering. Verify immediate drops and selection in place.
 
 ## Local verification
 
