@@ -89,7 +89,7 @@ If either branch moved, repeat the sync, diff review and tests above. Push updat
 | [016 · iPhone and iPad landscape play](specs/016-apple-landscape/spec.md) | Apple playtest | [Tasks](specs/016-apple-landscape/tasks.md) |
 | [017 · Coffee Rush · Last Seat on the 504](specs/017-coffee-rush/spec.md) | Playable, tuning open | [Tasks](specs/017-coffee-rush/tasks.md) |
 | [018 · Difficulty](specs/018-difficulty/spec.md) | Ready for playtest | [Tasks](specs/018-difficulty/tasks.md) |
-| [020 · 6ix Hell](specs/020-6ix-hell/spec.md) | Draft for review | [Tasks](specs/020-6ix-hell/tasks.md) |
+| [020 · Difficulty and 6ix Hell](specs/020-6ix-hell/spec.md) | In progress | [Tasks](specs/020-6ix-hell/tasks.md) |
 
 Use the next number for new specs. Never renumber existing ones. Update this index in the PR that adds a spec or changes its status.
 

@@ -1,38 +1,46 @@
-# 020 · 6ix Hell
+# 020 · Difficulty and 6ix Hell
 
-[Tracker](tasks.md) · [Game](../../toronto-traffic-tycoon.html) · [Difficulty](../018-difficulty/spec.md) · [Shared components](../019-mobile-motion/spec.md)
+[Tracker](tasks.md) · [Game](../../toronto-traffic-tycoon.html) · [Original difficulty](../018-difficulty/spec.md) · [Shared components](../019-mobile-motion/spec.md)
 
-## Draft for review
+## Four ways to commute
 
-Give players who have mastered Hard a faster version of the same challenge. Pick the fourth level in Settings on the title screen.
+Choose a level from Settings on the title screen. Medium remains the default. Each level sets a shared pace and changes how much room players have for mistakes, which hints they get and how many hazards they face. This replaces the speed-only tuning in spec 018.
 
 ```text
 DIFFICULTY
 [ Easy ] [ Medium ] [ Hard ] [ ✓ 6ix Hell ]
-20% less time to react than Hard.
+110% speed · 2 hearts · 2 café lives
 ```
 
-Use two rows when the buttons need more space. Show selection with a check mark and a pressed state. During a pause, show the locked choice and direct players to the title screen to change it.
+Wrap into two rows when space is tight. Keep keyboard focus, pressed states and touch targets. Show the locked choice during pause. Use the original instruction and result timing. Preserve existing settings, records and the original Hard save keys.
 
-## Pace
+| Rule | Easy | Medium | Hard | 6ix Hell |
+| --- | --- | --- | --- | --- |
+| Gameplay speed | 75% | 90% | 100% | 110% |
+| 401 hearts | 5 | 4 | 3 | 2 |
+| Traffic | Light | Moderate | Original | Heavy |
+| Cut-ins | Rare | Occasional | Original | Frequent |
+| Exit warnings | Earliest | Earlier | Original | Late |
+| Road events | 1–2 | 2–3 | 2–4 | 4–6, may overlap |
+| Camera target width | Widest | Wider | Original | Narrower |
+| Photos required | 50% | 65% | 75% | 90% |
+| Special photos | None | Fewer | Original | More |
+| Police answers | Most time | More time | Original | Less time |
+| Standalone café lives | 5 | 4 | 3 | 2 |
+| Café traffic | Sparse | Moderate | Original | Packed |
+| Queue guidance | Explicit | Subtle | Original | Minimal |
+| Café events | Rare | Occasional | Original | Multiple |
+| Goose | Slowest | Slower | Original | Faster |
 
-Use the shared game clock for movement, hazards, actions and challenge deadlines. One game second takes 0.8 real seconds on 6ix Hell. That makes gameplay 25% faster than Hard. Keep instructions and result screens at their original pace. Freeze gameplay on pause.
+## Rules and checks
 
-| Challenge | Hard | 6ix Hell |
-| --- | ---: | ---: |
-| 401 Express drive limit | 33 s | 26.4 s |
-| First camera flash | 3 s | 2.4 s |
-| First Coffee Rush visit | 15 s | 12 s |
-| Last seat on the 504 | 8.5 s | 6.8 s |
-
-## Acceptance checks
-
-- Keep Medium as the default. Preserve Easy, Medium and Hard timing and saved records. Remember 6ix Hell when storage is available and support session-only play otherwise.
-- Use the same seed, course, targets, score rules and ETA in game seconds. Verify 500007, 500003 including POLICE, and 900006. Check that the faster clock still allows a winning route.
-- Keep the choice through Daily, standalone play, replays, Next Drive and later café visits. Label results, receipts and copied cards. Keep streaks and five-stop records separate.
-- Test keyboard and touch, short landscape screens, offline play and the refactored round lifecycle. Keep the 401 motion trial independent of difficulty.
+- Apply the shared speed once. Keep game-specific rules in the three active games. New games inherit the shared pace and can add their own tuning. Leave the motion trial independent.
+- Keep Hard as the reference for the same inputs and seeds. Each code and level must replay consistently. Keep the same daily stop order and score rules. Label results, receipts and copied cards. Keep records separate and support session-only play.
+- Show the minimum whole number of photos needed, rounding up over the full course. Keep every speed reachable and allow time for the special condition before a flash.
+- Verify safe highway routes, exit warnings, collision recovery, camera and police timing, café paths and the optional bonuses. Test 500007, 500003 and 900006 plus generated courses. Keep an achievable route to the 504 even after the goose wins.
+- Check keyboard, touch, offline and short landscape layouts, including larger heart counts, longer level names, pause, replay and Next Drive.
 
 ## Decisions for review
 
-- What should the fourth level be called? Christine chose **6ix Hell**.
-- Should 6ix Hell give players 20% less time than Hard? Awaiting review of the pace and Settings sketch.
+- Which name? Christine chose **6ix Hell**.
+- Which design? Christine approved the four-level overhaul with game-specific rules and a smaller speed difference. This replaces the earlier proposal of 20% less reaction time on 6ix Hell. Keep Hard unchanged. Tune the values through playtesting.
