@@ -1,0 +1,43 @@
+# 019 · Measurement and implementation plan
+
+[Draft spec](spec.md) · [Tracker](tasks.md) · [Game checks](../../CONTRIBUTING.md#game-checks)
+
+## Motion sample
+
+The sketch uses [the road projection](../../js/scene.js) and [canvas sizing](../../js/graphics.js) at revision `3d9d360`. With a 270-unit landscape view, the horizon is 125 and depth is 79.11. Sample the centre car’s road contact point at frame 0 and after each of 30 steps at 60 Hz. The opening of `500007` holds 88 km/h without input over this interval.
+
+```text
+distance ahead = 49 − (88 / 3.6) × frame / 60
+projected y    = 125 + 79.11 × 32 / (32 + distance ahead)
+drawing row    = round(projected y × scale) / scale
+```
+
+Count consecutive row changes at scales 1 and 2. This is a projection calculation, independent of sprite size, horizontal travel and display refresh. Existing short desktop and emulated runs near 60 fps leave actual phone performance unverified.
+
+## First comparison
+
+After #70 merges, fetch `develop`, record the baseline commit and link the landed difficulty spec here. Recheck the default, clock conversion, save keys and replay behaviour. Use that revision for both sides of the experiment. Keep the existing game clock as the only place that applies difficulty. Renderers may read game time but must never advance it, consume random draws or change collision state.
+
+1. Extend the [five-second drive sample](../../tests/browser/performance.cjs) with equivalent active sections for the needle and café. Use real animation frames for performance. Use a separate controlled clock for repeatable gameplay and drawing checks. Keep instrumentation local to the test run.
+2. On the same device alternate three baseline and three candidate runs per comparison. Start from the same active frame after instructions. Record a longer run through busy traffic, a flash and the third café visit separately. Exclude deliberate pause and rotation from steady play and check the first frames after resume separately.
+3. Record device, OS, browser, power mode, viewport, look, difficulty, code and build. For each run capture median and 95th percentile frame intervals, count gaps over 50 ms and note visible pauses. Compare the median of the three p95 values and inspect individual runs for outliers. Investigate repeated regressions against the baseline’s own run-to-run variation. Keep the project’s 50 ms warning even if both builds exceed it.
+4. For the same projected landmark, count the longest run on one row and the size of the next jump at matching game times. Check the corresponding pixels visually. Accept a trial only if the [playtest criteria](spec.md#how-to-judge-the-change) also hold. Record a tie as inconclusive.
+
+| Observation | First experiment | Revert if |
+| --- | --- | --- |
+| Frames arrive evenly but positions jump | Try a bounded 2× drawing grid for the 401 world. Keep the logical viewport, HUD resolution, hit areas and nearest-neighbour art. Verify road stripes separately because the road is drawn one logical row at a time. | Extra pixel work worsens pacing, edges blur, stripes crawl or shadows detach. |
+| Long gaps coincide with expensive draws | Time scene and HUD work separately. Cache one measured source of repeated static work and invalidate it on resize and look changes. | Cached art goes stale or rebuilding it causes recurring stalls. |
+| Smooth movement still feels slow | Compare the selected difficulty and distance per game second with the baseline. Bring any proposed pace change back for design review. | Treat pace tuning as a separate decision. |
+
+Run one experiment at a time. Keep rendering changes independent of library work so reverting the trial leaves the simulation and saved data untouched.
+
+## Shared code in small PRs
+
+| Stage | Boundary | Proof before continuing |
+| --- | --- | --- |
+| Register games | Separate the [menu data](../../js/input.js) from input listeners. Give each entry a stable ID, title, icon, tip, shortcut, code, control profile and launch rules. Keep [course generation](../../js/course.js) responsible for seeds and explicit Daily order. | Reject duplicate IDs, shortcuts and codes. Preserve the three existing cheat codes, the H shortcut and disabled-mode guards. Reordering cards never rerolls a commute. |
+| Share components | Extract fitted labels, meters and accessible button regions from [the interface](../../js/interface.js) as games adopt them. Keep touch gestures and keyboard state in a shared input layer. Keep dialogue and menu text in [local assets](../../js/assets/). | Verify key focus, labels and touch bounds. Hold a pedal while steering, cancel a swipe, rotate, resume and confirm no key remains held. |
+| Define a round | Document the existing `init`, `press`, `update` and drawing functions with JSDoc. Give each game a way to supply its HUD, clock policy and round outcome. Keep the [run controller](../../js/game.js) responsible for transitions and applying shared awards once. | Compare Coffee Rush in both modes, then camera rounds including POLICE, then the highway dashboard and Next Drive. Check terminal frames and retries for duplicate charges or rewards. |
+| Reuse and document | Add a test fixture and contributor recipe. Share storage access only where fallback and validation agree. Keep the current offline script order visible to the [build and test loader](../../scripts/game-files.cjs). | Prove the fixture can be added and removed without altering shared game logic. Check blocked storage, older saves and the preserved five-stop lineup. |
+
+Run the Node suites, build, browser and [visual checks](../../CONTRIBUTING.md#visual-review-and-accessibility) at each affected stage. Cover [Android](../015-mobile-playtest/spec.md), [Apple](../016-apple-landscape/spec.md), touchscreen laptops and narrow desktops, including a 568 × 250 playfield, offline launch and reduced motion. Compare seeded outcomes before and after under the same frame schedule, including irregular intervals. Keep device evidence separate from simulation results.
