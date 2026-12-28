@@ -75,7 +75,7 @@ Each round has four photos. The bands shrink and the flash timer drops from **3.
 **POLICE** pulls you over every time you reach the twelfth flash, even after a perfect run.
 
 1. **Pull over.** When the marker reaches the stripes, hold **↓** to stop in the bay.
-2. **Dig for both items.** Look for the two pictures above the glove compartment. Pull down on an object or hold it to bring it onto the door. Follow the green arrow. Tap **Give to officer** for a match or **Set aside** for junk. On a keyboard, choose with **← / →**, hold **Space** to pull, then press **←** to set aside or **→** to give. You have eight game seconds. Higher difficulties bury the items deeper.
+2. **Dig for both items.** Look for the two pictures above the glove compartment. Drag junk to **Throw out** at the bottom left. Drag a match to **Give to officer** at the bottom right. You can also tap an item, then tap its destination. On a keyboard, choose with **← / →**, press **Space**, then press **←** to throw out or **→** to give. You have eight game seconds. Higher difficulties bury the items deeper.
 3. **Earn three smiles in three questions.** The items start the conversation and your answers change the next question. Look at what the officer is holding for a clue. Press the arrow beside a reply or tap it. You get eight game seconds per question on Easy, six on Medium, five on Hard and four on 6ix Hell. A sensible reply earns at least one smile. The officer’s favourite earns two.
 
 **New Run** gives you a different request. **Replay** keeps the items, their hiding places and the officer. Try a different answer to hear another joke.
@@ -137,7 +137,7 @@ Turn your phone or tablet sideways. If your browser supports fullscreen, tap the
 | Game | How to play |
 | --- | --- |
 | 401 Express | Swipe left or right for one lane. Tap the road to honk. Hold the red Brake or green Gas pedal with your other thumb. |
-| Speed Camera Hell | Hold Brake on the left or Gas on the right. Lift to coast. At the roadside stop, hold Brake, pull items down, then tap **Set aside** or **Give to officer**. Tap a reply to answer. |
+| Speed Camera Hell | Hold Brake on the left or Gas on the right. Lift to coast. At the roadside stop, hold Brake. Drag junk to the bottom left and requested items to the bottom right. Tap a reply to answer. |
 | Coffee Rush | Swipe one tile or swipe and hold to keep walking. Tap Order, Donut or Grab when it appears. Walk into the 504 with your cup. |
 
 Prefer arrows? Choose **Settings → Movement → Buttons** on the title or pause screen.

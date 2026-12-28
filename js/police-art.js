@@ -194,20 +194,30 @@ function policePortrait(g, x, y, prop, smile) {
   ui.restore();
 }
 
-// A swipe commits the pull even if the player lets go early.
-function bindGlovePull(button, index, press) {
-  if (button.onpointermove) return;
-  let startY;
-  button.addEventListener('pointerdown', e => { startY = e.clientY; });
-  button.onpointermove = e => {
-    if (button.hasPointerCapture(e.pointerId) && e.clientY - startY >= 30) {
-      press('lift' + index);
-      startY = Infinity;
-    }
-  };
-  button.onclick = e => {
-    if (e.detail === 0) press('lift' + index);
-  };
+// Pointer capture keeps a drag attached to the original item. Use the
+// button's live bounds to convert CSS pixels to dashboard coordinates.
+function gloveDrag(button, x, y, width, index, press) {
+  if (!button.onpointermove) {
+    const point = e => {
+      const rect = button.getBoundingClientRect();
+      const unit = width / rect.width;
+      const dx = x + (e.clientX - rect.left) * unit - width / 2;
+      const dy = y + (e.clientY - rect.top) * unit;
+      const drop = dy < 151 || Math.abs(dx) < width * 0.36 ? '' : dx < 0 ? 'Left' : 'Right';
+      return { x: dx, y: dy, drop };
+    };
+    button.onpointermove = e => {
+      if (button.hasPointerCapture(e.pointerId)) button.drag = point(e);
+    };
+    button.addEventListener('pointerup', e => {
+      const { drop } = point(e);
+      if (index !== null) press('lift' + index + drop);
+      else if (drop) press('Arrow' + drop);
+    });
+    button.addEventListener('lostpointercapture', () => { button.drag = null; });
+    if (index !== null) button.onclick = e => { if (!e.detail) press('lift' + index); };
+  }
+  return button.drag;
 }
 
 function gloveDashboard(g, half, span) {
@@ -264,13 +274,14 @@ function gloveDashboard(g, half, span) {
 }
 
 function drawGloveBox(g, p, { w, span, touch, control, text, press }) {
-  const { box, panel, oval, line } = g;
+  const { box, panel, oval } = g;
   const { white, mint, gold, ink } = g.palette;
   const half = w / 2;
   gloveDashboard(g, half, span);
   const cell = (w - 66) / 3;
   const scale = Math.min(1, cell / 95);
   const steady = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let drag;
   p.stacks.forEach((stack, i) => {
     if (!stack.length) return;
     const x = (i - 1) * cell;
@@ -285,64 +296,77 @@ function drawGloveBox(g, p, { w, span, touch, control, text, press }) {
       oval(x + dx, y + 19 * scale, 32 * scale, 5, '#130e2288');
       policeProp(g, stack[j].id, x + dx, y, scale * (2.24 - depth * 0.22), tilt);
     }
-    if (p.inHand) return;
+    if (p.inHand || (p.pull && !pulling)) return;
     if ((!touch || p.pull) && i === p.cursor) {
       for (let k = 0; k < 7; k++) box(x - 6 + k, 63 + k, 13 - 2 * k, 1, gold);
       box(x - 24, 143, 48, 3, gold);
     }
     const button = control('reach' + i, 'Pull ' + stack[0].label, x, 61, cell, 88, 'grab' + i, true);
-    bindGlovePull(button, i, press);
+    const pointer = gloveDrag(button, x, 61, cell, i, press);
+    if (pulling && p.pull.key) drag = pointer;
   });
 
   const hand = p.inHand;
+  const size = Math.min(114, (w - 76) / 3);
+  const target = half - 31 - size / 2;
+  const gap = w - 2 * size - 70;
   if (hand) {
-    const wanted = p.request.some(item => item.id === hand.id);
-    const hint = wanted ? 'Requested. Give to officer.' : 'Extra item. Set aside.';
-    const size = Math.min(114, (w - 76) / 3);
-    for (const side of [-1, 1]) {
-      const give = side === 1;
-      const x = side * (half - 31 - size / 2);
-      const suggested = wanted === give;
-      const key = give ? 'ArrowRight' : 'ArrowLeft';
-      const label = give ? 'GIVE ' + hand.label + ' TO OFFICER' : 'SET ASIDE ' + hand.label;
-      panel(x - size / 2, 155, size, 56, suggested ? mint : '#b5b6da', suggested ? white : ink, 3);
-      box(x - size / 2 + 4, 202, size - 8, 5, '#19152e55');
-      if (give) {
-        text(touch ? 'GIVE' : 'GIVE →', x, 164, 2.1, ink, size - 9);
-        text('TO OFFICER', x, 185, 1.45, ink, size - 9);
-      } else text(touch ? 'SET ASIDE' : '← SET ASIDE', x, 175, 1.65, ink, size - 9);
-      if (suggested && size >= 86) {
-        const tip = x - side * (size / 2 + 5);
-        line(tip - side * 15, 178, tip, 178, mint, 4);
-        for (const d of [-1, 1]) line(tip, 178, tip - side * 7, 178 + d * 7, mint, 4);
-      }
-      // After a swipe, rely on pointerdown. Keep clicks for assistive input.
-      const button = control(give ? 'give' : 'aside', label, x, 155, size, 56, key, true, hint);
-      button.onclick ??= e => { if (e.detail === 0) press(key); };
+    const item = control('hand', hand.label, 0, 153, gap, 58, 'hand', true);
+    item.tabIndex = -1;
+    item.ariaHidden = 'true';
+    drag = gloveDrag(item, 0, 153, gap, null, press);
+  }
+  const wanted = hand && p.request.some(item => item.id === hand.id);
+  const drop = drag?.drop || p.pull?.drop;
+  for (const side of [-1, 1]) {
+    const give = side === 1;
+    const x = side * target;
+    const direction = give ? 'Right' : 'Left';
+    const active = drop ? drop === direction : hand && wanted === give;
+    const fill = give ? mint : '#ffad87';
+    panel(x - size / 2, 155, size, 56, active ? white : fill, active ? gold : ink, 3);
+    box(x - size / 2 + 4, 202, size - 8, 5, '#19152e55');
+    if (give) {
+      text(touch ? 'GIVE' : 'GIVE →', x, 164, 2, ink, size - 9);
+      text('TO OFFICER', x, 185, 1.45, ink, size - 9);
+    } else {
+      box(x - 9, 170, 18, 12, ink);
+      box(x - 11, 166, 22, 3, ink);
+      box(x - 4, 163, 8, 3, ink);
+      for (const d of [-5, 0, 5]) box(x + d - 1, 172, 2, 8, active ? white : fill);
+      text(touch ? 'THROW OUT' : '← THROW OUT', x, 187, 1.5, ink, size - 9);
     }
-    oval(0, 193, 37, 6, ink);
-    policeProp(g, hand.id, 0, 166, 2.15 * scale);
-    text(hand.label, 0, 197, 1.5, white, w - 2 * size - 70);
-  } else if (p.pull) {
-    const t = p.pull.progress;
-    if (!steady) {
-      const x = (p.cursor - 1) * cell * (1 - t);
-      const y = 116 + t * 58;
+    if (hand) {
+      const key = 'Arrow' + direction;
+      const label = give ? 'GIVE ' + hand.label + ' TO OFFICER' : 'THROW OUT ' + hand.label;
+      const hint = wanted ? 'Requested. Give to officer.' : 'Extra item. Throw out.';
+      const button = control(direction, label, x, 155, size, 56, key, true, hint);
+      button.onclick ??= e => { if (!e.detail) press(key); };
+    }
+  }
+  if (drag || hand || p.pull) {
+    const t = p.pull?.progress ?? 1;
+    const side = drop === 'Left' ? -1 : drop === 'Right' ? 1 : 0;
+    const item = hand || p.stacks[p.cursor][0];
+    // Keep the destination readable while the item settles above it.
+    const x = drag ? Math.max(-half, Math.min(half, drag.x))
+      : drop ? side * target : (p.cursor - 1) * cell * (1 - t);
+    const y = drop ? 136 : drag ? Math.min(165, Math.max(60, drag.y - 25)) : 116 + 50 * t;
+    if (hand || !steady) {
       oval(x, y + 23, 35 * scale, 5, '#15102599');
-      policeProp(g, p.stacks[p.cursor][0].id, x, y, scale * 2.24);
+      policeProp(g, item.id, x, y, 2.15 * scale);
     }
-    box(-68, 201, 136, 6, ink);
-    box(-68, 201, 136 * t, 6, mint);
+    if (hand || drag) text(item.label, 0, 197, 1.5, white, gap);
+    else {
+      box(-gap / 2, 201, gap, 6, ink);
+      box(-gap / 2, 201, gap * t, 6, mint);
+    }
   } else {
-    const hint = touch ? 'PULL DOWN OR HOLD' : '← → CHOOSE   HOLD SPACE';
-    text(hint, 0, 165, 1.65, white, w - 88);
-    text(p.joke || (touch ? 'THEN TAP THE GREEN BUTTON' : p.stacks[p.cursor][0].label), 0, 188, 1.42, gold, touch && !p.joke ? w - 150 : w - 86);
-    if (touch && !p.joke) {
-      for (const x of [-1, 1]) {
-        const dx = x * (half - 61);
-        line(dx, 169, dx, 190, mint, 3);
-        for (const side of [-1, 1]) line(dx, 190, dx + 7 * side, 183, mint, 3);
-      }
+    text('DRAG ITEM', 0, 163, 1.7, white, gap);
+    text(touch ? 'OR TAP IT' : '← →  SPACE', 0, 183, 1.4, gold, gap);
+    if (p.joke) {
+      panel(-half + 5, 211, w - 10, 20, ink);
+      text(p.joke, 0, 216, 1.28, gold, w - 18);
     }
   }
 }

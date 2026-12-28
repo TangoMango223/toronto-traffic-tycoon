@@ -105,13 +105,13 @@ const Police = (() => {
       else if (!p.stacks[p.cursor].length) reach(p, 1);
       return;
     }
-    if (/^lift[0-2]$/.test(key)) {
-      // Commit on drag or accessible click.
+    // A release chooses a destination. A tap or Space leaves the item on the door.
+    if (/^lift[0-2](Left|Right)?$/.test(key)) {
       const index = Number(key[4]);
-      if (p.pull && p.cursor !== index) return;
+      if (p.pull && (p.cursor !== index || !p.pull.key)) return;
       if (!p.stacks[index].length) return;
       p.cursor = index;
-      p.pull = { progress: p.pull?.progress ?? 0, committed: true };
+      p.pull = { progress: p.pull?.progress ?? 0, drop: key.slice(5) };
       p.joke = null;
       return;
     }
@@ -121,7 +121,7 @@ const Police = (() => {
     else if (key !== 'Space') return;
     if (!p.stacks[p.cursor].length) return;
     p.joke = null;
-    p.pull = { progress: 0, key };
+    p.pull = { progress: 0, key: key === 'Space' ? null : key };
   }
   function press(state, key, actions) {
     const p = state.task.police;
@@ -135,13 +135,15 @@ const Police = (() => {
     const step = Math.min(dt, p.time);
     p.time -= step;
     if (p.phase === 'glove' && p.pull) {
-      if (!p.pull.committed && !actions.down(p.pull.key)) p.pull = null;
+      if (p.pull.key && !actions.down(p.pull.key)) p.pull = null;
       else {
-        p.pull.progress += step / pullSeconds;
-        if (p.pull.progress >= 1 - 1e-8) {
+        p.pull.progress = Math.min(1, p.pull.progress + step / pullSeconds);
+        if (!p.pull.key && p.pull.progress >= 1 - 1e-8) {
+          const { drop } = p.pull;
           p.inHand = p.stacks[p.cursor].shift();
           actions.reset();
           p.pull = null;
+          if (drop) rummage(state, 'Arrow' + drop, actions);
         }
       }
     }

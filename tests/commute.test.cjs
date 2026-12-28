@@ -536,8 +536,8 @@ test('glove box rejects tap spam and protects targets put aside or interrupted',
   }
   assert.equal(JSON.stringify(p.stacks), original);
   assert.equal(p.found.length, 0);
-  keys.add('Space');
-  game.press('Space');
+  keys.add('grab2');
+  game.press('grab2');
   game.advance(0.3);
   assert.ok(p.pull.progress > 0.5);
   game.pause();
@@ -547,11 +547,15 @@ test('glove box rejects tap spam and protects targets put aside or interrupted',
   game.pause();
   game.advance(0.4);
   assert.equal(JSON.stringify(p.stacks), original);
-  game.press('lift2');
-  game.advance(0.55);
-  assert.equal(p.inHand.id, 'transfer');
-  game.press('ArrowLeft');
-  game.press('lift2');
+  game.press('grab2');
+  game.press('lift2Left');
+  game.press('lift2Right');
+  game.advance(0.54);
+  assert.equal(JSON.stringify(p.stacks), original);
+  game.advance(0.01);
+  assert.equal(p.joke, null);
+  assert.equal(p.stacks[2][0].id, 'oldReceipt');
+  game.press('Space');
   game.advance(0.55);
   assert.equal(p.inHand.id, 'oldReceipt');
   game.press('ArrowLeft');

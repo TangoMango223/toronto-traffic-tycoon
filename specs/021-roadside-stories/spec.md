@@ -14,9 +14,9 @@ The officer just read the receipt you handed over. The next question depends on 
 
 On replay `500003` the officer wants a 2019 receipt and ketchup. In this 568 × 250 capture on 6ix Hell, the receipt peeks out behind the TTC transfer and parking stub. Pull out the fob and licence to reach the ketchup.
 
-| Open the compartment | Inspect the bottle on the door |
+| Open the compartment | Drag the bottle to the bottom right |
 | --- | --- |
-| ![The dashboard shows the requested pictures above loose objects.](../../docs/images/glove-box.png) | ![The bottle rests between Throw out and Give to officer.](../../docs/images/glove-box-ketchup.png) |
+| ![The dashboard shows the requested pictures above loose objects.](../../docs/images/glove-box.png) | ![The Give to officer target lights up under the bottle.](../../docs/images/glove-box-ketchup.png) |
 
 - Keep both named pictures visible. Use the eight game seconds from the difficulty update. Drag a front item straight to **Throw out** at bottom left or **Give to officer** at bottom right. Highlight the current destination and commit on release. A pull takes at least 0.55 game seconds. Ignore other pulls while it moves.
 - A tap, click or release between the targets brings the item to the door for inspection. Highlight the suggested action. Let the player tap either button or drag the item from the door. On a keyboard, choose with left and right, press Space to pull and use left to throw out or right to give. Describe the choices to screen readers.
