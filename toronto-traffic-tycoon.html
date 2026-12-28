@@ -50,6 +50,7 @@
     <script defer src="js/union-hud.js"></script>
     <script defer src="js/streets.js"></script>
     <script defer src="js/course.js"></script>
+    <script defer src="js/difficulty.js"></script>
     <script defer src="js/records.js"></script>
     <script defer src="js/game.js"></script>
     <script defer src="js/mobile.js"></script>
@@ -126,11 +127,20 @@
         <h2 id="settingsTitle">SETTINGS</h2>
         <button>DONE</button>
       </form>
-      <h3 id="timingTitle">INSTRUCTION TIME</h3>
-      <div id="timingChoices" role="group" aria-labelledby="timingTitle"></div>
-      <p id="timingStatus" aria-live="polite"></p>
-      <h3 id="playerNameTitle">PLAYER NAME</h3>
-      <div id="nameChoices" role="group" aria-labelledby="playerNameTitle"></div>
+      <div id="difficulty">
+        <h3 id="difficultyTitle">DIFFICULTY</h3>
+        <div id="difficultyChoices" role="group" aria-labelledby="difficultyTitle" aria-describedby="difficultyStatus"></div>
+        <p id="difficultyStatus" aria-live="polite"></p>
+      </div>
+      <div>
+        <h3 id="timingTitle">INSTRUCTION TIME</h3>
+        <div id="timingChoices" role="group" aria-labelledby="timingTitle"></div>
+        <p id="timingStatus" aria-live="polite"></p>
+      </div>
+      <div>
+        <h3 id="playerNameTitle">PLAYER NAME</h3>
+        <div id="nameChoices" role="group" aria-labelledby="playerNameTitle"></div>
+      </div>
       <div id="mobileControls" hidden>
         <h3 id="movementTitle">MOVEMENT</h3>
         <div id="movementChoices" role="group" aria-labelledby="movementTitle"></div>
