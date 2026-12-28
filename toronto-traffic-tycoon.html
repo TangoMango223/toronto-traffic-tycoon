@@ -129,8 +129,14 @@
     <dialog id="settings" class="titleMenu" aria-labelledby="settingsTitle">
       <form method="dialog">
         <h2 id="settingsTitle">SETTINGS</h2>
+        <button type="button" id="toggleNotes" aria-controls="releaseNotes" aria-expanded="false">Release notes</button>
         <button>DONE</button>
       </form>
+      <ul id="releaseNotes" hidden>
+        <li><strong>Unreleased · 6ix Hell</strong> Take on the 401 with two hearts, then clear 11 of 12 camera flashes.</li>
+        <li><strong>Unreleased · How to play</strong> Preview your first move with tips for swipes, buttons or keys.</li>
+        <li><strong>Dec 27, 2026 · Difficulty</strong> Track your best Coffee Rush streak at each difficulty.</li>
+      </ul>
       <div id="difficulty">
         <h3 id="difficultyTitle">DIFFICULTY</h3>
         <div id="difficultyChoices" role="group" aria-labelledby="difficultyTitle" aria-describedby="difficultyStatus"></div>

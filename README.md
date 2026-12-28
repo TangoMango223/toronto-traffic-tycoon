@@ -2,7 +2,7 @@
 
 Can you survive the 401, dodge a $65 ticket and still catch the 504 with a double double in hand?
 
-**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** · [Play offline](#play-offline) · [Share a challenge](#share-a-challenge) · [Cheat Codes](#cheat-codes) · [Controls and settings](#controls-and-settings) · [Release notes](CHANGELOG.md)
+**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** · [Play offline](#play-offline) · [Share a challenge](#share-a-challenge) · [Cheat Codes](#cheat-codes) · [Controls and settings](#controls-and-settings) · [Release notes](#release-notes)
 
 Play on a desktop, laptop or [Android device, iPhone or iPad in landscape](#mobile-controls). Touchscreen laptops keep their on-screen controls. Other phones and tablets show a [mobile pause notice](specs/008-mobile-availability/spec.md). This guide covers the `develop` build. The live game follows releases from `main`.
 
@@ -16,6 +16,14 @@ Choose **Settings → Difficulty** on the title screen. **Medium** is the defaul
 | 6ix Hell | 110% | 2 | 11 | 2 |
 
 **First time playing?** Choose **Settings → Instruction time → Wait for me**. Find the arrows beside your car, the marked speed range or the footprints in the café. Tap **Start now** when you’re ready.
+
+## Release notes
+
+- **Unreleased · 6ix Hell** — Take on the 401 with two hearts, then clear 11 of 12 camera flashes.
+- **Unreleased · How to play** — Preview your first move with tips for swipes, buttons or keys.
+- **Dec 27, 2026 · Difficulty** — Track your best Coffee Rush streak at each difficulty.
+
+Open **Settings → Release notes** from the title or pause screen to read these highlights offline. See the [full changelog](CHANGELOG.md) for earlier releases and fixes.
 
 ## Daily Commute
 
@@ -32,7 +40,7 @@ Your final score combines play points with bonuses for the coffee left in your c
 
 Send [toronto-traffic-tycoon.vercel.app](https://toronto-traffic-tycoon.vercel.app/) in a message. Apps that support link previews can show the sunset banner, game title and a short description. The link opens the title screen.
 
-- **Race a friend today.** Both choose **Daily Commute** before midnight in Toronto. At the finish, tap **Copy Card** and paste your score and receipt into the chat. The card is plain text, so send the game link separately.
+- **Race a friend today.** Pick the same difficulty, then both start **Daily Commute** before midnight in Toronto. At the finish, tap **Copy Card** and paste your score and receipt into the chat. The card is plain text, so send the game link separately.
 - **Repeat a specific challenge.** Send one of the three [Cheat Codes](#cheat-codes) and your difficulty with the link. For example, enter `500003` under **Cheat Codes → Play Code** to face the same twelve camera flashes.
 
 ## Game Modes
@@ -118,6 +126,7 @@ The times in this guide follow the game clock. On Easy, a 15-second café visit 
 
 The browser remembers your difficulty. Restart, Replay and Next Drive keep it. Return to the title screen to change it. Check **Receipt** or **Copy Card** to compare scores at the same difficulty.
 
+- **How to play** on the title screen shows the controls for all three games. On mobile, it follows your choice of swipes or buttons.
 - **Move** with the arrow keys or **WASD**. Press **Space** for the action on screen. Touchscreen laptops have on-screen controls.
 - **Pause** with **P**, **Esc** or the pause button. **Restart** takes Daily Commute back to the 401. In standalone 401 Express, it repeats the current drive. The game is silent and pauses when you switch away.
 - **Start early** with **Enter** or **Start now**. In **Settings**, change the 10-second instruction timer or select **Wait for me**. Coffee Rush shows instructions only on the first visit.

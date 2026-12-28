@@ -7,6 +7,7 @@
 ### Added
 
 - **6ix Hell** — Pick the toughest level in Settings. Dodge 401 cut-ins with two hearts, clear 11 of 12 camera flashes and beat a faster goose to the window seat.
+- **Settings** — Open **Release notes** from the title or pause screen to catch up on recent changes, even offline.
 
 ### Changed
 

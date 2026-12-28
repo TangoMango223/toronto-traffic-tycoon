@@ -11,3 +11,38 @@ test('the downloaded game opens and starts a commute without a server', async ({
   else await daily.press('Enter');
   await expect(page.getByRole('button', { name: 'START NOW' })).toBeVisible();
 });
+
+test('Settings shows the README highlights offline from the title and pause screens', async ({ page, hasTouch }) => {
+  const { read } = require('../../scripts/game-files.cjs');
+  const section = read('README.md').split('## Release notes\n')[1].split('\n## ')[0];
+  const highlights = section.split('\n').filter(line => line.startsWith('- '))
+    .map(line => line.slice(2).replaceAll('**', '').replace(' — ', ' '));
+  expect(highlights).toHaveLength(3);
+
+  await page.context().setOffline(true);
+  await page.goto(pathToFileURL(resolve(__dirname, '../../toronto-traffic-tycoon.html')).href);
+  const select = async name => {
+    const button = page.getByRole('button', { name, exact: true });
+    if (hasTouch) await button.tap();
+    else await button.press('Enter');
+  };
+  const toggle = /release notes/i;
+  const notes = page.locator('#releaseNotes');
+  await select('SETTINGS');
+  await expect(notes).toBeHidden();
+  await select(toggle);
+  await expect(notes).toBeVisible();
+  await expect(notes.getByRole('listitem')).toHaveText(highlights);
+  await expect(notes.getByRole('listitem').first()).toBeInViewport();
+  await select('DONE');
+  await select('DAILY COMMUTE');
+  await select('Pause drive');
+  await select('SETTINGS');
+  await expect(notes).toBeHidden();
+  await select(toggle);
+  await expect(notes).toBeVisible();
+  await select(toggle);
+  await expect(notes).toBeHidden();
+  await select('DONE');
+  await expect(page.getByRole('button', { name: 'RESUME' })).toBeFocused();
+});
