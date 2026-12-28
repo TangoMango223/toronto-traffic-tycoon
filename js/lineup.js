@@ -6,7 +6,7 @@ function createLineup(cards) {
   const byCode = new Map(), byKey = new Map(), byEvent = new Map();
   for (const card of cards) {
     const { id, event, code, daily, key, alternate } = card;
-    if (!id || ids.has(id) || byEvent.has(event)) throw Error('Duplicate or missing game ID or event');
+    if (!id || !event || ids.has(id) || byEvent.has(event)) throw Error('Duplicate or missing game ID or event');
     if (!Number.isInteger(daily) || daily < 1 || slots.has(daily)) throw Error('Invalid Daily slot');
     if (!/^[1-9]\d{5}$/.test(code) || byCode.has(String(code))) throw Error('Invalid or duplicate code');
     if (!/^[1-9]$/.test(key)) throw Error('Invalid shortcut');

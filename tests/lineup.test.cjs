@@ -5,6 +5,7 @@ const { createGame, createLineup, GameCards, Course, Drive, SpeedTrap, CoffeeRus
 
 test('duplicate entries cannot steal a slot, game, code or shortcut', () => {
   const [first, second] = GameCards;
+  assert.throws(() => createLineup([{ ...first, event: undefined }]), /missing/);
   for (const field of ['id', 'daily', 'event', 'code', 'key']) {
     assert.throws(() => createLineup([first, { ...second, [field]: first[field] }]), /duplicate|invalid/i);
   }
