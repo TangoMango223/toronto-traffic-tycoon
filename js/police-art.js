@@ -291,7 +291,7 @@ function drawGloveBox(g, p, { w, span, touch, control, text, press }) {
   p.stacks.forEach((stack, i) => {
     if (!stack.length) return;
     const x = (i - 1) * cell;
-    const button = control('reach' + i, 'Pull ' + stack[0].label, x, 61, cell, 88, 'lift' + i);
+    const button = control('reach' + i, 'Pull ' + stack[0].label, x, 61, cell, 88);
     const pointer = gloveDrag(button, x, cell, i, press);
     if (pointer) drag = { ...pointer, item: stack[0] };
     for (let j = stack.length - 1; j >= 0; j--) {
@@ -334,8 +334,7 @@ function drawGloveBox(g, p, { w, span, touch, control, text, press }) {
       const key = 'Arrow' + direction;
       const label = give ? 'GIVE ' + hand.label + ' TO OFFICER' : 'THROW OUT ' + hand.label;
       const hint = wanted ? 'Requested. Give to officer.' : 'Extra item. Throw out.';
-      const button = control(direction, label, x, 155, size, 56, key, true, hint);
-      button.onclick ??= e => { if (!e.detail) press(key); };
+      control(direction, label, x, 155, size, 56, key, hint);
     }
   }
   if (drag) {
@@ -374,9 +373,12 @@ function drawPoliceHud(g, view, game, region, touch) {
   const peach = '#ffad87';
   const text = (s, x, y, scale = 1.3, colour = white, space = w - 12) =>
     letters(s, x, y, Math.min(scale, space / (s.length * 6)), colour);
-  function control(id, label, x, y, width, height, key, held = false, hint) {
+  function control(id, label, x, y, width, height, key, hint) {
     const button = region('police-' + id, label, center + (x - width / 2) * u, top + y * u, width * u, height * u,
-      () => game.press(key), held ? key : null);
+      null, key);
+    // Swipe gestures can suppress the next click. Use pointerdown for pads
+    // and replies, reserving click for keyboard and assistive activation.
+    if (key) button.onclick ??= e => { if (!e.detail) game.press(key); };
     if (p.phase === 'brake') return;
     hint ??= p.phase === 'glove'
       ? 'Find ' + p.request.map(item => item.label).join(' and ') + '. ' + p.found.length + ' of 2 found.'
@@ -467,7 +469,7 @@ function drawPoliceHud(g, view, game, region, touch) {
     if (!view.target) {
       panel(-59, 190, 118, 35, ready ? mint : gold);
       text(touch ? 'BRAKE' : '↓ BRAKE', 0, 201, 1.8, ink);
-      control('brake', 'BRAKE', 0, 190, 118, 35, 'ArrowDown', true);
+      control('brake', 'BRAKE', 0, 190, 118, 35, 'ArrowDown');
     }
   } else if (p.phase === 'glove') {
     drawGloveBox(g, p, { w, span: width / u, touch, control, text, press: game.press });

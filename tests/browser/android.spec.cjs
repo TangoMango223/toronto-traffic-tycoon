@@ -198,7 +198,9 @@ test('landscape pedals, glove box and branching replies work on a short screen',
   await tick(5500);
   for (const answer of ['A sandwich.', 'To the diner?', 'The menu.']) {
     expect((await button(page, answer).boundingBox()).height).toBeGreaterThanOrEqual(48);
-    await tap(answer);
+    await touch('Start', await point(answer));
+    expect(await page.evaluate(() => window.run.task.police.phase)).toBe('reaction');
+    await touch('End');
     await tick(2100);
   }
   await tick(7300);
