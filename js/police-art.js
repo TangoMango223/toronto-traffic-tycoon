@@ -194,28 +194,34 @@ function policePortrait(g, x, y, prop, smile) {
   ui.restore();
 }
 
-// Pointer capture keeps a drag attached to the original item. Use the
-// button's live bounds to convert CSS pixels to dashboard coordinates.
-function gloveDrag(button, x, y, width, index, press) {
-  if (!button.onpointermove) {
+// Keep the grab offset so a press never snaps an item to the pointer.
+function gloveDrag(button, x, width, index, press) {
+  if (!button.onpointerdown) {
+    let start;
+    button.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      e.preventDefault();
+      button.setPointerCapture(e.pointerId);
+      start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    };
     const point = e => {
       const rect = button.getBoundingClientRect();
       const unit = width / rect.width;
       const dx = x + (e.clientX - rect.left) * unit - width / 2;
-      const dy = y + (e.clientY - rect.top) * unit;
+      const dy = 61 + (e.clientY - rect.top) * unit;
       const drop = dy < 151 || Math.abs(dx) < width * 0.36 ? '' : dx < 0 ? 'Left' : 'Right';
-      return { x: dx, y: dy, drop };
+      return { x: x + (e.clientX - start.x) * unit, y: 117 + (e.clientY - start.y) * unit, drop };
     };
     button.onpointermove = e => {
-      if (button.hasPointerCapture(e.pointerId)) button.drag = point(e);
+      if (start?.id === e.pointerId) button.drag = point(e);
     };
-    button.addEventListener('pointerup', e => {
-      const { drop } = point(e);
-      if (index !== null) press('lift' + index + drop);
-      else if (drop) press('Arrow' + drop);
-    });
-    button.addEventListener('lostpointercapture', () => { button.drag = null; });
-    if (index !== null) button.onclick = e => { if (!e.detail) press('lift' + index); };
+    button.onpointerup = e => {
+      if (start?.id === e.pointerId) press('lift' + index + point(e).drop);
+    };
+    button.onlostpointercapture = e => {
+      if (start?.id === e.pointerId) start = button.drag = null;
+    };
+    button.onclick = e => { if (!e.detail) press('lift' + index); };
   }
   return button.drag;
 }
@@ -280,49 +286,37 @@ function drawGloveBox(g, p, { w, span, touch, control, text, press }) {
   gloveDashboard(g, half, span);
   const cell = (w - 66) / 3;
   const scale = Math.min(1, cell / 95);
-  const steady = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hand = p.inHand;
   let drag;
   p.stacks.forEach((stack, i) => {
     if (!stack.length) return;
     const x = (i - 1) * cell;
-    const pulling = p.pull && i === p.cursor;
-    const progress = pulling && !steady ? p.pull.progress : 0;
+    const button = control('reach' + i, 'Pull ' + stack[0].label, x, 61, cell, 88, 'lift' + i);
+    const pointer = gloveDrag(button, x, cell, i, press);
+    if (pointer) drag = { ...pointer, item: stack[0] };
     for (let j = stack.length - 1; j >= 0; j--) {
-      const depth = j ? j - progress : 0;
-      const dx = (depth <= 1 ? depth * 27 : 27 - (depth - 1) * 50) * scale;
-      const y = 117 - depth * 19 + [1, -4, 2][i];
+      if (j === 0 && pointer) continue;
+      const dx = [0, 27, -23][j] * scale;
+      const y = 117 - j * 19 + [1, -4, 2][i];
       const tilt = [-0.14, 0.14, -0.09][i] * (j === 1 ? -1.2 : 1);
-      if (j === 0 && progress) continue;
       oval(x + dx, y + 19 * scale, 32 * scale, 5, '#130e2288');
-      policeProp(g, stack[j].id, x + dx, y, scale * (2.24 - depth * 0.22), tilt);
+      policeProp(g, stack[j].id, x + dx, y, scale * (2.24 - j * 0.22), tilt);
     }
-    if (p.inHand || (p.pull && !pulling)) return;
-    if ((!touch || p.pull) && i === p.cursor) {
+    if ((!touch || hand) && i === p.cursor) {
       for (let k = 0; k < 7; k++) box(x - 6 + k, 63 + k, 13 - 2 * k, 1, gold);
       box(x - 24, 143, 48, 3, gold);
     }
-    const button = control('reach' + i, 'Pull ' + stack[0].label, x, 61, cell, 88, 'grab' + i, true);
-    const pointer = gloveDrag(button, x, 61, cell, i, press);
-    if (pulling && p.pull.key) drag = pointer;
   });
 
-  const hand = p.inHand;
   const size = Math.min(114, (w - 76) / 3);
   const target = half - 31 - size / 2;
   const gap = w - 2 * size - 70;
-  if (hand) {
-    const item = control('hand', hand.label, 0, 153, gap, 58, 'hand', true);
-    item.tabIndex = -1;
-    item.ariaHidden = 'true';
-    drag = gloveDrag(item, 0, 153, gap, null, press);
-  }
   const wanted = hand && p.request.some(item => item.id === hand.id);
-  const drop = drag?.drop || p.pull?.drop;
   for (const side of [-1, 1]) {
     const give = side === 1;
     const x = side * target;
     const direction = give ? 'Right' : 'Left';
-    const active = drop ? drop === direction : hand && wanted === give;
+    const active = drag ? drag.drop === direction : hand && wanted === give;
     const fill = give ? mint : '#ffad87';
     panel(x - size / 2, 155, size, 56, active ? white : fill, active ? gold : ink, 3);
     box(x - size / 2 + 4, 202, size - 8, 5, '#19152e55');
@@ -344,23 +338,15 @@ function drawGloveBox(g, p, { w, span, touch, control, text, press }) {
       button.onclick ??= e => { if (!e.detail) press(key); };
     }
   }
-  if (drag || hand || p.pull) {
-    const t = p.pull?.progress ?? 1;
-    const side = drop === 'Left' ? -1 : drop === 'Right' ? 1 : 0;
-    const item = hand || p.stacks[p.cursor][0];
-    // Keep the destination readable while the item settles above it.
-    const x = drag ? Math.max(-half, Math.min(half, drag.x))
-      : drop ? side * target : (p.cursor - 1) * cell * (1 - t);
-    const y = drop ? 136 : drag ? Math.min(165, Math.max(60, drag.y - 25)) : 116 + 50 * t;
-    if (hand || !steady) {
-      oval(x, y + 23, 35 * scale, 5, '#15102599');
-      policeProp(g, item.id, x, y, 2.15 * scale);
-    }
-    if (hand || drag) text(item.label, 0, 197, 1.5, white, gap);
-    else {
-      box(-gap / 2, 201, gap, 6, ink);
-      box(-gap / 2, 201, gap * t, 6, mint);
-    }
+  if (drag) {
+    const x = Math.max(-half, Math.min(half, drag.x));
+    const y = Math.max(50, Math.min(215, drag.y));
+    oval(x, y + 23, 35 * scale, 5, '#15102599');
+    policeProp(g, drag.item.id, x, y, 2.15 * scale);
+  }
+  if (drag || hand) {
+    text((drag?.item || hand).label, 0, 164, 1.5, white, gap);
+    if (drag?.drop) text(drag.drop === 'Left' ? '← THROW OUT' : 'GIVE →', 0, 184, 1.5, gold, gap);
   } else {
     text('DRAG ITEM', 0, 163, 1.7, white, gap);
     text(touch ? 'OR TAP IT' : '← →  SPACE', 0, 183, 1.4, gold, gap);

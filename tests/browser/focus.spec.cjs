@@ -265,7 +265,7 @@ test('500003 clears all twelve photos, earns the full POLICE bonus and replays',
       await page.mouse.move(item.x + item.width / 2, item.y + item.height / 2 + 40);
       await page.mouse.up();
     } else await page.keyboard.press('Space');
-    await page.clock.runFor(600);
+    await page.clock.runFor(100);
     const action = give ? 'GIVE ' + label + ' TO OFFICER' : 'THROW OUT ' + label;
     await expect(button(action)).toBeInViewport();
     if (hasTouch) await select(action);

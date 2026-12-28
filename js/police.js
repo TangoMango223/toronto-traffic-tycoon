@@ -11,7 +11,6 @@ const Police = (() => {
   function storyIndex(seed) {
     return Math.floor(Course.randomSource(seed ^ 0x474c4f56)() * lines.stories.length);
   }
-  const pullSeconds = 0.55;
 
   function gloveBox(request, buried, random) {
     const junk = Course.shuffled(lines.items.filter(item => !request.includes(item)), random);
@@ -92,36 +91,29 @@ const Police = (() => {
   }
   function rummage(state, key, actions) {
     const p = state.task.police;
-    if (p.inHand) {
-      const give = key === 'ArrowRight';
-      if (!give && key !== 'ArrowLeft') return;
-      const item = p.inHand;
-      p.inHand = null;
-      if (p.request.some(target => target.id === item.id)) {
-        if (give) p.found.push(item.id);
-        else p.stacks[p.cursor].unshift(item);
-      } else if (give) p.joke = item.joke;
-      if (p.found.length === p.request.length) finishSearch(state, actions);
-      else if (!p.stacks[p.cursor].length) reach(p, 1);
-      return;
-    }
-    // A release chooses a destination. A tap or Space leaves the item on the door.
-    if (/^lift[0-2](Left|Right)?$/.test(key)) {
-      const index = Number(key[4]);
-      if (p.pull && (p.cursor !== index || !p.pull.key)) return;
-      if (!p.stacks[index].length) return;
-      p.cursor = index;
-      p.pull = { progress: p.pull?.progress ?? 0, drop: key.slice(5) };
+    // Selection stays in the pile. A direct drop selects and resolves in one input.
+    const lift = /^lift([0-2])(Left|Right)?$/.exec(key);
+    if (lift || key === 'Space') {
+      const i = lift ? Number(lift[1]) : p.cursor;
+      if (!p.stacks[i].length) return;
+      p.cursor = i;
       p.joke = null;
-      return;
+      p.inHand = p.stacks[i][0];
+      if (!lift?.[2]) return;
+      key = 'Arrow' + lift[2];
     }
-    if (p.pull) return;
-    if (key === 'ArrowLeft' || key === 'ArrowRight') return reach(p, key === 'ArrowLeft' ? -1 : 1);
-    if (/^grab[0-2]$/.test(key)) p.cursor = Number(key[4]);
-    else if (key !== 'Space') return;
-    if (!p.stacks[p.cursor].length) return;
-    p.joke = null;
-    p.pull = { progress: 0, key: key === 'Space' ? null : key };
+    const give = key === 'ArrowRight';
+    if (!give && key !== 'ArrowLeft') return;
+    if (!p.inHand) return reach(p, give ? 1 : -1);
+    const item = p.inHand;
+    p.inHand = null;
+    const wanted = p.request.some(target => target.id === item.id);
+    if (wanted && !give) return;
+    p.stacks[p.cursor].shift();
+    if (wanted) p.found.push(item.id);
+    else if (give) p.joke = item.joke;
+    if (p.found.length === p.request.length) finishSearch(state, actions);
+    else if (!p.stacks[p.cursor].length) reach(p, 1);
   }
   function press(state, key, actions) {
     const p = state.task.police;
@@ -134,19 +126,6 @@ const Police = (() => {
     const p = state.task.police;
     const step = Math.min(dt, p.time);
     p.time -= step;
-    if (p.phase === 'glove' && p.pull) {
-      if (p.pull.key && !actions.down(p.pull.key)) p.pull = null;
-      else {
-        p.pull.progress = Math.min(1, p.pull.progress + step / pullSeconds);
-        if (!p.pull.key && p.pull.progress >= 1 - 1e-8) {
-          const { drop } = p.pull;
-          p.inHand = p.stacks[p.cursor].shift();
-          actions.reset();
-          p.pull = null;
-          if (drop) rummage(state, 'Arrow' + drop, actions);
-        }
-      }
-    }
     if (p.phase === 'brake') {
       const braking = actions.down('ArrowDown');
       const moving = braking ? Math.min(step, p.speed / deceleration) : step;

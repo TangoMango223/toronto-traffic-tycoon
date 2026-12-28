@@ -14,11 +14,11 @@
 - [x] T07 Align the player guide, original encounter notes and release notes with the approved implementation.
 - [x] T08 Teach the handoff before the first pull, guide both decisions on the door and verify fast taps.
 - [x] T09 Drag from a pile to the bottom left to throw out or bottom right to give. Check taps, keyboard, missed drops, repeated inputs and rotation during a pull.
-- [ ] T10 (codex, in progress) Remove the timed pull and centering. Verify immediate drops and selection in place.
+- [x] T10 Remove the timed pull and centering. Verify immediate drops and selection in place.
 
 ## Local verification
 
 - 127 Node tests, including 58 commute tests, passed. The dialogue checks cover six stories with five officers, all four replies at every question and the timeout routes.
-- 102 Chromium checks, 44 Firefox and WebKit checks and both visual comparisons passed. The small-screen Android test passed 20 times across both drop targets, tap controls, rotation and a second drag from the door. Offline Chromium and WebKit completed the six-pull route on 6ix Hell at 568 × 250.
+- 102 Chromium checks, 44 Firefox and WebKit checks and both visual comparisons passed. The small-screen Android test passed 20 times across both drop targets, tap controls, rotation and a second drag from the original pile. A last-instant drop scored with 0.001 game seconds left. Offline Chromium and WebKit completed the six-pull route on 6ix Hell at 568 × 250.
 - Compared with `438a5d0`, idle runs of `500003` and Daily `261226` matched at every difficulty on camera sequences, stop seeds, results, wallet entries, score and ETA. Café deals also matched on Daily.
 - Phone results use emulation. For hands-on playtesting, check whether a first-time player can spot both items and complete the pulls in time. Check the short jokes at the fastest pace.

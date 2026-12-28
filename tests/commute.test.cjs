@@ -526,43 +526,29 @@ function giveItem(game, p, id) {
   assert.ok(p.found.includes(id));
 }
 
-test('glove box rejects tap spam and protects targets put aside or interrupted', () => {
-  const { game, keys } = focusCameras();
+test('glove box selects in place and resolves a last-instant drop on release', () => {
+  const { game } = focusCameras();
   const p = openGloveBox(game);
   const original = JSON.stringify(p.stacks);
-  for (let i = 0; i < 3; i++) {
-    game.press('grab' + i);
-    game.advance(0.1);
-  }
+  for (let i = 0; i < 3; i++) game.press('lift' + i);
   assert.equal(JSON.stringify(p.stacks), original);
-  assert.equal(p.found.length, 0);
-  keys.add('grab2');
-  game.press('grab2');
-  game.advance(0.3);
-  assert.ok(p.pull.progress > 0.5);
+  assert.equal(p.inHand, p.stacks[2][0]);
   game.pause();
   const time = p.time;
   game.advance(10);
   assert.equal(p.time, time);
   game.pause();
-  game.advance(0.4);
-  assert.equal(JSON.stringify(p.stacks), original);
-  game.press('grab2');
   game.press('lift2Left');
-  game.press('lift2Right');
-  game.advance(0.54);
-  assert.equal(JSON.stringify(p.stacks), original);
-  game.advance(0.01);
-  assert.equal(p.joke, null);
   assert.equal(p.stacks[2][0].id, 'oldReceipt');
   game.press('Space');
-  game.advance(0.55);
   assert.equal(p.inHand.id, 'oldReceipt');
   game.press('ArrowLeft');
   assert.equal(p.stacks[2][0].id, 'oldReceipt');
-  giveItem(game, p, 'oldReceipt');
-  game.advance(p.time);
-  assert.equal(p.awards[1], 0);
+  giveItem(game, p, 'ketchup');
+  game.advance(p.time - 0.001);
+  game.press('lift2Right');
+  assert.equal(p.phase, 'searched');
+  assert.equal(p.awards[1], 150);
 });
 
 test('burial depth scales with difficulty and all requests work in either order', () => {

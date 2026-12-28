@@ -147,14 +147,18 @@ test('landscape pedals, glove box and branching replies work on a short screen',
     await touch('Move', { x, y: 201, id: 1 });
     if (holdMs) await tick(holdMs);
     await touch('End');
-    await tick(600);
   }
   const left = 155, right = 413;
+  const clock = () => page.evaluate(() => window.run.task.police.time);
+  const beforeDrop = await clock();
   await drag('Condo fob', left);
+  // Check the actual result before advancing a single frame.
+  expect(await page.evaluate(() => window.run.task.police.stacks.flat().some(i => i.id === 'fob'))).toBe(false);
+  expect(await clock()).toBe(beforeDrop);
+  await tick(100);
   await tap('Pull Licence');
-  await tick(300);
-  expect(await page.evaluate(() => !!window.run.task.police.inHand)).toBe(false);
-  await tick(300);
+  await tick(100);
+  await expect(button(page, 'Pull Licence')).toBeVisible();
   const trash = button(page, 'THROW OUT Licence');
   expect((await trash.boundingBox()).height).toBeGreaterThanOrEqual(48);
   await expect(trash).toHaveAccessibleDescription('Extra item. Throw out.');
@@ -162,9 +166,10 @@ test('landscape pedals, glove box and branching replies work on a short screen',
   await tick(100);
   await drag(request[1], right, 700);
   expect(await page.evaluate(() => window.run.task.police.found.length)).toBe(1);
+  await tick(100);
   await touch('Start', await point('Pull TTC transfer'));
+  await touch('Move', { x: left, y: 201, id: 1 });
   await tick(200);
-  const clock = () => page.evaluate(() => window.run.task.police.time);
   await page.setViewportSize({ width: 250, height: 568 });
   await expect(page.locator('#rotate')).toBeVisible();
   const paused = await clock();
@@ -177,14 +182,19 @@ test('landscape pedals, glove box and branching replies work on a short screen',
   await tap('RESUME');
   await tick(100);
   await drag('TTC transfer', left);
-  // A centre release leaves the receipt on the door for a second drag.
+  await tick(100);
+  // Missing both destinations keeps the item at its starting point.
+  const receipt = await point('Pull 2019 receipt');
   await drag(request[0], 284);
+  await tick(100);
+  expect(await point('Pull 2019 receipt')).toEqual(receipt);
   const give = button(page, 'GIVE 2019 receipt TO OFFICER');
   await expect(give).toHaveAccessibleDescription('Requested. Give to officer.');
   expect((await give.boundingBox()).height).toBeGreaterThanOrEqual(48);
-  await touch('Start', { x: 284, y: 191, id: 1 });
+  await touch('Start', receipt);
   await touch('Move', { x: right, y: 203, id: 1 });
   await touch('End');
+  expect(await page.evaluate(() => window.run.task.police.awards[1])).toBe(150);
   await tick(5500);
   for (const answer of ['A sandwich.', 'To the diner?', 'The menu.']) {
     expect((await button(page, answer).boundingBox()).height).toBeGreaterThanOrEqual(48);
