@@ -68,11 +68,11 @@ function bindSwipes(surface, game, pads, enabled) {
     if (surface.hasPointerCapture(id)) surface.releasePointerCapture(id);
   }
   surface.addEventListener('pointerdown', e => {
-    if (!enabled() || finger || state.mode !== 'play' || state.phase !== 'active' ||
-        (state.event !== Drive && state.event !== CoffeeRush)) return;
+    const gesture = game.lineup.byEvent.get(state.event)?.gesture;
+    if (!gesture || !enabled() || finger || state.mode !== 'play' || state.phase !== 'active') return;
     e.preventDefault();
     surface.setPointerCapture(e.pointerId);
-    finger = { id: e.pointerId, x: e.clientX, y: e.clientY, start: e.timeStamp, tap: true };
+    finger = { gesture, id: e.pointerId, x: e.clientX, y: e.clientY, start: e.timeStamp, tap: true };
   });
   function move(e) {
     if (finger?.id !== e.pointerId || finger.direction) return;
@@ -80,19 +80,18 @@ function bindSwipes(surface, game, pads, enabled) {
     const x = Math.abs(dx), y = Math.abs(dy);
     if (Math.max(x, y) > 9) finger.tap = false;
     if (Math.max(x, y) < 20 || Math.max(x, y) < Math.min(x, y) * 1.25) return;
-    if (state.event === Drive && y > x) return;
+    if (finger.gesture.horizontal && y > x) return;
     finger.direction = x > y ? (dx < 0 ? 'ArrowLeft' : 'ArrowRight') : (dy < 0 ? 'ArrowUp' : 'ArrowDown');
     game.press(finger.direction);
-    // Rush already rate-limits steps. Drive consumes just the initial press.
-    if (state.event === CoffeeRush) pads.set(finger.id, finger.direction);
+    if (finger.gesture.hold) pads.set(finger.id, finger.direction);
   }
   surface.addEventListener('pointermove', move);
   surface.addEventListener('pointerup', e => {
     if (finger?.id !== e.pointerId) return;
     move(e);
-    const honk = finger.tap && state.event === Drive && e.timeStamp - finger.start <= 300;
+    const tap = finger.tap && e.timeStamp - finger.start <= 300 && finger.gesture.tap;
     clear();
-    if (honk) game.press('Space');
+    if (tap) game.press(tap);
   });
   for (const event of ['pointercancel', 'lostpointercapture']) {
     surface.addEventListener(event, e => {

@@ -112,7 +112,7 @@ function createReports(game, looks) {
   }
   function replayLabel() {
     const details = state.difficulty.label.toUpperCase() + ' / ' + looks.label;
-    if (state.focusDaily) return '3 STOPS / ' + details;
+    if (state.focusDaily) return state.playlist.length + ' STOPS / ' + details;
     if (state.previousDrives) {
       const passed = state.previousDrives.filter(d => d.passed).length + Number(state.results[0].passed);
       return state.driveLabel + '  /  ' + passed + ' PASSED  /  ' + details;

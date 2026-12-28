@@ -12,7 +12,7 @@ module.exports = function loadGame(localStorage) {
   const context = createContext({ window: { localStorage } });
   for (const script of modules) script.runInContext(context);
   return new Script(`({
-    createGame, createRecords, Difficulty, Course, Wallet, Highway, Drive, Express, PitStop,
+    createGame, createLineup, GameCards, createRecords, Difficulty, Course, Wallet, Highway, Drive, Express, PitStop,
     Parking, ParkingArt, CoffeeShop, CoffeeRush, coffeePrompt,
     SpeedTrap, Sardines, Union,
   })`).runInContext(context);

@@ -50,7 +50,16 @@ function createScene(graphics, sprites, state) {
     } else {
       if (detour) Express.draw(graphics, state, project, laneWidth);
       else objectsOnRoad();
-      drawPlayer(project(0, state.position));
+      const player = project(0, state.position);
+      drawPlayer(player);
+      if (state.threeGameFocus && state.phase === 'ready' && route) {
+        // Anchor the arrows to the car, including on roads with an even lane count.
+        for (const side of [-1, 1]) {
+          if (side < limits.left || side > limits.right) continue;
+          const x = player.x + side * laneWidth * 0.74;
+          graphics.arrow(x, player.y - laneWidth * 0.27, side, Math.min(1.4, laneWidth / 53));
+        }
+      }
     }
   }
   // Project distance and lane position into screen coordinates.

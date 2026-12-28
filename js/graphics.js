@@ -188,6 +188,17 @@ function createGraphics(world, display) {
     box(x, y + t, w, h - 2 * t, border);
     box(x + t, y + t, w - 2 * t, h - 2 * t, fill);
   }
+  // A static, outlined direction marker remains visible over light and dark art.
+  function arrow(x, y, direction, scale = 1) {
+    for (const pad of [2, 0]) {
+      for (let j = -7 - pad; j <= 7 + pad; j++) {
+        const start = Math.abs(j) <= 2 + pad ? -12 - pad : 1 - pad;
+        const end = 9 + pad - Math.abs(j);
+        const left = direction > 0 ? start : -end;
+        box(x + left * scale, y + j * scale, (end - start + 1) * scale, scale, pad ? ink : gold);
+      }
+    }
+  }
   function label(s, x, y, size, c = white, align = 0) {
     letters(s, x, y + size * 0.95, size, ink, align, size * 0.12);
     letters(s, x, y, size, c, align, size * 0.12);
@@ -257,6 +268,7 @@ function createGraphics(world, display) {
     offscreen,
     panel,
     label,
+    arrow,
     letters,
     palette: { ink, white, gold, red, mint },
   };
