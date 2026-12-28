@@ -1,4 +1,4 @@
-const { test, expect } = require('./fixtures.cjs');
+const { test, expect, originalPace } = require('./fixtures.cjs');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -9,6 +9,7 @@ test('900006 survives two misses and boards with the donut and the window seat',
   const pads = info.project.name === 'android';
   if (isMobile) await page.setViewportSize({ width: 568, height: 250 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await originalPace(page);
   await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
   await page.addInitScript(() => {
     window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 100);

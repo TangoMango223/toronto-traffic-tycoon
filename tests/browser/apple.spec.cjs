@@ -1,4 +1,4 @@
-const { test, expect } = require('./fixtures.cjs');
+const { test, expect, originalPace } = require('./fixtures.cjs');
 const { useLineup } = require('./lineup.cjs');
 
 const button = (page, name) => page.getByRole('button', { name, exact: true });
@@ -81,6 +81,7 @@ test('a short visual viewport keeps code entry and Play Code above the keyboard'
 });
 
 test('a held walk and flicks order coffee, catch the 504 and save the streak', async ({ page }) => {
+  await originalPace(page);
   await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
   await page.addInitScript(() => {
     window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 100);
