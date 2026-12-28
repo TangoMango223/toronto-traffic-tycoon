@@ -1,6 +1,6 @@
 # 021 · Speed Camera Hell · Roadside stories
 
-**Draft for Christine** · [Tracker](tasks.md) · [Current POLICE bonus](../013-speed-camera-hell/spec.md#police--round-three-boss) · [Difficulty PR #77](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/77)
+**In progress** · [Tracker](tasks.md) · [Current POLICE bonus](../013-speed-camera-hell/spec.md#police--round-three-boss) · [Difficulty PR #77](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/77)
 
 **POLICE** “Six bucks for lunch? Can you take me there?”
 
@@ -12,7 +12,7 @@ The officer just read the receipt you handed over. The next question depends on 
 
 ## Sketch · the glove box
 
-Today the [glove box](../../js/police.js) always asks for Licence and Insurance. Only the distractions and positions vary. Give the officer a different reason to look in the box on each new run. Show **two named targets** with matching little pictures. Players never have to guess which joke the officer wants.
+The original [glove box](../../js/police.js) always asked for Licence and Insurance. Give the officer a different reason to look in the box on each new run. Show **two named targets** with matching little pictures. Players never have to guess which joke the officer wants.
 
 ```text
  POLICE       FIND BOTH                         1/2
@@ -50,7 +50,7 @@ Keep one familiar paperwork stop in six. Try equal odds before filtering out an 
 
 ## Sketch · one receipt, two conversations
 
-Today the [officer](../../js/assets/police-dialogue.js) draws three unrelated questions in advance. Give each story an opening, two possible follow-ups and two possible closing questions. The **meaning of the answer** chooses the next question. Its button position and smile value can change without changing the story. Each answer still gets its own immediate response.
+The original [officer](../../js/assets/police-dialogue.js) drew three unrelated questions in advance. Give each story an opening, two possible follow-ups and two possible closing questions. The **meaning of the answer** chooses the next question. Its button position and smile value can change without changing the story. Each answer still gets its own immediate response.
 
 Here is the lunch story with the long-receipt officer. Smile values below are writing notes. Shuffle the four answers on screen.
 
@@ -106,7 +106,7 @@ For the clipboard officer, offer “Leftovers.” → “Efficient.” as the on
 - **Fresh runs and replays.** For standalone New Run, choose a fresh practice seed whose requested pair differs from the preceding stop, even if the item order is reversed. Do this before play. A retry, a repeated Daily or an entered code bypasses that filter. Within a release, the same seed and level reproduce the pair, six positions, officer and answer order for the same choices. Different choices may lead to a new branch. Keep the [course](../../js/course.js), camera photos and later café draws independent of the story.
 - **Three chances.** Keep the smile values 2, 1, 0, 0 on every question. Cap smiles at three and play all three turns. A timeout earns zero and gets a neutral reply. After question one default to Where, after question two to Lunch, or the equivalent neutral path for that story. Never invent an answer for a silent player. End after the third reaction, even with three timeouts.
 - **Same bonus.** Keep +150 each for braking, both requested items and three smiles, plus +50 once for finishing. Preserve the +500 ceiling, independent awards, one camera result and no extra fine or commute time. Keep the existing perfect-run joke, braking challenge, standalone finale and three-round Daily trigger. Shorter days and the preserved full lineup stay unchanged.
-- **Difficulty belongs to [PR #77](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/77).** At [30e13d2](https://github.com/TangoMango223/toronto-traffic-tycoon/commit/30e13d22b940785a60225a8f2dae1a50ce0df455), each question gets 8, 6, 5 or 4 game seconds on Easy, Medium, Hard or 6ix Hell. The glove box still gets 8 game seconds. On 6ix Hell, 4 seconds at 110% speed leaves about 3.6 real seconds to read and tap. Test the longest four choices at that pace. Recheck what lands on `develop` before implementation. Use the resulting clock and phase durations once. Start answer time only when all four replies are visible. Keep the reaction separate. Freeze time and choices on pause or rotation. Require a fresh press or tap after a transition.
+- **Difficulty belongs to [PR #77](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/77).** At [30e13d2](https://github.com/TangoMango223/toronto-traffic-tycoon/commit/30e13d22b940785a60225a8f2dae1a50ce0df455), each question gets 8, 6, 5 or 4 game seconds on Easy, Medium, Hard or 6ix Hell. The glove box still gets 8 game seconds. On 6ix Hell, 4 seconds at 110% speed leaves about 3.6 real seconds to read and tap. Test the longest four choices at that pace. These values landed in `438a5d0`. Use the resulting clock and phase durations once. Start answer time only when all four replies are visible. Keep the reaction separate. Freeze time and choices on pause or rotation. Require a fresh press or tap after a transition.
 - **Writing lives in the [dialogue asset](../../js/assets/police-dialogue.js).** Keep each choice with its reply, destination and personality preference. Give each item a stable ID, picture, label and quip. Have the [view](../../js/police-art.js) read the current request. Keep stories offline and independent of the drawing code.
 
 ## How to playtest after approval
@@ -122,4 +122,4 @@ For the clipboard officer, offer “Leftovers.” → “Efficient.” as the on
 - **Christine requested** funnier branching dialogue and different items to hand over. Draft the proposal first. Hold all gameplay and test changes while difficulty work is underway.
 - **How often should paperwork return?** Recommend one familiar request in six and a different pair on successive standalone New Runs. Keep exact replays repeatable.
 - **How far should the conversation branch?** Recommend three turns with two routes through the middle and two endings per story. Keep the existing five officers. The lunch story is the sample for tone and reading speed.
-- **When can coding begin?** Await Christine's design approval and reconcile the final #77 rules first. The proposed pairs, sample lines and branches are open for review.
+- **When can coding begin?** Christine authorized continuing in [PR #78](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/78) after rebasing onto develop. Keep the six requests, three turns and five personalities. Use the merged [difficulty rules](../020-6ix-hell/spec.md).
