@@ -26,6 +26,7 @@ test('offline Settings defaults to Medium, saves Easy and locks it during play',
   await expect(button(page, 'Medium')).toBeDisabled();
   await expect(page.locator('#difficultyStatus')).toContainText('title screen');
   await choose('DONE');
+  await expect(button(page, 'RESUME')).toBeFocused();
   await choose('TITLE');
   await expect(button(page, 'DAILY COMMUTE')).toBeVisible();
   await choose('SETTINGS');
@@ -70,6 +71,9 @@ test('the live clock applies each pace to all three games', async ({ page }) => 
     await select('SETTINGS');
     await select(level);
     await select('DONE');
+    // The dialog's close event restores focus asynchronously. Wait for it
+    // before sending Enter to Game Modes so the key reaches the right button.
+    await expect(button(page, 'DAILY COMMUTE')).toBeFocused();
     for (const name of ['401 EXPRESS', 'SPEED CAMERA HELL', 'COFFEE RUSH']) {
       await select('GAME MODES');
       await select(name);
