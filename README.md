@@ -318,6 +318,8 @@ Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game che
 
 See [Spec 019](specs/019-mobile-motion/spec.md) for visual instructions, mobile motion and shared components. Follow the [tracker](specs/019-mobile-motion/tasks.md).
 
+[Spec 021](specs/021-roadside-stories/spec.md) proposes new glove box requests and branching officer dialogue for Speed Camera Hell. [Draft tracker](specs/021-roadside-stories/tasks.md).
+
 | Current playtest | Tracker |
 | --- | --- |
 | [Three-game Daily Commute](specs/012-three-game-focus/spec.md) | [012](specs/012-three-game-focus/tasks.md) |
