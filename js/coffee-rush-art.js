@@ -2,7 +2,7 @@
 
 // The café uses one tile map at every window size. Draw labels on the same
 // layer as the sprites so the feet, pickup spots and touch cues stay aligned.
-function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
+function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
   const { box, oval, panel, line, letters, ui, look } = g;
   const { ink, gold, mint, white } = g.palette;
   const { center, width, height } = view;
@@ -302,6 +302,13 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
       }
       for (let j = 0; j < q.seconds; j++)
         box(x - 45 + j * 90 / q.seconds, 26, 90 / q.seconds - 2, 2, j < left ? gold : '#715164');
+      if (cue) {
+        // Both queues are valid. Follow the real grid to each open tile.
+        const row = Y(t.y) - 5;
+        g.arrow(X(t.x) + side * 40, row, side, 1.1);
+        for (let dx = 58; dx <= 90; dx += 8) box(X(t.x) + side * dx - 2, row - 2, 4, 4, ink);
+        for (let y = row - 8; y > Y(n) + 9; y -= 8) box(x - 2, y - 2, 4, 4, ink);
+      }
       if (t.line !== i) marker(x, Y(n), '');
       for (let j = 0; j < n; j++) {
         const y = Y(j);
@@ -409,7 +416,10 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
   const w = Math.min(width - 56, 435), left = (width - 50 - w) / 2;
   const action = verb ? (input.touch ? 'TAP ' : 'SPACE ') + verb : '';
   let title = 'PICK A LINE', hint = 'MOVE TO THE FOOTPRINTS';
-  if (intro && input.swipes) hint = 'SWIPE TO STEP / HOLD TO WALK / TAP ORDER AND GRAB';
+  if (cue) {
+    title = cue.action;
+    hint = cue.goal;
+  } else if (intro && input.swipes) hint = 'SWIPE TO STEP / HOLD TO WALK / TAP ORDER AND GRAB';
   else if (intro) hint = 'MOVE WITH ARROWS / ' + (input.touch ? 'TAP' : 'SPACE') + ' TO ORDER AND GRAB / CATCH THE 504';
   else if (t.result) {
     title = t.result;
@@ -440,7 +450,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
     title = verb ? 'YOUR TURN!' : 'IN LINE';
     hint = verb ? action + ' $2' : 'WAIT OR STEP SIDEWAYS TO SWITCH';
   }
-  text(rush ? 'RUSH ' + rush.visit : '3/3', left + w * 0.105, 9, 1.25, w * 0.2, mint);
+  text(rush ? 'RUSH ' + rush.visit : (s.stage + 1) + '/' + s.playlist.length, left + w * 0.105, 9, 1.25, w * 0.2, mint);
   text(rush ? rush.lives + (rush.lives === 1 ? ' LIFE' : ' LIVES') : 'RUSH', left + w * 0.105, 21, 1.25, w * 0.2);
   const tx = left + w * 0.52;
   if (paid && !t.result) {
@@ -454,7 +464,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
     } else cup(px, 20);
     text(matching ? playerName + ' / ' + t.mark : playerName, tx + 6, 7, 1.16, w * 0.44, mint);
     text(title, tx + 6, 19, 1.43, w * 0.48);
-  } else text(title, tx, 14, 1.92, w * 0.58, gold);
+  } else text(narrow && cue ? 'PICK A LINE' : title, tx, 14, 1.92, w * 0.58, gold);
   text(streetcar, left + w * 0.91, 14, 1.85, w * 0.17, s.remaining <= 3 ? '#ff977b' : white);
   box(0, 28, width, 2, '#73435a');
   box(0, 28, width * s.remaining / t.duration, 2, mint);
@@ -462,8 +472,8 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads) {
   const mid = narrow ? top + roomHeight * scale + 25 : height - pad - 15;
   if (narrow) {
     text('COFFEE RUSH', center, top - 48, 2.4, width - 22, gold);
-    text('GET YOUR COFFEE ONTO THE 504', center, top - 24, 1.28, width - 16);
-    if (intro) {
+    text(cue ? cue.action : 'GET YOUR COFFEE ONTO THE 504', center, top - 24, cue ? 1.6 : 1.28, width - 16);
+    if (intro && !cue) {
       hint = 'MOVE TO THE FOOTPRINTS';
       text(input.touch ? 'TAP ORDER OR GRAB' : 'SPACE TO ORDER OR GRAB', center, mid + 20, 1.28, width - 16, mint);
     }

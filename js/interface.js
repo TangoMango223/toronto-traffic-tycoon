@@ -317,7 +317,7 @@ function createInterface(graphics, game, input, menus, looks) {
   }
   // Keep native dialog buttons for focus and keyboard navigation. Paint both layouts once.
   for (const card of menus.gameCards) {
-    const accent = { drive: gold, camera: mint, rush: '#ffad62' }[card.id];
+    const accent = card.color;
     card.button.style.borderColor = accent;
     card.button.append(gameCard(card, accent, false), gameCard(card, accent, true));
   }
@@ -352,7 +352,7 @@ function createInterface(graphics, game, input, menus, looks) {
     actionButton('modes', 'GAME MODES', center - 58 * u, row, 108 * u, secondary, menus.openModes);
     actionButton('codes', focused ? 'CHEAT CODES' : 'REPLAY CODES', center + 58 * u, row, 108 * u, secondary, menus.openCode);
     if (focused) {
-      buttons.daily.setAttribute('aria-description', 'Play all three games in order');
+      buttons.daily.setAttribute('aria-description', 'Play all ' + game.lineup.daily.length + ' games in order');
       cornerButtons();
       if (!input.mobile) actionButton('settings', 'SETTINGS', width - 92, 8, 72, 21, () => menus.openSettings(buttons.daily));
       return;
@@ -426,43 +426,37 @@ function createInterface(graphics, game, input, menus, looks) {
     const n = t.photos.length;
     const shot = t.shots[n];
     const special = cameraEvents[shot.event];
-    if (state.phase === 'ready') {
-      banner('CLEAR ' + goal + ' OF ' + total + ' FLASHES', offset, 1.95, gold);
-      banner('MATCH THE TARGET AT EACH FLASH', offset + 21, 1.28);
-      banner(input.touch ? 'HOLD BRAKE OR GAS' : SpeedTrap.hint(), offset + 40, 1.3, mint);
+    const photo = t.photos.at(-1);
+    if (special) {
+      drawCameraCue(graphics, center, offset - 3, t, special, shot.event);
     } else {
-      const photo = t.photos.at(-1);
-      if (special) {
-        drawCameraCue(graphics, center, offset - 3, t, special, shot.event);
-      } else {
-        banner(input.touch ? 'MATCH THE TARGET' : SpeedTrap.hint(), offset, 1.35, white);
-      }
-      if (photo) {
-        const caption = photo.outcome === 'TOO SLOW' ? state.toast.text : photo.outcome;
-        banner('LAST ' + photo.speed + ' KM/H / ' + photo.band + ' / ' + caption,
-          offset + 37, 1.08, photo.outcome === 'CLEAR' ? mint : '#ff957a');
-      }
-      const need = goal - state.hits, left = total - n;
-      const status = need <= 0 ? 'PASSED' : need > left ? 'GOAL MISSED' : 'NEED ' + need + ' OF ' + left + ' LEFT';
-      if (input.mobile) {
-        const tally = state.hits + '/' + total + ' CLEAR    ' + Wallet.money(state.wallet.cash);
-        const size = Math.min(1.25, (width - 2 * viewport.pedalWidth - 28) / (6 * Math.max(tally.length, status.length)));
-        letters(tally, center, height - 33, size, white);
-        letters(status, center, height - 18, size, need > left ? '#ff957a' : mint);
-        touchPads();
-        return;
-      }
-      const footer = input.touch ? height - viewport.padHeight - 24 : height - 28;
-      const scale = Math.min(1.15, (width - 26) / 234);
-      panel(6, footer, width - 12, 19, ink);
-      letters(state.hits + '/' + total + ' CLEAR', 12, footer + 6, scale, white, -1);
-      letters(status, center, footer + 6, scale, need > left ? '#ff957a' : mint);
-      letters(Wallet.money(state.wallet.cash), width - 12, footer + 6, scale, gold, 1);
+      banner(input.touch ? 'MATCH THE TARGET' : SpeedTrap.hint(), offset, 1.35, white);
     }
+    if (photo) {
+      const caption = photo.outcome === 'TOO SLOW' ? state.toast.text : photo.outcome;
+      banner('LAST ' + photo.speed + ' KM/H / ' + photo.band + ' / ' + caption,
+        offset + 37, 1.08, photo.outcome === 'CLEAR' ? mint : '#ff957a');
+    }
+    const need = goal - state.hits, left = total - n;
+    const status = need <= 0 ? 'PASSED' : need > left ? 'GOAL MISSED' : 'NEED ' + need + ' OF ' + left + ' LEFT';
+    if (input.mobile) {
+      const tally = state.hits + '/' + total + ' CLEAR    ' + Wallet.money(state.wallet.cash);
+      const size = Math.min(1.25, (width - 2 * viewport.pedalWidth - 28) / (6 * Math.max(tally.length, status.length)));
+      letters(tally, center, height - 33, size, white);
+      letters(status, center, height - 18, size, need > left ? '#ff957a' : mint);
+      touchPads();
+      return;
+    }
+    const footer = input.touch ? height - viewport.padHeight - 24 : height - 28;
+    const scale = Math.min(1.15, (width - 26) / 234);
+    panel(6, footer, width - 12, 19, ink);
+    letters(state.hits + '/' + total + ' CLEAR', 12, footer + 6, scale, white, -1);
+    letters(status, center, footer + 6, scale, need > left ? '#ff957a' : mint);
+    letters(Wallet.money(state.wallet.cash), width - 12, footer + 6, scale, gold, 1);
     if (input.touch) touchPads();
   }
 
-  function hud() {
+  function hud(cue) {
     if (state.phase === 'active' && state.task.police) {
       drawPoliceHud(graphics, viewport, game, region, input.touch);
       if (input.mobile && state.task.police.phase === 'brake') touchPads([SpeedTrap.controls[0]]);
@@ -496,7 +490,7 @@ function createInterface(graphics, game, input, menus, looks) {
       return ParkingArt.hud(graphics, game, input, viewport, cornerButtons, touchPads, actionButton);
     }
     if (state.event === CoffeeRush) {
-      return drawRushHud(graphics, game, input, viewport, cornerButtons, touchPads);
+      return drawRushHud(graphics, game, input, viewport, cornerButtons, touchPads, cue);
     }
     if (state.event === CoffeeShop) {
       return drawCoffeeHud(graphics, game, input, viewport, cornerButtons, touchPads);
@@ -602,9 +596,22 @@ function createInterface(graphics, game, input, menus, looks) {
       );
     }
   }
-  function instructionBar() {
+  function firstMove(cue) {
+    const span = Math.min(332, width - 2 * Math.max(target + 20, 52));
+    const top = width < 390 ? Math.max(target + 14, 39) : 12;
+    const w = width < 390 ? width - 18 : span;
+    panel(center - w / 2, top, w, 74, ink, graphics.look.accent, 2);
+    function fit(text, y, max, color) {
+      const size = Math.min(max, (w - 18) / (6 * text.length));
+      letters(text, center, top + y - size * 3.5, size, color, 0, size * 0.14);
+    }
+    fit(cue.title, 14, 1.34, mint);
+    fit(cue.action, 36, 2.35, gold);
+    fit(cue.goal, 59, 1.55, white);
+  }
+  function instructionBar(cue) {
     // Keep the coffee hold and camera pads available during the countdown.
-    const pads = input.touch && (state.event === SpeedTrap ||
+    const pads = input.touch && (game.lineup.byEvent.get(state.event)?.earlyPads ||
       (state.event === CoffeeShop && CoffeeShop.canHoldEarly(state.task.card.kind)));
     const h = Math.max(26, target);
     const y = height - h - 5 - (pads && (!input.mobile || width < 420) ? viewport.padHeight + 3 : 0);
@@ -618,16 +625,49 @@ function createInterface(graphics, game, input, menus, looks) {
     }
     const x = left + (timed ? 76 : 0);
     actionButton('startNow', 'START NOW', x + 52.5, y, 105, h, game.startNow, true);
+    if (cue) {
+      const description = [cue.title, cue.action, cue.goal].join('. ');
+      if (buttons.startNow.ariaDescription !== description) buttons.startNow.ariaDescription = description;
+    }
     if (!input.touch) letters('ENTER', x + 131, y + 9, 1.22, white);
   }
   function overlay() {
     if (state.mode === 'play') {
-      hud();
-      if (state.phase === 'ready') instructionBar();
+      const card = game.threeGameFocus && state.phase === 'ready' && game.lineup.byEvent.get(state.event);
+      const cue = card ? card.ready(state, input) : null;
+      if (cue && !card.inlineCue) {
+        firstMove(cue);
+        if (input.touch && card.earlyPads) touchPads();
+        cornerButtons();
+      } else hud(cue);
+      if (state.phase === 'ready') instructionBar(cue);
       return;
     }
     box(0, 0, width, height, '#18112c99');
     const shortRun = state.playlist?.length === 1;
+    if (state.mode === 'help' && game.threeGameFocus) {
+      const cards = game.lineup.cards;
+      const w = Math.min(360, width - 16), left = center - w / 2;
+      const back = Math.max(28, target);
+      const step = Math.min(48, (height - back - 68) / cards.length);
+      const h = 50 + step * cards.length + back, y = (height - h) / 2;
+      panel(left, y, w, h, ink, graphics.look.accent, 2);
+      letters('HOW TO PLAY', center, y + 11, 2.1, gold);
+      const descriptions = [];
+      cards.forEach(({ id, event, color, help }, i) => {
+        const mid = y + 34 + (i + 0.5) * step;
+        box(left + 6, mid - step / 2, w - 12, step - 3, '#302748');
+        gameIcon(id, color, left + 32, mid - 2, Math.min(1, step / 37));
+        letters(event.name, left + 59, mid - 15, 1.4, color, -1);
+        const hint = help(input);
+        descriptions.push(event.name + '. ' + hint);
+        letters(hint, left + 59, mid + 1, Math.min(1.5, (w - 69) / (6 * hint.length)), white, -1);
+      });
+      actionButton('back', 'BACK', center, y + h - back - 9, 120, back, () => game.changeMode('title'), true);
+      const description = descriptions.join('. ');
+      if (buttons.back.ariaDescription !== description) buttons.back.ariaDescription = description;
+      return;
+    }
     if (input.mobile && state.mode === 'pause') {
       const size = Math.max(31, target), top = (height - 3 * size - 12) / 2 + 12;
       panel(center - 128, top - 36, 256, 3 * size + 58, '#29213f', graphics.look.accent, 2);
@@ -666,14 +706,6 @@ function createInterface(graphics, game, input, menus, looks) {
       actionButton('pauseSettings', 'SETTINGS', center, y + 114, 204, 25, () => menus.openSettings(buttons.resume));
     } else if (state.mode === 'help') {
       row('HOW TO PLAY', 14, gold, 2.2);
-      if (game.threeGameFocus) {
-        row('401  /  DODGE TRAFFIC FOR ' + Drive.metres + ' M', 42, gold, 1.2);
-        row('CAMERA  /  CLEAR 75% OF ALL FLASHES', 60, mint, 1.2);
-        row('RUSH  /  ORDER, GRAB YOUR CUP AND RUN', 78, '#ffad62', 1.2);
-        row(input.swipes ? 'SWIPE TO MOVE / TAP ROAD TO HONK' : input.touch ? 'USE THE BUTTONS. PAUSE AT TOP RIGHT.' : 'ARROWS OR WASD   SPACE TO ACT   P TO PAUSE', 101);
-        actionButton('back', 'BACK', center, y + 124, 110, Math.max(28, target), home, true);
-        return;
-      }
       row('5 STOPS. BEAT THE CLOCK.', 44, mint, 1.3);
       row(input.touch ? 'TAP THE BUTTONS' : 'MOVE  ← ↑ ↓ →  OR WASD', 65, white, 1.2);
       row(input.touch ? 'PAUSE  TOP RIGHT' : 'ACT  SPACE     PAUSE  P / ESC', 82, white, 1.2);

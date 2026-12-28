@@ -187,6 +187,13 @@ const SpeedTrap = {
     if (t.cameraRounds) {
       for (const value of [low, limit]) line(...needlePoint(value, 47), ...needlePoint(value, 61), gold, 2);
     }
+    if (t.cameraRounds && state.phase === 'ready') {
+      const [x, y] = needlePoint((low + limit) / 2, 64);
+      for (let i = 0; i < 10; i++) {
+        box(x - 10 + i, y - 12 + i, 21 - 2 * i, 3, ink);
+        if (i >= 2 && i <= 8) box(x - 8 + i, y - 12 + i, 17 - 2 * i, 1, gold);
+      }
+    }
     line(-1, 42, ...needlePoint(t.speed, 51), safe ? mint : red, 3);
     oval(0, 43, 5, 5, gold);
     panel(-30, 49, 60, 18, ink);

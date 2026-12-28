@@ -382,8 +382,7 @@ function createDashboard(graphics, game, input, cornerButtons, touchPads) {
     }
     if (s.phase === 'ready') {
       card(
-        s.focusDaily ? '1/3  401 EXPRESS'
-          : s.driveLabel ? s.driveLabel + '  401 EXPRESS'
+        s.driveLabel ? s.driveLabel + '  401 EXPRESS'
           : t.drive.daily ? 'DRIVE ' + t.drive.number + ' OF ' + t.drive.count : Drive.command,
         [
           [input.swipes ? 'SWIPE TO STEER / TAP ROAD TO HONK' : input.touch ? '← → STEER' : '← → STEER   ↑ GAS   ↓ BRAKE', mint],
