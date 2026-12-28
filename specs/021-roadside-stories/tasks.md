@@ -2,7 +2,7 @@
 
 [Draft spec](spec.md) · [Current encounter](../013-speed-camera-hell/spec.md#police--round-three-boss)
 
-- [ ] T01 (codex, in progress) Draft the glove box sketch, branching dialogue and review questions. Check the overlap with [difficulty PR #77](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/77). Documentation only.
+- [x] T01 Draft the glove box sketch, branching dialogue and review questions. Check the overlap with [difficulty PR #77](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/77). Documentation only.
 
 ## After design approval and the difficulty merge
 

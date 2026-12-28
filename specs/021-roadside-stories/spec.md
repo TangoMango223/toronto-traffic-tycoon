@@ -43,7 +43,7 @@ Draw a pair together so the items set up a joke. Shuffle their locations and dis
 | Rental listing | Condo fob + One mitten | “Who lives in the glove box?” → “A raccoon.” → “Does he know I'm showing the unit?” |
 | Replacement service | TTC transfer + Car keys | “Are you the shuttle bus?” → “I've got four seats.” → “Great. I'll tell the first four hundred.” |
 | Warehouse run | Costco card + Tire money | “What did you buy?” → “A shed.” → “Where's the car?” → “In the shed.” |
-| Street parking | Green P stub + Car keys | “How long were you parked?” → “Two signs said yes.” → “Did you ask the third one?” |
+| Street parking | Green P stub + Car keys | “Was parking allowed?” → “Two signs said yes.” → “Did you ask the third one?” |
 | Routine stop | Licence + Insurance | “Is this still your address?” → “I live on the 401 now.” → “Eastbound or westbound?” |
 
 Keep one familiar paperwork stop in six. Try equal odds before filtering out an immediate repeat. Reuse existing drawings and give the condo fob, TTC transfer, car keys and Green P stub distinct silhouettes. Make the receipt long and the stub short. Check the two together in greyscale.
@@ -71,7 +71,7 @@ Here is the lunch story with the long-receipt officer. Smile values below are wr
 | Where | Can you take me there? | To the diner? | No. To 2019. | 1 | Time travel |
 | Where | Can you take me there? | Only by streetcar. | I'll pack a lunch. | 0 | Lunch |
 | Where | Can you take me there? | My car only goes forward. | Mine barely does that. | 0 | Time travel |
-| Parking | Where did you park? | Free with a hot dog. | That's a meal and a spot. | 2 | Lunch |
+| Parking | Where did you park? | By the hot dog cart. | Did you save me one? | 2 | Lunch |
 | Parking | Where did you park? | Outside the diner. | I miss that place. | 1 | Time travel |
 | Parking | Where did you park? | In the bike lane. | Let's try that again. | 0 | Lunch |
 | Parking | Where did you park? | In 2019. | You still have the spot? | 0 | Time travel |
