@@ -93,13 +93,13 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
     box(0, 182, 442, 2, '#745369');
     const won = t.seatWon;
     const label = won ? (t.donut ? RushLines.bothBonus : RushLines.seatBonus) :
-      seat ? 'SEAT ' + Math.max(0, CoffeeRush.seatDeadline - t.age).toFixed(1) + 'S' : RushLines.taken;
+      seat ? 'SEAT ' + Math.max(0, t.rules.seat - t.age).toFixed(1) + 'S' : RushLines.taken;
     panel(304, 186, 136, 21, won ? gold : seat ? mint : '#594565', ink, 1);
     text(label, 372, 196, 1.55, 130, won || seat ? ink : white);
     if (t.result && s.hits) {
       text(won ? (t.donut ? RushLines.both : RushLines.won) : RushLines.lost, 152, 196, 1.4, 292, white);
     } else if (seat) {
-      const run = Math.max(0, (t.age - 5) / (CoffeeRush.seatDeadline - 5));
+      const run = Math.max(0, (t.age - 5) / (t.rules.seat - 5));
       box(1, 184, t.age < 5 ? 48 : 300, 26, '#a984a3');
       if (t.age < 5) {
         if (t.age >= 2) goose(23, 209, 1, false);
@@ -292,16 +292,24 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
       const left = Math.max(0, q.seconds - t.age);
       const side = i ? 1 : -1;
       panel(x - 51, 12, 102, 18, ink, plum, 1);
-      const wait = t.switched && n ? ' ' + left.toFixed(1) + 'S' : '';
-      text(n ? q.cue + wait : 'NEXT!', x, 19, 1.16, 94, n ? white : mint);
+      const hint = t.rules.hint;
+      const fast = q.seconds < t.lines[1 - i].seconds;
+      let label = q.cue;
+      if (hint === 'explicit') label = (fast ? 'FAST ' : 'SLOW ') + left.toFixed(1) + 'S';
+      else if (hint === 'minimal' && !t.switched) label = i ? 'RIGHT' : 'LEFT';
+      else if (t.switched && hint !== 'minimal') label += ' ' + left.toFixed(1) + 'S';
+      const highlight = !n || (fast && (hint === 'explicit' || hint === 'subtle'));
+      text(n ? label : 'NEXT!', x, 19, 1.16, 94, highlight ? mint : white);
       if (t.switched && n && q.seconds === 6) {
         const phone = x - side * 31;
         panel(phone - 7, 43, 15, 21, ink, white, 1);
         box(phone - 5, 46, 11, 13, mint);
         for (const edge of [-1, 1]) box(phone + edge * (10 + pulse), 49, 2, 8, gold);
       }
-      for (let j = 0; j < q.seconds; j++)
-        box(x - 45 + j * 90 / q.seconds, 26, 90 / q.seconds - 2, 2, j < left ? gold : '#715164');
+      if (hint !== 'minimal') {
+        for (let j = 0; j < q.seconds; j++)
+          box(x - 45 + j * 90 / q.seconds, 26, 90 / q.seconds - 2, 2, j < left ? gold : '#715164');
+      }
       if (cue) {
         // Both queues are valid. Follow the real grid to each open tile.
         const row = Y(t.y) - 5;

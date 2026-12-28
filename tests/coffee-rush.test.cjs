@@ -2,10 +2,11 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createGame, CoffeeRush } = require('./load-game.cjs')();
 
-function shift(seed = 900006, focus = true) {
+function shift(seed = 900006, focus = true, difficulty = 'hard') {
   const held = new Set();
   const game = createGame({ reset: () => held.clear(), down: key => held.has(key) }, { threeGameFocus: focus });
   const s = game.state;
+  game.setDifficulty(difficulty);
   game.start(seed, false, true);
   game.startNow();
   function skip() {
@@ -240,4 +241,68 @@ test('the first opening decides the ticket, a tie wins, and missing the ride los
   assert.equal(s.rush.lives, 0);
   assert.equal(s.score, 0);
   assert.equal(t.result, 'MISSED IT BY ONE SIP');
+});
+
+test('all four shifts can win the seat or board after the goose, even at minimum time', () => {
+  const crowds = [], deals = [];
+  for (const [level, lives, seat, hint] of [
+    ['easy', 5, 10, 'explicit'], ['medium', 4, 9.25, 'subtle'],
+    ['hard', 3, 8.5, 'normal'], ['6ix-hell', 2, 8, 'minimal'],
+  ]) {
+    let people = 0, events = 0;
+    for (let seed = 900000; seed < 900100; seed++) {
+      const { game, s, walk, tick } = shift(seed, true, level);
+      assert.equal(s.rush.lives, lives);
+      for (let visit = 1; visit <= 3; visit++) {
+        const t = s.task;
+        assert.equal(t.rules.hint, hint);
+        assert.equal(t.rules.seat, seat);
+        assert.equal(s.rush.visit, visit);
+        assert.equal(!!t.seatRow, visit === 3);
+        if (level === '6ix-hell') assert.equal(cards(t).length, 2);
+        events += cards(t).length;
+        tick(t.office ? 1.1 : 0.3);
+        const i = t.lines.findIndex(q => q.seconds <= 3);
+        if (seed === 900006 && visit === 1) assert.equal(i, 0);
+        walk('x', CoffeeRush.tills[i]);
+        while (t.line < 0 && !t.result) {
+          game.press('ArrowUp');
+          tick(0.18);
+        }
+        tick(t.lines[i].seconds - t.age);
+        game.press('Space');
+        assert.ok(t.ordered !== null);
+        const donut = seed === 900006 && visit === 3;
+        if (donut) {
+          walk('x', 0);
+          walk('y', 1);
+          game.press('Space');
+          assert.ok(t.donut);
+          walk('y', 0);
+        } else tick(1.3);
+        people += CoffeeRush.crowd(t).length;
+        walk('x', t.pickup);
+        tick(3.3 - CoffeeRush.brew(t));
+        game.press('Space');
+        walk('x', 8);
+        walk('y', t.seatRow || (t.riderRow === 3 ? 1 : 3));
+        walk('x', 11);
+        const late = visit === 3 && seed % 2 === 1;
+        if (late) tick(seat + 0.1 - t.age);
+        walk('x', 12);
+        assert.equal(s.hits, 1, level + ' ' + seed);
+        if (visit === 3) {
+          assert.equal(t.duration, 11);
+          assert.equal(s.wallet.lines.includes('LAST DONUT +100 PTS'), donut);
+          assert.equal(t.seatWon, !late, level + ' ' + seed + ' at ' + t.age);
+        } else {
+          s.rush.wins = 12;
+          game.advance(0.71);
+        }
+      }
+    }
+    crowds.push(people);
+    deals.push(events);
+  }
+  for (const counts of [crowds, deals]) assert.ok(counts.every((n, i) => !i || n > counts[i - 1]));
 });

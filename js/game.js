@@ -53,7 +53,7 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
       : seed >= 900000 ? 'COFFEE RUN' : seed >= 500000 ? 'RANDOM DAY' : 'DAILY COMMUTE';
     Object.assign(state, {
       seed,
-      rush: rush ? { lives: 3, wins: 0, visit: 1, ...rushRecord(state.difficulty.id) } : null,
+      rush: rush ? { lives: Difficulty.rules(state).rush.lives, wins: 0, visit: 1, ...rushRecord(state.difficulty.id) } : null,
       practice,
       previousDrives: practice === Drive ? previousDrives : null,
       driveLabel: practice === Drive ? 'DRIVE ' + (previousDrives.length + 1) + '/3' : null,
