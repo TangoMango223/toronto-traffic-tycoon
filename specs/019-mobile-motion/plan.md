@@ -47,7 +47,7 @@ Start both builds from `07b1df1`, the [difficulty](../018-difficulty/spec.md) me
 
 | Observation | First experiment | Revert if |
 | --- | --- | --- |
-| Frames arrive evenly but positions jump | Try a bounded 2× drawing grid for the 401 world. Keep the logical viewport, HUD resolution, hit areas and nearest-neighbour art. Verify road stripes separately because the road is drawn one logical row at a time. | Extra pixel work worsens pacing, edges blur, stripes crawl or shadows detach. |
+| Frames arrive evenly but positions jump | Check how each vehicle lands on the existing grid first. Defer the proposed 2× grid while testing [one rounding change](#third-implementation--401-traffic). | Extra pixel work worsens pacing, edges blur, stripes crawl or shadows detach. |
 | Long gaps coincide with expensive draws | Time scene and HUD work separately. Cache one measured source of repeated static work and invalidate it on resize and look changes. | Cached art goes stale or rebuilding it causes recurring stalls. |
 | Smooth movement still feels slow | Compare the selected difficulty and distance per game second with the baseline. Bring any proposed pace change back for design review. | Treat pace tuning as a separate decision. |
 
@@ -69,3 +69,26 @@ Run the Node suites, build, browser and [visual checks](../../CONTRIBUTING.md#vi
 [Round](../../js/round.js) applies one game step and computes the result. Games can override the clock, receipt details and view. The controller owns pause, replay, stage progression and the completion award. [Signal](../../tests/browser/round.spec.cjs) demonstrates the default controls and display. Follow the [contributor recipe](../../CONTRIBUTING.md#try-a-new-game) to run it. The registration is injected only into the test page and is absent from the build.
 
 Compared with `479d4aa`, 36 pairs matched on sampled movement, outcomes, points, wallet, streaks and ETA. Each level used the two frame schedules above with the three practice codes and Daily `261226`, plus `500017` and `261226` in the preserved lineup. This comparison pressed Right on the highway, Gas at cameras and Left elsewhere. The game build measured 153,345 bytes gzipped, including the shared code and all preserved game scripts.
+
+## Third implementation · 401 traffic
+
+Open the game normally for the baseline. For the trial, append `#401-motion` to the game URL and reload. Play `500007` at the same difficulty each time. The switch affects traffic in the three-game lineup and is never saved. Remove the fragment and reload to switch back.
+
+The [drawing test](../../tests/browser/motion.spec.cjs) measures the bottom of the nearest van in the opening half-second at 60 Hz in a 568 × 250 viewport. Rounding the top and height separately sometimes moves the van two rows at once. The [trial](../../js/scene.js) rounds the road contact point once and draws the van up from there. This matches the whole-pixel projection above without increasing the canvas size.
+
+| Difficulty | Longest stay on a row (frames) | Row changes | Largest jump (rows) |
+| --- | ---: | ---: | ---: |
+| Easy | 18 → 10 | 2 → 4 | 2 → 1 |
+| Medium | 13 → 8 | 4 → 5 | 1 → 1 |
+| Hard | 11 → 6 | 5 → 6 | 2 → 1 |
+
+The arrows compare baseline with trial. Offline, coasting to the results screen gave identical distances, scores, outcomes, receipts and minutes within each pair. Checks covered all three looks, sharp pixel edges, reduced motion, steering with Gas held, rotation and resume.
+
+Run the [timing comparison](../../tests/browser/performance.cjs) from `tests/browser` after installing the browser test dependencies.
+
+```sh
+node build.cjs
+COMPARE_401=1 ./node_modules/.bin/playwright test -c extended.config.cjs --project rendering --workers=1 --repeat-each=3
+```
+
+Desktop Chromium emulated a landscape Galaxy S24 at 568 × 250 with device scale 1. All 18 five-second runs averaged 60.0 fps, with median frame intervals of 16.7 ms, p95 of 16.7–16.8 ms and no gaps over 50 ms. Timing was effectively tied. Keep the regular view as the default while [physical phone comparisons](tasks.md#motion-trial) remain open.
