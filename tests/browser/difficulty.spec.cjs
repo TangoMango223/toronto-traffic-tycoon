@@ -11,12 +11,14 @@ test('offline Settings defaults to Medium, saves Easy and locks it during play',
   await page.goto(pathToFileURL(resolve(__dirname, '../../toronto-traffic-tycoon.html')).href);
   await choose('SETTINGS');
   await expect(button(page, 'Medium')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#difficultyStatus')).toContainText('25%');
-  for (const name of ['Easy', 'Medium', 'Hard']) await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#difficultyStatus')).toContainText('90% speed · 4 hearts');
+  for (const name of ['Easy', 'Medium', 'Hard', '6ix Hell']) await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+  await choose('6ix Hell');
+  await expect(page.locator('#difficultyStatus')).toContainText('110% speed · 2 hearts · 2 café lives');
   await choose('Hard');
-  await expect(page.locator('#difficultyStatus')).toContainText('Original');
+  await expect(page.locator('#difficultyStatus')).toContainText('100% speed · 3 hearts');
   await choose('Easy');
-  await expect(page.locator('#difficultyStatus')).toContainText('60%');
+  await expect(page.locator('#difficultyStatus')).toContainText('75% speed · 5 hearts');
   await choose('DONE');
   await page.reload();
   await choose('DAILY COMMUTE');
@@ -31,6 +33,11 @@ test('offline Settings defaults to Medium, saves Easy and locks it during play',
   await expect(button(page, 'DAILY COMMUTE')).toBeVisible();
   await choose('SETTINGS');
   await expect(button(page, 'Medium')).toBeEnabled();
+  await choose('6ix Hell');
+  await choose('DONE');
+  await page.reload();
+  await choose('SETTINGS');
+  await expect(button(page, '6ix Hell')).toHaveAttribute('aria-pressed', 'true');
   await choose('DONE');
   await expect(button(page, 'DAILY COMMUTE')).toBeFocused();
 });
@@ -67,7 +74,7 @@ test('the live clock applies each pace to all three games', async ({ page }) => 
   });
   const tick = ms => page.clock.runFor(ms);
   const select = name => button(page, name).press('Enter');
-  for (const [level, elapsed] of [['Medium', 1.6], ['Hard', 2], ['Easy', 1.25]]) {
+  for (const [level, elapsed] of [['Medium', 1.8], ['Hard', 2], ['Easy', 1.5], ['6ix Hell', 2.2]]) {
     await select('SETTINGS');
     await select(level);
     await select('DONE');

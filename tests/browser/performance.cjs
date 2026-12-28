@@ -10,7 +10,7 @@ if (compare) {
 }
 
 // Keep the clock real. Scripted outcomes are checked separately in the Node suites.
-for (const level of ['medium', 'hard', 'easy']) {
+for (const level of ['medium', 'hard', 'easy', '6ix-hell']) {
   for (const sample of samples) {
     const [code, trial] = sample.split('#');
     test('frame timing for ' + sample + ' on ' + level, async ({ page }) => {

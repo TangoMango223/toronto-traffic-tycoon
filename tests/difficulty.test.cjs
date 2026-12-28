@@ -2,22 +2,22 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const loadGame = require('./load-game.cjs');
 const input = { reset() {}, down: () => false };
-const levels = [['easy', 1.6], ['medium', 1.25], ['hard', 1]];
+const levels = [['easy', 0.75], ['medium', 0.9], ['hard', 1], ['6ix-hell', 1.1]];
 
-test('difficulty only changes challenge time and cannot change during a run', () => {
+test('difficulty scales active time and cannot change during a run', () => {
   const { createGame, Difficulty, Drive } = loadGame();
   const game = createGame(input, { threeGameFocus: true });
   const s = game.state;
   game.setDifficulty('unknown');
   assert.equal(s.difficulty.id, 'medium');
-  for (const [id, seconds] of levels) {
+  for (const [id, speed] of levels) {
     game.setDifficulty(id);
     assert.equal(Difficulty.seconds(s, 1), 1);
     game.start(500007, Drive);
     assert.equal(Difficulty.seconds(s, 1), 1);
     game.startNow();
     game.setDifficulty(id === 'easy' ? 'hard' : 'easy');
-    assert.equal(Difficulty.seconds(s, seconds), 1);
+    assert.equal(Difficulty.seconds(s, 1), speed);
     game.pause();
     game.setDifficulty('medium');
     assert.equal(Difficulty.seconds(s, 1), 0);
@@ -35,9 +35,9 @@ test('difficulty only changes challenge time and cannot change during a run', ()
   }
 });
 
-test('same game time gives the same Daily routes, police stop, score, ETA and café deals', () => {
+test('each level replays its own Daily routes, police stop, score, ETA and café deals', () => {
   const { createGame, Difficulty } = loadGame();
-  function commute(id, seconds) {
+  function commute(id) {
     const game = createGame(input, { threeGameFocus: true });
     game.setDifficulty(id);
     game.start(261226);
@@ -51,7 +51,7 @@ test('same game time gives the same Daily routes, police stop, score, ETA and ca
         game.startNow();
       }
       if (s.task.police) police = true;
-      const dt = (s.phase === 'active' ? seconds : 1) / 64;
+      const dt = 1 / 64;
       game.advance(Difficulty.seconds(s, dt));
     }
     assert.equal(s.mode, 'finish');
@@ -59,8 +59,7 @@ test('same game time gives the same Daily routes, police stop, score, ETA and ca
     assert.equal(police, true);
     return { stops, results: s.results, score: s.scoreParts, eta: game.eta() };
   }
-  const original = commute('hard', 1);
-  for (const [id, seconds] of levels.slice(0, 2)) assert.deepEqual(commute(id, seconds), original);
+  for (const [id] of levels) assert.deepEqual(commute(id), commute(id));
 });
 
 for (const blocked of [false, true]) {

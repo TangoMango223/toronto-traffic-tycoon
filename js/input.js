@@ -111,8 +111,9 @@ function createInput(mobile = false) {
         button.disabled = locked;
         button.setAttribute('aria-pressed', Difficulty.levels[i] === state.difficulty);
       });
-      const { extraPercent } = state.difficulty;
-      const pace = extraPercent ? extraPercent + '% more time to react.' : 'Original game speed.';
+      const { drive, rush } = Difficulty.rules(state);
+      const pace = Math.round(state.difficulty.speed * 100) + '% speed · ' +
+        drive.hearts + ' hearts · ' + rush.lives + ' café lives';
       $('difficultyStatus').textContent = locked ? 'Change difficulty on the title screen.' : pace;
       if (mobile) {
         const [gestures, buttons] = $('movementChoices').children;

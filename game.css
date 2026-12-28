@@ -289,7 +289,11 @@ button:focus-visible {
 
 #settings { width: min(94vw, 440px) }
 #settings [role=group] { display: grid; gap: 6px }
-#difficultyChoices { grid-template-columns: repeat(3, 1fr) }
+#difficulty { container-type: inline-size }
+#difficultyChoices { grid-template-columns: 1fr 1fr }
+@container (min-width: 390px) {
+  #difficultyChoices { grid-template-columns: 0.85fr 1fr 0.85fr 1.3fr }
+}
 #difficultyChoices button:disabled { cursor: default }
 #difficultyChoices button:disabled[aria-pressed=false] { opacity: 0.65 }
 #difficultyStatus { font-size: 0.9em; margin: 8px 0 0; color: #dfd8f4 }
