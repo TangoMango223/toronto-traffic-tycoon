@@ -13,7 +13,7 @@ module.exports = defineConfig({
     {
       name: 'iphone-webkit',
       use: { ...devices['iPhone 14 landscape'], browserName: 'webkit' },
-      testMatch: ['apple.spec.cjs', 'offline.spec.cjs', 'last-seat.spec.cjs', 'difficulty.spec.cjs', 'instructions.spec.cjs'],
+      testMatch: ['apple.spec.cjs', 'motion.spec.cjs', 'offline.spec.cjs', 'last-seat.spec.cjs', 'difficulty.spec.cjs', 'instructions.spec.cjs'],
     },
     { name: 'rendering', testMatch: 'performance.cjs' },
   ],

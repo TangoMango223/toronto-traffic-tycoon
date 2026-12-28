@@ -1,6 +1,6 @@
 'use strict';
 
-function createScene(graphics, sprites, state) {
+function createScene(graphics, sprites, state, { alignTraffic = false } = {}) {
   const { ctx, box, line, oval, letters, draw } = graphics;
   const { ink, gold, mint } = graphics.palette;
   const { round, floor } = Math;
@@ -222,8 +222,14 @@ function createScene(graphics, sprites, state) {
     oval(x, y, w * 0.54, w * 0.065, '#151329bb');
   }
   function vehicle(x, y, w, id, brake = false) {
+    // On the highway grid, rounding top and height separately can move the
+    // tyres two rows in one frame. Anchor traffic at the shadow instead.
+    // Sprite zero is the player, whose steering uses a rotated transform.
+    const car = cars[id];
+    const anchored = alignTraffic && route && id !== 0;
+    if (anchored) y = round(y);
     shadow(x, y, w);
-    draw(cars[id], x, y, w);
+    draw(car, x, y, w, anchored ? round(w * car.height / car.width) : undefined);
     if (brake) {
       for (const side of [-1, 1]) {
         const a = x + side * w * 0.29,

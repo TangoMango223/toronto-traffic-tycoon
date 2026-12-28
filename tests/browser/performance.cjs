@@ -1,12 +1,21 @@
 const { test, expect } = require('./fixtures.cjs');
 const { appendFileSync } = require('node:fs');
 
+// Opt in locally to paired mobile samples. Never run timing comparisons in parallel.
+const compare = process.env.COMPARE_401 === '1';
+const samples = compare ? ['500007', '500007#401-motion'] : ['500007', '500003', '900006'];
+if (compare) {
+  const { devices } = require('@playwright/test');
+  test.use({ ...devices['Galaxy S24 landscape'], viewport: { width: 568, height: 250 }, deviceScaleFactor: 1 });
+}
+
 // Keep the clock real. Scripted outcomes are checked separately in the Node suites.
 for (const level of ['medium', 'hard', 'easy']) {
-  for (const code of ['500007', '500003', '900006']) {
-    test('frame timing for ' + code + ' on ' + level, async ({ page }) => {
+  for (const sample of samples) {
+    const [code, trial] = sample.split('#');
+    test('frame timing for ' + sample + ' on ' + level, async ({ page }) => {
       await page.addInitScript(id => globalThis.localStorage.setItem('toronto-traffic-tycoon-difficulty', id), level);
-      await page.goto('/');
+      await page.goto(trial ? '/#' + trial : '/');
       const button = name => page.getByRole('button', { name, exact: true });
       await button('CHEAT CODES').click();
       await page.locator('#code').fill(code);
@@ -30,7 +39,7 @@ for (const level of ['medium', 'hard', 'easy']) {
       const percentile = p => intervals[Math.floor(intervals.length * p)].toFixed(1);
       const p95 = percentile(0.95);
       const fps = intervals.length * 1000 / (times.at(-1) - times[0]);
-      const summary = code + ' (' + level + ') averaged ' + fps.toFixed(1) +
+      const summary = sample + ' (' + level + ') averaged ' + fps.toFixed(1) +
         ' fps, median ' + percentile(0.5) + ' ms, p95 ' + p95 + ' ms, gaps over 50 ms ' +
         intervals.filter(ms => ms > 50).length + '.';
       console.log(summary);

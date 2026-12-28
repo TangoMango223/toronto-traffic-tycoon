@@ -1,6 +1,6 @@
 const { defineConfig, devices } = require('@playwright/test');
 
-const mobileTests = ['mobile.spec.cjs', 'android.spec.cjs', 'apple.spec.cjs'];
+const mobileTests = ['mobile.spec.cjs', 'android.spec.cjs', 'apple.spec.cjs', 'motion.spec.cjs'];
 const baseURL = 'http://127.0.0.1:4173';
 module.exports = defineConfig({
   webServer: {
@@ -15,12 +15,12 @@ module.exports = defineConfig({
     { name: 'touch desktop', testIgnore: mobileTests, use: { hasTouch: true } },
     {
       name: 'android',
-      testMatch: ['android.spec.cjs', 'offline.spec.cjs', 'last-seat.spec.cjs', 'difficulty.spec.cjs', 'instructions.spec.cjs'],
+      testMatch: ['android.spec.cjs', 'motion.spec.cjs', 'offline.spec.cjs', 'last-seat.spec.cjs', 'difficulty.spec.cjs', 'instructions.spec.cjs'],
       use: { ...devices['Galaxy S24 landscape'], deviceScaleFactor: 1 },
     },
     {
       name: 'iphone',
-      testMatch: ['apple.spec.cjs', 'offline.spec.cjs', 'last-seat.spec.cjs', 'difficulty.spec.cjs', 'instructions.spec.cjs'],
+      testMatch: ['apple.spec.cjs', 'motion.spec.cjs', 'offline.spec.cjs', 'last-seat.spec.cjs', 'difficulty.spec.cjs', 'instructions.spec.cjs'],
       use: { ...devices['iPhone 14 landscape'], browserName: 'chromium', deviceScaleFactor: 1 },
     },
     {
