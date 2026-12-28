@@ -63,3 +63,9 @@ Run one experiment at a time. Keep rendering changes independent of library work
 | Reuse and document | Add a test fixture and contributor recipe. Share storage access only where fallback and validation agree. Keep the current offline script order visible to the [build and test loader](../../scripts/game-files.cjs). | Prove the fixture can be added and removed without altering shared game logic. Check blocked storage, older saves and the preserved five-stop lineup. |
 
 Run the Node suites, build, browser and [visual checks](../../CONTRIBUTING.md#visual-review-and-accessibility) at each affected stage. Cover [Android](../015-mobile-playtest/spec.md), [Apple](../016-apple-landscape/spec.md), touchscreen laptops and narrow desktops, including a 568 × 250 playfield, offline launch and reduced motion. Compare seeded outcomes before and after under the same frame schedule, including irregular intervals. Keep device evidence separate from simulation results.
+
+## Second implementation · a shared round
+
+[Round](../../js/round.js) applies one game step and computes the result. Games can override the clock, receipt details and view. The controller owns pause, replay, stage progression and the completion award. [Signal](../../tests/browser/round.spec.cjs) demonstrates the default controls and display. Follow the [contributor recipe](../../CONTRIBUTING.md#try-a-new-game) to run it. The registration is injected only into the test page and is absent from the build.
+
+Compared with `479d4aa`, 36 pairs matched on sampled movement, outcomes, points, wallet, streaks and ETA. Each level used the two frame schedules above with the three practice codes and Daily `261226`, plus `500017` and `261226` in the preserved lineup. This comparison pressed Right on the highway, Gas at cameras and Left elsewhere. The game build measured 153,345 bytes gzipped, including the shared code and all preserved game scripts.
