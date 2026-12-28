@@ -4,7 +4,10 @@
 
 ## Unreleased
 
-No player-facing changes yet.
+### Changed
+
+- **Before each game** — Look for the arrows beside your car, the first target on the speedometer or the paths to the café queues. Choose **Wait for me** in Settings to take your time.
+- **How to play** — Match each game icon to a short tip for swipes, touch buttons or keyboard.
 
 ## 2026-12-27 · Pick your pace
 

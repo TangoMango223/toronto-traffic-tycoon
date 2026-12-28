@@ -4,19 +4,17 @@
 
 On a phone, the commute can feel slow or uneven even when a swipe registers immediately. Start with the view down the 401. Can you follow the cars as they approach, judge a gap and see the lane markings flow past at a steady pace?
 
-Keep JavaScript and Canvas. First test whether drawing the same drive differently helps. Then make it easier to build the next minigame from the parts that already work.
+Keep JavaScript and Canvas. Measure motion before changing how the road is drawn. Start sharing components with the instructions because every minigame needs to teach a first move.
 
 ## Sketch · teach the first move
 
 Someone new to quick-fire games may spend the countdown reading all the rules and miss their first move. Use the existing paused scene as the example. Put one action in large type, draw where it happens, then give the goal in a shorter line. Keep How to Play as a quick illustrated reminder. Match the icons in Game Modes.
 
-```text
-401 EXPRESS                SPEED CAMERA HELL           COFFEE RUSH
-Swipe to dodge             Hold Gas                    Swipe to a line
-      traffic              72 → [83–97]                prints       prints
- ←   your car   →               ↑ target                  └── you ──┘
-750 m in 33 s              In range at flash           Order → Grab → 504
-```
+These are captures from the offline game in a 568 × 250 emulated phone viewport with Swipes enabled. Try the same examples from Cheat Codes.
+
+| 401 Express · `500007` | Speed Camera Hell · `500003` | Coffee Rush · `900006` |
+| --- | --- | --- |
+| ![Arrows show the lanes beside the player’s car.](../../docs/images/ready-401.png) | ![Hold Gas to move from 72 into the marked 83–97 range before the flash.](../../docs/images/ready-camera.png) | ![Arrows and dotted paths lead from the player to two pairs of footprints.](../../docs/images/ready-cafe.png) |
 
 - **401 Express.** Leave the road and player car visible. Show left and right beside the car. Give the action priority over the drive number, radio chatter and horn. Keep the distance, time and heart requirement visible.
 - **Speed Camera Hell.** Read the actual first band and speed. Point to the marked arc and name Gas or Brake. Show how many flashes to clear for this run. Keep the pedals usable during the countdown. A live OK and a clear photo confirm success.

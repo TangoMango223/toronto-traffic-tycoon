@@ -8,6 +8,8 @@ Play on a desktop, laptop or [Android device, iPhone or iPad in landscape](#mobi
 
 **Pick your pace** in **Settings → Difficulty** on the title screen. **Medium** starts you with 25% more time to react. Choose **Easy** for 60% more time or **Hard** for the original speed. The route and goals stay the same.
 
+**First time playing?** Choose **Settings → Instruction time → Wait for me**. Find the arrows beside your car, the marked speed range or the footprints in the café. Tap **Start now** when you’re ready.
+
 ## Daily Commute
 
 Tap **Daily Commute** or press **Enter** on the title screen. Drive once, face one to three rounds of cameras, then make one 15-second café run. A miss still gets you to the next stop. Everyone gets the same route until midnight in Toronto.
@@ -307,7 +309,7 @@ Found a bug or have a suggestion? [Open a GitHub issue](https://github.com/Tango
 
 Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game checks](CONTRIBUTING.md#game-checks) and [release workflow](CONTRIBUTING.md#vercel-deployments). Use a separate `feature/` branch and worktree for each task, including docs. Target `develop` with your PR.
 
-For the [visual instruction sketches, mobile motion and shared components](specs/019-mobile-motion/spec.md#sketch--teach-the-first-move), see Spec 019 and its [tracker](specs/019-mobile-motion/tasks.md).
+See [Spec 019](specs/019-mobile-motion/spec.md) for visual instructions, mobile motion and shared components. Follow the [tracker](specs/019-mobile-motion/tasks.md).
 
 | Current playtest | Tracker |
 | --- | --- |
