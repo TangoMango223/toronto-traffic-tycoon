@@ -257,12 +257,29 @@ test('500003 clears all twelve photos, earns the full POLICE bonus and replays',
   if (hasTouch) await page.mouse.up();
   else await page.keyboard.up('ArrowDown');
   await page.clock.runFor(2300);
-  if (hasTouch) {
-    await select('2019 receipt');
-    await select('Ketchup');
-  } else {
-    for (const key of ['ArrowRight', 'Space', 'ArrowDown', 'Space']) await page.keyboard.press(key);
+  async function pull(label, give = false) {
+    if (hasTouch) {
+      const item = await button('Pull ' + label).boundingBox();
+      await page.mouse.move(item.x + item.width / 2, item.y + item.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(item.x + item.width / 2, item.y + item.height / 2 + 40);
+      await page.mouse.up();
+    } else await page.keyboard.down('Space');
+    await page.clock.runFor(600);
+    if (!hasTouch) await page.keyboard.up('Space');
+    const action = (give ? 'GIVE ' : 'SET ASIDE ') + label;
+    await expect(button(action)).toBeInViewport();
+    if (hasTouch) await select(action);
+    else await page.keyboard.press(give ? 'ArrowRight' : 'ArrowLeft');
+    await page.clock.runFor(100);
   }
+  if (!hasTouch) await page.keyboard.press('ArrowLeft');
+  await pull('TTC transfer');
+  await pull('2019 receipt', true);
+  if (!hasTouch) await page.keyboard.press('ArrowLeft');
+  await pull('Condo fob');
+  await pull('Licence');
+  await pull('Ketchup', true);
   await page.clock.runFor(5500);
   for (const [key, label] of [['ArrowDown', 'A sandwich.'], ['ArrowUp', 'To the diner?'], ['ArrowUp', 'The menu.']]) {
     await expect(button(label)).toBeInViewport();

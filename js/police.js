@@ -11,18 +11,28 @@ const Police = (() => {
   function storyIndex(seed) {
     return Math.floor(Course.randomSource(seed ^ 0x474c4f56)() * lines.stories.length);
   }
+  const pullSeconds = 0.55;
+
+  function gloveBox(request, buried, random) {
+    const junk = Course.shuffled(lines.items.filter(item => !request.includes(item)), random);
+    const targets = Course.shuffled(request, random);
+    // Each stack is front to back. Keep the third equally deep so its
+    // silhouette doesn't give away which two contain the requested objects.
+    const depth = 1 + Math.max(...buried);
+    const stacks = Array.from({ length: 3 }, (_, i) =>
+      Array.from({ length: depth }, (_, j) => j === buried[i] ? targets[i] : junk.pop()));
+    return Course.shuffled(stacks, random);
+  }
   function start(state, actions) {
     const seed = state.playlist[state.stage].seed;
     const random = Course.randomSource(seed ^ 0x504f4c49);
     const [prop, opener] = Course.shuffled(lines.officers, random)[0];
     const story = storyIndex(seed);
     const { targets } = lines.stories[story];
-    const others = lines.items.filter(item => !targets.includes(item.id));
-    const decoys = Course.shuffled(others, random).slice(0, 4);
     const request = targets.map(id => itemsById.get(id));
-    const items = Course.shuffled([...request, ...decoys], random);
+    const stacks = gloveBox(request, Difficulty.rules(state).camera.buried, random);
     const p = state.task.police = {
-      prop, opener, story, request, items, cursor: 0, found: [],
+      prop, opener, story, request, stacks, cursor: 0, found: [],
       index: 0, next: 'start', smiles: 0,
       speed: 18, distance: 0, awards: [], points: 0,
     };
@@ -75,32 +85,67 @@ const Police = (() => {
     p.smiles = Math.min(3, p.smiles + p.gain);
     enter(p, 'reaction', 2, actions);
   }
+  function reach(p, direction) {
+    for (let i = 0; i < p.stacks.length; i++) {
+      p.cursor = (p.cursor + direction + p.stacks.length) % p.stacks.length;
+      if (p.stacks[p.cursor].length) return;
+    }
+  }
+  function rummage(state, key, actions) {
+    const p = state.task.police;
+    if (p.inHand) {
+      const give = key === 'ArrowRight';
+      if (!give && key !== 'ArrowLeft') return;
+      const item = p.inHand;
+      p.inHand = null;
+      if (p.request.some(target => target.id === item.id)) {
+        if (give) p.found.push(item.id);
+        else p.stacks[p.cursor].unshift(item);
+      } else if (give) p.joke = item.joke;
+      if (p.found.length === p.request.length) finishSearch(state, actions);
+      else if (!p.stacks[p.cursor].length) reach(p, 1);
+      return;
+    }
+    if (/^lift[0-2]$/.test(key)) {
+      // A downward drag commits the pull, as does an accessible button click.
+      const index = Number(key[4]);
+      if (p.pull && p.cursor !== index) return;
+      if (!p.stacks[index].length) return;
+      p.cursor = index;
+      p.pull = { progress: p.pull?.progress ?? 0, committed: true };
+      p.joke = null;
+      return;
+    }
+    if (p.pull) return;
+    if (key === 'ArrowLeft' || key === 'ArrowRight') return reach(p, key === 'ArrowLeft' ? -1 : 1);
+    if (/^grab[0-2]$/.test(key)) p.cursor = Number(key[4]);
+    else if (key !== 'Space') return;
+    if (!p.stacks[p.cursor].length) return;
+    p.joke = null;
+    p.pull = { progress: 0, key };
+  }
   function press(state, key, actions) {
     const p = state.task.police;
     const dir = directions.indexOf(key);
     if (p.phase === 'question' && dir >= 0) {
       answer(state, p.question.choices[dir], actions);
-    } else if (p.phase === 'glove') {
-      if (dir >= 0) {
-        const col = p.cursor % 3;
-        p.cursor = dir % 2 ? p.cursor - col + (col + (dir === 1 ? 1 : 2)) % 3 : (p.cursor + 3) % 6;
-        return;
-      }
-      if (/^item[0-5]$/.test(key)) p.cursor = Number(key[4]);
-      else if (key !== 'Space') return;
-      const item = p.items[p.cursor];
-      if (p.found.includes(item.id)) return;
-      if (p.request.some(target => target.id === item.id)) {
-        p.found.push(item.id);
-        p.joke = null;
-      } else p.joke = item.joke;
-      if (p.found.length === p.request.length) finishSearch(state, actions);
-    }
+    } else if (p.phase === 'glove') rummage(state, key, actions);
   }
   function update(state, dt, actions) {
     const p = state.task.police;
     const step = Math.min(dt, p.time);
     p.time -= step;
+    if (p.phase === 'glove' && p.pull) {
+      if (!p.pull.committed && !actions.down(p.pull.key)) p.pull = null;
+      else {
+        p.pull.progress += step / pullSeconds;
+        if (p.pull.progress >= 1 - 1e-8) {
+          p.inHand = p.stacks[p.cursor].shift();
+          actions.reset();
+          p.pull = null;
+        }
+      }
+    }
     if (p.phase === 'brake') {
       const braking = actions.down('ArrowDown');
       const moving = braking ? Math.min(step, p.speed / deceleration) : step;

@@ -13,7 +13,6 @@ const PoliceDialogue = {
   items: [
     { id: 'licence', label: 'Licence', joke: 'Nice photo. Did you take it before lunch?' },
     { id: 'insurance', label: 'Insurance', joke: 'Does this cover emotional damage on the DVP?' },
-
     { id: 'costco', label: 'Costco card', joke: 'Expired! You will need to renew that. Eventually.' },
     { id: 'oldReceipt', label: '2019 receipt', joke: 'A medium was HOW much?' },
     { id: 'money', label: 'Tire money', joke: 'I am six dollars away from a canoe.' },
@@ -28,7 +27,6 @@ const PoliceDialogue = {
   parked: 'Right on the stripes. Beautiful.',
   early: 'A little closer, please. I left my hiking boots at home.',
   late: 'Perfect. For the next spot.',
-  search: 'Match the pictures above.',
   missingOne: 'Found the other one under the seat.',
   missingBoth: 'Found both. In the other glove.',
   timeout: "Take your time. I'll do the talking.",
@@ -93,7 +91,7 @@ const PoliceDialogue = {
         },
         lunch: {
           ask: "What's for lunch today?",
-          direct: ['A sandwich.', 'Thank you. One word fits.'],
+          direct: ['A sandwich.', 'I will bring the ketchup.'],
           backup: ['Leftovers.', 'Efficient.'],
           book: ['Toast and traffic jam.', 'Spread it over six lanes.'],
           coffee: ['Coffee and a backup coffee.', 'Finally. A balanced meal.'],
@@ -158,7 +156,7 @@ const PoliceDialogue = {
           coffee: ['After the morning rush.', 'See you at three.'],
           map: ['At the next red light.', 'So immediately.'],
           receipt: ['On sample day.', 'I will try a night first.'],
-          wild: [['When he moves out.', 'The raccoon has a lease?'], ['Bring a shoebox.', 'For the furniture?']],
+          wild: [['Ask the raccoon.', 'Is he the landlord?'], ['Bring a shoebox.', 'For the furniture?']],
         },
       },
     },
@@ -184,7 +182,7 @@ const PoliceDialogue = {
           book: ['A little compressTO.', 'That was a squeeze.', 'fare'],
           coffee: ['Take the mugs out.', 'That frees up the back seat.', 'stop'],
           map: ['Run a second loop.', 'We could charge by the lap.', 'fare'],
-          receipt: ['Stack the small ones.', 'Please return the passengers upright.', 'stop'],
+          receipt: ['Get the jumbo size.', 'One accordion bus coming up.', 'stop'],
           wild: [['Fold the passengers.', 'Try the seats first.', 'stop'],
             ['Everyone breathe in.', 'And hold until Broadview.', 'stop']],
         },

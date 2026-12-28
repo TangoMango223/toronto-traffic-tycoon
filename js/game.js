@@ -45,8 +45,10 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
     // Only New Run filters repeats. Codes and retries always use the original seed.
     if (threeGameFocus && state.practice === event && event.practiceVariant) {
       const previous = event.practiceVariant(state.playlist[0].seed);
+      const first = seed;
       while (event.practiceVariant(practiceSeed(seed)) === previous) {
         seed = seed === 899999 ? 500000 : seed + 1;
+        if (seed === first) break;
       }
     }
     start(seed, event);

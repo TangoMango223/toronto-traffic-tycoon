@@ -141,16 +141,35 @@ test('landscape pedals, glove box and branching replies work on a short screen',
   await tick(2300);
   const request = await page.evaluate(() => window.run.task.police.request.map(item => item.label));
   expect(request).toEqual(['2019 receipt', 'Ketchup']);
-  await expect(button(page, 'Insurance')).toHaveAccessibleDescription(/Find 2019 receipt and Ketchup/);
-  await tap('Insurance');
+  await expect(button(page, 'Pull Condo fob')).toHaveAccessibleDescription(/Find 2019 receipt and Ketchup/);
+  await tap('Pull Condo fob');
+  await tick(200);
+  await expect(button(page, 'Pull Condo fob')).toBeVisible();
+  async function rummage(label, give = false) {
+    const start = await point('Pull ' + label);
+    await touch('Start', start);
+    await touch('Move', { ...start, y: start.y + 42 });
+    await touch('End');
+    await tick(300);
+    expect(await page.evaluate(() => !!window.run.task.police.inHand)).toBe(false);
+    await tick(300);
+    const action = (give ? 'GIVE ' : 'SET ASIDE ') + label;
+    expect((await button(page, action).boundingBox()).height).toBeGreaterThanOrEqual(48);
+    await tap(action);
+    await tick(100);
+  }
+  await rummage('Condo fob');
+  await hold('Pull Licence', 600);
+  await tap('SET ASIDE Licence');
   await tick(100);
-  await tap(request[1]);
-  await tick(100);
-  await expect(button(page, 'Ketchup found')).toBeVisible();
+  await rummage(request[1], true);
+  await touch('Start', await point('Pull TTC transfer'));
+  await tick(200);
   const clock = () => page.evaluate(() => window.run.task.police.time);
   await page.setViewportSize({ width: 250, height: 568 });
   await expect(page.locator('#rotate')).toBeVisible();
   const paused = await clock();
+  await touch('Cancel');
   await tick(1000);
   await page.setViewportSize({ width: 568, height: 250 });
   await expect(page.locator('#rotate')).toBeHidden();
@@ -158,7 +177,8 @@ test('landscape pedals, glove box and branching replies work on a short screen',
   expect(await clock()).toBe(paused);
   await tap('RESUME');
   await tick(100);
-  await tap(request[0]);
+  await rummage('TTC transfer');
+  await rummage(request[0], true);
   await tick(5500);
   for (const answer of ['A sandwich.', 'To the diner?', 'The menu.']) {
     expect((await button(page, answer).boundingBox()).height).toBeGreaterThanOrEqual(48);

@@ -441,12 +441,13 @@ test('POLICE awards each phase independently and pays once even after twelve mis
     assert.equal(p.phase, 'parked');
     game.advance(p.time);
     assert.equal(p.phase, 'glove');
-    game.press('item' + p.items.findIndex(item => item.id === p.request[0].id));
-    game.press('Space');
-    game.press('item' + p.items.findIndex(item => !p.request.includes(item)));
+    giveItem(game, p, p.request[0].id);
+    game.press('lift0');
+    game.advance(0.6);
+    game.press('ArrowRight');
     assert.ok(p.joke);
     assert.equal(p.found.length, 1);
-    if (mask & 2) game.press('item' + p.items.findIndex(item => item.id === p.request[1].id));
+    if (mask & 2) giveItem(game, p, p.request[1].id);
     else game.advance(8);
     assert.equal(p.phase, 'searched');
     game.advance(p.time);
@@ -485,21 +486,17 @@ test('POLICE awards each phase independently and pays once even after twelve mis
 });
 
 test('glove box scoring uses item IDs even if the labels or jokes change', () => {
-  const { game, t } = focusCameras();
-  game.advance(32);
-  const p = t.police;
-  for (const phase of ['mirror', 'brake', 'parked']) {
-    assert.equal(p.phase, phase);
-    game.advance(p.time);
-  }
-  const decoy = p.items.findIndex(item => !p.request.includes(item));
-  p.items[decoy] = { ...p.items[decoy], label: p.request[0].label, joke: '' };
-  game.press('item' + decoy);
+  const { game } = focusCameras();
+  const p = openGloveBox(game);
+  p.stacks[0][0] = { ...p.stacks[0][0], label: p.request[0].label, joke: '' };
+  game.press('lift0');
+  game.advance(0.6);
+  game.press('ArrowRight');
   assert.equal(p.found.length, 0);
-  for (const { id } of p.request) {
-    const i = p.items.findIndex(item => item.id === id);
-    p.items[i] = { id, label: 'New label', joke: 'Found it!' };
-    game.press('item' + i);
+  for (const target of p.request) {
+    const stack = p.stacks.find(items => items.includes(target));
+    stack[stack.indexOf(target)] = { id: target.id, label: 'New label', joke: 'Found it!' };
+    giveItem(game, p, target.id);
   }
   assert.equal(p.phase, 'searched');
   assert.equal(p.awards[1], 150);
@@ -516,37 +513,89 @@ function openGloveBox(game) {
   return p;
 }
 
-function giveItems(game, p, request) {
-  for (const { id } of request) {
-    game.press('item' + p.items.findIndex(item => item.id === id));
+function giveItem(game, p, id) {
+  const i = p.stacks.findIndex(stack => stack.some(item => item.id === id));
+  assert.ok(i >= 0);
+  const depth = p.stacks[i].findIndex(item => item.id === id);
+  for (let j = 0; j <= depth; j++) {
+    game.press('lift' + i);
+    game.advance(0.6);
+    assert.ok(p.inHand);
+    game.press(j < depth ? 'ArrowLeft' : 'ArrowRight');
   }
-  assert.equal(p.phase, 'searched');
-  assert.equal(p.awards[1], 150);
+  assert.ok(p.found.includes(id));
 }
 
-test('POLICE varies the requested pair on New Run and accepts either order on retry', () => {
+test('glove box rejects tap spam and protects targets put aside or interrupted', () => {
+  const { game, keys } = focusCameras();
+  const p = openGloveBox(game);
+  const original = JSON.stringify(p.stacks);
+  for (let i = 0; i < 3; i++) {
+    game.press('grab' + i);
+    game.advance(0.1);
+  }
+  assert.equal(JSON.stringify(p.stacks), original);
+  assert.equal(p.found.length, 0);
+  keys.add('Space');
+  game.press('Space');
+  game.advance(0.3);
+  assert.ok(p.pull.progress > 0.5);
+  game.pause();
+  const time = p.time;
+  game.advance(10);
+  assert.equal(p.time, time);
+  game.pause();
+  game.advance(0.4);
+  assert.equal(JSON.stringify(p.stacks), original);
+  game.press('lift2');
+  game.advance(0.55);
+  assert.equal(p.inHand.id, 'transfer');
+  game.press('ArrowLeft');
+  game.press('lift2');
+  game.advance(0.55);
+  assert.equal(p.inHand.id, 'oldReceipt');
+  game.press('ArrowLeft');
+  assert.equal(p.stacks[2][0].id, 'oldReceipt');
+  giveItem(game, p, 'oldReceipt');
+  game.advance(p.time);
+  assert.equal(p.awards[1], 0);
+});
+
+test('burial depth scales with difficulty and all requests work in either order', () => {
+  for (const [level, depths] of Object.entries({ easy: [0, 1], medium: [1, 1], hard: [1, 2], '6ix-hell': [2, 2] })) {
+    const pairs = new Set();
+    for (let seed = 500000; seed < 500040; seed++) {
+      const { game } = focusCameras(seed, false, level);
+      const p = openGloveBox(game);
+      pairs.add(p.request.map(item => item.id).sort().join());
+      const original = JSON.stringify(p.stacks);
+      const items = p.stacks.flat();
+      assert.equal(new Set(items.map(item => item.id)).size, items.length);
+      assert.ok(items.every(item => item.label && item.joke));
+      const covers = p.stacks.map(stack => stack.findIndex(item => p.request.includes(item)));
+      assert.deepEqual([...covers].filter(n => n >= 0).sort(), depths);
+      for (const item of p.request) giveItem(game, p, item.id);
+      assert.equal(p.awards[1], 150);
+      game.retry();
+      game.startNow();
+      const replay = openGloveBox(game);
+      assert.deepEqual(replay.request, p.request);
+      assert.equal(JSON.stringify(replay.stacks), original);
+      assert.equal(replay.prop, p.prop);
+      for (const item of [...p.request].reverse()) giveItem(game, replay, item.id);
+      assert.equal(replay.awards[1], 150);
+    }
+    assert.equal(pairs.size, 6);
+  }
+});
+
+test('POLICE varies the requested pair on consecutive New Runs', () => {
   const { game } = focusCameras();
   let previous;
   for (let i = 0; i < 50; i++) {
-    const p = openGloveBox(game);
-    const pair = p.request.map(item => item.id).sort().join();
+    const pair = openGloveBox(game).request.map(item => item.id).sort().join();
     assert.notEqual(pair, previous);
     previous = pair;
-    assert.equal(new Set(p.items.map(item => item.id)).size, 6);
-    assert.ok(p.items.every(item => item.label && item.joke));
-    for (const item of p.items.filter(item => !p.request.includes(item))) {
-      game.press('item' + p.items.indexOf(item));
-      assert.equal(p.joke, item.joke);
-      assert.equal(p.found.length, 0);
-    }
-    giveItems(game, p, p.request);
-    game.retry();
-    game.startNow();
-    const replay = openGloveBox(game);
-    assert.deepEqual(replay.request, p.request);
-    assert.deepEqual(replay.items, p.items);
-    assert.equal(replay.prop, p.prop);
-    giveItems(game, replay, [...p.request].reverse());
     game.practice(SpeedTrap);
     game.startNow();
   }
