@@ -90,6 +90,37 @@ function policeProp(g, prop, x, y) {
       box(-3, -2, 6, 5, red);
       box(-1, -4, 3, 2, mint);
       break;
+    case 'fob':
+      panel(-5, -13, 10, 10, ink, white, 2);
+      panel(-9, -7, 18, 19, '#6495ee', ink, 2);
+      box(-5, -4, 10, 3, white);
+      panel(-3, 2, 6, 6, gold, ink, 1);
+      break;
+    case 'transfer':
+      box(-10, -12, 20, 24, white);
+      box(-10, -12, 20, 5, red);
+      box(-7, -5, 14, 2, ink);
+      for (const dx of [-7, -2, 3]) box(dx, -1, 3, 3, ink);
+      for (let i = -10; i < 10; i += 4) box(i, 5, 2, 1, ink);
+      box(-10, 8, 20, 4, red);
+      break;
+    case 'keys':
+      panel(-7, -13, 14, 10, ink, white, 2);
+      for (const dx of [-9, 2]) {
+        const metal = dx < 0 ? gold : white;
+        panel(dx, -7, 9, 9, metal, ink, 1);
+        box(dx + 3, -5, 3, 2, ink);
+        box(dx + 2, 1, 3, 11, metal);
+        box(dx + 5, 6, 3, 2, metal);
+        box(dx + 5, 10, 2, 2, metal);
+      }
+      break;
+    case 'stub':
+      panel(-13, -8, 26, 16, white, ink, 1);
+      box(-12, -7, 12, 14, '#166b51');
+      g.letters('P', -6, -4, 1.2, white);
+      for (const dx of [2, 5, 7, 10]) box(dx, -5, 1, 10, ink);
+      break;
     default: {
       const colour = { licence: '#94dfff', insurance: '#ffaaba', money: gold, costco: white }[prop];
       panel(-14, -9, 28, 18, colour, ink, 1);
@@ -138,7 +169,7 @@ function drawPoliceHud(g, view, game, region, touch) {
   const p = task.police;
   const u = Math.min(width / 245, (height - 30) / 236, 1.55);
   const top = 30 + (height - 30 - 236 * u) / 2;
-  const w = Math.min(332, width / u - 12);
+  const w = Math.min(p.phase === 'glove' ? 440 : 332, width / u - 12);
   const half = w / 2;
   const road = ['mirror', 'brake', 'parked'].includes(p.phase);
   const timed = ['glove', 'brake', 'question'].includes(p.phase);
@@ -147,8 +178,28 @@ function drawPoliceHud(g, view, game, region, touch) {
   const text = (s, x, y, scale = 1.3, colour = white, space = w - 12) =>
     letters(s, x, y, Math.min(scale, space / (s.length * 6)), colour);
   function control(id, label, x, y, width, height, key, held = false) {
-    region('police-' + id, label, center + (x - width / 2) * u, top + y * u, width * u, height * u,
+    const button = region('police-' + id, label, center + (x - width / 2) * u, top + y * u, width * u, height * u,
       () => game.press(key), held ? key : null);
+    if (held) return;
+    const hint = p.phase === 'glove'
+      ? 'Find ' + p.request.map(item => item.label).join(' and ') + '. ' + p.found.length + ' of 2 found.'
+      : p.question.ask + ' ' + p.smiles + ' of 3 smiles.';
+    if (button.ariaDescription !== hint) button.ariaDescription = hint;
+  }
+  function tick(x, y) {
+    g.line(x - 5, y, x - 1, y + 4, mint, 3);
+    g.line(x - 1, y + 4, x + 6, y - 5, mint, 3);
+  }
+  function request(y) {
+    const slot = half - 6;
+    p.request.forEach(({ id, label }, i) => {
+      const left = (i - 1) * slot + 2;
+      const found = p.found.includes(id);
+      panel(left, y, slot - 4, 34, found ? '#165450' : ink, found ? mint : gold, 2);
+      policeProp(g, id, left + 19, y + 17);
+      text(label, left + slot / 2 + 6, y + 12, 1.34, found ? mint : gold, slot - 60);
+      if (found) tick(left + slot - 16, y + 16);
+    });
   }
   function speech(line, y, smiling = false) {
     policePortrait(g, -half + 29, y + 30, p.prop, smiling);
@@ -221,25 +272,27 @@ function drawPoliceHud(g, view, game, region, touch) {
     }
   } else if (p.phase === 'glove') {
     panel(-half, 0, w, 233, '#282341', ink);
-    text('FIND LICENCE + INSURANCE', 0, 10, 1.45, gold);
-    text(touch ? 'TAP BOTH DOCUMENTS' : 'ARROWS TO MOVE / SPACE TO PICK', 0, 30, 1.1);
+    text((touch ? 'TAP BOTH' : 'FIND BOTH') + '   ' + p.found.length + '/2', 0, 5, 1.4, gold);
+    request(20);
     const cell = (w - 12) / 3;
     p.items.forEach(({ id, label }, i) => {
-      const x = (i % 3 - 1) * cell, y = 49 + Math.floor(i / 3) * 63;
-      const found = p.found.includes(i);
+      const x = (i % 3 - 1) * cell, y = 58 + Math.floor(i / 3) * 63;
+      const found = p.found.includes(id);
+      const cursor = !touch && i === p.cursor;
       panel(x - cell / 2 + 2, y, cell - 4, 59, found ? '#165450' : purple,
-        found ? mint : i === p.cursor ? gold : ink);
+        cursor ? gold : found ? mint : ink, cursor ? 3 : 2);
       policeProp(g, id, x, y + 21);
-      text(found ? 'FOUND' : label, x, y + 41, 1.18, found ? mint : white, cell - 10);
-      control('item' + i, label, x, y, cell - 4, 59, 'item' + i);
+      if (found) tick(x + cell / 2 - 16, y + 14);
+      text(label, x, y + 41, 1.32, found ? mint : white, cell - 10);
+      control('item' + i, found ? label + ' found' : label, x, y, cell - 4, 59, 'item' + i);
     });
-    text(p.found.length + '/2 FOUND', 0, 179, 1.15, mint);
+    text(touch ? 'TAP AN ITEM' : 'ARROWS TO MOVE / SPACE TO PICK', 0, 184, 1.12, mint);
     const joke = p.joke || PoliceDialogue.search;
     const cut = joke.length > 31 ? joke.lastIndexOf(' ', 31) : joke.length;
     text(joke.slice(0, cut), 0, 199, 1.14, peach);
     text(joke.slice(cut).trim(), 0, 213, 1.14, peach);
   } else if (p.phase === 'question' || p.phase === 'reaction') {
-    const q = p.questions[p.index];
+    const q = p.question;
     text('QUESTION ' + (p.index + 1) + '/3     SMILES ' + p.smiles + '/3', 0, 3, 1.28, gold);
     const asking = p.phase === 'question';
     speech(asking ? q.ask : p.reply, 20, !asking && p.gain > 0);
@@ -276,12 +329,15 @@ function drawPoliceHud(g, view, game, region, touch) {
       text(touch ? 'TAP A REPLY' : 'PRESS THE ARROW BESIDE YOUR REPLY', 0, 158, 1.12);
       text('TRY AN HONEST ANSWER OR A JOKE', 0, 184, 1.08, gold);
     } else if (done) {
-      text('STOP +' + p.awards[0] + '   DOCS +' + p.awards[1] + '   TALK +' + p.awards[2], 0, 127, 1.2);
+      text('STOP +' + p.awards[0] + '   ITEMS +' + p.awards[1] + '   TALK +' + p.awards[2], 0, 127, 1.2);
       text('FINISH +50', 0, 150, 1.25, gold);
       text('+' + p.points + ' PTS', 0, 178, 2.2, mint);
     } else {
       text('+' + earned + ' PTS', 0, 126, 2, earned ? mint : peach);
-      text(p.phase === 'parked' ? 'NEXT / FIND BOTH DOCUMENTS' : 'NEXT / TALK YOUR WAY OUT', 0, 172, 1.2);
+      if (p.phase === 'parked') {
+        text('NEXT / FIND BOTH', 0, 155, 1.2, gold);
+        request(173);
+      } else text('NEXT / TALK YOUR WAY OUT', 0, 172, 1.2);
     }
   }
   ui.restore();

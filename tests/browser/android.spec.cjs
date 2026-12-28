@@ -122,7 +122,7 @@ async function checkSteering(page, url) {
   expect(await page.evaluate(() => window.run.horn)).toBeGreaterThan(0);
 }
 
-test('landscape pedals, roadside documents and replies work on a short screen', async ({ page }) => {
+test('landscape pedals, glove box and branching replies work on a short screen', async ({ page }) => {
   await page.setViewportSize({ width: 568, height: 250 });
   const { start, tick, touch, point, tap } = await openGame(page);
   await start('500003');
@@ -139,10 +139,28 @@ test('landscape pedals, roadside documents and replies work on a short screen', 
   await tick(4800);
   await hold('BRAKE', 1700);
   await tick(2300);
-  await tap('Licence');
+  const request = await page.evaluate(() => window.run.task.police.request.map(item => item.label));
+  expect(request).toEqual(['2019 receipt', 'Ketchup']);
+  await expect(button(page, 'Insurance')).toHaveAccessibleDescription(/Find 2019 receipt and Ketchup/);
   await tap('Insurance');
+  await tick(100);
+  await tap(request[1]);
+  await tick(100);
+  await expect(button(page, 'Ketchup found')).toBeVisible();
+  const clock = () => page.evaluate(() => window.run.task.police.time);
+  await page.setViewportSize({ width: 250, height: 568 });
+  await expect(page.locator('#rotate')).toBeVisible();
+  const paused = await clock();
+  await tick(1000);
+  await page.setViewportSize({ width: 568, height: 250 });
+  await expect(page.locator('#rotate')).toBeHidden();
+  await tick(200);
+  expect(await clock()).toBe(paused);
+  await tap('RESUME');
+  await tick(100);
+  await tap(request[0]);
   await tick(5500);
-  for (const answer of ['For a brake?', "Work. I'm late.", 'My keys.']) {
+  for (const answer of ['A sandwich.', 'To the diner?', 'The menu.']) {
     expect((await button(page, answer).boundingBox()).height).toBeGreaterThanOrEqual(48);
     await tap(answer);
     await tick(2100);

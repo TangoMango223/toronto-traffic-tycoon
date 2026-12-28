@@ -258,13 +258,13 @@ test('500003 clears all twelve photos, earns the full POLICE bonus and replays',
   else await page.keyboard.up('ArrowDown');
   await page.clock.runFor(2300);
   if (hasTouch) {
-    await select('Licence');
-    await select('Insurance');
+    await select('2019 receipt');
+    await select('Ketchup');
   } else {
-    for (const key of ['ArrowDown', 'Space', 'ArrowLeft', 'Space']) await page.keyboard.press(key);
+    for (const key of ['ArrowRight', 'Space', 'ArrowDown', 'Space']) await page.keyboard.press(key);
   }
   await page.clock.runFor(5500);
-  for (const [key, label] of [['ArrowDown', 'For a brake?'], ['ArrowUp', "Work. I'm late."], ['ArrowUp', 'My keys.']]) {
+  for (const [key, label] of [['ArrowDown', 'A sandwich.'], ['ArrowUp', 'To the diner?'], ['ArrowUp', 'The menu.']]) {
     await expect(button(label)).toBeInViewport();
     if (hasTouch) await select(label);
     else await page.keyboard.press(key);
