@@ -4,7 +4,13 @@
 
 ## Unreleased
 
+### Added
+
+- **6ix Hell** — Pick the toughest level in Settings. Dodge 401 cut-ins with two hearts, clear 11 of 12 camera flashes and beat a faster goose to the window seat.
+
 ### Changed
+
+- **Difficulty** — Easy and Medium now give you extra hearts and café lives, wider speed targets and more help picking a line. Medium remains the default. Hard keeps the original pace and challenges.
 
 - **Before each game** — Look for the arrows beside your car, the first target on the speedometer or the paths to the café queues. Choose **Wait for me** in Settings to take your time.
 - **How to play** — Match each game icon to a short tip for swipes, touch buttons or keyboard.
