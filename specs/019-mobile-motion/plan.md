@@ -1,6 +1,6 @@
 # 019 · Measurement and implementation plan
 
-[Draft spec](spec.md) · [Tracker](tasks.md) · [Game checks](../../CONTRIBUTING.md#game-checks)
+[Spec](spec.md) · [Tracker](tasks.md) · [Game checks](../../CONTRIBUTING.md#game-checks)
 
 ## Motion sample
 

@@ -307,7 +307,7 @@ Found a bug or have a suggestion? [Open a GitHub issue](https://github.com/Tango
 
 Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game checks](CONTRIBUTING.md#game-checks) and [release workflow](CONTRIBUTING.md#vercel-deployments). Use a separate `feature/` branch and worktree for each task, including docs. Target `develop` with your PR.
 
-For design review, see the [mobile motion and shared components proposal](specs/019-mobile-motion/spec.md) and [tracker](specs/019-mobile-motion/tasks.md).
+For the [visual instruction sketches, mobile motion and shared components](specs/019-mobile-motion/spec.md#sketch--teach-the-first-move), see Spec 019 and its [tracker](specs/019-mobile-motion/tasks.md).
 
 | Current playtest | Tracker |
 | --- | --- |

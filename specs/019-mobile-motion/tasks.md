@@ -1,6 +1,6 @@
 # 019 · Mobile motion and shared game components tracker
 
-[Draft spec](spec.md) · [Plan](plan.md)
+[Spec](spec.md) · [Plan](plan.md)
 
 - [x] T01 Draft the motion comparison, architecture sketch and staged plan for Christine’s review.
 - [ ] T02 (codex, in progress) Record Christine’s decisions on the first trial and library scope in the [spec](spec.md#decisions-for-review) before implementation.
@@ -25,5 +25,5 @@
 
 ## First-time players
 
-- [ ] T13 (codex, in progress) Sketch shorter, visual instructions for the three games and build a shared example card for landscape touch and keyboard play.
+- [ ] T13 (codex, in progress) Sketch shorter, visual instructions for the three games and build shared cues for landscape touch and keyboard play.
 - [ ] T14 Observe first-time players on phones and record where they hesitate before expanding the cues.
