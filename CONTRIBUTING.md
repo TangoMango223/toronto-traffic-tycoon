@@ -55,7 +55,7 @@ Run `git fetch origin --prune` and `git branch --merged origin/develop`. If your
 | [coffee-lines.js](js/assets/coffee-lines.js) | Coffee Run menu, prizes, prompts and punchlines |
 | [menu-art.js](js/assets/menu-art.js) | Title lettering and game icons |
 
-`js/main.js` connects input, game state and rendering in the animation loop.
+`js/main.js` connects input, game state and rendering in the animation loop. [Difficulty](js/difficulty.js) converts real time to game seconds before each physics step. Use the supplied `dt` for movement and deadlines in new minigames. Applying another multiplier or reading wall time inside a game would put its challenges out of sync. See [spec 018](specs/018-difficulty/spec.md) for pacing and record rules.
 
 | File | What to edit |
 | --- | --- |

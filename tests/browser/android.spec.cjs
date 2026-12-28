@@ -1,10 +1,11 @@
-const { test, expect } = require('./fixtures.cjs');
+const { test, expect, originalPace } = require('./fixtures.cjs');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { useLineup } = require('./lineup.cjs');
 
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 async function openGame(page, url = '/') {
+  await originalPace(page);
   await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
   await page.addInitScript(() => {
     window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 100);

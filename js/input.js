@@ -38,6 +38,7 @@ function createInput(mobile = false) {
     const modes = $('modes');
     const codes = $('codes');
     const settings = $('settings');
+    const difficultyKey = 'toronto-traffic-tycoon-difficulty';
     const timingKey = 'toronto-traffic-tycoon-instruction-time';
     const nameKey = 'toronto-traffic-tycoon-player-name';
     const movementKey = 'toronto-traffic-tycoon-mobile-movement';
@@ -48,6 +49,7 @@ function createInput(mobile = false) {
           window.localStorage.getItem('toronto-traffic-tycoon-android-movement');
         swipes = savedMovement !== 'buttons';
       }
+      game.setDifficulty(window.localStorage.getItem(difficultyKey));
       const saved = window.localStorage.getItem(timingKey);
       if (saved && String(Number(saved)) === saved) game.setInstructionTime(Number(saved));
       const name = window.localStorage.getItem(nameKey);
@@ -63,6 +65,15 @@ function createInput(mobile = false) {
       }
       syncSettings();
     }
+    const difficultyButtons = Difficulty.levels.map(({ id, label }) => {
+      const button = addButton($('difficultyChoices'), () => {
+        game.setDifficulty(id);
+        saveSetting(difficultyKey, id);
+      });
+      button.textContent = label;
+      button.setAttribute('aria-label', label);
+      return button;
+    });
     const nameButtons = game.playerNames.map(name => {
       const button = addButton($('nameChoices'), () => {
         game.playerName = name;
@@ -95,6 +106,14 @@ function createInput(mobile = false) {
       }
     }
     function syncSettings() {
+      const locked = state.mode !== 'title';
+      difficultyButtons.forEach((button, i) => {
+        button.disabled = locked;
+        button.setAttribute('aria-pressed', Difficulty.levels[i] === state.difficulty);
+      });
+      const { extraPercent } = state.difficulty;
+      const pace = extraPercent ? extraPercent + '% more time to react.' : 'Original game speed.';
+      $('difficultyStatus').textContent = locked ? 'Change difficulty on the title screen.' : pace;
       if (mobile) {
         const [gestures, buttons] = $('movementChoices').children;
         gestures.setAttribute('aria-pressed', swipes);
@@ -113,7 +132,10 @@ function createInput(mobile = false) {
       syncSettings();
       settings.onclose = () => continueButton.focus({ preventScroll: true });
       settings.showModal();
-      timingButtons[game.instructionTimes.indexOf(game.instructionTime)].focus();
+      const selected = state.mode === 'title' ? difficultyButtons[Difficulty.levels.indexOf(state.difficulty)]
+        : timingButtons[game.instructionTimes.indexOf(game.instructionTime)];
+      selected.focus({ preventScroll: true });
+      settings.scrollTop = 0;
     }
 
     function addButton(list, launch) {

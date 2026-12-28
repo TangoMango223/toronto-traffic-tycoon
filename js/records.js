@@ -1,7 +1,7 @@
 'use strict';
 
-function createRecords() {
-  const key = 'toronto-traffic-tycoon-records-v1';
+function createRecords(level = 'hard') {
+  const key = Difficulty.recordKey('toronto-traffic-tycoon-records-v1', level);
   const count = n => Number.isSafeInteger(n) && n >= 0;
   const best = n => n === null || count(n);
   function valid(data) {

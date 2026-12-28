@@ -663,7 +663,7 @@ function createInterface(graphics, game, input, menus, looks) {
       actionButton('resume', 'RESUME', center, y + 42, 136, 28, game.pause, true);
       actionButton('restart', 'RESTART', center - 54, y + 80, 96, 25, game.retry);
       actionButton('home', 'TITLE', center + 54, y + 80, 96, 25, home);
-      actionButton('settings', 'SETTINGS', center, y + 114, 204, 25, () => menus.openSettings(buttons.resume));
+      actionButton('pauseSettings', 'SETTINGS', center, y + 114, 204, 25, () => menus.openSettings(buttons.resume));
     } else if (state.mode === 'help') {
       row('HOW TO PLAY', 14, gold, 2.2);
       if (game.threeGameFocus) {
@@ -682,7 +682,7 @@ function createInterface(graphics, game, input, menus, looks) {
       row('UNOFFICIAL HOBBY GAME', 148, white, 1);
     } else if (state.event === GasRun) {
       const { passed, cents } = state.results[0];
-      row('GAS RUN', 14, gold, 2);
+      row('GAS RUN / ' + state.difficulty.label.toUpperCase(), 14, gold, 2);
       row(Wallet.money(cents), 38, passed ? mint : '#ff9c77', 2.4);
       const feedback = cents < 2000 ? 'TOO EARLY!' : cents === 3000 ? 'TIME UP!' : 'TOO LATE!';
       row(passed ? 'PUMP HERO! +150 PTS' : feedback + ' AIM FOR $20.00', 69);

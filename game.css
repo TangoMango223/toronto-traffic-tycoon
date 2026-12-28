@@ -289,6 +289,10 @@ button:focus-visible {
 
 #settings { width: min(94vw, 440px) }
 #settings [role=group] { display: grid; gap: 6px }
+#difficultyChoices { grid-template-columns: repeat(3, 1fr) }
+#difficultyChoices button:disabled { cursor: default }
+#difficultyChoices button:disabled[aria-pressed=false] { opacity: 0.65 }
+#difficultyStatus { font-size: 0.9em; margin: 8px 0 0; color: #dfd8f4 }
 #timingChoices { grid-template-columns: repeat(5, 1fr) }
 #nameChoices { grid-template-columns: 1fr 1fr }
 #settings [role=group] button { padding: 5px 2px }
@@ -389,11 +393,6 @@ button:focus-visible {
     column-gap: 16px;
   }
   .mobile #settings form { grid-column: 1 / -1 }
-  .mobile #timingTitle, .mobile #timingChoices, .mobile #timingStatus { grid-column: 1 }
-  .mobile #timingChoices { grid-row: 3 / 5 }
-  .mobile #playerNameTitle { grid-area: 2 / 2 }
-  .mobile #nameChoices { grid-area: 3 / 2 }
-  .mobile #mobileControls { grid-area: 4 / 2 / 6 }
 }
 .mobile #settings h3 { margin-top: 8px }
 .mobile #settings form, .mobile #timingStatus { margin: 4px 0 }

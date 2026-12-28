@@ -22,6 +22,7 @@ function trip(seed, score, passed) {
 test('the final wallet-adjusted score saves once per finish, including replay', () => {
   const store = storage();
   const game = loadGame(store).createGame({ reset() {}, down: () => false });
+  game.setDifficulty('hard');
   game.start(261224);
   idle(game);
   const { score, scoreParts } = game.state;
@@ -45,6 +46,7 @@ test('the final wallet-adjusted score saves once per finish, including replay', 
 test('abandoned trips, practice and coffee modes never count as commutes', () => {
   const store = storage();
   const game = loadGame(store).createGame({ reset() {}, down: () => false });
+  game.setDifficulty('hard');
   game.start(500017);
   game.advance(1);
   game.changeMode('title');
@@ -60,6 +62,7 @@ test('all seven single games leave existing commute records unchanged', () => {
   const store = storage();
   const { createGame, Drive, Parking, SpeedTrap, Sardines, Union } = loadGame(store);
   const game = createGame({ reset() {}, down: () => false });
+  game.setDifficulty('hard');
   game.start(500017);
   idle(game);
   const saved = store.getItem(key);

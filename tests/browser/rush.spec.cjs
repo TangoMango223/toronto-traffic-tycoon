@@ -10,6 +10,7 @@ async function playShift(page, full = false) {
       Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError'); };
     }
     const game = createGame({ reset() {}, down: () => false });
+    game.setDifficulty('hard');
     const wait = frames => {
       for (let i = 0; i < frames && game.state.mode === 'play'; i++) game.advance(1 / 60);
     };
@@ -52,6 +53,7 @@ test('Rush replaces an invalid record and loads the saved streak after reload', 
   await page.reload();
   const record = await page.evaluate(() => {
     const game = createGame({ reset() {} });
+    game.setDifficulty('hard');
     game.coffeeRush();
     return game.state.rush.record;
   });
@@ -71,6 +73,7 @@ test('Rush reads the original save until a current record exists', async ({ page
   await page.goto('/');
   const read = () => page.evaluate(() => {
     const game = createGame({ reset() {} }, { threeGameFocus: true });
+    game.setDifficulty('hard');
     game.coffeeRush();
     return game.state.rush.record;
   });

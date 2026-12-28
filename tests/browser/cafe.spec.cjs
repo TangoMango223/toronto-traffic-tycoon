@@ -1,8 +1,9 @@
-const { test, expect } = require('./fixtures.cjs');
+const { test, expect, originalPace } = require('./fixtures.cjs');
 
 test('Coffee Rush orders, picks up and catches the streetcar', async ({ page, hasTouch }) => {
   // 900006 starts with three matching orders on the left and pickup at the left mat.
   await page.addInitScript(() => { Math.random = () => 0.000065; });
+  await originalPace(page);
   await page.clock.install({ time: new Date('2026-12-24T12:00:00Z') });
   await page.goto('/');
   await page.clock.pauseAt(new Date('2026-12-24T12:01:00Z'));
