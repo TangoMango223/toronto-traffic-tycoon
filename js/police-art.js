@@ -194,8 +194,7 @@ function policePortrait(g, x, y, prop, smile) {
   ui.restore();
 }
 
-// The usual held pad starts a slow pull. A downward stroke lets the player
-// lift their finger early. A plain tap never takes anything from the box.
+// A swipe commits the pull even if the player lets go early.
 function bindGlovePull(button, index, press) {
   if (button.onpointermove) return;
   let startY;
@@ -215,7 +214,7 @@ function gloveDashboard(g, half, span) {
   const { box, panel, trap, line } = g;
   const { ink, gold, white } = g.palette;
   const trim = '#77758e', vinyl = '#383951', cavity = '#161325';
-  // Passenger dash, silver trim, vents and seams.
+  // Dashboard
   box(-span / 2, -3, span, 243, '#1d1e32');
   box(-span / 2, 9, span, 109, vinyl);
   box(-span / 2, 19, span, 14, '#242336');
@@ -234,7 +233,7 @@ function gloveDashboard(g, half, span) {
     line(x - 30, 102, x + 30, 102, ink, 2);
     for (let i = -28; i <= 28; i += 8) box(x + i, 106, 4, 1, trim);
   }
-  // Recessed opening and the amber lamp over the back wall.
+  // Cavity and lamp
   trap(0, 38, half, half - 18, 116, ink);
   trap(0, 41, half - 4, half - 22, 110, trim);
   trap(0, 45, half - 8, half - 26, 104, '#272538');
@@ -246,7 +245,7 @@ function gloveDashboard(g, half, span) {
   panel(-31, 46, 62, 10, '#ee984c', ink, 1);
   box(-25, 49, 50, 4, gold);
   box(-18, 50, 36, 2, white);
-  // Hinged door, raised rim, side stays and latch.
+  // Door
   trap(0, 143, half - 24, half + 2, 85, ink);
   trap(0, 146, half - 27, half - 4, 77, trim);
   trap(0, 149, half - 31, half - 9, 70, '#414359');
@@ -272,7 +271,6 @@ function drawGloveBox(g, p, { w, span, touch, control, text, press }) {
   const cell = (w - 66) / 3;
   const scale = Math.min(1, cell / 95);
   const steady = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // The front object is the grab handle for each overlapping group.
   p.stacks.forEach((stack, i) => {
     if (!stack.length) return;
     const x = (i - 1) * cell;
@@ -298,17 +296,29 @@ function drawGloveBox(g, p, { w, span, touch, control, text, press }) {
 
   const hand = p.inHand;
   if (hand) {
+    const wanted = p.request.some(item => item.id === hand.id);
+    const hint = wanted ? 'Requested. Give to officer.' : 'Extra item. Set aside.';
     const size = Math.min(114, (w - 76) / 3);
     for (const side of [-1, 1]) {
       const give = side === 1;
       const x = side * (half - 31 - size / 2);
-      const fill = give ? mint : '#b5b6da';
+      const suggested = wanted === give;
       const key = give ? 'ArrowRight' : 'ArrowLeft';
-      const label = give ? 'GIVE' : 'SET ASIDE';
-      panel(x - size / 2, 155, size, 56, fill, ink, 3);
+      const label = give ? 'GIVE ' + hand.label + ' TO OFFICER' : 'SET ASIDE ' + hand.label;
+      panel(x - size / 2, 155, size, 56, suggested ? mint : '#b5b6da', suggested ? white : ink, 3);
       box(x - size / 2 + 4, 202, size - 8, 5, '#19152e55');
-      text(touch ? label : (give ? 'GIVE →' : '← SET ASIDE'), x, 175, 1.6, ink, size - 9);
-      control(give ? 'give' : 'aside', label + ' ' + hand.label, x, 155, size, 56, key);
+      if (give) {
+        text(touch ? 'GIVE' : 'GIVE →', x, 164, 2.1, ink, size - 9);
+        text('TO OFFICER', x, 185, 1.45, ink, size - 9);
+      } else text(touch ? 'SET ASIDE' : '← SET ASIDE', x, 175, 1.65, ink, size - 9);
+      if (suggested && size >= 86) {
+        const tip = x - side * (size / 2 + 5);
+        line(tip - side * 15, 178, tip, 178, mint, 4);
+        for (const d of [-1, 1]) line(tip, 178, tip - side * 7, 178 + d * 7, mint, 4);
+      }
+      // After a swipe, rely on pointerdown. Keep clicks for assistive input.
+      const button = control(give ? 'give' : 'aside', label, x, 155, size, 56, key, true, hint);
+      button.onclick ??= e => { if (e.detail === 0) press(key); };
     }
     oval(0, 193, 37, 6, ink);
     policeProp(g, hand.id, 0, 166, 2.15 * scale);
@@ -326,7 +336,7 @@ function drawGloveBox(g, p, { w, span, touch, control, text, press }) {
   } else {
     const hint = touch ? 'PULL DOWN OR HOLD' : '← → CHOOSE   HOLD SPACE';
     text(hint, 0, 165, 1.65, white, w - 88);
-    text(p.joke || (touch ? 'DIG FOR BOTH ITEMS' : p.stacks[p.cursor][0].label), 0, 188, 1.42, gold, w - 86);
+    text(p.joke || (touch ? 'THEN TAP THE GREEN BUTTON' : p.stacks[p.cursor][0].label), 0, 188, 1.42, gold, touch && !p.joke ? w - 150 : w - 86);
     if (touch && !p.joke) {
       for (const x of [-1, 1]) {
         const dx = x * (half - 61);
@@ -354,11 +364,11 @@ function drawPoliceHud(g, view, game, region, touch) {
   const peach = '#ffad87';
   const text = (s, x, y, scale = 1.3, colour = white, space = w - 12) =>
     letters(s, x, y, Math.min(scale, space / (s.length * 6)), colour);
-  function control(id, label, x, y, width, height, key, held = false) {
+  function control(id, label, x, y, width, height, key, held = false, hint) {
     const button = region('police-' + id, label, center + (x - width / 2) * u, top + y * u, width * u, height * u,
       () => game.press(key), held ? key : null);
     if (p.phase === 'brake') return;
-    const hint = p.phase === 'glove'
+    hint ??= p.phase === 'glove'
       ? 'Find ' + p.request.map(item => item.label).join(' and ') + '. ' + p.found.length + ' of 2 found.'
       : p.question.ask + ' ' + p.smiles + ' of 3 smiles.';
     if (button.ariaDescription !== hint) button.ariaDescription = hint;
@@ -497,7 +507,7 @@ function drawPoliceHud(g, view, game, region, touch) {
     } else {
       text('+' + earned + ' PTS', 0, 126, 2, earned ? mint : peach);
       if (p.phase === 'parked') {
-        text('NEXT / DIG FOR BOTH', 0, 155, 1.45, gold);
+        text('GIVE BOTH TO THE OFFICER', 0, 155, 1.45, gold);
         request(173);
       } else text('NEXT / TALK YOUR WAY OUT', 0, 172, 1.2);
     }

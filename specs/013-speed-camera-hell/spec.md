@@ -118,7 +118,7 @@ Early, late or out of time, the car settles safely and the scene continues. Earl
 
 ### 2 · Glove compartment
 
-**FIND BOTH** · [Roadside stories](../021-roadside-stories/spec.md) replaces the fixed document search. Pull down or hold an object, then choose **Set aside** or **Give**. Use the arrow keys to choose, hold Space to pull, then press left to set aside or right to give. Find both requested items in either order within eight game seconds. A distraction on one run can be a target on the next.
+**FIND BOTH** · [Roadside stories](../021-roadside-stories/spec.md) replaces the fixed document search. Pull down or hold an object, then choose **Set aside** or **Give to officer**. Use the arrow keys to choose, hold Space to pull, then press left to set aside or right to give. Find both requested items in either order within eight game seconds. A distraction on one run can be a target on the next.
 
 | Wrong item | Officer |
 | --- | --- |

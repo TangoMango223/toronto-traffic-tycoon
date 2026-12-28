@@ -146,12 +146,12 @@ test('landscape pedals, glove box and branching replies work on a short screen',
   await tick(200);
   await expect(button(page, 'Pull Condo fob')).toBeVisible();
   async function decide(label, give = false) {
-    const action = (give ? 'GIVE ' : 'SET ASIDE ') + label;
+    const action = give ? 'GIVE ' + label + ' TO OFFICER' : 'SET ASIDE ' + label;
     expect((await button(page, action).boundingBox()).height).toBeGreaterThanOrEqual(48);
+    await expect(button(page, action)).toHaveAccessibleDescription(
+      give ? 'Requested. Give to officer.' : 'Extra item. Set aside.');
     await tap(action);
-    // A touch can finish before Chromium dispatches its click. Keep the
-    // clock paused until the game has handled it, then render the next item.
-    await expect.poll(() => page.evaluate(() => window.run.task.police.inHand)).toBeNull();
+    expect(await page.evaluate(() => window.run.task.police.inHand)).toBeNull();
     await tick(100);
   }
   async function rummage(label, give = false) {

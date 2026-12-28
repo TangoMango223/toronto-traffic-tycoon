@@ -16,8 +16,7 @@ const Police = (() => {
   function gloveBox(request, buried, random) {
     const junk = Course.shuffled(lines.items.filter(item => !request.includes(item)), random);
     const targets = Course.shuffled(request, random);
-    // Each stack is front to back. Keep the third equally deep so its
-    // silhouette doesn't give away which two contain the requested objects.
+    // Equal depths hide which two stacks contain the targets.
     const depth = 1 + Math.max(...buried);
     const stacks = Array.from({ length: 3 }, (_, i) =>
       Array.from({ length: depth }, (_, j) => j === buried[i] ? targets[i] : junk.pop()));
@@ -107,7 +106,7 @@ const Police = (() => {
       return;
     }
     if (/^lift[0-2]$/.test(key)) {
-      // A downward drag commits the pull, as does an accessible button click.
+      // Commit on drag or accessible click.
       const index = Number(key[4]);
       if (p.pull && p.cursor !== index) return;
       if (!p.stacks[index].length) return;
