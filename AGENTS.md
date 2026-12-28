@@ -68,7 +68,9 @@ If either branch moved, repeat the sync, diff review and tests above. Push updat
 
 **[014 · Game Modes and Cheat Codes](specs/014-game-menus/spec.md)** · Active for playtesting · [Tasks](specs/014-game-menus/tasks.md). During the three-game playtest, use these menus in place of the full replay list.
 
-**[019 · Smoother mobile motion and shared game components](specs/019-mobile-motion/spec.md)** · Draft for review · [Tasks](specs/019-mobile-motion/tasks.md)
+**[019 · Smoother mobile motion and shared game components](specs/019-mobile-motion/spec.md)** · In progress · [Tasks](specs/019-mobile-motion/tasks.md)
+
+**[021 · Speed Camera Hell · Roadside stories](specs/021-roadside-stories/spec.md)** · Ready for playtest · [Tasks](specs/021-roadside-stories/tasks.md)
 
 | Spec | Status | Tracker |
 | --- | --- | --- |
@@ -89,6 +91,7 @@ If either branch moved, repeat the sync, diff review and tests above. Push updat
 | [016 · iPhone and iPad landscape play](specs/016-apple-landscape/spec.md) | Apple playtest | [Tasks](specs/016-apple-landscape/tasks.md) |
 | [017 · Coffee Rush · Last Seat on the 504](specs/017-coffee-rush/spec.md) | Playable, tuning open | [Tasks](specs/017-coffee-rush/tasks.md) |
 | [018 · Difficulty](specs/018-difficulty/spec.md) | Ready for playtest | [Tasks](specs/018-difficulty/tasks.md) |
+| [020 · Difficulty and 6ix Hell](specs/020-6ix-hell/spec.md) | Ready for playtest | [Tasks](specs/020-6ix-hell/tasks.md) |
 
 Use the next number for new specs. Never renumber existing ones. Update this index in the PR that adds a spec or changes its status.
 

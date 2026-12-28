@@ -1,19 +1,44 @@
 'use strict';
 
-// One game second takes 1 + extraPercent / 100 real seconds. Keep the original
-// save keys on Hard so existing scores stay tied to the pace that earned them.
+// Speed is a fraction of original game time. Game-specific rules are read at
+// round setup, never applied as a second speed multiplier.
 const Difficulty = (() => {
   const levels = [
-    { id: 'easy', label: 'Easy', extraPercent: 60 },
-    { id: 'medium', label: 'Medium', extraPercent: 25 },
-    { id: 'hard', label: 'Hard', extraPercent: 0 },
+    {
+      id: 'easy', label: 'Easy', speed: 0.75,
+      drive: { hearts: 5, density: 0.55, cutIns: [1, 2], events: [1, 2], exit: 160 },
+      camera: { pass: 50, radius: 4, specials: [0, 0, 0], answer: 8, buried: [0, 1] },
+      rush: { lives: 5, crowd: 'sparse', hint: 'explicit', eventChance: 0.25, pair: false, seat: 10 },
+    },
+    {
+      id: 'medium', label: 'Medium', speed: 0.9,
+      drive: { hearts: 4, density: 0.8, cutIns: [3, 4], events: [2, 3], exit: 130 },
+      camera: { pass: 65, radius: 2, specials: [0, 0, 1], answer: 6, buried: [1, 1] },
+      rush: { lives: 4, crowd: 'moderate', hint: 'subtle', eventChance: 0.6, pair: false, seat: 9.25 },
+    },
+    {
+      id: 'hard', label: 'Hard', speed: 1,
+      drive: { hearts: 3, density: 1, cutIns: [5, 6, 7, 8], events: [2, 3, 4], exit: 100 },
+      camera: { pass: 75, radius: 0, specials: [0, 1, 2], answer: 5, buried: [1, 2] },
+      rush: { lives: 3, crowd: 'normal', hint: 'normal', eventChance: 1, pair: false, seat: 8.5 },
+    },
+    {
+      id: '6ix-hell', label: '6ix Hell', speed: 1.1,
+      drive: { hearts: 2, density: 1.25, cutIns: [9, 10, 11], events: [4, 5, 6], exit: 75 },
+      camera: { pass: 90, radius: -1, specials: [1, 2, 3], answer: 4, buried: [2, 2] },
+      rush: { lives: 2, crowd: 'packed', hint: 'minimal', eventChance: 1, pair: true, seat: 8 },
+    },
   ];
   const find = id => levels.find(level => level.id === id);
+  const original = find('hard');
+  // The archived lineup retains its original encounters and three-life shifts.
+  const rules = state => state.threeGameFocus ? state.difficulty : original;
   function seconds(state, dt) {
     if (state.mode === 'pause') return 0;
     if (state.mode !== 'play' || state.phase === 'ready' || state.phase === 'result') return dt;
-    return dt / (1 + state.difficulty.extraPercent / 100);
+    return dt * state.difficulty.speed;
   }
+  // Keep the original save keys on Hard.
   const recordKey = (key, id) => id === 'hard' ? key : key + '-' + id;
-  return { levels, find, defaultLevel: find('medium'), seconds, recordKey };
+  return { levels, find, original, rules, defaultLevel: find('medium'), seconds, recordKey };
 })();

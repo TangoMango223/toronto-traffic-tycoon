@@ -2,20 +2,39 @@
 
 Can you survive the 401, dodge a $65 ticket and still catch the 504 with a double double in hand?
 
-**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** · [Play offline](#play-offline) · [Share a challenge](#share-a-challenge) · [Cheat Codes](#cheat-codes) · [Controls and settings](#controls-and-settings) · [Release notes](CHANGELOG.md)
+**[Play Toronto Traffic Tycoon](https://toronto-traffic-tycoon.vercel.app/)** · [Play offline](#play-offline) · [Share a challenge](#share-a-challenge) · [Cheat Codes](#cheat-codes) · [Controls and settings](#controls-and-settings) · [Release notes](#release-notes)
 
 Play on a desktop, laptop or [Android device, iPhone or iPad in landscape](#mobile-controls). Touchscreen laptops keep their on-screen controls. Other phones and tablets show a [mobile pause notice](specs/008-mobile-availability/spec.md). This guide covers the `develop` build. The live game follows releases from `main`.
 
-**Pick your pace** in **Settings → Difficulty** on the title screen. **Medium** starts you with 25% more time to react. Choose **Easy** for 60% more time or **Hard** for the original speed. The route and goals stay the same.
+Choose **Settings → Difficulty** on the title screen. **Medium** is the default. Try **Easy** for lighter traffic, wider speed targets and a sign pointing out the fast coffee line. **Hard** keeps the original game. **6ix Hell** gives you two hearts, a packed café and a goose with somewhere to be.
+
+| Level | Game speed | 401 hearts | Photos needed out of 12 | Café lives in standalone |
+| --- | --- | --- | --- | --- |
+| Easy | 75% | 5 | 6 | 5 |
+| Medium | 90% | 4 | 8 | 4 |
+| Hard | 100% | 3 | 9 | 3 |
+| 6ix Hell | 110% | 2 | 11 | 2 |
+
+**First time playing?** Choose **Settings → Instruction time → Wait for me**. Find the arrows beside your car, the marked speed range or the footprints in the café. Tap **Start now** when you’re ready.
+
+## Release notes
+
+### Dec 28, 2026
+
+- **Speed Camera Hell** — Find two items in the glove box. Your replies shape the officer’s next question.
+- **6ix Hell** — Take on the 401 with two hearts, then clear 11 of 12 camera flashes.
+- **How to play** — Preview your first move with tips for swipes, buttons or keys.
+
+Open **Settings → Release notes** from the title or pause screen to read these highlights offline. See the [full changelog](CHANGELOG.md) for earlier releases and fixes.
 
 ## Daily Commute
 
-Tap **Daily Commute** or press **Enter** on the title screen. Drive once, face one to three rounds of cameras, then make one 15-second café run. A miss still gets you to the next stop. Everyone gets the same route until midnight in Toronto.
+Tap **Daily Commute** or press **Enter** on the title screen. Drive once, face one to three rounds of cameras, then make one 15-second café run. A miss still gets you to the next stop. Players on the same difficulty get the same route until midnight in Toronto.
 
 | [401 Express](#401-express) | [Speed Camera Hell](#speed-camera-hell) | [Coffee Rush](#coffee-rush) |
 | :---: | :---: | :---: |
 | ![Three hearts left as the red car approaches a gap between trucks and cones on the 401.](docs/images/401-traffic.png) | ![The dial reads 54 km/h in a 50–60 school zone with 0.8 seconds to the flash.](docs/images/camera-school-zone.png) | ![John’s double double is ready at the left pickup mat. The 504 is waiting on the right.](docs/images/coffee-rush.png) |
-| Reach 750 m in 33 seconds with a heart left. | Clear 75% of the photos across all rounds. | Order, grab your cup and catch the 504. |
+| Reach 750 m in 33 seconds with a heart left. | Clear the photo target shown before the first flash. | Order, grab your cup and catch the 504. |
 
 Your final score combines play points with bonuses for the coffee left in your cup and time saved. Open **Receipt** for the breakdown, including repairs and tickets. Your wallet resets each run. Choose **Replay** to try the same route again.
 
@@ -23,8 +42,8 @@ Your final score combines play points with bonuses for the coffee left in your c
 
 Send [toronto-traffic-tycoon.vercel.app](https://toronto-traffic-tycoon.vercel.app/) in a message. Apps that support link previews can show the sunset banner, game title and a short description. The link opens the title screen.
 
-- **Race a friend today.** Both choose **Daily Commute** before midnight in Toronto. At the finish, tap **Copy Card** and paste your score and receipt into the chat. The card is plain text, so send the game link separately.
-- **Repeat a specific challenge.** Send one of the three [Cheat Codes](#cheat-codes) with the link. For example, enter `500003` under **Cheat Codes → Play Code** to face the same twelve camera flashes.
+- **Race a friend today.** Pick the same difficulty, then both start **Daily Commute** before midnight in Toronto. At the finish, tap **Copy Card** and paste your score and receipt into the chat. The card is plain text, so send the game link separately.
+- **Repeat a specific challenge.** Send one of the three [Cheat Codes](#cheat-codes) and your difficulty with the link. For example, enter `500003` under **Cheat Codes → Play Code** to face the same twelve camera flashes.
 
 ## Game Modes
 
@@ -32,17 +51,17 @@ Open **Game Modes** to practise one game, or press its shortcut on the title scr
 
 | Key | Standalone game | How long you play |
 | --- | --- | --- |
-| **1** | [401 Express](#401-express) | Up to three drives. Each starts with three fresh hearts. |
+| **1** | [401 Express](#401-express) | Up to three drives. Each starts with full hearts. |
 | **2** | [Speed Camera Hell](#speed-camera-hell) | All three rounds, twelve photos and a surprise after the last flash. |
-| **3** or **H** | [Coffee Rush](#coffee-rush) | Keep catching streetcars until you’ve missed three. |
+| **3** or **H** | [Coffee Rush](#coffee-rush) | Keep catching streetcars until you run out of lives. |
 
 ### 401 Express
 
 The car accelerates on its own. Tap **← / →** to change lanes. Hold **↑** for gas or **↓** to brake. **Space** can make a lane camper move or stop a cut-in. Watch the rage meter if you lean on the horn.
 
-Check your passenger’s exit number at the first split. Look for it again in the last 100 m and follow the green arrows. Line up early for **100 points**. A wrong exit costs three minutes and spares your hearts.
+Check your passenger’s exit number at the first split. The final sign appears with 160 m left on Easy, 130 m on Medium, 100 m on Hard or 75 m on 6ix Hell. Follow the green arrows. Line up early for **100 points**. A wrong exit costs three minutes and spares your hearts.
 
-The highway can widen to nine lanes. Every drive draws two to four road events. When the Costco vans signal, expect a second cut-in. If a pickup fills your mirror with high beams, stay out of its lane for half a second. When an ambulance appears, clear the lane marked with a cross.
+The highway can widen to nine lanes. Expect one or two events on Easy, two or three on Medium, two to four on Hard and four to six on 6ix Hell. High beams can overlap other hazards. When the Costco vans signal, expect a second cut-in. If a pickup fills your mirror with high beams, stay out of its lane for half a second. When an ambulance appears, clear the lane marked with a cross.
 
 After a standalone drive, **Replay** repeats that road and **Next Drive** gives you a fresh one, even after a miss. After drive three, **New Run** starts back at one.
 
@@ -50,7 +69,7 @@ After a standalone drive, **Replay** repeats that road and **Next Drive** gives 
 
 Hold **↑** to speed up or **↓** to brake. Match the sign when the camera flashes. Both ends of the range count. Too fast costs **$65**. Too slow misses the photo without a fine. Check **Last** for the previous result while the dial shows the next target.
 
-Each round has four photos. The bands shrink and the flash timer drops from **3.0** to **2.6** to **2.4 seconds**. You need **3/4**, **6/8** or **9/12** overall. Two clears on Bloor, four on Dufferin and three on the DVP still pass.
+Each round has four photos. The bands shrink and the flash timer drops from **3.0** to **2.6** to **2.4 seconds**. Clear **50%** on Easy, **65%** on Medium, **75%** on Hard or **90%** on 6ix Hell. Round up once for the whole course. On Medium, five clears out of eight fall short and six pass. Easy skips special photos.
 
 | Watch for | What to do |
 | --- | --- |
@@ -66,8 +85,10 @@ Each round has four photos. The bands shrink and the flash timer drops from **3.
 **POLICE** pulls you over every time you reach the twelfth flash, even after a perfect run.
 
 1. **Pull over.** When the marker reaches the stripes, hold **↓** to stop in the bay.
-2. **Find your licence and insurance.** Use the arrows and **Space** or tap the two documents. You have eight seconds. The Costco card can wait.
-3. **Earn three smiles in three questions.** Look at what the officer is holding for a clue. Press the arrow beside a reply or tap it. You get five seconds per question. A sensible reply earns at least one smile. The officer’s favourite earns two.
+2. **Dig for both items.** Look for the two pictures above the glove compartment. Drag junk to **Throw out** at the bottom left. Drag a match to **Give to officer** at the bottom right. You can also tap an item, then tap its destination. On a keyboard, choose with **← / →**, press **Space**, then press **←** to throw out or **→** to give. You have eight game seconds. Higher difficulties bury the items deeper.
+3. **Earn three smiles in three questions.** The items start the conversation and your answers change the next question. Look at what the officer is holding for a clue. Press the arrow beside a reply or tap it. You get eight game seconds per question on Easy, six on Medium, five on Hard and four on 6ix Hell. A sensible reply earns at least one smile. The officer’s favourite earns two.
+
+**New Run** gives you a different request. **Replay** keeps the items, their hiding places and the officer. Try a different answer to hear another joke.
 
 Earn **50 points** for finishing plus **150** for each successful part, up to **500**. The stop adds no fines or commute time. Your photo score still decides whether you passed.
 
@@ -81,15 +102,15 @@ Earn **50 points** for finishing plus **150** for each successful part, up to **
 
 **Donut bonus** · Grab the last donut on the left while your coffee brews for **100 extra points** if you make it aboard.
 
-Your first standalone visit teaches the route. Visit two adds one event and a rope across the counter shortcut. Visit three combines the other two events. Later visits shuffle one event at a time. Daily gives you one event on your single café visit.
+On Easy the sign shows which line is fast and how long you’ll wait. On Medium look for the green label. Both start quietly and deal at most one event per visit. On Hard the second visit adds one event and the third combines two. Later visits and Daily deal one each. On 6ix Hell you get two events from the start. Read the drink orders above the customers to choose a line.
 
 | Watch for | What to do |
 | --- | --- |
-| Office Run | The quick order just became an office order. Compare both wait times and step sideways to switch lines. |
+| Office Run | The quick order just became an office order. Look for the waving cashier and step sideways to switch lines. |
 | Double Take | Two people have your name. Match the star or ring on your order to the lid, or wait a second for the other customer to go first. |
 | Let Them Off | Riders are coming through the red arrows. Take the opening pointing toward the 504. |
 
-**Last seat on the 504** · On every third standalone visit and in Daily, a goose races you for the window seat. Carry your cup through the opening marked with a striped ticket and board within **8.5 seconds** of the start for **+200**. Your first crossing counts. Grab the donut too for **+300** total. If the goose gets there first, you can still board before the main timer expires and keep your streak.
+**Last seat on the 504** · On every third standalone visit and in Daily, a goose races you for the window seat. Carry your cup through the opening marked with a striped ticket and board before the seat timer runs out for **+200**. You have 10 seconds on Easy, 9.25 on Medium, 8.5 on Hard and 8 on 6ix Hell. Your first crossing counts. Grab the donut too for **+300** total. If the goose gets there first, you can still board before the main timer expires and keep your streak.
 
 Standalone shifts start at 15 seconds per visit. Every three wins take a second off the clock, down to 11 seconds. The browser saves your best streak for each difficulty when storage is available. Your previous streak record belongs to Hard.
 
@@ -100,15 +121,16 @@ Open **Cheat Codes**, choose a challenge or type its six digits, then select **P
 | Code | Game | What you can practise |
 | --- | --- | --- |
 | `500007` | 401 Express | Find Markham Road, exit 383, in the same traffic. |
-| `500003` | Speed Camera Hell | Aim for 83–97 km/h first. Repeat all twelve targets, events and the same finale. |
-| `900006` | Coffee Rush | Start left, switch right on visit two, then match the star and take the lower opening on visit three. |
+| `500003` | Speed Camera Hell | Check the first sign. On Hard, aim for 83–97 km/h. Repeat all twelve targets, events and the same finale. |
+| `900006` | Coffee Rush | Start left. On Hard, switch right on visit two, then match the star and take the lower opening on visit three. |
 
 ## Controls and settings
 
-The times in this guide follow the game clock. On Easy, a 15-second café visit lasts 24 real seconds. On Medium it lasts 18.75 seconds. Instruction time always runs at normal speed.
+The times in this guide follow the game clock. On Easy, a 15-second café visit lasts 20 real seconds. On Medium it lasts about 16.7 seconds. Instruction time always runs at normal speed.
 
 The browser remembers your difficulty. Restart, Replay and Next Drive keep it. Return to the title screen to change it. Check **Receipt** or **Copy Card** to compare scores at the same difficulty.
 
+- **How to play** on the title screen shows the controls for all three games. On mobile, it follows your choice of swipes or buttons.
 - **Move** with the arrow keys or **WASD**. Press **Space** for the action on screen. Touchscreen laptops have on-screen controls.
 - **Pause** with **P**, **Esc** or the pause button. **Restart** takes Daily Commute back to the 401. In standalone 401 Express, it repeats the current drive. The game is silent and pauses when you switch away.
 - **Start early** with **Enter** or **Start now**. In **Settings**, change the 10-second instruction timer or select **Wait for me**. Coffee Rush shows instructions only on the first visit.
@@ -126,7 +148,7 @@ Turn your phone or tablet sideways. If your browser supports fullscreen, tap the
 | Game | How to play |
 | --- | --- |
 | 401 Express | Swipe left or right for one lane. Tap the road to honk. Hold the red Brake or green Gas pedal with your other thumb. |
-| Speed Camera Hell | Hold Brake on the left or Gas on the right. Lift to coast. At the roadside stop, hold Brake, then tap your documents and replies. |
+| Speed Camera Hell | Hold Brake on the left or Gas on the right. Lift to coast. At the roadside stop, hold Brake. Drag junk to the bottom left and requested items to the bottom right. Tap a reply to answer. |
 | Coffee Rush | Swipe one tile or swipe and hold to keep walking. Tap Order, Donut or Grab when it appears. Walk into the 504 with your cup. |
 
 Prefer arrows? Choose **Settings → Movement → Buttons** on the title or pause screen.
@@ -307,7 +329,9 @@ Found a bug or have a suggestion? [Open a GitHub issue](https://github.com/Tango
 
 Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game checks](CONTRIBUTING.md#game-checks) and [release workflow](CONTRIBUTING.md#vercel-deployments). Use a separate `feature/` branch and worktree for each task, including docs. Target `develop` with your PR.
 
-For design review, see the [mobile motion and shared components proposal](specs/019-mobile-motion/spec.md) and [tracker](specs/019-mobile-motion/tasks.md).
+See [Spec 019](specs/019-mobile-motion/spec.md) for visual instructions, mobile motion and shared components. Follow the [tracker](specs/019-mobile-motion/tasks.md).
+
+[Spec 021](specs/021-roadside-stories/spec.md) covers the glove compartment and branching officer dialogue for Speed Camera Hell. [Tracker](specs/021-roadside-stories/tasks.md).
 
 | Current playtest | Tracker |
 | --- | --- |
@@ -318,6 +342,7 @@ For design review, see the [mobile motion and shared components proposal](specs/
 | [Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side) | [004](specs/004-coffee-run/tasks.md) |
 | [Coffee Rush · Last Seat on the 504](specs/017-coffee-rush/spec.md) | [017](specs/017-coffee-rush/tasks.md) |
 | [Difficulty](specs/018-difficulty/spec.md) | [018](specs/018-difficulty/tasks.md) |
+| [6ix Hell](specs/020-6ix-hell/spec.md) | [020](specs/020-6ix-hell/tasks.md) |
 | [Instruction timing](specs/009-instruction-timing/spec.md) and [device support](specs/008-mobile-availability/spec.md) | [009](specs/009-instruction-timing/tasks.md) · [008](specs/008-mobile-availability/tasks.md) |
 | [Android landscape play](specs/015-mobile-playtest/spec.md) | [015](specs/015-mobile-playtest/tasks.md) |
 | [iPhone and iPad landscape play](specs/016-apple-landscape/spec.md) | [016](specs/016-apple-landscape/tasks.md) |

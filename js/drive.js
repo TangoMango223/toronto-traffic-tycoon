@@ -23,7 +23,8 @@ const Drive = (() => {
   }
   function init(s, random) {
     const drive = s.playlist[s.stage].drive ?? { number: 1, count: 1 };
-    const road = Highway.build(random);
+    const rules = Difficulty.rules(s).drive;
+    const road = Highway.build(random, rules);
     Object.assign(s, {
       speed: 88,
       braking: false,
@@ -37,7 +38,9 @@ const Drive = (() => {
       road,
       drive,
       length: Drive.metres,
-      hearts: 3,
+      hearts: rules.hearts,
+      maxHearts: rules.hearts,
+      exitWarning: rules.exit,
       shield: 0,
       rage: 0,
       check: 0,
@@ -316,6 +319,20 @@ const Drive = (() => {
   }
   return {
     name: '401 EXPRESS',
+    ownsClock: true,
+    ownsFuel: true,
+    outcome({ task, driveLabel, hits, misses }) {
+      const drive = 'DRIVE ' + task.drive.number;
+      const note = '401 ' + (driveLabel || drive) + ' / ' + misses + ' IMPACTS / ' + hits +
+        ' CLEAN / ' + task.wrong + ' WRONG EXITS';
+      return {
+        name: task.drive.count > 1 ? '401 ' + drive : this.name,
+        passed: task.passed, total: task.road.rows.length, impacts: misses, notes: [note],
+      };
+    },
+    createHud({ graphics, game, input, cornerButtons, touchPads }) {
+      return createDashboard(graphics, game, input, cornerButtons, touchPads);
+    },
     command: 'DODGE TRAFFIC!',
     get tip() { return this.metres + ' M IN ' + this.duration + ' S / KEEP 1 HEART'; },
     metres: Highway.metres,

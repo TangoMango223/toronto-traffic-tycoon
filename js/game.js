@@ -1,6 +1,6 @@
 'use strict';
 
-function createGame(input, { threeGameFocus = false } = {}) {
+function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}) {
   const state = { threeGameFocus, mode: 'title', seed: Course.dailyCode(), position: 0, distance: 0 };
   state.difficulty = Difficulty.defaultLevel;
   // Retain unsaved records in this tab when switching levels.
@@ -36,40 +36,40 @@ function createGame(input, { threeGameFocus = false } = {}) {
       state.event = null;
     }
   }
-  const rushRecords = new Map();
-  function rushRecord(best = 0) {
-    const { id } = state.difficulty;
-    const key = Difficulty.recordKey('toronto-traffic-tycoon-rush-best', id);
-    const last = rushRecords.get(id);
-    let record = best, sessionOnly = false;
-    try {
-      const saved = Number(window.localStorage.getItem(key) ??
-        (id === 'hard' ? window.localStorage.getItem('traffic-hell-rush-best') : null));
-      const previous = Number.isSafeInteger(saved) && saved >= 0 ? saved : 0;
-      // Retry an unsaved streak, but respect a cleared save after a successful write.
-      record = Math.max(best, previous, last?.sessionOnly ? last.record : 0);
-      if (record > previous) window.localStorage.setItem(key, String(record));
-    } catch {
-      record = Math.max(record, last?.record ?? 0);
-      sessionOnly = true;
+  const rushRecord = createRushRecords();
+  function practiceSeed(code) {
+    return Course.randomSource(code)() * 4294967296;
+  }
+  function practice(event = Drive) {
+    let seed = Course.randomCode(state.seed);
+    // Only New Run filters repeats. Codes and retries always use the original seed.
+    if (threeGameFocus && state.practice === event && event.practiceVariant) {
+      const previous = event.practiceVariant(state.playlist[0].seed);
+      const first = seed;
+      while (event.practiceVariant(practiceSeed(seed)) === previous) {
+        seed = seed === 899999 ? 500000 : seed + 1;
+        if (seed === first) break;
+      }
     }
-    rushRecords.set(id, { record, sessionOnly });
-    return rushRecords.get(id);
+    start(seed, event);
   }
   function start(seed = Course.dailyCode(), practice = false, rush = false, previousDrives = []) {
     if (practice === true) practice = Drive;
     // Guard before building a commute or opening a wallet, including for replay codes.
     const focusDaily = threeGameFocus && !rush && !practice && seed < 500000;
-    if (threeGameFocus && !focusDaily && !rush && practice !== Drive && practice !== SpeedTrap) return;
+    if (threeGameFocus && !focusDaily) {
+      const card = lineup.byEvent.get(rush ? CoffeeRush : practice);
+      if (!card || !!card.rush !== rush) return;
+    }
     // Pick the game explicitly. A shuffled day can leave out either transit game.
     const playlist = rush ? [{ event: CoffeeRush, seed }]
-      : practice ? [{ event: practice, seed: Course.randomSource(seed)() * 4294967296 }]
-      : focusDaily ? Course.focusDay(seed) : Course.build(seed);
+      : practice ? [{ event: practice, seed: practiceSeed(seed) }]
+      : focusDaily ? Course.focusDay(seed, lineup) : Course.build(seed);
     const day = rush ? 'COFFEE RUSH' : practice ? practice.name
       : seed >= 900000 ? 'COFFEE RUN' : seed >= 500000 ? 'RANDOM DAY' : 'DAILY COMMUTE';
     Object.assign(state, {
       seed,
-      rush: rush ? { lives: 3, wins: 0, visit: 1, ...rushRecord() } : null,
+      rush: rush ? { lives: Difficulty.rules(state).rush.lives, wins: 0, visit: 1, ...rushRecord(state.difficulty.id) } : null,
       practice,
       previousDrives: practice === Drive ? previousDrives : null,
       driveLabel: practice === Drive ? 'DRIVE ' + (previousDrives.length + 1) + '/3' : null,
@@ -165,31 +165,18 @@ function createGame(input, { threeGameFocus = false } = {}) {
     state.phaseTime = state.rush ? 0.7 : state.task.resultSeconds ?? resultSeconds;
   }
   function endRound() {
-    const { event, hits } = state;
-    const { task: t, wallet: w } = state;
+    const { event, wallet: w } = state;
     if (event.standalone) {
       state.results.push(event.finish(state));
       changeMode('finish');
       return;
     }
-    const driving = event === Drive;
-    const passed = driving ? t.passed : hits >= (t.cameraRounds ? t.cameraRounds.length * 3 : event.goal);
-    if (t.cameraRounds) {
-      if (t.police) Wallet.note(state, 'POLICE / +' + t.police.points + ' PTS');
-      Wallet.note(state, 'CAMERAS / ' + t.cameraRounds.map(n => n + '/4').join('  '));
-    }
-    if (driving) {
-      Wallet.note(
-        state,
-        '401 ' + (state.driveLabel || 'DRIVE ' + t.drive.number) + ' / ' + state.misses + ' IMPACTS / ' + hits + ' CLEAN / ' + t.wrong + ' WRONG EXITS',
-      );
-    } else if (!w.solo) {
+    const result = Round.result(state);
+    const { passed, points } = result;
+    if (!event.ownsFuel && !w.solo) {
       Wallet.burn(state, 4);
-      if (event === Parking) {
-        Parking.settle(state);
-      }
+      if (event === Parking) Parking.settle(state);
     }
-    const points = passed ? 250 + Math.round(state.remaining * 10) : 0;
     state.score += points;
     if (event === CoffeeShop) CoffeeTill.finishVisit(state, points);
     if (!passed) {
@@ -205,18 +192,10 @@ function createGame(input, { threeGameFocus = false } = {}) {
       } else {
         r.lives--;
       }
-      Object.assign(r, rushRecord(w.best));
+      Object.assign(r, rushRecord(state.difficulty.id, w.best));
     }
-    state.results.push({
-      name: driving && t.drive.count > 1 ? '401 DRIVE ' + t.drive.number
-        : state.rush ? t.result : event === Parking ? t.venue : event.name,
-      hits,
-      total: driving ? t.road.rows.length : t.cameraRounds ? t.shots.length : event.total,
-      ...(t.cameraRounds && { cameraRounds: t.cameraRounds, policePoints: t.police?.points }),
-      passed,
-      points,
-      impacts: driving ? state.misses : undefined,
-    });
+    if (event === Parking) result.name = state.task.venue;
+    state.results.push(result);
     if (w.dry && w.pushes === undefined) {
       w.pushes = 0;
       state.phase = 'push';
@@ -238,11 +217,8 @@ function createGame(input, { threeGameFocus = false } = {}) {
   }
   function startNow() {
     if (state.mode !== 'play' || state.phase !== 'ready') return;
-    if (state.event === CoffeeShop) {
-      CoffeeShop.beginPlay(state, actions);
-    } else if (state.event === CoffeeRush || state.event === Parking || state.event === Union) {
-      input.reset();
-    }
+    if (state.event === Parking || state.event === Union) input.reset();
+    state.event.beginPlay?.(state, actions);
     state.phaseTime = 0;
     state.phase = 'active';
   }
@@ -314,18 +290,7 @@ function createGame(input, { threeGameFocus = false } = {}) {
     if (state.event === Parking && state.task.rearm) {
       return;
     }
-    // The roadside bonus has its own timers and never affects commute ETA.
-    if (!state.task.police) state.elapsed += dt;
-    const ownsClock = state.event === Drive || state.event === CoffeeShop || state.event.ownsClock;
-    if (!ownsClock) {
-      state.remaining = Math.max(0, state.remaining - dt);
-    }
-    state.toastTime -= dt;
-    state.shake = Math.max(0, state.shake - dt);
-    const finished = state.event.update(state, dt, actions);
-    if (finished || (!ownsClock && state.remaining <= 0)) {
-      endRound();
-    }
+    if (Round.advance(state, dt, actions)) endRound();
   }
   function eta() {
     return state.minutes + Math.floor(state.elapsed / 6);
@@ -354,10 +319,16 @@ function createGame(input, { threeGameFocus = false } = {}) {
   return {
     state,
     threeGameFocus,
+    lineup,
+    launch(card, seed) {
+      if (card.rush) start(seed ?? Course.coffeeCode(state.seed), false, true);
+      else if (seed == null) practice(card.event);
+      else start(seed, card.event);
+    },
     get records() { return records.get(state.difficulty.id); },
     setDifficulty,
     start,
-    practice: (event = Drive) => start(Course.randomCode(state.seed), event),
+    practice,
     coffeeRun,
     gasRun: () => start(Course.dailyCode(), GasRun),
     coffeeRush: () => start(Course.coffeeCode(state.seed), false, true),

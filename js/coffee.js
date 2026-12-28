@@ -349,6 +349,7 @@ const CoffeeShop = (() => {
   }
   return {
     name: 'COFFEE RUN',
+    ownsClock: true,
     command: 'DOUBLE DOUBLE!',
     duration: 4.5,
     goal: 1,

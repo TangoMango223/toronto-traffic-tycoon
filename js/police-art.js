@@ -36,11 +36,13 @@ function drawPoliceRoad({ g, t, edge, bottom, sky, sideCar }) {
 }
 
 // Hand-drawn prop silhouettes double as clues during the conversation.
-function policeProp(g, prop, x, y) {
+function policeProp(g, prop, x, y, size = 1, tilt = 0) {
   const { box, panel, line, ui } = g;
   const { ink, white, red, gold, mint } = g.palette;
   ui.save();
   ui.translate(x, y);
+  if (tilt) ui.rotate(tilt);
+  if (size !== 1) ui.scale(size, size);
   switch (prop) {
     case 'coffee':
       for (const dx of [-6, 4]) {
@@ -77,27 +79,89 @@ function policeProp(g, prop, x, y) {
       if (prop === 'receipt') box(-7, 12, 20, 3, white);
       break;
     case 'mitten':
-      panel(-7, -10, 14, 18, red, ink, 1);
-      box(-11, -3, 6, 7, red);
-      box(-7, 6, 14, 4, white);
-      box(-2, -6, 3, 8, gold);
-      box(-5, -3, 9, 2, gold);
+      panel(-7, -11, 16, 20, ink, ink);
+      panel(-6, -10, 14, 18, red, red);
+      panel(-12, -4, 6, 11, red, ink, 1);
+      box(-8, 1, 5, 6, red);
+      box(-7, 6, 16, 6, '#ac3039');
+      box(-7, 7, 16, 3, white);
+      box(0, -7, 2, 10, white);
+      box(-4, -3, 10, 2, white);
+      box(-2, -5, 6, 6, white);
       break;
     case 'ketchup':
-      panel(-8, -11, 16, 22, red, ink, 1);
-      for (const dy of [-10, 8]) box(-7, dy, 14, 2, white);
-      box(-5, -4, 10, 8, white);
-      box(-3, -2, 6, 5, red);
-      box(-1, -4, 3, 2, mint);
+      box(-4, -13, 8, 4, white);
+      box(-4, -9, 8, 5, red);
+      panel(-8, -6, 16, 19, '#b72637', ink, 1);
+      box(-7, -4, 12, 14, red);
+      box(-6, -1, 12, 9, white);
+      g.oval(0, 4, 3, 2, red);
+      box(-2, 1, 5, 2, '#167452');
+      box(-5, -6, 2, 4, '#ffa079');
       break;
-    default: {
-      const colour = { licence: '#94dfff', insurance: '#ffaaba', money: gold, costco: white }[prop];
-      panel(-14, -9, 28, 18, colour, ink, 1);
-      box(-13, -8, 26, 3, prop === 'costco' ? red : '#606493');
-      box(-10, -2, 7, 7, ink);
-      box(-8, -1, 3, 3, white);
-      for (const dy of [-2, 1, 4]) box(0, dy, 10, 1, ink);
-    }
+    case 'fob':
+      panel(-5, -13, 10, 10, ink, white, 2);
+      panel(-10, -7, 20, 20, '#3960b9', ink, 1);
+      panel(-9, -6, 18, 16, '#678fff', '#9fc9ff', 1);
+      line(-5, 1, 0, -3, white, 2);
+      line(0, -3, 5, 1, white, 2);
+      box(-4, 2, 10, 5, white);
+      box(0, 4, 2, 3, ink);
+      break;
+    case 'transfer':
+      box(-10, -12, 20, 24, white);
+      box(-10, -12, 20, 11, '#c42638');
+      g.letters('TTC', 0, -10, 1, white);
+      box(-7, 1, 14, 2, ink);
+      for (let i = -10; i < 10; i += 4) box(i, 5, 2, 1, ink);
+      box(-10, 8, 20, 4, red);
+      break;
+    case 'keys':
+      panel(-7, -13, 14, 10, ink, white, 2);
+      for (const dx of [-9, 2]) {
+        const metal = dx < 0 ? gold : white;
+        panel(dx, -7, 9, 9, metal, ink, 1);
+        box(dx + 3, -5, 3, 2, ink);
+        box(dx + 2, 1, 3, 11, metal);
+        box(dx + 5, 6, 3, 2, metal);
+        box(dx + 5, 10, 2, 2, metal);
+      }
+      break;
+    case 'stub':
+      panel(-13, -8, 26, 16, white, ink, 1);
+      box(-12, -7, 12, 14, '#166b51');
+      g.letters('P', -6, -4, 1.2, white);
+      for (const dx of [2, 5, 7, 10]) box(dx, -5, 1, 10, ink);
+      break;
+    case 'licence':
+      panel(-14, -9, 28, 18, '#94dfff', ink, 1);
+      box(-13, -8, 26, 3, '#4676bf');
+      box(-11, -4, 10, 11, white);
+      box(-8, -3, 4, 5, ink);
+      box(-10, 3, 8, 3, ink);
+      for (const dy of [-3, 0, 3]) box(1, dy, 10, 1, ink);
+      break;
+    case 'insurance':
+      panel(-14, -9, 28, 18, '#ffaaba', ink, 1);
+      g.trap(-6, -5, 5, 5, 7, '#a12359');
+      g.trap(-6, 2, 5, 0, 5, '#a12359');
+      box(-9, -1, 7, 2, white);
+      box(-6, -3, 2, 6, white);
+      for (const dy of [-4, 0, 4]) box(2, dy, 9, 2, '#a12359');
+      break;
+    case 'money':
+      panel(-15, -8, 30, 16, gold, ink, 1);
+      panel(-13, -6, 26, 12, '#f1a735', '#964823', 1);
+      g.oval(0, 0, 6, 6, '#fff09d');
+      g.letters('$', 0, -4, 1.2, ink);
+      for (const dx of [-10, 8]) box(dx, -1, 3, 3, '#964823');
+      break;
+    case 'costco':
+      panel(-14, -9, 28, 18, white, ink, 1);
+      box(-12, -6, 24, 4, red);
+      box(-12, -1, 24, 2, '#3960b9');
+      for (let i = -10; i <= 10; i += 2) box(i, 3, 1, 4, ink);
+      break;
   }
   ui.restore();
 }
@@ -130,6 +194,168 @@ function policePortrait(g, x, y, prop, smile) {
   ui.restore();
 }
 
+// Keep the grab offset so a press never snaps an item to the pointer.
+function gloveDrag(button, x, width, index, press) {
+  if (!button.onpointerdown) {
+    let start;
+    button.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      e.preventDefault();
+      button.setPointerCapture(e.pointerId);
+      start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    };
+    const point = e => {
+      const rect = button.getBoundingClientRect();
+      const unit = width / rect.width;
+      const dx = x + (e.clientX - rect.left) * unit - width / 2;
+      const dy = 61 + (e.clientY - rect.top) * unit;
+      const drop = dy < 151 || Math.abs(dx) < width * 0.36 ? '' : dx < 0 ? 'Left' : 'Right';
+      return { x: x + (e.clientX - start.x) * unit, y: 117 + (e.clientY - start.y) * unit, drop };
+    };
+    button.onpointermove = e => {
+      if (start?.id === e.pointerId) button.drag = point(e);
+    };
+    button.onpointerup = e => {
+      if (start?.id === e.pointerId) press('lift' + index + point(e).drop);
+    };
+    button.onlostpointercapture = e => {
+      if (start?.id === e.pointerId) start = button.drag = null;
+    };
+    button.onclick = e => { if (!e.detail) press('lift' + index); };
+  }
+  return button.drag;
+}
+
+function gloveDashboard(g, half, span) {
+  const { box, panel, trap, line } = g;
+  const { ink, gold, white } = g.palette;
+  const trim = '#77758e', vinyl = '#383951', cavity = '#161325';
+  // Dashboard
+  box(-span / 2, -3, span, 243, '#1d1e32');
+  box(-span / 2, 9, span, 109, vinyl);
+  box(-span / 2, 19, span, 14, '#242336');
+  box(-span / 2, 21, span, 5, trim);
+  box(-span / 2, 21, span, 2, '#bfc0d3');
+  box(-span / 2, 118, span, 44, '#2a2b43');
+  for (const side of [-1, 1]) {
+    const x = side * (half + 43);
+    panel(x - 32, 37, 64, 54, ink, trim, 3);
+    for (let i = 0; i < 6; i++) {
+      box(x - 27, 42 + i * 8, 54, 4, '#45465d');
+      box(x - 27, 42 + i * 8, 54, 1, '#87889e');
+    }
+    panel(x - 10, 58, 20, 8, '#c3bfd3', ink, 1);
+    box(x - 6, 60, 12, 2, white);
+    line(x - 30, 102, x + 30, 102, ink, 2);
+    for (let i = -28; i <= 28; i += 8) box(x + i, 106, 4, 1, trim);
+  }
+  // Cavity and lamp
+  trap(0, 38, half, half - 18, 116, ink);
+  trap(0, 41, half - 4, half - 22, 110, trim);
+  trap(0, 45, half - 8, half - 26, 104, '#272538');
+  trap(0, 49, half - 12, half - 38, 96, cavity);
+  trap(0, 52, half - 16, half - 42, 88, '#352539');
+  trap(0, 53, 34, half - 47, 74, '#4b3241');
+  trap(0, 53, 23, half * 0.5, 66, '#653e3d');
+  box(-half + 12, 46, half * 2 - 24, 6, ink);
+  panel(-31, 46, 62, 10, '#ee984c', ink, 1);
+  box(-25, 49, 50, 4, gold);
+  box(-18, 50, 36, 2, white);
+  // Door
+  trap(0, 143, half - 24, half + 2, 85, ink);
+  trap(0, 146, half - 27, half - 4, 77, trim);
+  trap(0, 149, half - 31, half - 9, 70, '#414359');
+  trap(0, 153, half - 36, half - 18, 60, '#29283e');
+  for (const side of [-1, 1]) {
+    const x = side * (half - 25);
+    line(x - 3, 94, x - 2 + 17 * side, 193, ink, 7);
+    line(x - 1, 94, x + 17 * side, 193, '#88869d', 3);
+    panel(x - 5, 92, 12, 12, '#b4b3ca', ink, 2);
+    box(x - 1, 97, 5, 2, vinyl);
+    panel(side * half * 0.57 - 19, 141, 38, 10, '#7a788e', ink, 2);
+  }
+  panel(-38, 216, 76, 15, ink, '#a4a1b6');
+  box(-30, 218, 60, 4, trim);
+  box(-24, 218, 48, 2, '#e5deca');
+}
+
+function drawGloveBox(g, p, { w, span, touch, control, text, press }) {
+  const { box, panel, oval } = g;
+  const { white, mint, gold, ink } = g.palette;
+  const half = w / 2;
+  gloveDashboard(g, half, span);
+  const cell = (w - 66) / 3;
+  const scale = Math.min(1, cell / 95);
+  const hand = p.inHand;
+  let drag;
+  p.stacks.forEach((stack, i) => {
+    if (!stack.length) return;
+    const x = (i - 1) * cell;
+    const button = control('reach' + i, 'Pull ' + stack[0].label, x, 61, cell, 88);
+    const pointer = gloveDrag(button, x, cell, i, press);
+    if (pointer) drag = { ...pointer, item: stack[0] };
+    for (let j = stack.length - 1; j >= 0; j--) {
+      if (j === 0 && pointer) continue;
+      const dx = [0, 27, -23][j] * scale;
+      const y = 117 - j * 19 + [1, -4, 2][i];
+      const tilt = [-0.14, 0.14, -0.09][i] * (j === 1 ? -1.2 : 1);
+      oval(x + dx, y + 19 * scale, 32 * scale, 5, '#130e2288');
+      policeProp(g, stack[j].id, x + dx, y, scale * (2.24 - j * 0.22), tilt);
+    }
+    if ((!touch || hand) && i === p.cursor) {
+      for (let k = 0; k < 7; k++) box(x - 6 + k, 63 + k, 13 - 2 * k, 1, gold);
+      box(x - 24, 143, 48, 3, gold);
+    }
+  });
+
+  const size = Math.min(114, (w - 76) / 3);
+  const target = half - 31 - size / 2;
+  const gap = w - 2 * size - 70;
+  const wanted = hand && p.request.some(item => item.id === hand.id);
+  for (const side of [-1, 1]) {
+    const give = side === 1;
+    const x = side * target;
+    const direction = give ? 'Right' : 'Left';
+    const active = drag ? drag.drop === direction : hand && wanted === give;
+    const fill = give ? mint : '#ffad87';
+    panel(x - size / 2, 155, size, 56, active ? white : fill, active ? gold : ink, 3);
+    box(x - size / 2 + 4, 202, size - 8, 5, '#19152e55');
+    if (give) {
+      text(touch ? 'GIVE' : 'GIVE →', x, 164, 2, ink, size - 9);
+      text('TO OFFICER', x, 185, 1.45, ink, size - 9);
+    } else {
+      box(x - 9, 170, 18, 12, ink);
+      box(x - 11, 166, 22, 3, ink);
+      box(x - 4, 163, 8, 3, ink);
+      for (const d of [-5, 0, 5]) box(x + d - 1, 172, 2, 8, active ? white : fill);
+      text(touch ? 'THROW OUT' : '← THROW OUT', x, 187, 1.5, ink, size - 9);
+    }
+    if (hand) {
+      const key = 'Arrow' + direction;
+      const label = give ? 'GIVE ' + hand.label + ' TO OFFICER' : 'THROW OUT ' + hand.label;
+      const hint = wanted ? 'Requested. Give to officer.' : 'Extra item. Throw out.';
+      control(direction, label, x, 155, size, 56, key, hint);
+    }
+  }
+  if (drag) {
+    const x = Math.max(-half, Math.min(half, drag.x));
+    const y = Math.max(50, Math.min(215, drag.y));
+    oval(x, y + 23, 35 * scale, 5, '#15102599');
+    policeProp(g, drag.item.id, x, y, 2.15 * scale);
+  }
+  if (drag || hand) {
+    text((drag?.item || hand).label, 0, 164, 1.5, white, gap);
+    if (drag?.drop) text(drag.drop === 'Left' ? '← THROW OUT' : 'GIVE →', 0, 184, 1.5, gold, gap);
+  } else {
+    text('DRAG ITEM', 0, 163, 1.7, white, gap);
+    text(touch ? 'OR TAP IT' : '← →  SPACE', 0, 183, 1.4, gold, gap);
+    if (p.joke) {
+      panel(-half + 5, 211, w - 10, 20, ink);
+      text(p.joke, 0, 216, 1.28, gold, w - 18);
+    }
+  }
+}
+
 function drawPoliceHud(g, view, game, region, touch) {
   const { box, panel, letters, ui } = g;
   const { ink, white, gold, mint, red } = g.palette;
@@ -138,7 +364,8 @@ function drawPoliceHud(g, view, game, region, touch) {
   const p = task.police;
   const u = Math.min(width / 245, (height - 30) / 236, 1.55);
   const top = 30 + (height - 30 - 236 * u) / 2;
-  const w = Math.min(332, width / u - 12);
+  const wide = ['glove', 'question', 'reaction', 'parked'].includes(p.phase);
+  const w = Math.min(wide ? 440 : 332, width / u - 12);
   const half = w / 2;
   const road = ['mirror', 'brake', 'parked'].includes(p.phase);
   const timed = ['glove', 'brake', 'question'].includes(p.phase);
@@ -146,20 +373,45 @@ function drawPoliceHud(g, view, game, region, touch) {
   const peach = '#ffad87';
   const text = (s, x, y, scale = 1.3, colour = white, space = w - 12) =>
     letters(s, x, y, Math.min(scale, space / (s.length * 6)), colour);
-  function control(id, label, x, y, width, height, key, held = false) {
-    region('police-' + id, label, center + (x - width / 2) * u, top + y * u, width * u, height * u,
-      () => game.press(key), held ? key : null);
+  function control(id, label, x, y, width, height, key, hint) {
+    const button = region('police-' + id, label, center + (x - width / 2) * u, top + y * u, width * u, height * u,
+      null, key);
+    // Swipe gestures can suppress the next click. Use pointerdown for pads
+    // and replies, reserving click for keyboard and assistive activation.
+    if (key) button.onclick ??= e => { if (!e.detail) game.press(key); };
+    if (p.phase === 'brake') return;
+    hint ??= p.phase === 'glove'
+      ? 'Find ' + p.request.map(item => item.label).join(' and ') + '. ' + p.found.length + ' of 2 found.'
+      : p.question.ask + ' ' + p.smiles + ' of 3 smiles.';
+    if (button.ariaDescription !== hint) button.ariaDescription = hint;
+    return button;
+  }
+  function tick(x, y) {
+    g.line(x - 5, y, x - 1, y + 4, mint, 3);
+    g.line(x - 1, y + 4, x + 6, y - 5, mint, 3);
+  }
+  function request(y) {
+    const slot = half - 6;
+    p.request.forEach(({ id, label }, i) => {
+      const left = (i - 1) * slot + 2;
+      const found = p.found.includes(id);
+      panel(left, y, slot - 4, 34, found ? '#165450' : ink, found ? mint : gold, 2);
+      policeProp(g, id, left + 23, y + 17, 1.12);
+      text(label, left + slot / 2 + 6, y + 11, 1.75, found ? mint : gold, slot - 60);
+      if (found) tick(left + slot - 16, y + 16);
+    });
   }
   function speech(line, y, smiling = false) {
     policePortrait(g, -half + 29, y + 30, p.prop, smiling);
     panel(-half + 60, y, w - 60, 60, white);
-    const maxChars = Math.floor((w - 74) / 7.5);
+    const size = w > 380 ? 1.55 : 1.25;
+    const maxChars = Math.floor((w - 74) / (6 * size));
     const lines = [''];
     for (const word of line.split(' ')) {
       if (lines.at(-1).length + word.length + 1 > maxChars) lines.push('');
       lines[lines.length - 1] = (lines.at(-1) + ' ' + word).trim();
     }
-    lines.forEach((s, i) => text(s, 30, y + 26 + (i - (lines.length - 1) / 2) * 14, 1.25, ink, w - 72));
+    lines.forEach((s, i) => text(s, 30, y + 26 + (i - (lines.length - 1) / 2) * 15, size, ink, w - 72));
   }
   if (!road) box(0, 0, width, height, '#17132ac4');
   panel(7, 7, width - 61, 19, ink);
@@ -217,29 +469,13 @@ function drawPoliceHud(g, view, game, region, touch) {
     if (!view.target) {
       panel(-59, 190, 118, 35, ready ? mint : gold);
       text(touch ? 'BRAKE' : '↓ BRAKE', 0, 201, 1.8, ink);
-      control('brake', 'BRAKE', 0, 190, 118, 35, 'ArrowDown', true);
+      control('brake', 'BRAKE', 0, 190, 118, 35, 'ArrowDown');
     }
   } else if (p.phase === 'glove') {
-    panel(-half, 0, w, 233, '#282341', ink);
-    text('FIND LICENCE + INSURANCE', 0, 10, 1.45, gold);
-    text(touch ? 'TAP BOTH DOCUMENTS' : 'ARROWS TO MOVE / SPACE TO PICK', 0, 30, 1.1);
-    const cell = (w - 12) / 3;
-    p.items.forEach(({ id, label }, i) => {
-      const x = (i % 3 - 1) * cell, y = 49 + Math.floor(i / 3) * 63;
-      const found = p.found.includes(i);
-      panel(x - cell / 2 + 2, y, cell - 4, 59, found ? '#165450' : purple,
-        found ? mint : i === p.cursor ? gold : ink);
-      policeProp(g, id, x, y + 21);
-      text(found ? 'FOUND' : label, x, y + 41, 1.18, found ? mint : white, cell - 10);
-      control('item' + i, label, x, y, cell - 4, 59, 'item' + i);
-    });
-    text(p.found.length + '/2 FOUND', 0, 179, 1.15, mint);
-    const joke = p.joke || PoliceDialogue.search;
-    const cut = joke.length > 31 ? joke.lastIndexOf(' ', 31) : joke.length;
-    text(joke.slice(0, cut), 0, 199, 1.14, peach);
-    text(joke.slice(cut).trim(), 0, 213, 1.14, peach);
+    drawGloveBox(g, p, { w, span: width / u, touch, control, text, press: game.press });
+    request(2);
   } else if (p.phase === 'question' || p.phase === 'reaction') {
-    const q = p.questions[p.index];
+    const q = p.question;
     text('QUESTION ' + (p.index + 1) + '/3     SMILES ' + p.smiles + '/3', 0, 3, 1.28, gold);
     const asking = p.phase === 'question';
     speech(asking ? q.ask : p.reply, 20, !asking && p.gain > 0);
@@ -263,6 +499,7 @@ function drawPoliceHud(g, view, game, region, touch) {
         control(id, label, 0, y, w, 34, Police.directions[i]);
       });
     } else {
+      panel(-73, 109, 146, 36, ink);
       text('+' + p.gain + (p.gain === 1 ? ' SMILE' : ' SMILES'), 0, 120, 2, p.gain ? mint : peach);
     }
   } else {
@@ -276,12 +513,15 @@ function drawPoliceHud(g, view, game, region, touch) {
       text(touch ? 'TAP A REPLY' : 'PRESS THE ARROW BESIDE YOUR REPLY', 0, 158, 1.12);
       text('TRY AN HONEST ANSWER OR A JOKE', 0, 184, 1.08, gold);
     } else if (done) {
-      text('STOP +' + p.awards[0] + '   DOCS +' + p.awards[1] + '   TALK +' + p.awards[2], 0, 127, 1.2);
+      text('STOP +' + p.awards[0] + '   ITEMS +' + p.awards[1] + '   TALK +' + p.awards[2], 0, 127, 1.2);
       text('FINISH +50', 0, 150, 1.25, gold);
       text('+' + p.points + ' PTS', 0, 178, 2.2, mint);
     } else {
       text('+' + earned + ' PTS', 0, 126, 2, earned ? mint : peach);
-      text(p.phase === 'parked' ? 'NEXT / FIND BOTH DOCUMENTS' : 'NEXT / TALK YOUR WAY OUT', 0, 172, 1.2);
+      if (p.phase === 'parked') {
+        text('GIVE BOTH TO THE OFFICER', 0, 155, 1.45, gold);
+        request(173);
+      } else text('NEXT / TALK YOUR WAY OUT', 0, 172, 1.2);
     }
   }
   ui.restore();

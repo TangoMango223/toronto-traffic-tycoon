@@ -49,9 +49,12 @@
     <script defer src="js/union-scene.js"></script>
     <script defer src="js/union-hud.js"></script>
     <script defer src="js/streets.js"></script>
+    <script defer src="js/assets/lineup.js"></script>
+    <script defer src="js/lineup.js"></script>
     <script defer src="js/course.js"></script>
     <script defer src="js/difficulty.js"></script>
     <script defer src="js/records.js"></script>
+    <script defer src="js/round.js"></script>
     <script defer src="js/game.js"></script>
     <script defer src="js/mobile.js"></script>
     <script defer src="js/input.js"></script>
@@ -63,6 +66,7 @@
     <script defer src="js/assets/menu-art.js"></script>
     <script defer src="js/reports.js"></script>
     <script defer src="js/touch-art.js"></script>
+    <script defer src="js/camera-hud.js"></script>
     <script defer src="js/interface.js"></script>
     <script defer src="js/main.js"></script>
   </head>
@@ -125,8 +129,17 @@
     <dialog id="settings" class="titleMenu" aria-labelledby="settingsTitle">
       <form method="dialog">
         <h2 id="settingsTitle">SETTINGS</h2>
+        <button type="button" id="toggleNotes" aria-controls="releaseNotes" aria-expanded="false">Release notes</button>
         <button>DONE</button>
       </form>
+      <div id="releaseNotes" hidden>
+        <time datetime="2026-12-28">Dec 28, 2026</time>
+        <ul>
+          <li><strong>Speed Camera Hell</strong> Find two items in the glove box. Your replies shape the officer’s next question.</li>
+          <li><strong>6ix Hell</strong> Take on the 401 with two hearts, then clear 11 of 12 camera flashes.</li>
+          <li><strong>How to play</strong> Preview your first move with tips for swipes, buttons or keys.</li>
+        </ul>
+      </div>
       <div id="difficulty">
         <h3 id="difficultyTitle">DIFFICULTY</h3>
         <div id="difficultyChoices" role="group" aria-labelledby="difficultyTitle" aria-describedby="difficultyStatus"></div>

@@ -8,12 +8,12 @@ module.exports = defineConfig({
     ...['firefox', 'webkit'].map(browserName => ({
       name: browserName,
       use: { browserName },
-      testMatch: ['focus.spec.cjs', 'cafe.spec.cjs', 'offline.spec.cjs', 'last-seat.spec.cjs', 'difficulty.spec.cjs'],
+      testMatch: ['focus.spec.cjs', 'cafe.spec.cjs', 'offline.spec.cjs', 'last-seat.spec.cjs', 'difficulty.spec.cjs', 'instructions.spec.cjs'],
     })),
     {
       name: 'iphone-webkit',
       use: { ...devices['iPhone 14 landscape'], browserName: 'webkit' },
-      testMatch: ['apple.spec.cjs', 'offline.spec.cjs', 'last-seat.spec.cjs', 'difficulty.spec.cjs'],
+      testMatch: ['apple.spec.cjs', 'motion.spec.cjs', 'offline.spec.cjs', 'last-seat.spec.cjs', 'difficulty.spec.cjs', 'instructions.spec.cjs'],
     },
     { name: 'rendering', testMatch: 'performance.cjs' },
   ],

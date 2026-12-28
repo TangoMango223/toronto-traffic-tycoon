@@ -32,14 +32,13 @@ const Course = (() => {
     return ((n ^ (n >>> 13)) >>> 0) / 4294967296;
   }
   // Spec 012 keeps all three stops even on dates that normally repeat the 401.
-  function focusDay(seed) {
+  function focusDay(seed, lineup = FocusLineup) {
     const random = randomSource(seed);
-    const next = () => Math.floor(random() * 4294967296);
-    return [
-      { event: Drive, seed: next(), drive: { daily: true, number: 1, count: 1, ramp: false } },
-      { event: SpeedTrap, seed: next() },
-      { event: CoffeeRush, seed: next() },
-    ];
+    return lineup.daily.map(event => {
+      const round = { event, seed: Math.floor(random() * 4294967296) };
+      if (event === Drive) round.drive = { daily: true, number: 1, count: 1, ramp: false };
+      return round;
+    });
   }
   // Never reorder a shared deck. Replay codes depend on the number and order of draws.
   function shuffled(items, random) {

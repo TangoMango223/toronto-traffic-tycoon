@@ -289,7 +289,11 @@ button:focus-visible {
 
 #settings { width: min(94vw, 440px) }
 #settings [role=group] { display: grid; gap: 6px }
-#difficultyChoices { grid-template-columns: repeat(3, 1fr) }
+#difficulty { container-type: inline-size }
+#difficultyChoices { grid-template-columns: 1fr 1fr }
+@container (min-width: 390px) {
+  #difficultyChoices { grid-template-columns: 0.85fr 1fr 0.85fr 1.3fr }
+}
 #difficultyChoices button:disabled { cursor: default }
 #difficultyChoices button:disabled[aria-pressed=false] { opacity: 0.65 }
 #difficultyStatus { font-size: 0.9em; margin: 8px 0 0; color: #dfd8f4 }
@@ -305,6 +309,24 @@ button:focus-visible {
 }
 #settings [aria-pressed=true]::before { content: '✓ ' }
 #timingStatus { margin: 14px 0 0; font-size: 0.9em }
+#settings form { gap: 6px; flex-wrap: wrap }
+#toggleNotes { font-size: 0.9em; text-transform: uppercase }
+#toggleNotes::before { content: '▸ ' }
+#toggleNotes[aria-expanded=true]::before { content: '▾ ' }
+#releaseNotes {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 4px;
+  border-block: 2px solid #665781;
+  text-align: left;
+  font-size: 0.9em;
+  line-height: 1.45;
+}
+#releaseNotes time { color: var(--look-accent) }
+#releaseNotes ul { margin: 8px 0 0; padding-left: 1.4em }
+#releaseNotes li + li { margin-top: 10px }
+#releaseNotes li::marker { color: var(--look-accent) }
+#releaseNotes strong { display: block }
 #lookPicker button { padding: 4px }
 #lookPicker canvas {
   position: static;

@@ -1,6 +1,6 @@
 'use strict';
 
-function createScene(graphics, sprites, state) {
+function createScene(graphics, sprites, state, { alignTraffic = false } = {}) {
   const { ctx, box, line, oval, letters, draw } = graphics;
   const { ink, gold, mint } = graphics.palette;
   const { round, floor } = Math;
@@ -50,7 +50,16 @@ function createScene(graphics, sprites, state) {
     } else {
       if (detour) Express.draw(graphics, state, project, laneWidth);
       else objectsOnRoad();
-      drawPlayer(project(0, state.position));
+      const player = project(0, state.position);
+      drawPlayer(player);
+      if (state.threeGameFocus && state.phase === 'ready' && route) {
+        // Anchor the arrows to the car, including on roads with an even lane count.
+        for (const side of [-1, 1]) {
+          if (side < limits.left || side > limits.right) continue;
+          const x = player.x + side * laneWidth * 0.74;
+          graphics.arrow(x, player.y - laneWidth * 0.27, side, Math.min(1.4, laneWidth / 53));
+        }
+      }
     }
   }
   // Project distance and lane position into screen coordinates.
@@ -66,7 +75,7 @@ function createScene(graphics, sprites, state) {
     const detour = route && state.task.detour;
     const extra = detour?.travel;
     const finish = route && !detour && state.task.gate?.final &&
-      state.distance >= state.task.length - 100 ? state.task.gate : null;
+      state.distance >= state.task.length - state.task.exitWarning ? state.task.gate : null;
     const travel = state.mode === 'title' ? time * 21 : state.distance + (extra || 0);
     ctx.drawImage(sky, round(-40 + curve * 0.68 - state.position * 5), 0);
     if (look === Looks.lake) {
@@ -213,8 +222,14 @@ function createScene(graphics, sprites, state) {
     oval(x, y, w * 0.54, w * 0.065, '#151329bb');
   }
   function vehicle(x, y, w, id, brake = false) {
+    // On the highway grid, rounding top and height separately can move the
+    // tyres two rows in one frame. Anchor traffic at the shadow instead.
+    // Sprite zero is the player, whose steering uses a rotated transform.
+    const car = cars[id];
+    const anchored = alignTraffic && route && id !== 0;
+    if (anchored) y = round(y);
     shadow(x, y, w);
-    draw(cars[id], x, y, w);
+    draw(car, x, y, w, anchored ? round(w * car.height / car.width) : undefined);
     if (brake) {
       for (const side of [-1, 1]) {
         const a = x + side * w * 0.29,
@@ -265,7 +280,7 @@ function createScene(graphics, sprites, state) {
       }
       for (const g of route.gates) {
         const z = g.at - state.distance;
-        if (z < 0 || z > (g.final ? 100 : 54)) continue;
+        if (z < 0 || z > (g.final ? state.task.exitWarning : 54)) continue;
         if (g.final) {
           for (let ahead = z; ahead >= 0 && ahead + state.distance > route.rows.at(-2).at; ahead -= 12) {
             const p = project(ahead, g.lane);
@@ -471,10 +486,10 @@ function createScene(graphics, sprites, state) {
     ctx.rotate(state.steeringVelocity * 0.018 + Math.sin(40 * time) * state.shake * 0.22);
     vehicle(0, 0, w, 0, state.braking);
     if (route) {
-      if (state.task.hearts < 3) {
+      if (state.task.hearts < state.task.maxHearts) {
         line(-0.4 * w, -0.4 * w, -0.48 * w, -0.23 * w, ink, 3);
       }
-      if (state.task.hearts < 2) {
+      if (state.task.hearts < state.task.maxHearts - 1) {
         line(-0.37 * w, -0.1 * w, 0.35 * w, 0.03 * w, '#ddd3bb', 3);
       }
       if ((!state.task.hearts || state.wallet.dry) && Math.sin(time * 18) > 0) {

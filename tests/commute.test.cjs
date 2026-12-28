@@ -48,6 +48,7 @@ test('three-game focus rejects Random Day and Coffee Run codes and paused modes 
 test('focused Daily always plays one 401, camera and café visit, even on repeat-drive days', () => {
   const game = createGame({ reset() {}, down: () => false }, { threeGameFocus: true });
   const s = game.state;
+  game.setDifficulty('hard');
   game.start();
   assert.equal(s.seed, Course.dailyCode());
   for (const seed of [261011, 261225, 261226]) {
@@ -326,9 +327,10 @@ test('a missed standalone coffee shows zero play points and both finish bonuses'
   assert.equal(state.scoreParts, null);
 });
 
-function focusCameras(seed = 500003, daily = false) {
+function focusCameras(seed = 500003, daily = false, difficulty = 'hard') {
   const keys = new Set();
   const game = createGame({ reset: () => keys.clear(), down: key => keys.has(key) }, { threeGameFocus: true });
+  game.setDifficulty(difficulty);
   if (daily) {
     game.start(seed);
     game.startNow();
@@ -439,17 +441,19 @@ test('POLICE awards each phase independently and pays once even after twelve mis
     assert.equal(p.phase, 'parked');
     game.advance(p.time);
     assert.equal(p.phase, 'glove');
-    game.press('item' + p.items.findIndex(item => item.label === 'Licence'));
-    game.press('Space');
-    game.press('item' + p.items.findIndex(item => item.joke));
+    giveItem(game, p, p.request[0].id);
+    game.press('lift0');
+    game.advance(0.6);
+    game.press('ArrowRight');
     assert.ok(p.joke);
     assert.equal(p.found.length, 1);
-    if (mask & 2) game.press('item' + p.items.findIndex(item => item.label === 'Insurance'));
+    if (mask & 2) giveItem(game, p, p.request[1].id);
     else game.advance(8);
-    assert.equal(p.phase, 'documents');
+    assert.equal(p.phase, 'searched');
     game.advance(p.time);
     game.advance(p.time);
-    for (const q of p.questions) {
+    for (let i = 0; i < 3; i++) {
+      const q = p.question;
       assert.equal(p.phase, 'question');
       game.pause();
       game.advance(10);
@@ -482,54 +486,196 @@ test('POLICE awards each phase independently and pays once even after twelve mis
 });
 
 test('glove box scoring uses item IDs even if the labels or jokes change', () => {
-  const { game, t } = focusCameras();
+  const { game } = focusCameras();
+  const p = openGloveBox(game);
+  p.stacks[0][0] = { ...p.stacks[0][0], label: p.request[0].label, joke: '' };
+  game.press('lift0');
+  game.advance(0.6);
+  game.press('ArrowRight');
+  assert.equal(p.found.length, 0);
+  for (const target of p.request) {
+    const stack = p.stacks.find(items => items.includes(target));
+    stack[stack.indexOf(target)] = { id: target.id, label: 'New label', joke: 'Found it!' };
+    giveItem(game, p, target.id);
+  }
+  assert.equal(p.phase, 'searched');
+  assert.equal(p.awards[1], 150);
+});
+
+function openGloveBox(game) {
   game.advance(32);
-  const p = t.police;
+  const p = game.state.task.police;
   for (const phase of ['mirror', 'brake', 'parked']) {
     assert.equal(p.phase, phase);
     game.advance(p.time);
   }
-  const decoy = p.items.findIndex(item => item.joke);
-  p.items[decoy] = { ...p.items[decoy], label: 'Licence', joke: '' };
-  game.press('item' + decoy);
-  assert.equal(p.found.length, 0);
-  for (const id of ['licence', 'insurance']) {
-    const i = p.items.findIndex(item => item.id === id);
-    p.items[i] = { id, label: 'New label', joke: 'Found it!' };
-    game.press('item' + i);
+  assert.equal(p.phase, 'glove');
+  return p;
+}
+
+function giveItem(game, p, id) {
+  const i = p.stacks.findIndex(stack => stack.some(item => item.id === id));
+  assert.ok(i >= 0);
+  const depth = p.stacks[i].findIndex(item => item.id === id);
+  for (let j = 0; j <= depth; j++) {
+    game.press('lift' + i);
+    game.advance(0.6);
+    assert.ok(p.inHand);
+    game.press(j < depth ? 'ArrowLeft' : 'ArrowRight');
   }
-  assert.equal(p.phase, 'documents');
+  assert.ok(p.found.includes(id));
+}
+
+test('glove box selects in place and resolves a last-instant drop on release', () => {
+  const { game } = focusCameras();
+  const p = openGloveBox(game);
+  const original = JSON.stringify(p.stacks);
+  for (let i = 0; i < 3; i++) game.press('lift' + i);
+  assert.equal(JSON.stringify(p.stacks), original);
+  assert.equal(p.inHand, p.stacks[2][0]);
+  game.pause();
+  const time = p.time;
+  game.advance(10);
+  assert.equal(p.time, time);
+  game.pause();
+  game.press('lift2Left');
+  assert.equal(p.stacks[2][0].id, 'oldReceipt');
+  game.press('Space');
+  assert.equal(p.inHand.id, 'oldReceipt');
+  game.press('ArrowLeft');
+  assert.equal(p.stacks[2][0].id, 'oldReceipt');
+  giveItem(game, p, 'ketchup');
+  game.advance(p.time - 0.001);
+  game.press('lift2Right');
+  assert.equal(p.phase, 'searched');
   assert.equal(p.awards[1], 150);
 });
 
-test('POLICE repeats the officer, items, three distinct questions and shuffled replies on replay', () => {
-  const props = new Set(), combinations = new Set(), documentSlots = new Set();
-  for (let seed = 500000; seed < 500100; seed++) {
-    const { game, state, t } = focusCameras(seed);
-    game.advance(32);
-    const p = t.police;
-    props.add(p.prop);
-    assert.equal(new Set(p.items.map(item => item.label)).size, 6);
-    for (const name of ['Licence', 'Insurance']) {
-      const slot = p.items.findIndex(item => item.label === name);
-      assert.ok(slot >= 0);
-      documentSlots.add(name + slot);
+test('burial depth scales with difficulty and all requests work in either order', () => {
+  for (const [level, depths] of Object.entries({ easy: [0, 1], medium: [1, 1], hard: [1, 2], '6ix-hell': [2, 2] })) {
+    const pairs = new Set();
+    for (let seed = 500000; seed < 500040; seed++) {
+      const { game } = focusCameras(seed, false, level);
+      const p = openGloveBox(game);
+      pairs.add(p.request.map(item => item.id).sort().join());
+      const original = JSON.stringify(p.stacks);
+      const items = p.stacks.flat();
+      assert.equal(new Set(items.map(item => item.id)).size, items.length);
+      assert.ok(items.every(item => item.label && item.joke));
+      const covers = p.stacks.map(stack => stack.findIndex(item => p.request.includes(item)));
+      assert.deepEqual([...covers].filter(n => n >= 0).sort(), depths);
+      for (const item of p.request) giveItem(game, p, item.id);
+      assert.equal(p.awards[1], 150);
+      game.retry();
+      game.startNow();
+      const replay = openGloveBox(game);
+      assert.deepEqual(replay.request, p.request);
+      assert.equal(JSON.stringify(replay.stacks), original);
+      assert.equal(replay.prop, p.prop);
+      for (const item of [...p.request].reverse()) giveItem(game, replay, item.id);
+      assert.equal(replay.awards[1], 150);
     }
-    assert.equal(new Set(p.questions.map(q => q.ask)).size, 3);
-    for (const q of p.questions) {
-      combinations.add(p.prop + q.ask);
-      assert.equal(new Set(q.choices.map(c => c.text)).size, 4);
-      assert.deepEqual(Array.from(q.choices, c => c.smiles).sort(), [0, 0, 1, 2]);
-      assert.ok(q.choices.every(c => c.text && c.reply));
+    assert.equal(pairs.size, 6);
+  }
+});
+
+test('POLICE varies the requested pair on consecutive New Runs', () => {
+  const { game } = focusCameras();
+  let previous;
+  for (let i = 0; i < 50; i++) {
+    const pair = openGloveBox(game).request.map(item => item.id).sort().join();
+    assert.notEqual(pair, previous);
+    previous = pair;
+    game.practice(SpeedTrap);
+    game.startNow();
+  }
+});
+
+const replyKeys = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'];
+function beginTalk(game) {
+  const p = openGloveBox(game);
+  for (const phase of ['glove', 'searched', 'intro']) {
+    assert.equal(p.phase, phase);
+    game.advance(p.time);
+  }
+  assert.equal(p.awards[1], 0);
+  return p;
+}
+
+test('500003 follows what was said and repeats the same replies on retry', () => {
+  const { game } = focusCameras();
+  function conversation(...answers) {
+    const p = beginTalk(game);
+    const questions = [];
+    for (const text of answers) {
+      questions.push(p.question);
+      const i = p.question.choices.findIndex(c => c.text === text);
+      assert.ok(i >= 0, text);
+      game.press(replyKeys[i]);
+      game.advance(p.time);
     }
     game.retry();
     game.startNow();
-    game.advance(32);
-    assert.deepEqual(state.task.police, p);
+    return { questions, reply: p.reply, next: p.question.ask };
   }
-  assert.equal(combinations.size, 25);
-  assert.equal(documentSlots.size, 12);
-  assert.deepEqual(props, new Set(['book', 'coffee', 'form', 'map', 'receipt']));
+  const diner = conversation('A sandwich.', 'To the diner?');
+  assert.equal(diner.reply, 'No. To 2019.');
+  assert.equal(diner.next, 'What should I bring back from 2019?');
+  assert.deepEqual(conversation('A sandwich.', 'To the diner?'), diner);
+  const parking = conversation('Just the parking.', 'In a jam.');
+  assert.equal(parking.questions[1].ask, 'Where did you park?');
+  assert.equal(parking.next, "What's for lunch today?");
+});
+
+test('all six stories and five officers give three turns on every path including silence', () => {
+  const pairs = new Set(), seen = new Set();
+  for (let seed = 500000; seed < 500200; seed++) {
+    const { game } = focusCameras(seed, false, '6ix-hell');
+    const p = beginTalk(game);
+    const pair = p.request.map(item => item.id).sort().join();
+    pairs.add(pair);
+    const key = pair + p.prop;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const visited = new Set();
+    // Replay each prefix to try all four buttons and a timeout at every question.
+    function visit(prefix) {
+      game.retry();
+      game.startNow();
+      const run = beginTalk(game);
+      let smiles = 0;
+      for (const button of prefix) {
+        assert.equal(run.phase, 'question');
+        assert.equal(run.time, 4);
+        const choice = run.question.choices[button];
+        if (choice) game.press(replyKeys[button]);
+        else game.advance(run.time);
+        assert.equal(run.phase, 'reaction');
+        assert.ok(run.reply);
+        if (choice) assert.equal(run.reply, choice.reply);
+        smiles = Math.min(3, smiles + (choice?.smiles || 0));
+        assert.equal(run.smiles, smiles);
+        game.advance(run.time);
+      }
+      if (prefix.length === 3) {
+        assert.equal(run.phase, 'verdict');
+        assert.equal(run.awards[2], smiles === 3 ? 150 : 0);
+        return;
+      }
+      assert.equal(run.phase, 'question');
+      const { ask, choices } = run.question;
+      if (visited.has(ask)) return;
+      visited.add(ask);
+      assert.equal(new Set(choices.map(c => c.text)).size, 4);
+      assert.deepEqual(Array.from(choices, c => c.smiles).sort(), [0, 0, 1, 2]);
+      assert.ok(choices.every(c => c.text && c.reply));
+      for (let i = 0; i <= 4; i++) visit([...prefix, i]);
+    }
+    visit([]);
+    assert.equal(visited.size, 5, key);
+  }
+  assert.equal(pairs.size, 6);
+  assert.equal(seen.size, 30);
 });
 
 test('School Zone checks the whole hold, freezes on pause and charges at most once', () => {
@@ -1548,5 +1694,59 @@ test('the remaining guide codes still match the listed openings', () => {
   assert.equal(train.complication, 'HASH BROWN');
   for (const [code, kind] of [[900009, 'coins'], [900047, 'swap'], [900052, 'reverse']]) {
     assert.equal(opening(code).card.kind, kind);
+  }
+});
+
+test('each level has reachable photo targets, whole-course pass marks and timed police questions', () => {
+  for (const [level, percent, width, specials, answer] of [
+    ['easy', 50, 22, [0, 0, 0], 8],
+    ['medium', 65, 18, [0, 0, 1], 6],
+    ['hard', 75, 14, [0, 1, 2], 5],
+    ['6ix-hell', 90, 12, [1, 2, 3], 4],
+  ]) {
+    const lengths = new Set();
+    for (const seed of [500003, ...Array.from({ length: 60 }, (_, i) => 261001 + i)]) {
+      const { game, t, keys, state } = focusCameras(seed, seed !== 500003, level);
+      lengths.add(t.shots.length);
+      const required = Math.ceil(t.shots.length * percent / 100);
+      assert.equal(t.required, required);
+      for (const hits of [required - 1, required]) {
+        assert.equal(SpeedTrap.outcome({ task: t, hits }).passed, hits === required);
+      }
+      assert.equal(t.shots[0].high - t.shots[0].low, width);
+      for (const r of t.cameraRounds.keys()) {
+        assert.equal(t.shots.filter(shot => shot.round === r && shot.event).length, specials[r]);
+      }
+      // Use the real pedals. Leave 0.5 seconds to react, then coast through the
+      // flash, including the extra downhill drift in the final second.
+      for (const shot of t.shots) {
+        game.advance(0.5);
+        const centre = (shot.low + shot.high) / 2;
+        const delta = centre - t.speed - 1.8 * t.countdown - (shot.event === 'dip' ? 6.2 : 0);
+        keys.add(delta > 0 ? 'ArrowUp' : 'ArrowDown');
+        const rate = delta > 0 ? 53 : -53;
+        let press = delta / (rate - 1.8);
+        // If the pedal stays down into the dip, gravity only takes over on release.
+        if (shot.event === 'dip' && press > t.countdown - 1) {
+          press = (centre - t.speed - 8 * t.countdown) / (rate - 8);
+        }
+        game.advance(press);
+        keys.clear();
+        game.advance(t.countdown);
+        assert.equal(t.photos.at(-1).outcome, 'CLEAR', level + ' ' + seed);
+      }
+      if (t.police) {
+        let questions = 0;
+        for (let i = 0; i < 16 && state.phase === 'active'; i++) {
+          if (t.police.phase === 'question') {
+            assert.equal(t.police.time, answer);
+            questions++;
+          }
+          game.advance(t.police.time);
+        }
+        assert.equal(questions, 3);
+      }
+    }
+    assert.equal(lengths.size, 3);
   }
 });

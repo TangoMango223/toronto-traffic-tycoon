@@ -4,14 +4,14 @@
 const CoffeeRush = (() => {
   const directions = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
   const tills = [3, 9], mats = [5, 7];
-  const gate = 10, seatDeadline = 8.5;
+  const gate = 10;
   const openings = [1, 3];
   const events = ['office', 'double', 'riders'];
-  const seatOpen = t => t.seatRow && t.ticket !== false && t.age <= seatDeadline + 1e-7;
+  const seatOpen = t => t.seatRow && t.ticket !== false && t.age <= t.rules.seat + 1e-7;
   const decoy = t => t.mark && ready(t) && brew(t) < 4 - 1e-7 && !t.cup;
 
   // Draw only after the original room is dealt. Neither chatter nor player actions
-  // consume this stream, and the first three visits use every event exactly once.
+  // consume this stream. Hard keeps the original three-visit deal.
   function deal(s, random) {
     const t = s.task, r = s.rush;
     if (!s.threeGameFocus) return;
@@ -30,10 +30,20 @@ const CoffeeRush = (() => {
         }
         r.deck = deck;
       }
-      if (r.visit === 1) return;
+      if (r.visit === 1 && !t.rules.pair) return;
       cards = r.visit === 2 ? [r.deck[0]] : r.visit === 3 ? r.deck.slice(1) : [r.deck[index]];
     } else cards = [events[Math.floor(random() * events.length)]];
 
+    if (t.rules.eventChance < 1) {
+      cards = random() < t.rules.eventChance ? cards.slice(0, 1) : [];
+    } else if (t.rules.pair) {
+      // Keep the practice code’s fast left queue on the first visit.
+      if (practice && r.visit === 1) cards = r.deck.slice(1);
+      if (cards.length === 1) {
+        const others = events.filter(event => event !== cards[0]);
+        cards.push(others[Math.floor(random() * others.length)]);
+      }
+    }
     t.rope = true;
     t.office = cards.includes('office');
     if (cards.includes('double')) t.mark = practice || random() < 0.5 ? 'STAR' : 'RING';
@@ -63,6 +73,7 @@ const CoffeeRush = (() => {
     const crowdSeed = roll(12);
     s.remaining = 15 - band;
     Object.assign(s.task, {
+      rules: Difficulty.rules(s).rush,
       lines: lines.map(i => queues[i]), pickup: mats[roll(2)], crowdSeed,
       group: band > 0 || (s.rush?.visit ?? 1) % 10 === 0, duration: s.remaining,
       x: 6, y: 5, age: 0, next: 0, immune: 0, line: -1,
@@ -114,17 +125,26 @@ const CoffeeRush = (() => {
     if (p < 2.65) add(rival, 3, 'donut');
     else add(walk(p - 3.15, 3), Math.min(4, 3 + (p - 2.65) * 2), 'rival');
     // Keep crossing traffic in the exit aisle even when Chris has left.
+    const density = t.rules.crowd;
     const offset = t.crossing ?? t.crowdSeed;
-    const commuter = 13 - (walk(p, 2.5) + offset + 5) % 16;
-    add(commuter, 1, 'commuter');
-    const bag = (offset + walk(p, 2)) % 16;
-    add(bag, 2, 'case');
-    add(bag - 1, 2, 'bag');
-    const bike = 13 - (walk(p - 0.5, 3) + t.crowdSeed) % 16;
-    add(bike, 4, 'bike');
-    if (t.group && p >= 3) {
-      const leader = walk(p - 3, 3.5);
-      for (let i = 0; i < 3; i++) add(leader - i, 1, 'batch');
+    if (density !== 'sparse') {
+      const commuter = 13 - (walk(p, 2.5) + offset + 5) % 16;
+      add(commuter, 1, 'commuter');
+      const bag = (offset + walk(p, 2)) % 16;
+      add(bag, 2, 'case');
+      add(bag - 1, 2, 'bag');
+    }
+    if (density === 'normal' || density === 'packed') {
+      const bikes = walk(p - 0.5, 3) + t.crowdSeed;
+      add(13 - bikes % 16, 4, 'bike');
+      if (density === 'packed') {
+        add(13 - (bikes + 8) % 16, 4, 'bike');
+        add((offset + walk(p, 2) + 8) % 16, 2, 'batch');
+      }
+      if (t.group && p >= 3) {
+        const leader = walk(p - 3, 3.5);
+        for (let i = 0; i < 3; i++) add(leader - i, 1, 'batch');
+      }
     }
     if (t.riderRow && p >= 3.8) {
       for (let i = 0; i < 2; i++) {
@@ -276,6 +296,11 @@ const CoffeeRush = (() => {
     g.box(-edge, -bottom, edge * 2, bottom * 2, '#3c203b');
   }
   return { name: 'COFFEE RUSH', goal: 1, total: 1, duration: 15, init, press, update, draw,
+    beginPlay(s, actions) { actions.reset(); },
+    outcome(s) { return { name: s.rush ? s.task.result : this.name }; },
+    createHud({ graphics, game, input, cornerButtons, touchPads }) {
+      return (view, cue) => drawRushHud(graphics, game, input, view, cornerButtons, touchPads, cue);
+    },
     tills, mats, directions, waiting, brew, ready, action, crowd, donutAvailable,
-    openings, gate, seatOpen, seatDeadline, decoy };
+    openings, gate, seatOpen, decoy };
 })();

@@ -1,10 +1,31 @@
 # 019 · Smoother mobile motion and shared game components
 
-**Draft for Christine** · [Plan](plan.md) · [Tracker](tasks.md) · [Three-game lineup](../012-three-game-focus/spec.md) · [Game](../../toronto-traffic-tycoon.html)
+**In progress** · [Plan](plan.md) · [Tracker](tasks.md) · [Three-game lineup](../012-three-game-focus/spec.md) · [Game](../../toronto-traffic-tycoon.html)
 
 On a phone, the commute can feel slow or uneven even when a swipe registers immediately. Start with the view down the 401. Can you follow the cars as they approach, judge a gap and see the lane markings flow past at a steady pace?
 
-Keep JavaScript and Canvas. First test whether drawing the same drive differently helps. Then make it easier to build the next minigame from the parts that already work.
+Keep JavaScript and Canvas. Measure motion before changing how the road is drawn. Start sharing components with the instructions because every minigame needs to teach a first move.
+
+## Sketch · teach the first move
+
+Someone new to quick-fire games may spend the countdown reading all the rules and miss their first move. Use the existing paused scene as the example. Put one action in large type, draw where it happens, then give the goal in a shorter line. Keep How to Play as a quick illustrated reminder. Match the icons in Game Modes.
+
+These are captures from the offline game in a 568 × 250 emulated phone viewport with Swipes enabled. Try the same examples from Cheat Codes.
+
+| 401 Express · `500007` | Speed Camera Hell · `500003` | Coffee Rush · `900006` |
+| --- | --- | --- |
+| ![Arrows show the lanes beside the player’s car.](../../docs/images/ready-401.png) | ![Hold Gas to move from 72 into the marked 83–97 range before the flash.](../../docs/images/ready-camera.png) | ![Arrows and dotted paths lead from the player to two pairs of footprints.](../../docs/images/ready-cafe.png) |
+
+- **401 Express.** Leave the road and player car visible. Show left and right beside the car. Give the action priority over the drive number, radio chatter and horn. Keep the distance, time and heart requirement visible.
+- **Speed Camera Hell.** Read the actual first band and speed. Point to the marked arc and name Gas or Brake. Show how many flashes to clear for this run. Keep the pedals usable during the countdown. A live OK and a clear photo confirm success.
+- **Coffee Rush.** Trace two paths from the player to the actual footprints. Leave the choice of line to the player. Show the sequence once and reveal Order and Grab at the relevant spots during play. Keep later visits uninterrupted.
+- **All three.** Match swipes, touch buttons or keyboard. Convey meaning through position, shape and words even with sound off, reduced motion or greyscale. Describe the cue on Start now for screen readers. Preserve [timing](../009-instruction-timing/spec.md), immediate start, pause and Wait for me. No extra tap, new timer, hint during scored play or change to game difficulty.
+
+### Try it with a beginner
+
+On a small landscape phone, give a new player a round without coaching. Ask them to point to their character or needle, predict the first move and explain what success looks like. Watch for tapping artwork, steering the wrong way, holding the wrong pedal, or missing the footprints. Record the first unaided action and where they hesitate for each game. Test Buttons as well as Swipes. Repeat with an experienced player who skips instructions. Check who can start unaided before deciding on further changes.
+
+If players still hesitate, compare one short looping demonstration during the countdown with these static cues. Keep a still version for reduced motion. If they lose the thread after ordering, try a small three-icon progress strip that highlights the next step. Both are follow-up ideas for review.
 
 ## Sketch · the same half-second on the 401
 
@@ -65,5 +86,8 @@ Use **Coffee Rush** as the first example. The same registration must support one
 
 - **What should improve?** Christine described forward motion as less smooth on mobile and wants to keep Canvas. Leave controls and game speed unchanged during the trial.
 - **Which build should we compare?** Christine requested the difficulty changes from [#70](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/70). The [plan](plan.md#first-comparison) uses the merged clock on `develop` for both builds.
-- **Where should the first trial stop?** Proposed for approval — measure all three games and try one reversible rendering change on the 401. Expand only if the comparison shows a benefit.
-- **How far should the library go?** Proposed for approval — keep it internal, use Coffee Rush first and prove reuse in a second game. Defer public packages, a new build tool and changes to which games ship.
+- **Where should the first trial stop?** Measure all three games and try one reversible rendering change on the 401. Expand only if the comparison shows a benefit.
+- **How far should the library go?** Keep it internal, use Coffee Rush first and prove reuse in a second game. Defer public packages, a new build tool and changes to which games ship.
+- **Can implementation start?** Christine authorized coding Spec 019 and asked for beginner-friendly visual learning cues, especially on mobile. Start with the shared registration, input and instruction components while collecting baseline timing. The sketches are for playtesting. Keep the renderer unchanged until the comparison supports a change.
+- **How many PRs?** Christine set a maximum of three and authorized merging each into `develop` after CI passes. [#74](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/74) covers registration and visual cues. The second PR covers the round interface, all three games and a contributor example. The third isolates the 401 experiment for comparison.
+- **Which 401 comparison is in the third PR?** On a 568 × 250 emulated phone the first van could stay on one row for 18 frames and jump two pixels. Test rounding its road contact point once, leaving the canvas size alone. Open the same build with `#401-motion` at the end of the URL and reload for the trial. Remove the fragment and reload for the baseline. Compare `500007` on the same difficulty. Keep the baseline as the default pending real phone playtests.

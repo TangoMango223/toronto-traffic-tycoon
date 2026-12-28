@@ -53,12 +53,15 @@ Run `git fetch origin --prune` and `git branch --merged origin/develop`. If your
 | [drive-lines.js](js/assets/drive-lines.js) | Highway jokes, radio reports and landmarks |
 | [cafe-chatter.js](js/assets/cafe-chatter.js) | Coffee Rush customer dialogue |
 | [coffee-lines.js](js/assets/coffee-lines.js) | Coffee Run menu, prizes, prompts and punchlines |
+| [lineup.js](js/assets/lineup.js) | Active game cards, keyboard shortcuts, gestures, cheat codes, help and first moves |
 | [menu-art.js](js/assets/menu-art.js) | Title lettering and game icons |
 
-`js/main.js` connects input, game state and rendering in the animation loop. [Difficulty](js/difficulty.js) converts real time to game seconds before each physics step. Use the supplied `dt` for movement and deadlines in new minigames. Applying another multiplier or reading wall time inside a game would put its challenges out of sync. See [spec 018](specs/018-difficulty/spec.md) for pacing and record rules.
+`js/main.js` connects input, game state and rendering in the animation loop. [Difficulty](js/difficulty.js) converts real time to game seconds before each physics step. Use the supplied `dt` for movement and deadlines in new minigames. Applying another multiplier or reading wall time inside a game would put its challenges out of sync. For game-specific tuning, add a section to each level in `js/difficulty.js` and read it at setup with `Difficulty.rules(state)`, as in `Drive.init`. Keep the original values and random draws on Hard. Test repeatable courses and a winning path per level. See [spec 020](specs/020-6ix-hell/spec.md) for gameplay and [spec 018](specs/018-difficulty/spec.md) for record keys.
 
 | File | What to edit |
 | --- | --- |
+| [js/lineup.js](js/lineup.js) | Validate game registrations and index their launch routes |
+| [js/round.js](js/round.js) | Round interface, active clock and result calculation |
 | `js/course.js`, `js/game.js` | Commute codes, round order, transitions and scoring |
 | `js/input.js`, `js/interface.js`, `game.css` | Keyboard and touch input, menus, layout and results |
 | `js/mobile.js`, `js/touch-art.js` | Mobile rotation, gestures, fullscreen and touch icons |
@@ -69,7 +72,7 @@ Run `git fetch origin --prune` and `git branch --merged origin/develop`. If your
 | `js/coffee.js`, `js/coffee-deck.js`, `js/coffee-till.js` | Drive-thru challenges, controls and payouts |
 | `js/coffee-window.js`, `js/coffee-board.js`, `js/coffee-hud.js` | Drive-thru art and prompts |
 | `js/coffee-rush.js`, `js/coffee-rush-art.js` | Café queues, pickup and streetcar timing |
-| `js/cameras.js` | Speed targets, flash timing and gauge |
+| `js/cameras.js`, `js/camera-hud.js` | Speed targets, flash timing and gauge |
 | `js/police.js`, `js/police-art.js` | Roadside encounter, scoring and illustrations |
 | `js/sardines.js`, `js/sardines-scene.js`, `js/sardines-hud.js` | Boarding puzzle, crowd and Presto reader |
 | `js/union.js`, `js/union-scene.js`, `js/union-hud.js` | Union Sprint crowd, ticket, food, PRESTO and boarding |
@@ -81,9 +84,18 @@ Run all suites, including parking, themes and TTC boarding, with Node.js.
 node --test tests/*.test.cjs
 ```
 
+### Try a new game
+
+Start with [Signal](tests/browser/round.spec.cjs), a one-button example installed only in a browser test. From `tests/browser`, run `node build.cjs` and `npx playwright test round.spec.cjs` after [setup](#game-checks). The test plays the game from the menu, shortcut and code, checks Daily, then removes it. Public play stays at three games.
+
+1. Define the [round](js/round.js) in a game script loaded before [the cards](js/assets/lineup.js). Set the title, duration, required hits, controls, hint and result captions. Keep mutable data on `state.task`. Use the supplied random source only for setup and gameplay.
+2. Handle taps in `press` and held keys in `update` with `actions.down`. Call `actions.hit` or `actions.miss` once per attempt. Return true from `update` to end early. The shared clock handles timeout unless the game sets `ownsClock`. Keep drawing free of game logic.
+3. Register the event once. Give it a unique ID, Daily slot, digit and six-digit code. Reuse an icon with `icon` or draw one in [menu art](js/assets/menu-art.js) under the ID. Write a short `help` line and a `ready` cue for touch and keyboard. Choose an existing gesture profile when needed.
+4. Use the default score and timer display first. See [Coffee Rush](js/coffee-rush.js) for a custom `createHud` and [cameras](js/cameras.js) for a custom `outcome` with receipt notes. The controller applies completion points once. Check pause, replay, offline play and seeded outcomes before changing the lineup.
+
 ## Game checks
 
-Every build reports raw and gzipped size. Release PRs, nightly runs at 08:27 UTC and manual runs also exercise the current games and offline launch in Firefox and WebKit. A five-second Chromium drive samples frame timing on code 500007. Treat warnings above 160 KiB compressed or 50 ms at the 95th percentile as prompts to compare runs on similar hardware. Dependabot groups weekly updates for test tools and Actions into separate PRs.
+Every build reports raw and gzipped size. Release PRs, nightly runs at 08:27 UTC and manual runs also exercise the current games and offline launch in Firefox and WebKit. Chromium samples five seconds of play on each difficulty for codes 500007, 500003 and 900006. Treat warnings above 160 KiB compressed or 50 ms at the 95th percentile as prompts to compare runs on similar hardware. Dependabot groups weekly updates for test tools and Actions into separate PRs.
 
 [GitHub Actions](.github/workflows/game.yml) checks JavaScript syntax, runs the Node.js suites and builds the site using `vercel.json` on pull requests and pushes to both `develop` and `main`. The `game` check fails if a PR targets `main` from any branch other than this repository’s `develop`. It checks the homepage and assets in `dist/`, then runs Daily Commute in Chromium with a keyboard and an emulated touchscreen laptop. The Android suite checks swipes, pedals, rotation, fullscreen fallback and offline play. The Apple suite runs in Chromium and in WebKit during extended checks. It covers rotation, simulated safe areas and keyboard height, Home Screen launch and replay. Unsupported devices and the full lineup still show the pause notice. Vercel handles previews and production deployments separately.
 
@@ -147,7 +159,8 @@ To reproduce the comparison from `tests/browser`, run `node build.cjs` and then 
 
 1. In a docs PR against `develop`, move the release bullets from **Unreleased** to `## YYYY-MM-DD · Short title` using the planned Toronto release date. Put the newest entry first. Optionally end with a **Try it** line for a verified shortcut or code.
 2. Keep pending changes under **Unreleased**, or write “No player-facing changes yet.” Skip the dated entry and docs PR if nothing changed for players.
-3. Once the notes are on `develop`, use the same player-facing summary in the release PR. Keep the test result separate. If the date or scope changes, update the notes before the production merge.
+3. Refresh the three [README highlights](README.md#release-notes) and the matching list in [Settings](toronto-traffic-tycoon.html#releaseNotes). Put the newest first. Show the Toronto release date once above both lists and omit development labels. The [offline test](tests/browser/offline.spec.cjs) checks that the two lists match.
+4. Once the notes are on `develop`, use the same player-facing summary in the release PR. Keep the test result separate. If the date or scope changes, update the notes before the production merge.
 
 ## Vercel deployments
 
