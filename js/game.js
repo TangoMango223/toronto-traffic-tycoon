@@ -37,6 +37,22 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
     }
   }
   const rushRecord = createRushRecords();
+  function practiceSeed(code) {
+    return Course.randomSource(code)() * 4294967296;
+  }
+  function practice(event = Drive) {
+    let seed = Course.randomCode(state.seed);
+    // Only New Run filters repeats. Codes and retries always use the original seed.
+    if (threeGameFocus && state.practice === event && event.practiceVariant) {
+      const previous = event.practiceVariant(state.playlist[0].seed);
+      const first = seed;
+      while (event.practiceVariant(practiceSeed(seed)) === previous) {
+        seed = seed === 899999 ? 500000 : seed + 1;
+        if (seed === first) break;
+      }
+    }
+    start(seed, event);
+  }
   function start(seed = Course.dailyCode(), practice = false, rush = false, previousDrives = []) {
     if (practice === true) practice = Drive;
     // Guard before building a commute or opening a wallet, including for replay codes.
@@ -47,7 +63,7 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
     }
     // Pick the game explicitly. A shuffled day can leave out either transit game.
     const playlist = rush ? [{ event: CoffeeRush, seed }]
-      : practice ? [{ event: practice, seed: Course.randomSource(seed)() * 4294967296 }]
+      : practice ? [{ event: practice, seed: practiceSeed(seed) }]
       : focusDaily ? Course.focusDay(seed, lineup) : Course.build(seed);
     const day = rush ? 'COFFEE RUSH' : practice ? practice.name
       : seed >= 900000 ? 'COFFEE RUN' : seed >= 500000 ? 'RANDOM DAY' : 'DAILY COMMUTE';
@@ -306,12 +322,13 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
     lineup,
     launch(card, seed) {
       if (card.rush) start(seed ?? Course.coffeeCode(state.seed), false, true);
-      else start(seed ?? Course.randomCode(state.seed), card.event);
+      else if (seed == null) practice(card.event);
+      else start(seed, card.event);
     },
     get records() { return records.get(state.difficulty.id); },
     setDifficulty,
     start,
-    practice: (event = Drive) => start(Course.randomCode(state.seed), event),
+    practice,
     coffeeRun,
     gasRun: () => start(Course.dailyCode(), GasRun),
     coffeeRush: () => start(Course.coffeeCode(state.seed), false, true),

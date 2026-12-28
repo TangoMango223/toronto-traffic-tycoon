@@ -144,6 +144,7 @@ function createInterface(graphics, game, input, menus, looks) {
         (100 * h) / height +
         '%';
     }
+    return el;
   }
   function actionButton(id, name, x, y, w, h, act, primary = false) {
     const hot = hover === id;

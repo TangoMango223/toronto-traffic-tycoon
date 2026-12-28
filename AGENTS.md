@@ -70,6 +70,8 @@ If either branch moved, repeat the sync, diff review and tests above. Push updat
 
 **[019 · Smoother mobile motion and shared game components](specs/019-mobile-motion/spec.md)** · In progress · [Tasks](specs/019-mobile-motion/tasks.md)
 
+**[021 · Speed Camera Hell · Roadside stories](specs/021-roadside-stories/spec.md)** · Ready for playtest · [Tasks](specs/021-roadside-stories/tasks.md)
+
 | Spec | Status | Tracker |
 | --- | --- | --- |
 | [001 · Five-round commute and replay codes](specs/001-commute-microgames/spec.md) | Playable | [Tasks](specs/001-commute-microgames/tasks.md) |

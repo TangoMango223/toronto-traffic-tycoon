@@ -122,7 +122,7 @@ async function checkSteering(page, url) {
   expect(await page.evaluate(() => window.run.horn)).toBeGreaterThan(0);
 }
 
-test('landscape pedals, roadside documents and replies work on a short screen', async ({ page }) => {
+test('landscape pedals, glove box and branching replies work on a short screen', async ({ page }) => {
   await page.setViewportSize({ width: 568, height: 250 });
   const { start, tick, touch, point, tap } = await openGame(page);
   await start('500003');
@@ -139,12 +139,68 @@ test('landscape pedals, roadside documents and replies work on a short screen', 
   await tick(4800);
   await hold('BRAKE', 1700);
   await tick(2300);
-  await tap('Licence');
-  await tap('Insurance');
+  const request = await page.evaluate(() => window.run.task.police.request.map(item => item.label));
+  expect(request).toEqual(['2019 receipt', 'Ketchup']);
+  await expect(button(page, 'Pull Condo fob')).toHaveAccessibleDescription(/Find 2019 receipt and Ketchup/);
+  async function drag(label, x, holdMs = 0) {
+    await touch('Start', await point('Pull ' + label));
+    await touch('Move', { x, y: 201, id: 1 });
+    if (holdMs) await tick(holdMs);
+    await touch('End');
+  }
+  const left = 155, right = 413;
+  const clock = () => page.evaluate(() => window.run.task.police.time);
+  const beforeDrop = await clock();
+  await drag('Condo fob', left);
+  // Check the actual result before advancing a single frame.
+  expect(await page.evaluate(() => window.run.task.police.stacks.flat().some(i => i.id === 'fob'))).toBe(false);
+  expect(await clock()).toBe(beforeDrop);
+  await tick(100);
+  await tap('Pull Licence');
+  await tick(100);
+  await expect(button(page, 'Pull Licence')).toBeVisible();
+  const trash = button(page, 'THROW OUT Licence');
+  expect((await trash.boundingBox()).height).toBeGreaterThanOrEqual(48);
+  await expect(trash).toHaveAccessibleDescription('Extra item. Throw out.');
+  await trash.tap();
+  await tick(100);
+  await drag(request[1], right, 700);
+  expect(await page.evaluate(() => window.run.task.police.found.length)).toBe(1);
+  await tick(100);
+  await touch('Start', await point('Pull TTC transfer'));
+  await touch('Move', { x: left, y: 201, id: 1 });
+  await tick(200);
+  await page.setViewportSize({ width: 250, height: 568 });
+  await expect(page.locator('#rotate')).toBeVisible();
+  const paused = await clock();
+  await touch('Cancel');
+  await tick(1000);
+  await page.setViewportSize({ width: 568, height: 250 });
+  await expect(page.locator('#rotate')).toBeHidden();
+  await tick(200);
+  expect(await clock()).toBe(paused);
+  await tap('RESUME');
+  await tick(100);
+  await drag('TTC transfer', left);
+  await tick(100);
+  // Missing both destinations keeps the item at its starting point.
+  const receipt = await point('Pull 2019 receipt');
+  await drag(request[0], 284);
+  await tick(100);
+  expect(await point('Pull 2019 receipt')).toEqual(receipt);
+  const give = button(page, 'GIVE 2019 receipt TO OFFICER');
+  await expect(give).toHaveAccessibleDescription('Requested. Give to officer.');
+  expect((await give.boundingBox()).height).toBeGreaterThanOrEqual(48);
+  await touch('Start', receipt);
+  await touch('Move', { x: right, y: 203, id: 1 });
+  await touch('End');
+  expect(await page.evaluate(() => window.run.task.police.awards[1])).toBe(150);
   await tick(5500);
-  for (const answer of ['For a brake?', "Work. I'm late.", 'My keys.']) {
+  for (const answer of ['A sandwich.', 'To the diner?', 'The menu.']) {
     expect((await button(page, answer).boundingBox()).height).toBeGreaterThanOrEqual(48);
-    await tap(answer);
+    await touch('Start', await point(answer));
+    expect(await page.evaluate(() => window.run.task.police.phase)).toBe('reaction');
+    await touch('End');
     await tick(2100);
   }
   await tick(7300);

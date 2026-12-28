@@ -61,6 +61,54 @@ test('both landscape directions protect pedals and menus from camera and Home in
   }
 });
 
+test('glove box drops and the next reply clear the iPhone safe areas', async ({ page }) => {
+  await originalPace(page);
+  await page.setViewportSize({ width: 812, height: 300 });
+  await page.clock.install({ time: new Date('2026-12-26T12:00:00Z') });
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 100);
+  });
+  await page.goto('/');
+  await page.addStyleTag({ content: '.mobile { --left: 54px; --right: 12px; --bottom: 21px }' });
+  await expect(button(page, 'CHEAT CODES')).toBeVisible();
+  await page.clock.pauseAt(new Date('2026-12-26T12:01:00Z'));
+  const tap = name => button(page, name).tap();
+  await tap('CHEAT CODES');
+  await page.locator('#code').fill('500003');
+  await tap('PLAY CODE');
+  await page.clock.runFor(200);
+  await tap('START NOW');
+  // Coast through all twelve flashes and the pull-over.
+  await page.clock.runFor(42500);
+  async function target(name) {
+    const rect = await button(page, name).boundingBox();
+    expect(rect.x).toBeGreaterThanOrEqual(54);
+    expect(rect.x + rect.width).toBeLessThanOrEqual(800);
+    expect(rect.y + rect.height).toBeLessThanOrEqual(279);
+    expect(rect.height).toBeGreaterThanOrEqual(48);
+    return [rect.x + rect.width / 2, rect.y + rect.height / 2];
+  }
+  await tap('Pull Condo fob');
+  await page.clock.runFor(100);
+  const trash = await target('THROW OUT Condo fob');
+  const give = await target('GIVE Condo fob TO OFFICER');
+  await tap('THROW OUT Condo fob');
+  await page.clock.runFor(100);
+  // WebKit exposes drag input through the mouse API.
+  for (const [label, corner] of [['Licence', trash], ['Ketchup', give], ['TTC transfer', trash], ['2019 receipt', give]]) {
+    await page.mouse.move(...await target('Pull ' + label));
+    await page.mouse.down();
+    await page.mouse.move(...corner);
+    await page.mouse.up();
+    await page.clock.runFor(100);
+  }
+  await page.clock.runFor(5400);
+  await target('A sandwich.');
+  await tap('A sandwich.');
+  await page.clock.runFor(2100);
+  await expect(button(page, 'To the diner?')).toBeVisible();
+});
+
 test('a short visual viewport keeps code entry and Play Code above the keyboard', async ({ page }) => {
   await page.goto('/');
   await button(page, 'CHEAT CODES').tap();
