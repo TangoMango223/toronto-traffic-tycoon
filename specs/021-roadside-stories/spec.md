@@ -16,12 +16,13 @@ On replay `500003` the officer wants a 2019 receipt and ketchup. In this 568 × 
 
 | Open the compartment | Inspect the bottle on the door |
 | --- | --- |
-| ![The dashboard shows the requested pictures above loose objects.](../../docs/images/glove-box.png) | ![The bottle rests between Set aside and Give to officer.](../../docs/images/glove-box-ketchup.png) |
+| ![The dashboard shows the requested pictures above loose objects.](../../docs/images/glove-box.png) | ![The bottle rests between Throw out and Give to officer.](../../docs/images/glove-box-ketchup.png) |
 
-- Keep both named pictures visible. Use the eight game seconds from the difficulty update. Tap or click a front item once. It slides out over 0.55 game seconds. Ignore other pulls until the player gives the item or puts it aside. Use left and right to choose an object and press Space once to pull. A button activation also works with assistive technology.
-- Show the object and its name on the open door. Before the search, tell players to give both pictured items to the officer. Point to **Give to officer** for a match or **Set aside** for junk. Highlight the suggested button and describe the choice to screen readers. Tap it or press the matching left or right arrow. Junk stays out of the way. Give a wrong item and the officer responds while the clock runs. Set a target aside and it goes back on top. Keep ticks for items already handed over. The same controls work with reduced motion.
+- Keep both named pictures visible. Use the eight game seconds from the difficulty update. Drag a front item straight to **Throw out** at bottom left or **Give to officer** at bottom right. Highlight the current destination and commit on release. A pull takes at least 0.55 game seconds. Ignore other pulls while it moves.
+- A tap, click or release between the targets brings the item to the door for inspection. Highlight the suggested action. Let the player tap either button or drag the item from the door. On a keyboard, choose with left and right, press Space to pull and use left to throw out or right to give. Describe the choices to screen readers.
+- Keep both destinations visible from the start. A check marks each delivered item. Junk clears, a wrong delivery earns a quip and a discarded target returns to the top of its pile. Keep the same controls with reduced motion.
 - Place the requested items in separate parts of the compartment. Easy covers one with a single object. Medium covers both with one each. Hard covers one with two and the other with one. 6ix Hell covers each with two. Extra junk conceals the route. A player following the clues needs three to six pulls. Leave enough of each picture visible to identify it.
-- Freeze on pause or rotation. Resume the same pull without losing the object. Skip the search award on timeout and continue the same story.
+- Freeze on pause or rotation. Cancel an interrupted drag without losing the object. Skip the search award on timeout and continue the same story.
 
 ## Six possible requests
 
@@ -102,7 +103,7 @@ For the clipboard officer, offer “Leftovers.” → “Efficient.” as the on
 ## How to playtest
 
 1. Try `500003` at every level that ships with #77. Check the familiar twelve-photo finish and a three-round Daily through the café. Compare the same seeded photos, times, pass result, wallet and next stop before and after. Verify all eight combinations of bonus checks, including a +50 finish.
-2. Try all six pairs in both orders. Check each layer, single taps, repeated taps, mouse clicks, Space and burial depth on every difficulty. Set a target aside, pull it back out, give a decoy and recover. Let the timer expire with zero or one found. Check a document as a decoy and yesterday's distraction as a target. Confirm consecutive New Runs change the pair, then retry and reproduce it.
+2. Try all six pairs in both orders. Check each layer, both drop directions, missed drops, single and repeated taps, clicks, Space and burial depth on every difficulty. Throw out a target, pull it back out, give a decoy and recover. Let the timer expire with zero or one found. Check a document as a decoy and yesterday's distraction as a target. Confirm consecutive New Runs change the pair, then retry and reproduce it.
 3. Follow every branch with each prop. Check four unique choices, a response per answer, valid destinations and exactly three questions. Take only sensible replies, earn three smiles early, miss a turn and time out throughout. Repeat the same choices after retry. Change just one answer and check the follow-up.
 4. On a 568 × 250 phone, try the longest pair and replies at the shortest available timer. Test keyboard, touch, screen-reader labels, offline play, all looks and reduced motion. Check pause and rotation mid-search and mid-reply. Keep the existing 48 px mobile reply targets. Ask a new player to point to both requested items and explain why the officer asked the next question.
 5. Replace the fixed Licence, Insurance and three scripted replies in the [commute](../../tests/commute.test.cjs) and [mobile](../../tests/browser/android.spec.cjs) checks with the actual requests and branch choices. Keep at least one named replay with exact expected lines so a mismatched punchline fails the test.
@@ -115,4 +116,4 @@ For the clipboard officer, offer “Leftovers.” → “Efficient.” as the on
 - **When can coding begin?** Christine authorized continuing in [PR #78](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/78) after rebasing onto develop. Keep the six requests, three turns and five personalities. Use the merged [difficulty rules](../020-6ix-hell/spec.md).
 - **How should the search get harder?** Christine found simple matching too easy and chose rummaging. She asked for a literal glove compartment with loose items pulled out slowly. The open door replaces the original matching tiles.
 - **How do players know what to hand over?** Christine asked for a more obvious handoff. Show the next action once an item is on the door. Keep both choices available and the hiding places unmarked.
-- **How should the player pull?** Christine found dragging confusing in the playtest. One tap starts the slow pull. The player still decides what to do with each object.
+- **How should the player pull?** Christine found the original downward drag confusing. She requested a single drag to the bottom left to throw out or bottom right to give to the officer. Keep tap and keyboard alternatives.

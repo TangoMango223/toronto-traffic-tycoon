@@ -13,7 +13,7 @@
 - [x] T06 Update the old fixed-answer tests and check emulated phones and keyboard. Verify pause, rotation, accessibility and offline play across difficulties.
 - [x] T07 Align the player guide, original encounter notes and release notes with the approved implementation.
 - [x] T08 Teach the handoff before the first pull, guide both decisions on the door and verify fast taps.
-- [ ] T09 (codex, in progress) Replace dragging with one tap, click or Space press per pull. Check repeated taps and pause during a pull.
+- [ ] T09 (codex, in progress) Drag from a pile to the bottom left to throw out or bottom right to give. Check taps, keyboard, missed drops, repeated inputs and rotation during a pull.
 
 ## Local verification
 
