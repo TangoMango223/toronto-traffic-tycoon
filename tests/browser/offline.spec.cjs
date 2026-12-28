@@ -18,6 +18,10 @@ test('Settings shows the README highlights offline from the title and pause scre
   const highlights = section.split('\n').filter(line => line.startsWith('- '))
     .map(line => line.slice(2).replaceAll('**', '').replace(' — ', ' '));
   expect(highlights).toHaveLength(3);
+  expect(section).not.toMatch(/unreleased/i);
+  const date = read('CHANGELOG.md').match(/^## (\d{4}-\d{2}-\d{2}) · /m)[1];
+  const label = new Date(date).toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+  expect(section).toContain('### ' + label);
 
   await page.context().setOffline(true);
   await page.goto(pathToFileURL(resolve(__dirname, '../../toronto-traffic-tycoon.html')).href);
@@ -32,6 +36,8 @@ test('Settings shows the README highlights offline from the title and pause scre
   await expect(notes).toBeHidden();
   await select(toggle);
   await expect(notes).toBeVisible();
+  await expect(notes.locator('time')).toHaveAttribute('datetime', date);
+  await expect(notes.locator('time')).toHaveText(label);
   await expect(notes.getByRole('listitem')).toHaveText(highlights);
   await expect(notes.getByRole('listitem').first()).toBeInViewport();
   await select('DONE');

@@ -316,13 +316,15 @@ button:focus-visible {
 #releaseNotes {
   grid-column: 1 / -1;
   margin: 0;
-  padding: 12px 4px 12px 1.4em;
+  padding: 10px 4px;
   border-block: 2px solid #665781;
   text-align: left;
   font-size: 0.9em;
   line-height: 1.45;
 }
-#releaseNotes li + li { margin-top: 12px }
+#releaseNotes time { color: var(--look-accent) }
+#releaseNotes ul { margin: 8px 0 0; padding-left: 1.4em }
+#releaseNotes li + li { margin-top: 10px }
 #releaseNotes li::marker { color: var(--look-accent) }
 #releaseNotes strong { display: block }
 #lookPicker button { padding: 4px }
