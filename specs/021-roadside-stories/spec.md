@@ -10,28 +10,25 @@
 
 The officer just read the receipt you handed over. The next question depends on what you say. Keep the stop to three exchanges so players can discover a different joke on their next run without sitting through a longer scene.
 
-## Sketch · the glove box
+## Sketch · rummage through the glove box
 
-The original [glove box](../../js/police.js) always asked for Licence and Insurance. Give the officer a different reason to look in the box on each new run. Show **two named targets** with matching little pictures. Players never have to guess which joke the officer wants.
+Match the two requests to the pictures in the box. The little picture behind a piece of junk shows what is underneath. In this example the player already handed over the receipt.
 
 ```text
- POLICE       FIND BOTH                         1/2
- [✓ 2019 RECEIPT]    [□ KETCHUP]              ▰▰▰▰▱
+             FIND BOTH   1/2
+      [✓ 2019 RECEIPT]  [ KETCHUP ]
 
- ┌────────────────┬────────────────┬────────────────┐
- │   ONE MITTEN   │ ✓ 2019 RECEIPT │    LICENCE     │
- ├────────────────┼────────────────┼────────────────┤
- │    KETCHUP     │   COSTCO CARD  │   TTC TRANSFER │
- └────────────────┴────────────────┴────────────────┘
- “Nice photo. Did you take it before lunch?”
+       ┌─────────────┐     ┌─────────────┐
+       │     ketchup │     │             │
+       │   MITTEN    │  →  │   KETCHUP   │  →  ✓ 2/2
+       └─────────────┘     └─────────────┘
+       Tap to uncover      Tap to hand over
 ```
 
-Here the player found the receipt, then tried the licence. The officer's reaction uses the footer. The ketchup request stays visible.
-
-- Preview both icons and names during the existing stop result. Start search time when all six buttons are usable. Keep the same two rows of three, direct taps, arrows or WASD and Space. Use the same picture and wording in the request, grid and accessible labels.
-- Show each target exactly once, plus four distinct other items. Anything can be a distraction in another story. Check the two requested item IDs for this stop. Keep a tick and the name visible after a find. Accept either order and ignore repeat picks of found items.
-- A wrong pick gets a short quip while time runs. Keep prior finds. No extra penalty, modal or delay. Give every item a wrong-pick line, including both documents. For Insurance, try “Does this cover emotional damage on the DVP?”
-- If time runs out, skip the search award and let the officer spot the missing item or items. On the lunch story, “There it is. Stuck to the ketchup.” works for a missing receipt. If neither turned up, “Found both in the takeout bag.” Continue with the same story. Never credit the player for a find they missed.
+- Preview both icons and names during the stop result. Keep them visible during the eight game seconds of search. Use six positions in two rows. Tap a pile or use arrows or WASD and Space. One press moves the top item aside. A second press on the same spot hands over the exposed item.
+- Each target appears once. Piles always have junk on top. Both targets are reachable in either order. Keep the exposed items visible, show ticks on finds and ignore repeat picks of found items. Use the same item names in the request, grid and accessible descriptions. Reduced motion shows the result immediately.
+- Start with one pile on Easy, two on Medium, three on Hard and four on 6ix Hell. Bury one target on Easy and Medium and both on Hard and 6ix Hell. The extra piles hide distractions. Leave enough of each picture visible to make a deliberate choice.
+- A wrong single item gets a quip while time runs. Keep earlier finds. If time runs out, let the officer spot the missing items. Skip the search award and continue with the same story.
 
 ## Six possible requests
 
@@ -103,7 +100,7 @@ For the clipboard officer, offer “Leftovers.” → “Efficient.” as the on
 
 ## Rules to preserve
 
-- **Fresh runs and replays.** For standalone New Run, choose a fresh practice seed whose requested pair differs from the preceding stop, even if the item order is reversed. Do this before play. A retry, a repeated Daily or an entered code bypasses that filter. Within a release, the same seed and level reproduce the pair, six positions, officer and answer order for the same choices. Different choices may lead to a new branch. Keep the [course](../../js/course.js), camera photos and later café draws independent of the story.
+- **Fresh runs and replays.** For standalone New Run, choose a fresh practice seed whose requested pair differs from the preceding stop, even if the item order is reversed. Do this before play. A retry, a repeated Daily or an entered code bypasses that filter. Within a release, the same seed and level reproduce the pair, piles, item positions, officer and answer order for the same choices. Different choices may lead to a new branch. Keep the [course](../../js/course.js), camera photos and later café draws independent of the story.
 - **Three chances.** Keep the smile values 2, 1, 0, 0 on every question. Cap smiles at three and play all three turns. A timeout earns zero and gets a neutral reply. After question one default to Where, after question two to Lunch, or the equivalent neutral path for that story. Never invent an answer for a silent player. End after the third reaction, even with three timeouts.
 - **Same bonus.** Keep +150 each for braking, both requested items and three smiles, plus +50 once for finishing. Preserve the +500 ceiling, independent awards, one camera result and no extra fine or commute time. Keep the existing perfect-run joke, braking challenge, standalone finale and three-round Daily trigger. Shorter days and the preserved full lineup stay unchanged.
 - **Difficulty belongs to [PR #77](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/77).** At [30e13d2](https://github.com/TangoMango223/toronto-traffic-tycoon/commit/30e13d22b940785a60225a8f2dae1a50ce0df455), each question gets 8, 6, 5 or 4 game seconds on Easy, Medium, Hard or 6ix Hell. The glove box still gets 8 game seconds. On 6ix Hell, 4 seconds at 110% speed leaves about 3.6 real seconds to read and tap. Test the longest four choices at that pace. These values landed in `438a5d0`. Use the resulting clock and phase durations once. Start answer time only when all four replies are visible. Keep the reaction separate. Freeze time and choices on pause or rotation. Require a fresh press or tap after a transition.
@@ -112,7 +109,7 @@ For the clipboard officer, offer “Leftovers.” → “Efficient.” as the on
 ## How to playtest after approval
 
 1. Try `500003` at every level that ships with #77. Check the familiar twelve-photo finish and a three-round Daily through the café. Compare the same seeded photos, times, pass result, wallet and next stop before and after. Verify all eight combinations of bonus checks, including a +50 finish.
-2. Try all six pairs in both orders. Find one, tap it again, pick a decoy and recover. Let the timer expire with zero or one found. Check a document as a decoy and yesterday's distraction as a target. Confirm consecutive New Runs change the pair, then retry and reproduce it.
+2. Try all six pairs in both orders. Check both layers, one action per tap and the pile count on every difficulty. Find one, tap it again, pick a decoy and recover. Let the timer expire with zero or one found. Check a document as a decoy and yesterday's distraction as a target. Confirm consecutive New Runs change the pair, then retry and reproduce it.
 3. Follow every branch with each prop. Check four unique choices, a response per answer, valid destinations and exactly three questions. Take only sensible replies, earn three smiles early, miss a turn and time out throughout. Repeat the same choices after retry. Change just one answer and check the follow-up.
 4. On a 568 × 250 phone, try the longest pair and replies at the shortest available timer. Test keyboard, touch, screen-reader labels, offline play, all looks and reduced motion. Check pause and rotation mid-search and mid-reply. Keep the existing 48 px mobile reply targets. Ask a new player to point to both requested items and explain why the officer asked the next question.
 5. Replace the fixed Licence, Insurance and three scripted replies in the [commute](../../tests/commute.test.cjs) and [mobile](../../tests/browser/android.spec.cjs) checks with the actual requests and branch choices. Keep at least one named replay with exact expected lines so a mismatched punchline fails the test.
@@ -123,3 +120,4 @@ For the clipboard officer, offer “Leftovers.” → “Efficient.” as the on
 - **How often should paperwork return?** Recommend one familiar request in six and a different pair on successive standalone New Runs. Keep exact replays repeatable.
 - **How far should the conversation branch?** Recommend three turns with two routes through the middle and two endings per story. Keep the existing five officers. The lunch story is the sample for tone and reading speed.
 - **When can coding begin?** Christine authorized continuing in [PR #78](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/78) after rebasing onto develop. Keep the six requests, three turns and five personalities. Use the merged [difficulty rules](../020-6ix-hell/spec.md).
+- **How should the search get harder?** Christine found simple matching too easy and chose rummaging. Move junk aside to expose a second layer. The pile counts above are playtest settings.
