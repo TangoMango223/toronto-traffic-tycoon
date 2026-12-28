@@ -49,6 +49,19 @@ function cameraCourse(random, standalone) {
 
 const SpeedTrap = {
   ownsClock: true,
+  countsForEta(state) { return !state.task.police; },
+  outcome({ task, hits }) {
+    const { cameraRounds, police, shots } = task;
+    if (!cameraRounds) return {};
+    const notes = [];
+    if (police) notes.push('POLICE / +' + police.points + ' PTS');
+    notes.push('CAMERAS / ' + cameraRounds.map(n => n + '/4').join('  '));
+    return {
+      passed: hits >= cameraRounds.length * 3, total: shots.length,
+      cameraRounds, policePoints: police?.points, notes,
+    };
+  },
+  createHud(controls) { return createCameraHud(controls); },
   name: 'SPEED CAMERA HELL',
   command: 'HIT GREEN ON 3 OF 4 FLASHES',
   duration: 12,

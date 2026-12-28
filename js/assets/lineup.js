@@ -4,7 +4,7 @@
 const GameCards = [
   {
     id: 'drive', event: Drive, daily: 1, key: '1', code: '500007',
-    color: '#ffdc47',
+    color: '#ffdc47', padLayout: 'steering',
     ready(s, input) {
       const action = input.swipes ? 'SWIPE TO DODGE' : input.touch ? 'TAP ← → TO DODGE' : '← → TO DODGE';
       const stage = s.focusDaily ? (s.stage + 1) + '/' + s.playlist.length : s.driveLabel;
@@ -18,7 +18,7 @@ const GameCards = [
   },
   {
     id: 'camera', event: SpeedTrap, daily: 2, key: '2', code: '500003',
-    color: '#6af2bd', earlyPads: true,
+    color: '#6af2bd', padLayout: 'split', earlyPads: true,
     ready({ task }, input) {
       const { low, high } = task.shots[0];
       const gas = task.speed < low;

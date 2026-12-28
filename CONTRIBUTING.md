@@ -61,6 +61,7 @@ Run `git fetch origin --prune` and `git branch --merged origin/develop`. If your
 | File | What to edit |
 | --- | --- |
 | [js/lineup.js](js/lineup.js) | Validate game registrations and index their launch routes |
+| [js/round.js](js/round.js) | Round interface, active clock and result calculation |
 | `js/course.js`, `js/game.js` | Commute codes, round order, transitions and scoring |
 | `js/input.js`, `js/interface.js`, `game.css` | Keyboard and touch input, menus, layout and results |
 | `js/mobile.js`, `js/touch-art.js` | Mobile rotation, gestures, fullscreen and touch icons |
@@ -71,7 +72,7 @@ Run `git fetch origin --prune` and `git branch --merged origin/develop`. If your
 | `js/coffee.js`, `js/coffee-deck.js`, `js/coffee-till.js` | Drive-thru challenges, controls and payouts |
 | `js/coffee-window.js`, `js/coffee-board.js`, `js/coffee-hud.js` | Drive-thru art and prompts |
 | `js/coffee-rush.js`, `js/coffee-rush-art.js` | Café queues, pickup and streetcar timing |
-| `js/cameras.js` | Speed targets, flash timing and gauge |
+| `js/cameras.js`, `js/camera-hud.js` | Speed targets, flash timing and gauge |
 | `js/police.js`, `js/police-art.js` | Roadside encounter, scoring and illustrations |
 | `js/sardines.js`, `js/sardines-scene.js`, `js/sardines-hud.js` | Boarding puzzle, crowd and Presto reader |
 | `js/union.js`, `js/union-scene.js`, `js/union-hud.js` | Union Sprint crowd, ticket, food, PRESTO and boarding |
@@ -82,6 +83,15 @@ Run all suites, including parking, themes and TTC boarding, with Node.js.
 ```sh
 node --test tests/*.test.cjs
 ```
+
+### Try a new game
+
+Start with [Signal](tests/browser/round.spec.cjs), a one-button example installed only in a browser test. From `tests/browser`, run `node build.cjs` and `npx playwright test round.spec.cjs` after [setup](#game-checks). The test plays the game from the menu, shortcut and code, checks Daily, then removes it. Public play stays at three games.
+
+1. Define the [round](js/round.js) in a game script loaded before [the cards](js/assets/lineup.js). Set the title, duration, required hits, controls, hint and result captions. Keep mutable data on `state.task`. Use the supplied random source only for setup and gameplay.
+2. Handle taps in `press` and held keys in `update` with `actions.down`. Call `actions.hit` or `actions.miss` once per attempt. Return true from `update` to end early. The shared clock handles timeout unless the game sets `ownsClock`. Keep drawing free of game logic.
+3. Register the event once. Give it a unique ID, Daily slot, digit and six-digit code. Reuse an icon with `icon` or draw one in [menu art](js/assets/menu-art.js) under the ID. Write a short `help` line and a `ready` cue for touch and keyboard. Choose an existing gesture profile when needed.
+4. Use the default score and timer display first. See [Coffee Rush](js/coffee-rush.js) for a custom `createHud` and [cameras](js/cameras.js) for a custom `outcome` with receipt notes. The controller applies completion points once. Check pause, replay, offline play and seeded outcomes before changing the lineup.
 
 ## Game checks
 
