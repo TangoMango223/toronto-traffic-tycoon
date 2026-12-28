@@ -3,7 +3,9 @@
 [Draft spec](spec.md) · [Plan](plan.md)
 
 - [x] T01 Draft the motion comparison, architecture sketch and staged plan for Christine’s review.
-- [ ] T02 Record Christine’s decisions on the first trial and library scope in the [spec](spec.md#decisions-for-review) before implementation. After [#70](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/70) lands, link its merged spec, verify the clock rules and record the new baseline revision.
+- [ ] T02 Record Christine’s decisions on the first trial and library scope in the [spec](spec.md#decisions-for-review) before implementation.
+
+**Baseline verified** · [Difficulty](../018-difficulty/spec.md) landed in `07b1df1`. Recalculated the [motion sample](plan.md#motion-sample) on all three levels using the merged clock.
 
 ## Motion trial
 

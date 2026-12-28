@@ -4,7 +4,7 @@
 
 ## Motion sample
 
-The sketch uses [the road projection](../../js/scene.js) and [canvas sizing](../../js/graphics.js) at revision `3d9d360`. With a 270-unit landscape view, the horizon is 125 and depth is 79.11. Sample the centre car’s road contact point at frame 0 and after each of 30 steps at 60 Hz. The opening of `500007` holds 88 km/h without input over this interval.
+The sketch uses [the road projection](../../js/scene.js) and [canvas sizing](../../js/graphics.js) on Hard at revision `07b1df1`. With a 270-unit landscape view, the horizon is 125 and depth is 79.11. Sample the centre car’s road contact point at frame 0 and after each of 30 steps at 60 Hz. The opening of `500007` holds 88 km/h without input over this interval.
 
 ```text
 distance ahead = 49 − (88 / 3.6) × frame / 60
@@ -12,11 +12,19 @@ projected y    = 125 + 79.11 × 32 / (32 + distance ahead)
 drawing row    = round(projected y × scale) / scale
 ```
 
-Count consecutive row changes at scales 1 and 2. This is a projection calculation, independent of sprite size, horizontal travel and display refresh. Existing short desktop and emulated runs near 60 fps leave actual phone performance unverified.
+Count consecutive row changes at scales 1 and 2. For other levels, replace `frame / 60` with elapsed game seconds from the [shared clock](../../js/difficulty.js). The same 30 frame intervals on `500007` give these results.
+
+| Difficulty | Game seconds in 0.5 real seconds | Distance | Whole-pixel changes | Half-pixel changes |
+| --- | ---: | ---: | ---: | ---: |
+| Easy | 0.3125 | 7.64 m | 4 | 6 |
+| Medium (default) | 0.4 | 9.78 m | 5 | 8 |
+| Hard | 0.5 | 12.22 m | 6 | 11 |
+
+This is a projection calculation, independent of sprite size, horizontal travel and display refresh. Existing short desktop and emulated runs near 60 fps leave actual phone performance unverified.
 
 ## First comparison
 
-After #70 merges, fetch `develop`, record the baseline commit and link the landed difficulty spec here. Recheck the default, clock conversion, save keys and replay behaviour. Use that revision for both sides of the experiment. Keep the existing game clock as the only place that applies difficulty. Renderers may read game time but must never advance it, consume random draws or change collision state.
+Start both builds from `07b1df1`, the [difficulty](../018-difficulty/spec.md) merge. The [game loop](../../js/main.js) converts elapsed time once per simulation step. Instructions and results use real time. Pause freezes play. Replay keeps the chosen level and Hard retains the original record keys. Keep the existing game clock as the only place that applies difficulty. Renderers may read game time but must never advance it, consume random draws or change collision state.
 
 1. Extend the [five-second drive sample](../../tests/browser/performance.cjs) with equivalent active sections for the needle and café. Use real animation frames for performance. Use a separate controlled clock for repeatable gameplay and drawing checks. Keep instrumentation local to the test run.
 2. On the same device alternate three baseline and three candidate runs per comparison. Start from the same active frame after instructions. Record a longer run through busy traffic, a flash and the third café visit separately. Exclude deliberate pause and rotation from steady play and check the first frames after resume separately.

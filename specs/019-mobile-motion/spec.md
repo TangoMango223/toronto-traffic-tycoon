@@ -8,7 +8,7 @@ Keep JavaScript and Canvas. First test whether drawing the same drive differentl
 
 ## Sketch · the same half-second on the 401
 
-On `500007`, the first row of cars starts 49 metres ahead. At 88 km/h the player covers 12.22 metres in half a second. Each mark below represents one of 30 equally spaced frames. An **X** means the projected point where a tyre meets the road moved vertically on the drawing grid. A dot means it stayed on the same row.
+On `500007`, the first row of cars starts 49 metres ahead. At 88 km/h the player covers 12.22 metres in half a real second on Hard, the original pace. The same interval covers 9.78 metres on Medium, the [default difficulty](../018-difficulty/spec.md). The sketch uses Hard. Each mark below represents one of 30 equally spaced frames. An **X** means the projected point where a tyre meets the road moved vertically on the drawing grid. A dot means it stayed on the same row.
 
 ```text
                      Start                    +0.5 s
@@ -31,7 +31,7 @@ Keep the handmade pixel edges, all three looks and reduced-motion behaviour. Pre
 
 ## How to judge the change
 
-1. **Establish the baseline after [difficulty PR #70](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/70) lands on `develop`.** Check the merged rules. Compare Medium with Medium on a fresh device, Hard with Hard at the original pace and Easy with Easy. Keep the same phone, code, look, browser mode and input sequence in each pair.
+1. **Use the [#70 merge](https://github.com/TangoMango223/toronto-traffic-tycoon/commit/07b1df1e9b1c5db45367ba118f8d538433f10979) as the baseline.** Compare Medium with Medium on a fresh device, Hard with Hard at the original pace and Easy with Easy. Keep the same phone, code, look, browser mode and input sequence in each pair.
 2. **Compare smoothness and pace separately.** Play both versions in alternating order. Record which is easier to follow, where any hitch appears and whether the challenge feels faster or slower. Check frame intervals alongside movement on screen. An average frame rate alone cannot settle this.
 3. **Keep an improvement only where it helps.** Require a repeatable benefit on the affected physical phone, matching gameplay outcomes, sharp art and no repeatable frame pacing regression on the other supported devices tested. Record iPhone and Android results separately. Leave untested hardware open. If the issue cannot be reproduced or the new view adds judder, keep the current renderer and document the finding.
 
@@ -64,6 +64,6 @@ Use **Coffee Rush** as the first example. The same registration must support one
 ## Decisions for review
 
 - **What should improve?** Christine described forward motion as less smooth on mobile and wants to keep Canvas. Leave controls and game speed unchanged during the trial.
-- **Which build should we compare?** Christine wants #70 included once it lands in `develop`. Refresh the plan against that merge before starting implementation.
+- **Which build should we compare?** Christine requested the difficulty changes from [#70](https://github.com/TangoMango223/toronto-traffic-tycoon/pull/70). The [plan](plan.md#first-comparison) uses the merged clock on `develop` for both builds.
 - **Where should the first trial stop?** Proposed for approval — measure all three games and try one reversible rendering change on the 401. Expand only if the comparison shows a benefit.
 - **How far should the library go?** Proposed for approval — keep it internal, use Coffee Rush first and prove reuse in a second game. Defer public packages, a new build tool and changes to which games ship.
