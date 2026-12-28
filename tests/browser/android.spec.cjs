@@ -145,6 +145,15 @@ test('landscape pedals, glove box and branching replies work on a short screen',
   await tap('Pull Condo fob');
   await tick(200);
   await expect(button(page, 'Pull Condo fob')).toBeVisible();
+  async function decide(label, give = false) {
+    const action = (give ? 'GIVE ' : 'SET ASIDE ') + label;
+    expect((await button(page, action).boundingBox()).height).toBeGreaterThanOrEqual(48);
+    await tap(action);
+    // A touch can finish before Chromium dispatches its click. Keep the
+    // clock paused until the game has handled it, then render the next item.
+    await expect.poll(() => page.evaluate(() => window.run.task.police.inHand)).toBeNull();
+    await tick(100);
+  }
   async function rummage(label, give = false) {
     const start = await point('Pull ' + label);
     await touch('Start', start);
@@ -153,15 +162,11 @@ test('landscape pedals, glove box and branching replies work on a short screen',
     await tick(300);
     expect(await page.evaluate(() => !!window.run.task.police.inHand)).toBe(false);
     await tick(300);
-    const action = (give ? 'GIVE ' : 'SET ASIDE ') + label;
-    expect((await button(page, action).boundingBox()).height).toBeGreaterThanOrEqual(48);
-    await tap(action);
-    await tick(100);
+    await decide(label, give);
   }
   await rummage('Condo fob');
   await hold('Pull Licence', 600);
-  await tap('SET ASIDE Licence');
-  await tick(100);
+  await decide('Licence');
   await rummage(request[1], true);
   await touch('Start', await point('Pull TTC transfer'));
   await tick(200);
