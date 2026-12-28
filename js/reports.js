@@ -10,9 +10,9 @@ function createReports(game, looks) {
     const points = n => n === null ? '—' : n.toLocaleString('en-CA') + ' pts';
     document.getElementById('dailyBest').textContent = points(stats.daily);
     document.getElementById('randomBest').textContent = points(stats.random);
-    document.getElementById('recordStatus').textContent = game.records.sessionOnly
+    document.getElementById('recordStatus').textContent = state.difficulty.label + ' · ' + (game.records.sessionOnly
       ? 'Storage unavailable. New scores last until you reload.'
-      : 'Personal bests on this browser';
+      : 'Personal bests on this browser');
     document.getElementById('recordTotals').textContent = [
       stats.trips + (stats.trips === 1 ? ' commute' : ' commutes'),
       stats.passed + ' stops passed',
@@ -65,7 +65,7 @@ function createReports(game, looks) {
       dialog.append(el);
       return el;
     }
-    add('h2', garage ? 'GARAGE' : 'RECEIPT').id = 'accountTitle';
+    add('h2', garage ? 'GARAGE' : 'RECEIPT / ' + state.difficulty.label.toUpperCase()).id = 'accountTitle';
     if (garage) {
       const profile = Wallet.refresh();
       add(
@@ -111,12 +111,13 @@ function createReports(game, looks) {
     }
   }
   function replayLabel() {
-    if (state.focusDaily) return '3 STOPS / ' + looks.label;
+    const details = state.difficulty.label.toUpperCase() + ' / ' + looks.label;
+    if (state.focusDaily) return '3 STOPS / ' + details;
     if (state.previousDrives) {
       const passed = state.previousDrives.filter(d => d.passed).length + Number(state.results[0].passed);
-      return state.driveLabel + '  /  ' + passed + ' PASSED  /  ' + looks.label;
+      return state.driveLabel + '  /  ' + passed + ' PASSED  /  ' + details;
     }
-    return (state.practice || state.rush ? '' : 'CODE ' + state.seed + ' / ') + looks.label;
+    return (state.practice || state.rush ? '' : 'CODE ' + state.seed + ' / ') + details;
   }
   function scoreLine() {
     const { play, coffee, time, wallet } = state.scoreParts;

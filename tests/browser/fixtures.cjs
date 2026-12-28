@@ -18,4 +18,9 @@ const test = base.extend({
   }, { auto: true }],
 });
 
-module.exports = { test, expect };
+// Recorded inputs use the original real-time cadence, now called Hard.
+function originalPace(page) {
+  return page.addInitScript(() => localStorage.setItem('toronto-traffic-tycoon-difficulty', 'hard'));
+}
+
+module.exports = { test, expect, originalPace };

@@ -2,7 +2,13 @@
 
 function createGame(input, { threeGameFocus = false } = {}) {
   const state = { threeGameFocus, mode: 'title', seed: Course.dailyCode(), position: 0, distance: 0 };
-  const records = createRecords();
+  state.difficulty = Difficulty.defaultLevel;
+  // Retain unsaved records in this tab when switching levels.
+  const records = new Map(Difficulty.levels.map(({ id }) => [id, createRecords(id)]));
+  function setDifficulty(id) {
+    const level = Difficulty.find(id);
+    if (state.mode === 'title' && level) state.difficulty = level;
+  }
   const playerNames = ['John', 'Jane'];
   const instructionTimes = [2, 5, 10, 15, 30, 0];
   let instructionTime = 10;
@@ -30,23 +36,25 @@ function createGame(input, { threeGameFocus = false } = {}) {
       state.event = null;
     }
   }
-  const recordKey = 'toronto-traffic-tycoon-rush-best';
-  // The tab outlives each shift, including Replay and New Run.
-  let rushBest = 0, unsaved = false;
+  const rushRecords = new Map();
   function rushRecord(best = 0) {
+    const { id } = state.difficulty;
+    const key = Difficulty.recordKey('toronto-traffic-tycoon-rush-best', id);
+    const last = rushRecords.get(id);
+    let record = best, sessionOnly = false;
     try {
-      const saved = Number(window.localStorage.getItem(recordKey) ??
-        window.localStorage.getItem('traffic-hell-rush-best'));
+      const saved = Number(window.localStorage.getItem(key) ??
+        (id === 'hard' ? window.localStorage.getItem('traffic-hell-rush-best') : null));
       const previous = Number.isSafeInteger(saved) && saved >= 0 ? saved : 0;
       // Retry an unsaved streak, but respect a cleared save after a successful write.
-      rushBest = Math.max(best, previous, unsaved ? rushBest : 0);
-      if (rushBest > previous) window.localStorage.setItem(recordKey, String(rushBest));
-      unsaved = false;
+      record = Math.max(best, previous, last?.sessionOnly ? last.record : 0);
+      if (record > previous) window.localStorage.setItem(key, String(record));
     } catch {
-      rushBest = Math.max(rushBest, best);
-      unsaved = true;
+      record = Math.max(record, last?.record ?? 0);
+      sessionOnly = true;
     }
-    return { record: rushBest, sessionOnly: unsaved };
+    rushRecords.set(id, { record, sessionOnly });
+    return rushRecords.get(id);
   }
   function start(seed = Course.dailyCode(), practice = false, rush = false, previousDrives = []) {
     if (practice === true) practice = Drive;
@@ -295,7 +303,7 @@ function createGame(input, { threeGameFocus = false } = {}) {
         Wallet.close(state, eta());
         // Include the actual wallet adjustment after the zero-point floor.
         state.scoreParts = { play, coffee, time, wallet: state.score - play - coffee - time };
-        state.personalBest = records.finish(state);
+        state.personalBest = records.get(state.difficulty.id).finish(state);
         changeMode('finish');
       } else {
         state.stage++;
@@ -346,7 +354,8 @@ function createGame(input, { threeGameFocus = false } = {}) {
   return {
     state,
     threeGameFocus,
-    records,
+    get records() { return records.get(state.difficulty.id); },
+    setDifficulty,
     start,
     practice: (event = Drive) => start(Course.randomCode(state.seed), event),
     coffeeRun,

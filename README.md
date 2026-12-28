@@ -6,6 +6,8 @@ Can you survive the 401, dodge a $65 ticket and still catch the 504 with a doubl
 
 Play on a desktop, laptop or [Android device, iPhone or iPad in landscape](#mobile-controls). Touchscreen laptops keep their on-screen controls. Other phones and tablets show a [mobile pause notice](specs/008-mobile-availability/spec.md). This guide covers the `develop` build. The live game follows releases from `main`.
 
+**Pick your pace** in **Settings → Difficulty** on the title screen. **Medium** starts you with 25% more time to react. Choose **Easy** for 60% more time or **Hard** for the original speed. The route and goals stay the same.
+
 ## Daily Commute
 
 Tap **Daily Commute** or press **Enter** on the title screen. Drive once, face one to three rounds of cameras, then make one 15-second café run. A miss still gets you to the next stop. Everyone gets the same route until midnight in Toronto.
@@ -89,7 +91,7 @@ Your first standalone visit teaches the route. Visit two adds one event and a ro
 
 **Last seat on the 504** · On every third standalone visit and in Daily, a goose races you for the window seat. Carry your cup through the opening marked with a striped ticket and board within **8.5 seconds** of the start for **+200**. Your first crossing counts. Grab the donut too for **+300** total. If the goose gets there first, you can still board before the main timer expires and keep your streak.
 
-Standalone shifts start at 15 seconds per visit. Every three wins take a second off the clock, down to 11 seconds. Your best streak stays in this browser when storage is available.
+Standalone shifts start at 15 seconds per visit. Every three wins take a second off the clock, down to 11 seconds. The browser saves your best streak for each difficulty when storage is available. Your previous streak record belongs to Hard.
 
 ## Cheat Codes
 
@@ -102,6 +104,10 @@ Open **Cheat Codes**, choose a challenge or type its six digits, then select **P
 | `900006` | Coffee Rush | Start left, switch right on visit two, then match the star and take the lower opening on visit three. |
 
 ## Controls and settings
+
+The times in this guide follow the game clock. On Easy, a 15-second café visit lasts 24 real seconds. On Medium it lasts 18.75 seconds. Instruction time always runs at normal speed.
+
+The browser remembers your difficulty. Restart, Replay and Next Drive keep it. Return to the title screen to change it. Check **Receipt** or **Copy Card** to compare scores at the same difficulty.
 
 - **Move** with the arrow keys or **WASD**. Press **Space** for the action on screen. Touchscreen laptops have on-screen controls.
 - **Pause** with **P**, **Esc** or the pause button. **Restart** takes Daily Commute back to the 401. In standalone 401 Express, it repeats the current drive. The game is silent and pauses when you switch away.
@@ -272,7 +278,7 @@ On the title screen, open **Replay Codes**. Enter a number or select an example,
 
 Choose **Records** on the title screen to see your Daily Commute and Random Day bests, last 10 scores and replay codes, lifetime totals and three achievements. Every finished five-stop commute counts, including replays. Coffee Rush keeps its own streak record.
 
-Records stay in this browser on this site. Clearing site data erases them. If the browser blocks saving, new scores last until you reload. See the [solo records spec](specs/010-solo-records/spec.md) and [tracker](specs/010-solo-records/tasks.md).
+Records stay in this browser on this site, grouped by difficulty. Existing records are under Hard. Clearing site data erases them. If the browser blocks saving, new scores last until you reload. See the [solo records spec](specs/010-solo-records/spec.md) and [tracker](specs/010-solo-records/tasks.md).
 
 ## Wallet and scenery
 
@@ -301,6 +307,8 @@ Found a bug or have a suggestion? [Open a GitHub issue](https://github.com/Tango
 
 Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game checks](CONTRIBUTING.md#game-checks) and [release workflow](CONTRIBUTING.md#vercel-deployments). Use a separate `feature/` branch and worktree for each task, including docs. Target `develop` with your PR.
 
+For design review, see the [mobile motion and shared components proposal](specs/019-mobile-motion/spec.md) and [tracker](specs/019-mobile-motion/tasks.md).
+
 | Current playtest | Tracker |
 | --- | --- |
 | [Three-game Daily Commute](specs/012-three-game-focus/spec.md) | [012](specs/012-three-game-focus/tasks.md) |
@@ -309,6 +317,7 @@ Start with the [contributing guide](CONTRIBUTING.md) for the code map, [game che
 | [Speed Camera Hell](specs/013-speed-camera-hell/spec.md) and [round-three bonus](specs/013-speed-camera-hell/spec.md#police--round-three-boss) | [013](specs/013-speed-camera-hell/tasks.md) |
 | [Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side) | [004](specs/004-coffee-run/tasks.md) |
 | [Coffee Rush · Last Seat on the 504](specs/017-coffee-rush/spec.md) | [017](specs/017-coffee-rush/tasks.md) |
+| [Difficulty](specs/018-difficulty/spec.md) | [018](specs/018-difficulty/tasks.md) |
 | [Instruction timing](specs/009-instruction-timing/spec.md) and [device support](specs/008-mobile-availability/spec.md) | [009](specs/009-instruction-timing/tasks.md) · [008](specs/008-mobile-availability/tasks.md) |
 | [Android landscape play](specs/015-mobile-playtest/spec.md) | [015](specs/015-mobile-playtest/tasks.md) |
 | [iPhone and iPad landscape play](specs/016-apple-landscape/spec.md) | [016](specs/016-apple-landscape/tasks.md) |

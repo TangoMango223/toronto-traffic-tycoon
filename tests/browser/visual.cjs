@@ -1,11 +1,13 @@
 const { mkdirSync, writeFileSync } = require('node:fs');
 const { resolve, dirname } = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { test, expect } = require('./fixtures.cjs');
+const { test, expect, originalPace } = require('./fixtures.cjs');
 
 // Render the same steps on both revisions with the same fonts and browser.
 async function capture(context, info, base, mobile) {
   const page = await context.newPage();
+  // Compare matching moments, including the police stop after the twelfth flash.
+  await originalPace(page);
   const file = base ? resolve(process.env.VISUAL_BASE, 'toronto-traffic-tycoon.html')
     : resolve(__dirname, '../../dist/index.html');
   const button = name => page.getByRole('button', { name, exact: true });
