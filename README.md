@@ -19,9 +19,9 @@ Choose **Settings → Difficulty** on the title screen. **Medium** is the defaul
 
 ## Release notes
 
+- **Unreleased · Speed Camera Hell** — Find two items in the glove box. Your replies shape the officer’s next question.
 - **Unreleased · 6ix Hell** — Take on the 401 with two hearts, then clear 11 of 12 camera flashes.
 - **Unreleased · How to play** — Preview your first move with tips for swipes, buttons or keys.
-- **Dec 27, 2026 · Difficulty** — Track your best Coffee Rush streak at each difficulty.
 
 Open **Settings → Release notes** from the title or pause screen to read these highlights offline. See the [full changelog](CHANGELOG.md) for earlier releases and fixes.
 
