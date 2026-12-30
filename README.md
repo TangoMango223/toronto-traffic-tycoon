@@ -19,11 +19,11 @@ Choose **Settings → Difficulty** on the title screen. **Medium** is the defaul
 
 ## Release notes
 
-### Dec 28, 2026
+### Dec 30, 2026
 
-- **Speed Camera Hell** — Find two items in the glove box. Your replies shape the officer’s next question.
-- **6ix Hell** — Take on the 401 with two hearts, then clear 11 of 12 camera flashes.
-- **How to play** — Preview your first move with tips for swipes, buttons or keys.
+- **Coffee Rush** — Catch the sliding cup or go for the donut. Walk through either café door.
+- **King Street** — Dodge suitcases, let riders off and board the 504. Carry two cups on visit four.
+- **On the 504** — Balance through four jolts in Daily and every fifth visit. Beat your best five-visit score.
 
 Open **Settings → Release notes** from the title or pause screen to read these highlights offline. See the [full changelog](CHANGELOG.md) for earlier releases and fixes.
 
