@@ -42,7 +42,7 @@ const GameCards = [
       return { title: CoffeeRush.name, action: move + ' TO FOOTPRINTS', goal: 'ORDER  →  GRAB CUP  →  CATCH 504' };
     },
     goal: 'GRAB CUP. CATCH 504',
-    tip: 'Start in the fast left line. Race the goose for a window seat on visit three.',
+    tip: 'Start in the fast left line. Walk down through a café door to catch the 504.',
     gesture: { hold: true }, rush: true,
     help: input => input.swipes ? 'SWIPE AND HOLD TO WALK'
       : input.touch ? 'TAP ARROWS TO WALK' : 'ARROWS WALK / SPACE ACTS',

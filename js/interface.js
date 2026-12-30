@@ -681,7 +681,9 @@ function createInterface(graphics, game, input, menus, looks) {
       if (state.rush) {
         const record = 'RECORD ' + state.rush.record + (state.rush.sessionOnly ? ' / SESSION ONLY' : '');
         row('BEST STREAK ' + state.wallet.best + ' / ' + record, 55, mint, 1.34);
-        row(state.rush.wins + '/' + state.results.length + ' STREETCARS CAUGHT', 75);
+        const r = state.rush;
+        const five = r.bestFive == null ? '' : ' / BEST FIVE ' + r.bestFive + (r.fiveSession ? ' (SESSION)' : '');
+        row(r.wins + '/' + state.results.length + ' STREETCARS CAUGHT' + five, 75);
       } else if (solo) {
         const passed = state.results[0].passed;
         const outcome = state.task.perfect ? 'PERFECT POUR!' : passed ? 'CAFFEINATED!' : 'DECAF DISASTER!';

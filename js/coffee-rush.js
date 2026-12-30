@@ -4,10 +4,7 @@
 const CoffeeRush = (() => {
   const directions = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
   const tills = [3, 9], mats = [5, 7];
-  const gate = 10;
-  const openings = [1, 3];
   const events = ['office', 'double', 'riders'];
-  const seatOpen = t => t.seatRow && t.ticket !== false && t.age <= t.rules.seat + 1e-7;
   const decoy = t => t.mark && ready(t) && brew(t) < 4 - 1e-7 && !t.cup;
 
   // Draw only after the original room is dealt. Neither chatter nor player actions
@@ -44,15 +41,9 @@ const CoffeeRush = (() => {
         cards.push(others[Math.floor(random() * others.length)]);
       }
     }
-    t.rope = true;
     t.office = cards.includes('office');
     if (cards.includes('double')) t.mark = practice || random() < 0.5 ? 'STAR' : 'RING';
-    if (cards.includes('riders')) t.riderRow = practice ? 1 : openings[Math.floor(random() * 2)];
-    if (!r || r.visit % 3 === 0) {
-      t.seatRow = t.riderRow ? 4 - t.riderRow : openings[Math.floor(random() * 2)];
-    }
-    // At brew +3 to +5, these offsets keep the commuter and luggage
-    // west of the turn at column 8. Riders use the opposite opening.
+    t.riders = cards.includes('riders');
     t.crossing = 10 + Math.floor(random() * 3);
   }
   const queues = [
@@ -81,6 +72,10 @@ const CoffeeRush = (() => {
       talk,
     });
     deal(s, random);
+    if (s.threeGameFocus) {
+      KingStreet.deal(s, random);
+      if (s.rush && s.task.street.stage === 1) s.rush.blockStart = s.score;
+    }
   }
   function waiting(t, i) {
     const q = t.lines[i], left = q.seconds - t.age;
@@ -93,14 +88,14 @@ const CoffeeRush = (() => {
   }
   const ready = t => brew(t) >= 3 - 1e-7;
   const atCase = t => t.x === 0 && t.y >= 1 && t.y <= 3;
-  const atExit = t => t.x === 12 && t.y >= 1 && t.y <= 3;
+  const atExit = t => t.street ? t.y === KingStreet.platform : t.x === 12 && t.y >= 1 && t.y <= 3;
   const atMat = t => mats.includes(t.x) && t.y <= 1;
-  const donutAvailable = t => !t.donut && brew(t) < 2.65;
+  const donutAvailable = t => !t.cup && !t.donut && brew(t) < 2.65;
   function action(t) {
-    if (t.result) return '';
+    if (t.result || t.ride || t.boarded) return '';
     if (t.ordered === null) return t.line >= 0 && t.y === 0 ? 'ORDER' : '';
     if (atCase(t) && donutAvailable(t)) return 'DONUT';
-    if (!t.cup && atMat(t)) return 'GRAB';
+    if (!t.cup && atMat(t)) return KingStreet.slide(t) ? 'CATCH' : 'GRAB';
     return '';
   }
   // Render and collide with the same moving customers. Keep the back aisle clear.
@@ -124,15 +119,17 @@ const CoffeeRush = (() => {
     const rival = Math.max(0, 8 - walk(p, 8 / 2.65));
     if (p < 2.65) add(rival, 3, 'donut');
     else add(walk(p - 3.15, 3), Math.min(4, 3 + (p - 2.65) * 2), 'rival');
-    // Keep crossing traffic in the exit aisle even when Chris has left.
+    // The street has its own suitcase on the sidewalk.
     const density = t.rules.crowd;
     const offset = t.crossing ?? t.crowdSeed;
     if (density !== 'sparse') {
       const commuter = 13 - (walk(p, 2.5) + offset + 5) % 16;
       add(commuter, 1, 'commuter');
-      const bag = (offset + walk(p, 2)) % 16;
-      add(bag, 2, 'case');
-      add(bag - 1, 2, 'bag');
+      if (!t.street) {
+        const bag = (offset + walk(p, 2)) % 16;
+        add(bag, 2, 'case');
+        add(bag - 1, 2, 'bag');
+      }
     }
     if (density === 'normal' || density === 'packed') {
       const bikes = walk(p - 0.5, 3) + t.crowdSeed;
@@ -146,12 +143,7 @@ const CoffeeRush = (() => {
         for (let i = 0; i < 3; i++) add(leader - i, 1, 'batch');
       }
     }
-    if (t.riderRow && p >= 3.8) {
-      for (let i = 0; i < 2; i++) {
-        const x = 12 + i - (p - 3.8) * 4;
-        if (x >= 9) add(x, t.riderRow, 'rider');
-      }
-    }
+    if (t.street) KingStreet.traffic(t, add);
     return people;
   }
   function say(s, kind, who) {
@@ -178,16 +170,10 @@ const CoffeeRush = (() => {
   }
   function step(s, d) {
     const t = s.task;
-    if (t.age + 1e-7 < t.next || t.result) return;
+    if (t.age + 1e-7 < t.next || t.result || t.boarded) return;
     const x = t.x + [-1, 1, 0, 0][d], y = t.y + [0, 0, -1, 1][d];
-    if (x < 0 || x > 12 || y < 0 || y > 5) return;
-    if (t.rope && t.ordered !== null && x === gate && (y === 0 || y === 2)) {
-      message(t, RushLines.rope);
-      return;
-    }
-    if (t.cup && x === gate && t.x === gate - 1 && seatOpen(t) && t.ticket === undefined) {
-      t.ticket = y === t.seatRow;
-    }
+    if (x < 0 || x > 12 || y < 0 || y > (t.street ? KingStreet.platform : 5)) return;
+    if (t.street && !KingStreet.enter(t, x, y, message)) return;
     if (t.ordered === null) {
       const i = tills.indexOf(x);
       if (i >= 0 && y < waiting(t, i)) {
@@ -203,16 +189,14 @@ const CoffeeRush = (() => {
     move(t, x, y);
     t.next = t.age + 0.16;
     if (atExit(t)) {
-      if (t.cup) {
-        t.result = 'CAUGHT THE 504!';
-        t.seatWon = !!(t.ticket && seatOpen(t));
-      }
+      if (t.cup) t.boarded = true;
       else message(t, t.ordered === null ? 'ORDER FIRST!' : 'FORGOT YOUR COFFEE!');
     }
   }
   function press(s, key) {
     const t = s.task, d = directions.indexOf(key);
-    if (t.result) return;
+    if (t.ride) return KingStreet.steer(t, key);
+    if (t.result || t.boarded) return;
     if (d >= 0) {
       t.direction = d;
       step(s, d);
@@ -231,6 +215,16 @@ const CoffeeRush = (() => {
         message(t, 'DONUT! +100 IF YOU BOARD');
         say(s, 'donut', 'donut');
         break;
+      case 'CATCH':
+        t.caught = t.x === t.pickup && KingStreet.slide(t).inside;
+        t.attempted = true;
+        if (t.x !== t.pickup) message(t, t.mark ? RushLines.wrong : "THAT'S CHRIS'S!");
+        else if (!t.caught) message(t, 'MISSED! GRAB WHEN READY');
+        else {
+          t.cup = true;
+          message(t, RushLines.caught);
+        }
+        break;
       case 'GRAB':
         if (t.mark && ready(t) && t.x !== t.pickup) {
           message(t, decoy(t) ? RushLines.wrong : RushLines.gone);
@@ -248,7 +242,9 @@ const CoffeeRush = (() => {
   }
   function update(s, dt, actions) {
     const t = s.task;
-    if (!t.result) {
+    if (t.ride) {
+      if (!KingStreet.balance(t, dt, actions)) return false;
+    } else if (!t.boarded) {
       t.age = Math.min(t.duration, t.age + dt);
       s.remaining = Math.max(0, t.duration - t.age);
       if (t.office && !t.switched && t.age >= 0.8 - 1e-7) {
@@ -262,26 +258,37 @@ const CoffeeRush = (() => {
       const d = t.direction !== undefined && actions.down(directions[t.direction]) ? t.direction :
         directions.findIndex(key => actions.down(key));
       if (d >= 0) step(s, d);
-      if (t.ordered !== null && !t.result && t.age >= t.immune) {
+      if (t.ordered !== null && !t.boarded && t.age >= t.immune) {
         const person = crowd(t).find(p => Math.round(p.x) === t.x && Math.round(p.y) === t.y);
         if (person) {
           t.next = t.age + 0.25;
           t.immune = t.next + 1;
-          message(t, person.kind === 'bag' ? 'TRIPPED ON A BAG!' : 'BUMP!');
+          if (t.cup && t.street && t.street.fill > 0) {
+            t.street.fill = Math.max(0, t.street.fill - (t.street.pair ? 2 : 1));
+            t.spilled = t.age;
+            message(t, RushLines.spill);
+          } else message(t, person.kind === 'bag' ? 'TRIPPED ON A BAG!' : 'BUMP!');
           say(s, 'bump', person.kind);
         }
       }
     }
-    if (t.result) {
+    if (t.boarded) {
+      if (t.street?.finale && !t.ride) {
+        KingStreet.startRide(t, actions);
+        return false;
+      }
+      t.result = 'CAUGHT THE 504!';
       actions.hit();
-      if (t.seatWon) {
-        s.score += 200;
-        Wallet.note(s, RushLines.seat);
+      t.bonus = 0;
+      function award(label, points) {
+        s.score += points;
+        t.bonus += points;
+        Wallet.note(s, label + ' +' + points + ' PTS');
       }
-      if (t.donut) {
-        s.score += 100;
-        Wallet.note(s, 'LAST DONUT +100 PTS');
-      }
+      if (t.donut) award('LAST DONUT', 100);
+      if (t.caught) award('EARLY CATCH', 100);
+      if (t.street?.fill === 3) award('FULL DELIVERY', t.street.pair ? 200 : 100);
+      if (t.ride?.points) award('STEADY HANDS', t.ride.points);
     } else if (s.remaining <= 1e-7) {
       s.misses++;
       t.result = t.ordered === null ? 'STILL IN LINE' :
@@ -295,12 +302,14 @@ const CoffeeRush = (() => {
     // The floor and all labels share the high-resolution UI layer.
     g.box(-edge, -bottom, edge * 2, bottom * 2, '#3c203b');
   }
-  return { name: 'COFFEE RUSH', goal: 1, total: 1, duration: 15, init, press, update, draw,
+  return {
+    name: 'COFFEE RUSH', goal: 1, total: 1, duration: 15, init, press, update, draw,
+    ownsClock: true, countsForEta: s => !s.task.ride,
     beginPlay(s, actions) { actions.reset(); },
     outcome(s) { return { name: s.rush ? s.task.result : this.name }; },
     createHud({ graphics, game, input, cornerButtons, touchPads }) {
       return (view, cue) => drawRushHud(graphics, game, input, view, cornerButtons, touchPads, cue);
     },
     tills, mats, directions, waiting, brew, ready, action, crowd, donutAvailable,
-    openings, gate, seatOpen, decoy };
+    decoy };
 })();

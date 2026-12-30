@@ -44,6 +44,11 @@ function createGraphics(world, display) {
       restore() { context.restore(); dirty = true; },
       translate(x, y) { context.translate(x, y); dirty = true; },
       scale(x, y) { context.scale(x, y); dirty = true; },
+      clipRect(x, y, w, h) {
+        context.beginPath();
+        context.rect(x, y, w, h);
+        context.clip();
+      },
       rotate(angle) { context.rotate(angle); dirty = true; },
       drawImage(sprite, x, y, w = sprite.width, h = sprite.height) {
         if (dirty) sync();
