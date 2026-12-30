@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+No player-facing changes yet.
+
+## 2026-12-30 · Coffee Rush on King Street
+
 ### Changed
 
 - **Coffee Rush** — Catch a sliding cup or go for the donut. Walk through either café door and dodge suitcases on your way to the 504.
