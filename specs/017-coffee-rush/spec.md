@@ -1,6 +1,6 @@
 # 017 · Coffee Rush — Last Seat on the 504
 
-**Approved for playtesting · tuning open** · [Tracker](tasks.md) · [Current café](../004-coffee-run/spec.md#coffee-rush-from-the-customer-side) · [Three-game lineup](../012-three-game-focus/spec.md) · [Game](../../toronto-traffic-tycoon.html)
+**Historical design · superseded by [King Street](../022-king-street/spec.md)** · [Tracker](tasks.md) · [Original café](../004-coffee-run/spec.md#coffee-rush-from-the-customer-side) · [Three-game lineup](../012-three-game-focus/spec.md) · [Game](../../toronto-traffic-tycoon.html)
 
 You’ve got your double double. The upper aisle is full of people getting off the 504. There’s a gap behind the last suitcase. **A Canada goose with a little briefcase is making a beeline for the only window seat.** Cut through the gap for the seat or take the long way and ride standing up. Either way, get on that streetcar.
 
