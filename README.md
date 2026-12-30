@@ -340,6 +340,7 @@ See [Spec 019](specs/019-mobile-motion/spec.md) for visual instructions, mobile 
 | [401 Express](specs/002-driving/spec.md) and [road events](specs/011-highway-chaos/spec.md#road-events) | [002](specs/002-driving/tasks.md) · [011](specs/011-highway-chaos/tasks.md) |
 | [Speed Camera Hell](specs/013-speed-camera-hell/spec.md) and [round-three bonus](specs/013-speed-camera-hell/spec.md#police--round-three-boss) | [013](specs/013-speed-camera-hell/tasks.md) |
 | [Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side) | [004](specs/004-coffee-run/tasks.md) |
+| [Coffee Rush on King Street](specs/022-king-street/spec.md) | [022](specs/022-king-street/tasks.md) |
 | [Coffee Rush · Last Seat on the 504](specs/017-coffee-rush/spec.md) | [017](specs/017-coffee-rush/tasks.md) |
 | [Difficulty](specs/018-difficulty/spec.md) | [018](specs/018-difficulty/tasks.md) |
 | [6ix Hell](specs/020-6ix-hell/spec.md) | [020](specs/020-6ix-hell/tasks.md) |
