@@ -37,6 +37,7 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
     }
   }
   const rushRecord = createRushRecords();
+  const fiveRecord = createRushRecords('toronto-traffic-tycoon-rush-five');
   function practiceSeed(code) {
     return Course.randomSource(code)() * 4294967296;
   }
@@ -162,7 +163,7 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
   }
   function showResult() {
     state.phase = 'result';
-    state.phaseTime = state.rush ? 0.7 : state.task.resultSeconds ?? resultSeconds;
+    state.phaseTime = state.task.resultSeconds ?? (state.rush ? 0.7 : resultSeconds);
   }
   function endRound() {
     const { event, wallet: w } = state;
@@ -193,6 +194,14 @@ function createGame(input, { threeGameFocus = false, lineup = FocusLineup } = {}
         r.lives--;
       }
       Object.assign(r, rushRecord(state.difficulty.id, w.best));
+      if (state.task.street?.finale) {
+        r.blockScore = state.score - r.blockStart;
+        const best = fiveRecord(state.difficulty.id, r.blockScore);
+        r.bestFive = best.record;
+        r.fiveSession = best.sessionOnly;
+        state.task.resultSeconds = 2.2;
+        Wallet.note(state, 'FIVE VISITS / ' + r.blockScore + ' PTS');
+      }
     }
     if (event === Parking) result.name = state.task.venue;
     state.results.push(result);

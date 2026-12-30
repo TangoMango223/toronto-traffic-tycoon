@@ -47,8 +47,8 @@ test('Coffee Rush orders, picks up and catches the streetcar', async ({ page, ha
   await advance(2600);
   expect(await labels()).toEqual(expect.arrayContaining(['JANE', 'JANE!']));
   await act('Space', 'GRAB');
-  await act('d', '→', 7);
-  await act('s', 'DOWN');
+  await act('a', '←');
+  await act('s', 'DOWN', 10);
   await expect.poll(() => page.evaluate(() =>
     localStorage.getItem('toronto-traffic-tycoon-rush-best'))).toBe('1');
   await advance(750);

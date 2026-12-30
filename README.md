@@ -6,7 +6,7 @@ Can you survive the 401, dodge a $65 ticket and still catch the 504 with a doubl
 
 Play on a desktop, laptop or [Android device, iPhone or iPad in landscape](#mobile-controls). Touchscreen laptops keep their on-screen controls. Other phones and tablets show a [mobile pause notice](specs/008-mobile-availability/spec.md). This guide covers the `develop` build. The live game follows releases from `main`.
 
-Choose **Settings → Difficulty** on the title screen. **Medium** is the default. Try **Easy** for lighter traffic, wider speed targets and a sign pointing out the fast coffee line. **Hard** keeps the original game. **6ix Hell** gives you two hearts, a packed café and a goose with somewhere to be.
+Choose **Settings → Difficulty** on the title screen. **Medium** is the default. Try **Easy** for lighter traffic, wider speed targets and a sign pointing out the fast coffee line. **Hard** keeps the original pace. **6ix Hell** gives you two hearts, a packed café and the tightest catch window.
 
 | Level | Game speed | 401 hearts | Photos needed out of 12 | Café lives in standalone |
 | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Tap **Daily Commute** or press **Enter** on the title screen. Drive once, face o
 
 | [401 Express](#401-express) | [Speed Camera Hell](#speed-camera-hell) | [Coffee Rush](#coffee-rush) |
 | :---: | :---: | :---: |
-| ![Three hearts left as the red car approaches a gap between trucks and cones on the 401.](docs/images/401-traffic.png) | ![The dial reads 54 km/h in a 50–60 school zone with 0.8 seconds to the flash.](docs/images/camera-school-zone.png) | ![John’s double double is ready at the left pickup mat. The 504 is waiting on the right.](docs/images/coffee-rush.png) |
+| ![Three hearts left as the red car approaches a gap between trucks and cones on the 401.](docs/images/401-traffic.png) | ![The dial reads 54 km/h in a 50–60 school zone with 0.8 seconds to the flash.](docs/images/camera-school-zone.png) | ![John heads for the clear right door while riders leave the 504 on the left.](docs/images/coffee-rush.png) |
 | Reach 750 m in 33 seconds with a heart left. | Clear the photo target shown before the first flash. | Order, grab your cup and catch the 504. |
 
 Your final score combines play points with bonuses for the coffee left in your cup and time saved. Open **Receipt** for the breakdown, including repairs and tickets. Your wallet resets each run. Choose **Replay** to try the same route again.
@@ -97,22 +97,22 @@ Earn **50 points** for finishing plus **150** for each successful part, up to **
 ### Coffee Rush
 
 1. **Pick a line.** Follow the footprints. Three identical orders can beat one office order. Press **Space** at the till to order a $2 double double.
-2. **Watch for your name.** Stand on the striped mat under **JOHN** or **JANE** and press **Space** when the cup is ready. Chris ordered the iced coffee.
-3. **Run right for the 504.** Dodge the suitcase on the way out.
+2. **Watch the counter.** Move under **JOHN** or **JANE**. Press **Space** or tap **Grab** when your drink is ready. If two people have the same name, match your star or ring to the lid. You can also wait a second for the other customer to leave.
+3. **Walk down through either café door.** The red mats mark the exits. Cross the sidewalk and step down into a door showing **↓**. Avoid rolling suitcases. You can switch doors on the sidewalk.
 
-**Donut bonus** · Grab the last donut on the left while your coffee brews for **100 extra points** if you make it aboard.
-
-On Easy the sign shows which line is fast and how long you’ll wait. On Medium look for the green label. Both start quietly and deal at most one event per visit. On Hard the second visit adds one event and the third combines two. Later visits and Daily deal one each. On 6ix Hell you get two events from the start. Read the drink orders above the customers to choose a line.
+**Five visits on King Street** · The first visit teaches the route. From visit two, try to catch your cup on the slide. Visit three brings a crowd getting off the 504. Carry two drinks on four and balance on board on five. Misses still advance the visit count. Each new group of five mixes up the stops. Daily gives you a single visit with the slide and the ride.
 
 | Watch for | What to do |
 | --- | --- |
-| Office Run | The quick order just became an office order. Look for the waving cashier and step sideways to switch lines. |
-| Double Take | Two people have your name. Match the star or ring on your order to the lid, or wait a second for the other customer to go first. |
-| Let Them Off | Riders are coming through the red arrows. Take the opening pointing toward the 504. |
+| Sliding cup | Line up with the stripes. Press **Space** or tap **Catch** when the cup crosses them for **+100**. Missed it? Grab the drink normally three seconds after ordering. |
+| Last donut | Instead of catching early, head left and press **Space** or tap **Donut** while the coffee brews for **+100**. |
+| Office Run | The quick order just became an office order. Switch to the waving cashier or stay in line. Easy shows wait times. Medium highlights the faster line. |
+| Full cup | Keep all three bars for **+100** on delivery or **+200** with two cups. Bumps spill one bar, or two on a double order. You can always board, even with an empty cup. |
+| Riders and deliveries | Wait for riders to clear the up arrows or try the other door. A delivery van can block part of the sidewalk. |
+| Destination sign | A short turn leaves without you. Wait for **504 KING**. When cars bunch up, board at the clear door or wait for the next car. At last call, one door shuts early. |
+| Sudden stops | Use **← / →**, horizontal swipes or arrow buttons to bring the pointer back into the stripes. Each second you finish inside earns **+50**, up to **+200**. Boarding time and ETA freeze during the ride. |
 
-**Last seat on the 504** · On every third standalone visit and in Daily, a goose races you for the window seat. Carry your cup through the opening marked with a striped ticket and board before the seat timer runs out for **+200**. You have 10 seconds on Easy, 9.25 on Medium, 8.5 on Hard and 8 on 6ix Hell. Your first crossing counts. Grab the donut too for **+300** total. If the goose gets there first, you can still board before the main timer expires and keep your streak.
-
-Standalone shifts start at 15 seconds per visit. Every three wins take a second off the clock, down to 11 seconds. The browser saves your best streak for each difficulty when storage is available. Your previous streak record belongs to Hard.
+Bonuses count only if you board. The ride cannot cost you a life. Standalone visits start at 15 seconds. Every three wins take a second off the clock, down to 11 seconds. The browser saves your longest streak and best complete five-visit score separately for each difficulty when storage is available.
 
 ## Cheat Codes
 
@@ -122,7 +122,7 @@ Open **Cheat Codes**, choose a challenge or type its six digits, then select **P
 | --- | --- | --- |
 | `500007` | 401 Express | Find Markham Road, exit 383, in the same traffic. |
 | `500003` | Speed Camera Hell | Check the first sign. On Hard, aim for 83–97 km/h. Repeat all twelve targets, events and the same finale. |
-| `900006` | Coffee Rush | Start left. On Hard, switch right on visit two, then match the star and take the lower opening on visit three. |
+| `900006` | Coffee Rush | Start left. On Hard, switch right for the office call on visit two. Try the right streetcar door on visit three. |
 
 ## Controls and settings
 
@@ -149,7 +149,7 @@ Turn your phone or tablet sideways. If your browser supports fullscreen, tap the
 | --- | --- |
 | 401 Express | Swipe left or right for one lane. Tap the road to honk. Hold the red Brake or green Gas pedal with your other thumb. |
 | Speed Camera Hell | Hold Brake on the left or Gas on the right. Lift to coast. At the roadside stop, hold Brake. Drag junk to the bottom left and requested items to the bottom right. Tap a reply to answer. |
-| Coffee Rush | Swipe one tile or swipe and hold to keep walking. Tap Order, Donut or Grab when it appears. Walk into the 504 with your cup. |
+| Coffee Rush | Swipe one tile or swipe and hold to keep walking. Tap Order, Catch, Donut or Grab. Walk down to board. Lean left or right on the ride. |
 
 Prefer arrows? Choose **Settings → Movement → Buttons** on the title or pause screen.
 
@@ -340,7 +340,7 @@ See [Spec 019](specs/019-mobile-motion/spec.md) for visual instructions, mobile 
 | [401 Express](specs/002-driving/spec.md) and [road events](specs/011-highway-chaos/spec.md#road-events) | [002](specs/002-driving/tasks.md) · [011](specs/011-highway-chaos/tasks.md) |
 | [Speed Camera Hell](specs/013-speed-camera-hell/spec.md) and [round-three bonus](specs/013-speed-camera-hell/spec.md#police--round-three-boss) | [013](specs/013-speed-camera-hell/tasks.md) |
 | [Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side) | [004](specs/004-coffee-run/tasks.md) |
-| [Coffee Rush · Last Seat on the 504](specs/017-coffee-rush/spec.md) | [017](specs/017-coffee-rush/tasks.md) |
+| [Coffee Rush on King Street](specs/022-king-street/spec.md) | [022](specs/022-king-street/tasks.md) |
 | [Difficulty](specs/018-difficulty/spec.md) | [018](specs/018-difficulty/tasks.md) |
 | [6ix Hell](specs/020-6ix-hell/spec.md) | [020](specs/020-6ix-hell/tasks.md) |
 | [Instruction timing](specs/009-instruction-timing/spec.md) and [device support](specs/008-mobile-availability/spec.md) | [009](specs/009-instruction-timing/tasks.md) · [008](specs/008-mobile-availability/tasks.md) |

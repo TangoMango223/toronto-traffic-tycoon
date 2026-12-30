@@ -232,8 +232,8 @@ test('café swipes and a held walk order, grab and catch the 504', async ({ page
   await tick(2600);
   await tap('GRAB');
   await tick(200);
-  for (let i = 0; i < 7; i++) await swipe(60, 0);
-  await swipe(0, 60);
+  await swipe(-60, 0);
+  await swipe(0, 60, 2200);
   expect(await page.evaluate(() => window.run.rush.wins)).toBe(1);
 });
 
