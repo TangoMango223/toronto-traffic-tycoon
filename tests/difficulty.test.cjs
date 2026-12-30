@@ -47,7 +47,7 @@ test('each level replays its own Daily routes, police stop, score, ETA and café
     for (let i = 0; i < 16000 && s.mode === 'play'; i++) {
       if (s.phase === 'ready') {
         const t = s.task;
-        stops.push(JSON.stringify([s.event.name, t.road, t.shots, t.lines, t.pickup, t.seatRow]));
+        stops.push(JSON.stringify([s.event.name, t.road, t.shots, t.lines, t.pickup, t.street]));
         game.startNow();
       }
       if (s.task.police) police = true;

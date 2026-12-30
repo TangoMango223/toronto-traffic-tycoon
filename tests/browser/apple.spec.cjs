@@ -164,8 +164,8 @@ test('a held walk and flicks order coffee, catch the 504 and save the streak', a
   await button(page, 'GRAB').tap();
   await page.clock.runFor(200);
   await expect(button(page, 'GRAB')).toHaveCount(0);
-  for (let i = 0; i < 7; i++) await drag(60, 0);
-  await drag(0, 60);
+  await drag(-60, 0);
+  await drag(0, 60, 2200);
   // Let the three remaining lives expire, then check the completed shift.
   await page.clock.runFor(53000);
   await button(page, 'RECEIPT').tap();

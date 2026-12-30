@@ -2,6 +2,18 @@
 
 <!-- See CONTRIBUTING.md#release-notes for the template. -->
 
+## Unreleased
+
+No player-facing changes yet.
+
+## 2026-12-30 · Coffee Rush on King Street
+
+### Changed
+
+- **Coffee Rush** — Catch a sliding cup or go for the donut. Walk through either café door and dodge suitcases on your way to the 504.
+- **King Street** — Let riders off, watch for short turns and carry two cups on visit four. The window seat race has retired.
+- **On the 504** — Balance through four jolts in Daily and every fifth visit. Try to beat your best five-visit score.
+
 ## 2026-12-28 · 6ix Hell and roadside stories
 
 ### Added

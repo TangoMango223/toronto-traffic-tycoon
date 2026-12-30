@@ -67,11 +67,11 @@ test('focused Daily always plays one 401, camera and café visit, even on repeat
     assert.equal(s.phase, 'ready');
     assert.equal(s.remaining, 15);
     assert.equal(s.rush, null);
-    assert.equal([s.task.office, s.task.mark, s.task.riderRow].filter(Boolean).length, 1);
-    assert.ok(s.task.seatRow);
+    assert.equal([s.task.office, s.task.mark, s.task.riders].filter(Boolean).length, 1);
+    assert.ok(s.task.street.finale);
     const minutes = s.minutes;
     catchStreetcar({ game, state: s }, false);
-    assert.equal(s.task.seatWon, true);
+    assert.equal(s.task.ride.checks, 4);
     assert.equal(s.minutes, minutes);
     game.advance(game.resultSeconds);
     assert.equal(s.mode, 'finish');
@@ -1426,9 +1426,18 @@ function catchStreetcar(sim, donut) {
   if (!CoffeeRush.ready(t)) game.advance(3 - CoffeeRush.brew(t));
   game.press('Space');
   assert.ok(t.cup);
-  if (t.rope) walkCafe(sim, 'x', 8);
-  walkCafe(sim, 'y', t.seatRow || 1);
-  walkCafe(sim, 'x', 12);
+  if (t.street) {
+    walkCafe(sim, 'x', 12 - t.street.side);
+    walkCafe(sim, 'y', 9);
+    assert.ok(t.ride);
+    const elapsed = s.elapsed, remaining = s.remaining;
+    game.advance(4);
+    assert.equal(s.elapsed, elapsed);
+    assert.equal(s.remaining, remaining);
+  } else {
+    walkCafe(sim, 'y', 1);
+    walkCafe(sim, 'x', 12);
+  }
   assert.equal(s.phase, 'result');
   assert.equal(s.hits, 1);
   assert.equal(s.wallet.lines.slice(lines).includes('LAST DONUT +100 PTS'), donut);
