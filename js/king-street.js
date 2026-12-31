@@ -10,47 +10,48 @@ const KingStreet = (() => {
   function deal(s, random) {
     const t = s.task, visit = s.rush?.visit;
     const stage = visit ? (visit - 1) % 5 + 1 : 5;
-    const busy = stage === 3 || t.riders;
+    const busy = stage === 3;
     let event = 'normal';
     if (busy) event = 'riders';
     else if (!visit || visit > 3) event = variants[Math.floor(random() * variants.length)];
     const side = s.seed === 900006 && visit === 3 ? doors[0] : doors[Math.floor(random() * 2)];
     const turn = random() < 0.5 ? 1 : -1;
     t.street = {
-      stage, event, side, pair: stage === 4, slide: stage !== 1 || visit > 5,
+      stage, event, side, pair: stage === 4,
       finale: stage === 5, fill: 3, offset: Math.floor(random() * 16),
       jolts: [turn, -turn, random() < 0.5 ? 1 : -1, turn],
     };
   }
-  function slide(t) {
-    if (!t.street?.slide || t.ordered === null || t.cup || t.donut || t.attempted) return null;
-    const time = t.age - t.ordered;
-    if (time < 0.8 || time >= 2.7) return null;
-    const distance = (time - 2) / t.rules.catchWindow;
-    return { distance, inside: Math.abs(distance) <= 1 + 1e-7 };
-  }
-
   // A short turn never boards. On bunched service the first car has one
   // crowded door and the second opens both. The main deadline never resets.
   function stop(t) {
     const { event, side } = t.street;
     const age = t.age;
     const short = event === 'short' && age < 5.8;
-    const first = event === 'bunched' && age < 7.5;
+    const first = event === 'bunched' && age < 7.3;
     let arrives = 5.4;
     if (event === 'short') arrives = short ? 4.3 : 7;
-    if (event === 'bunched' && !first) arrives = 8.6;
+    if (event === 'bunched' && !first) arrives = 7.9;
     const leaves = short ? 5 : first ? 6.9 : t.duration;
     const offset = age + 1e-7 < arrives ? Math.max(-1, (age - arrives) / 1.1) :
       Math.max(0, Math.min(1, (age - leaves) / 0.6));
     const open = !short && age + 1e-7 >= arrives && age <= leaves + 1e-7;
-    const unloading = event === 'riders' && age >= 4.6 && age < 8.4;
+    const unloading = event === 'riders' && age < 8.4;
     const full = event === 'packed' || first;
-    const closing = event === 'last' && t.duration - age <= 3;
-    const warning = (event === 'last' && !closing && t.duration - age <= 4.5) ||
+    const stagger = t.rules.crowd === 'normal' || t.rules.crowd === 'packed';
+    const cutoff = event === 'last' ? t.duration - 3 :
+      stagger && !full && event !== 'bunched' ? t.duration - 1.65 : Infinity;
+    const closing = age >= cutoff;
+    const warning = (age >= cutoff - 1.5 && !closing) ||
       (first && age > leaves - 1 && age <= leaves);
     const blocked = unloading || full || closing ? side : null;
-    return { offset, open, short, first, warning, unloading, full, closing, blocked };
+    return { offset, open, short, first, warning, unloading: unloading && !closing, full, closing, blocked, cutoff, leaves };
+  }
+  function occupied(t, car, door) {
+    return t.race.rivals.some(r => {
+      const p = CoffeeLine.regular(t, r, car);
+      return p?.boarding && p.door === door;
+    });
   }
 
   function traffic(t, add) {
@@ -66,7 +67,13 @@ const KingStreet = (() => {
       add(x, shop + 1, 'case');
       add(x - 1, shop + 1, 'bag');
     }
-    if (t.rules.crowd === 'packed' || t.street.pair) {
+    const busy = t.rules.crowd === 'normal' || t.rules.crowd === 'packed';
+    if (busy) {
+      const x = 13 - (offset + t.age * 3.5) % 16;
+      add(x, 4, 'bike');
+      if (t.rules.crowd === 'packed') add((offset + t.age * 4) % 16 - 1, 3, 'batch');
+    }
+    if (busy || t.street.pair) {
       add(13 - (offset + t.age * 3) % 16, curb, 'commuter');
     }
   }
@@ -87,6 +94,7 @@ const KingStreet = (() => {
     else if (!door) message(t, RushLines.doors);
     else if (!car.open) message(t, car.short ? RushLines.short : RushLines.wait);
     else if (door === car.blocked) message(t, car.unloading ? RushLines.riders : RushLines.other);
+    else if (occupied(t, car, door)) message(t, 'WAIT FOR THE TOQUE!');
     else return true;
     return false;
   }
@@ -123,5 +131,5 @@ const KingStreet = (() => {
     }
     return ride.checks === seconds;
   }
-  return { doors, shop, curb, platform, doorAt, vanAt, seconds, deal, slide, stop, traffic, enter, startRide, steer, balance };
+  return { doors, shop, curb, platform, doorAt, vanAt, seconds, deal, occupied, stop, traffic, enter, startRide, steer, balance };
 })();

@@ -1,7 +1,7 @@
 const { test, expect, originalPace } = require('./fixtures.cjs');
 
 test('Coffee Rush orders, picks up and catches the streetcar', async ({ page, hasTouch }) => {
-  // 900006 starts with three matching orders on the left and pickup at the left mat.
+  // 900006 starts with one hot batch spot on the left and a star lid.
   await page.addInitScript(() => { Math.random = () => 0.000065; });
   await originalPace(page);
   await page.clock.install({ time: new Date('2026-12-24T12:00:00Z') });
@@ -32,23 +32,24 @@ test('Coffee Rush orders, picks up and catches the streetcar', async ({ page, ha
   await act('h', 'COFFEE RUSH');
   await act('Enter', 'START NOW');
   await act('a', '←', 3);
-  await act('w', 'UP', 2);
-  await advance(1000);
+  await act('w', 'UP', 3);
+  expect(await labels()).toContain('LAST SPOT');
   await act('Space', 'ORDER');
-  expect(await labels()).toEqual(expect.arrayContaining(['JOHN', expect.stringMatching(/^WATCH FOR JOHN\b/)]));
+  expect(await labels()).toEqual(expect.arrayContaining(['JOHN / STAR', expect.stringMatching(/^LAST SPOT/)]));
   await act('p', 'Pause drive');
   const choose = name => hasTouch ? button(name).tap() : button(name).click();
   await choose('SETTINGS');
   await choose('Jane Smith');
   await choose('DONE');
   await act('Escape', 'RESUME', 1, 32);
-  expect(await labels()).toEqual(expect.arrayContaining(['JANE', expect.stringMatching(/^WATCH FOR JANE\b/)]));
+  expect(await labels()).toEqual(expect.arrayContaining(['JANE / STAR', expect.stringMatching(/^LAST SPOT/)]));
   await act('d', '→', 2);
-  await advance(2600);
-  expect(await labels()).toEqual(expect.arrayContaining(['JANE', 'JANE!']));
-  await act('Space', 'GRAB');
-  await act('a', '←');
-  await act('s', 'DOWN', 10);
+  await act('w', 'UP');
+  await advance(800);
+  expect(await labels()).toEqual(expect.arrayContaining(['JANE / STAR', 'CATCH NOW!']));
+  await act('Space', 'CATCH');
+  await act('a', '←', 1, 300);
+  await act('s', 'DOWN', 8, 300);
   await expect.poll(() => page.evaluate(() =>
     localStorage.getItem('toronto-traffic-tycoon-rush-best'))).toBe('1');
   await advance(750);

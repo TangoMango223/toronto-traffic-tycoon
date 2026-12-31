@@ -71,8 +71,9 @@ Run `git fetch origin --prune` and `git branch --merged origin/develop`. If your
 | `js/parking.js`, `js/parking-art.js` | Lots, parking timing, art and pillar recall |
 | `js/coffee.js`, `js/coffee-deck.js`, `js/coffee-till.js` | Drive-thru challenges, controls and payouts |
 | `js/coffee-window.js`, `js/coffee-board.js`, `js/coffee-hud.js` | Drive-thru art and prompts |
-| `js/coffee-rush.js`, `js/coffee-rush-art.js` | Café queues, drink pickup, crowds and scoring |
-| `js/king-street.js`, `js/king-street-art.js` | Sliding catch window, storefront collision grid, 504 schedules and balance finale |
+| `js/coffee-rush.js`, `js/coffee-rush-art.js` | Café movement, spills, scoring and HUD |
+| `js/coffee-line.js` | Batch race, moving pickup rail and regulars |
+| `js/king-street.js`, `js/king-street-art.js` | Storefront collision grid, 504 schedules and balance finale |
 | `js/cameras.js`, `js/camera-hud.js` | Speed targets, flash timing and gauge |
 | `js/police.js`, `js/police-art.js` | Roadside encounter, scoring and illustrations |
 | `js/sardines.js`, `js/sardines-scene.js`, `js/sardines-hud.js` | Boarding puzzle, crowd and Presto reader |

@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { createGame, CoffeeRush, KingStreet } = require('./load-game.cjs')();
+const { createGame, CoffeeRush, CoffeeLine, KingStreet } = require('./load-game.cjs')();
 
 function shift(seed = 900006, focus = true, difficulty = 'hard') {
   const held = new Set();
@@ -33,25 +33,31 @@ function shift(seed = 900006, focus = true, difficulty = 'hard') {
   }
   return { game, s, held, skip, walk, tick };
 }
-function cards(t) {
-  return [t.office && 'office', t.mark && 'double', t.riders && 'riders'].filter(Boolean);
+function order(sim, line) {
+  const { s, game, walk } = sim, t = s.task;
+  walk('x', CoffeeRush.tills[line]);
+  walk('y', CoffeeRush.waiting(t, line));
+  assert.equal(CoffeeRush.action(t), 'ORDER');
+  game.press('Space');
+  walk('x', t.rail.first);
+  walk('y', 1);
+  return t.rail.cups.find(c => c.mark === t.mark).start;
 }
 
 test('the third visit follows two misses, replays the deal and leaves the full lineup alone', () => {
   for (const focus of [true, false]) {
     const { game, s, skip } = shift(900006, focus);
+    const first = JSON.stringify([s.task.race, s.task.street]);
     for (let run = 0; run < 2; run++) {
-      assert.equal(s.task.street?.slide, focus ? false : undefined);
-      assert.equal(s.task.pickup, 5);
+      assert.equal(JSON.stringify([s.task.race, s.task.street]), first);
+      assert.equal(!!s.task.race, focus);
       skip();
-      assert.deepEqual(cards(s.task), focus ? ['office'] : []);
+      assert.equal(s.task.race?.batch, focus ? 1 : undefined);
       skip();
       assert.equal(s.rush.lives, 1);
-      assert.deepEqual(cards(s.task), focus ? ['double', 'riders'] : []);
+      assert.equal(s.task.street?.event, focus ? 'riders' : undefined);
       assert.equal(s.task.street?.side, focus ? 3 : undefined);
       assert.equal(s.task.mark, focus ? 'STAR' : undefined);
-      game.advance(9);
-      if (focus) assert.equal(KingStreet.stop(s.task).blocked, null);
       assert.equal(s.cost, 0);
       game.retry();
       game.startNow();
@@ -59,53 +65,103 @@ test('the third visit follows two misses, replays the deal and leaves the full l
   }
 });
 
-test('Office Run flips the waits once and lets the player switch and pay only once', () => {
-  const { game, s, skip, walk } = shift();
-  skip();
-  const t = s.task;
-  walk('x', 3);
-  game.advance(0.79 - t.age);
-  assert.deepEqual(Array.from(t.lines, q => q.seconds), [2, 6]);
-  game.advance(0.01);
-  assert.deepEqual(Array.from(t.lines, q => q.seconds), [6, 3]);
-  walk('y', 3);
-  assert.equal(t.line, 0);
-  walk('x', 9);
-  walk('y', 1);
-  assert.equal(t.line, 1);
-  game.advance(3 - t.age);
-  assert.equal(CoffeeRush.action(t), 'ORDER');
-  game.press('Space');
-  game.press('Space');
-  assert.equal(s.cost, 2);
-  assert.equal(s.wallet.lines.filter(line => line.includes('DOUBLE DOUBLE')).length, 1);
-});
-
-test('a new deck every three visits never repeats adjacent events', () => {
-  for (let seed = 900000; seed < 900030; seed++) {
-    const { game, s, skip } = shift(seed);
-    let previous = [], group = [];
-    for (let visit = 1; visit <= 15; visit++) {
-      const t = s.task, current = cards(t);
-      assert.equal(current.length, visit === 1 ? 0 : visit === 3 ? 2 : 1);
-      assert.equal(t.street.finale, visit % 5 === 0);
-      assert.ok(!current.some(id => previous.includes(id)));
-      previous = current;
-      group.push(...current);
-      if (visit % 3 === 0) {
-        assert.equal(new Set(group).size, 3);
-        group = [];
-      }
-      // Supply enough lives for this schedule test even on an idle shift.
-      s.rush.lives = 3;
-      skip();
+test('the last footprint never auto-advances, losing the slot allows switching and costs only one order', () => {
+  for (const stay of [true, false]) {
+    const { game, s, walk, tick } = shift(), t = s.task;
+    walk('x', 3);
+    walk('y', 2);
+    assert.equal(CoffeeLine.pot(t, 0), 'LAST SPOT');
+    game.press('ArrowUp');
+    tick(1.6);
+    assert.equal(t.y, 2);
+    assert.equal(CoffeeLine.pot(t, 0), 'NEXT POT');
+    if (!stay) {
+      walk('x', 9);
+      walk('y', 0);
     }
-    game.retry();
-    assert.equal(s.rush.visit, 1);
+    game.press('Space');
+    game.press('Space');
+    assert.equal(t.rail.choice, stay ? 'NEXT POT' : 'FRESH POT');
+    assert.equal(t.rail.cups[0].mark, 'RING');
+    assert.equal(s.cost, 2);
+    assert.equal(s.wallet.lines.filter(l => l.includes('DOUBLE DOUBLE')).length, 1);
   }
 });
 
-// Start at the mat of the third practice visit for precise timing and input boundaries.
+test('all three slots work in both directions, with one marked lid and a single fresh catch', () => {
+  for (const line of [0, 1]) for (const step of [0, 1, 2]) {
+    const sim = shift(), { game, s, walk, tick, held } = sim, t = s.task;
+    const start = order(sim, line);
+    walk('x', t.rail.first + t.rail.dir * step);
+    held.add('Space');
+    tick(start + step * t.rules.railStep - t.age);
+    assert.ok(!t.cup);
+    assert.equal(CoffeeLine.visible(t).filter(c => c.mark === t.mark).length, 1);
+    held.clear();
+    game.press('Space');
+    assert.ok(t.cup && t.caught);
+    assert.equal(CoffeeRush.action(t), 'SPRINT');
+    assert.ok(!CoffeeRush.donutAvailable(t));
+    assert.ok(!CoffeeLine.visible(t).some(c => c.mark === t.mark));
+  }
+});
+
+test('wrong lids cost a beat across pause and a missed cup stops only at the far end', () => {
+  const sim = shift(), { game, s, walk, tick } = sim;
+  sim.skip();
+  const t = s.task, start = order(sim, 0);
+  tick(t.rail.cups[0].start - t.age);
+  game.press('Space');
+  assert.match(t.notice, /WRONG LID/);
+  game.pause();
+  game.playerName = 'Jane';
+  game.advance(2);
+  game.pause();
+  tick(start - t.age - 0.2);
+  assert.equal(CoffeeLine.visible(t).find(c => c.slot === t.x).mark, t.mark);
+  game.press('Space');
+  assert.ok(!t.cup);
+  tick(1.5);
+  game.press('Space');
+  assert.ok(!t.cup);
+  walk('x', t.pickup);
+  tick(0.35);
+  assert.equal(CoffeeRush.action(t), 'GRAB');
+  game.press('Space');
+  tick(t.rules.recovery - 0.05);
+  assert.ok(!t.cup);
+  game.press('ArrowDown');
+  tick(0.1);
+  assert.equal(t.y, 1);
+  assert.ok(t.cup && !t.caught);
+});
+
+test('Easy buffers a tap at 200ms real time and never skids', () => {
+  const { game, s, tick } = shift(900006, true, 'easy');
+  game.press('ArrowLeft');
+  tick(0.15);
+  game.press('ArrowLeft');
+  tick(0.02);
+  assert.equal(s.task.x, 4);
+  assert.equal(s.task.rules.skidAfter, 0);
+});
+
+test('the toque occupies one door briefly, then the player can board there', () => {
+  const sim = shift(), { game, s, tick } = sim, t = s.task;
+  const start = order(sim, 0);
+  tick(start - t.age);
+  game.press('Space');
+  tick(6.2 - t.age);
+  Object.assign(t, { x: 3, y: 8, next: 0 });
+  game.press('ArrowDown');
+  assert.equal(t.y, 8);
+  assert.match(t.notice, /TOQUE/);
+  tick(0.85);
+  game.press('ArrowDown');
+  assert.ok(t.boarded);
+});
+
+// Isolate the streetcar schedule from the regular's separate boarding time.
 function finale() {
   const sim = shift();
   sim.skip();
@@ -115,64 +171,27 @@ function finale() {
   return { ...sim, t };
 }
 
-test('Double Take accepts only the marked cup, even after a pause or a name change', () => {
-  const { game, t, held } = finale();
-  t.age = 4.9;
-  t.x = 7;
-  game.press('Space');
-  assert.equal(t.notice, 'STILL BREWING!');
-  game.advance(0.1);
-  assert.ok(CoffeeRush.decoy(t));
-  held.add('ArrowDown');
-  game.pause();
-  game.playerName = 'Jane';
-  game.advance(2);
-  game.pause();
-  assert.equal(t.age, 5);
-  game.press('Space');
-  assert.match(t.notice, /OTHER/);
-  assert.ok(!t.cup);
-  game.advance(1);
-  assert.ok(!CoffeeRush.decoy(t));
-  game.press('Space');
-  assert.match(t.notice, /GONE/);
-  assert.equal(t.y, 0);
-  t.x = 5;
-  game.press('Space');
-  assert.ok(t.cup);
-});
-
-test('a single fresh catch checks the stripes and correct mat, then falls back to pickup', () => {
-  for (const delta of [-0.32, -0.31, 0, 0.31, 0.32]) for (const wrong of [false, true]) {
-    const { game, t } = finale();
-    t.age = 4 + delta;
-    if (wrong) t.x = 7;
-    assert.equal(CoffeeRush.action(t), 'CATCH');
-    game.press('Space');
-    assert.equal(t.cup, !wrong && Math.abs(delta) <= 0.31);
-    assert.equal(KingStreet.slide(t), null);
-    if (!t.cup) {
-      t.x = t.pickup;
-      game.press('Space');
-      assert.equal(t.cup, false);
-      game.advance(5 - t.age);
-      game.press('Space');
-      assert.equal(t.cup, true);
-      assert.equal(t.caught, false);
-    }
-    assert.equal(CoffeeRush.donutAvailable(t), false);
+test('releasing sprint plants a turn, holding it slides one more tile and spills once', () => {
+  for (const brake of [true, false]) {
+    const { game, held, t, tick } = finale();
+    held.add('Space');
+    held.add('ArrowRight');
+    t.cup = true;
+    tick(0.15);
+    held.delete('ArrowRight');
+    assert.equal(t.x, 7);
+    assert.ok(CoffeeRush.risky(t));
+    if (brake) held.clear();
+    tick(0.08);
+    game.press('ArrowDown');
+    assert.deepEqual([t.x, t.y], brake ? [7, 1] : [8, 0]);
+    assert.equal(t.street.fill, brake ? 3 : 2);
   }
-  const { game, t } = finale();
-  Object.assign(t, { x: 0, y: 1, age: 3 });
-  game.press('Space');
-  assert.ok(t.donut);
-  game.advance(1);
-  assert.equal(KingStreet.slide(t), null);
 });
 
 test('both mats have three tiles, the planter stops movement and the sidewalk allows changing doors', () => {
   const { game, t, walk } = finale();
-  game.press('Space');
+  t.cup = true;
   for (let x = 0; x <= 12; x++) {
     Object.assign(t, { x, y: 5, next: 0 });
     game.press('ArrowDown');
@@ -191,14 +210,14 @@ test('the streetcar waits for a cup, arrival and an open door, including the fin
   const cases = [
     ['normal', 5.39, 3, false], ['normal', 5.4, 3, true], ['normal', 7, 6, false],
     ['short', 4.5, 3, false], ['short', 7, 3, true], ['packed', 7, 3, false],
-    ['packed', 7, 9, true], ['last', 12, 3, false], ['last', 15, 9, true],
+    ['packed', 7, 9, true], ['last', 7.5, 3, false], ['last', 10.5, 9, true],
     ['bunched', 6, 3, false], ['bunched', 6, 9, true], ['bunched', 7.4, 9, false],
     ['bunched', 8.6, 3, true], ['riders', 8.39, 3, false], ['riders', 8.4, 3, true],
   ];
   for (const [event, age, x, ok] of cases) {
     const { game, s, t } = finale();
     Object.assign(t, { x, y: 8, age });
-    s.remaining = 15 - age;
+    s.remaining = t.duration - age;
     t.street.event = event;
     game.press('ArrowDown');
     assert.equal(t.y, 8);
@@ -209,7 +228,7 @@ test('the streetcar waits for a cup, arrival and an open door, including the fin
     assert.equal(s.hits, Number(ok), [event, age, x].join(' '));
   }
   const { game, s, t, held } = finale();
-  Object.assign(t, { age: 14.99, x: 3, y: 8, cup: true });
+  Object.assign(t, { age: t.duration - 0.01, x: 9, y: 8, cup: true });
   held.add('ArrowDown');
   game.advance(0.01);
   assert.equal(s.hits, 1);
@@ -226,7 +245,7 @@ test('riders telegraph then spill once per protection period, even with a second
     assert.equal(KingStreet.stop(t).blocked, 3);
     assert.ok(!CoffeeRush.crowd(t).some(p => p.kind === 'rider'));
     game.advance(0.93);
-    assert.equal(t.street.fill, pair ? 1 : 2);
+    assert.equal(t.street.fill, pair ? 3 : 2);
     assert.equal(t.next, t.age + 0.25);
     held.add('ArrowRight');
     game.advance(0.24);
@@ -235,19 +254,32 @@ test('riders telegraph then spill once per protection period, even with a second
     assert.equal(t.x, 4);
     held.clear();
     t.x = 3;
-    game.advance(0.59);
-    assert.equal(t.street.fill, pair ? 1 : 2);
-    game.advance(0.85);
-    assert.equal(t.street.fill, pair ? 0 : 1);
+    game.advance(0.1);
+    assert.equal(t.street.pair, false);
+    assert.equal(t.street.fill, pair ? 3 : 2);
+    game.advance(0.49);
+    assert.equal(t.street.fill, pair ? 2 : 1);
     assert.ok(t.cup);
   }
 });
 
+test('only Hard and 6ix Hell fail on an empty cup, even at the door', () => {
+  for (const level of ['easy', 'medium', 'hard', '6ix-hell']) {
+    const { game, s } = shift(900006, true, level), t = s.task;
+    Object.assign(t, { age: 6, ordered: 2, x: 9, y: 8, cup: true });
+    t.street.fill = 0;
+    game.press('ArrowDown');
+    game.advance(0.01);
+    assert.equal(t.result, ['hard', '6ix-hell'].includes(level) ? 'EMPTY CUP!' : 'CAUGHT THE 504!');
+    assert.equal(t.bonus || 0, 0);
+  }
+});
+
 test('bonuses appear exactly once, spills forfeit full delivery and a miss forfeits everything', () => {
-  for (const pair of [true, false]) for (const fill of [3, 2, 0]) {
+  for (const pair of [true, false]) for (const fill of [3, 2]) {
     for (const extra of ['caught', 'donut', 'none']) for (const boarded of [true, false]) {
       const { game, t, s } = finale();
-      Object.assign(t, { x: 9, y: 8, age: 15, cup: true, donut: extra === 'donut', caught: extra === 'caught' });
+      Object.assign(t, { x: 9, y: 8, age: t.duration, cup: true, donut: extra === 'donut', caught: extra === 'caught' });
       Object.assign(t.street, { pair, fill });
       s.remaining = 0;
       if (boarded) game.press('ArrowDown');
@@ -272,7 +304,7 @@ function rideAtDoor() {
     sim.skip();
   }
   const t = s.task;
-  Object.assign(t, { age: 15, ordered: 2, cup: true, x: 12 - t.street.side, y: 8 });
+  Object.assign(t, { age: t.duration, ordered: 2, cup: true, x: 12 - t.street.side, y: 8 });
   s.remaining = 0;
   held.add('ArrowDown');
   game.advance(0.01);
@@ -313,42 +345,47 @@ test('a final-frame boarding starts four beats with its own frozen ETA, pause an
   assert.equal(idle.s.rush.lives, 2);
 });
 
-test('250 seeded shifts on each difficulty have a route at the 11-second floor through all five visits', () => {
-  const events = new Set(), scored = new Set();
+function sprint(sim) {
+  const { s, held, tick } = sim, t = s.task;
+  const door = 12 - t.street.side;
+  held.add('Space');
+  held.add(t.x < door ? 'ArrowRight' : 'ArrowLeft');
+  while (!t.result && t.x !== door) tick(0.02);
+  held.clear();
+  tick(0.12);
+  held.add('Space');
+  held.add('ArrowDown');
+  while (!t.result && !t.boarded) tick(0.02);
+  held.clear();
+  if (t.ride) sim.game.advance(4);
+}
+
+test('250 shifts per level have a route through all five visits, including recovery at the Easy and Medium floors', () => {
+  const events = new Set(), scored = new Set(), choices = new Set();
   for (const level of ['easy', 'medium', 'hard', '6ix-hell']) {
     for (let seed = 900000; seed < 900250; seed++) {
-      const { game, s, walk, tick } = shift(seed, true, level);
+      const sim = shift(seed, true, level), { game, s, walk, tick } = sim;
       for (let visit = 1; visit <= 5; visit++) {
         const t = s.task, st = t.street;
         assert.equal(st.stage, visit);
         assert.equal(st.pair, visit === 4);
-        assert.equal(st.slide, visit !== 1);
-        if (level === '6ix-hell') assert.equal(cards(t).length, 2);
         if (visit === 3) assert.equal(st.event, 'riders');
         events.add(st.event);
-        assert.equal(t.duration, visit === 1 ? 15 : 11);
-        tick(t.office ? 1.1 : 0.3);
-        const i = t.lines.findIndex(q => q.seconds <= 3);
-        walk('x', CoffeeRush.tills[i]);
-        while (t.line < 0 && !t.result) {
-          game.press('ArrowUp');
-          tick(0.18);
-        }
-        tick(t.lines[i].seconds - t.age);
+        assert.equal(t.duration, t.rules.departure - (visit === 1 ? 0 : 4 * t.rules.ramp));
+        tick(0.3);
+        const line = t.race.rivals[0].at < 1.5 ? 1 - t.race.batch : t.race.batch;
+        const start = order(sim, line);
+        choices.add(t.rail.choice);
+        assert.equal(new Set(t.rail.cups.map(c => c.mark)).size, level === 'easy' ? 1 : level === '6ix-hell' ? 3 : 2);
+        const recover = !t.rules.emptyFails;
+        if (recover) walk('x', t.pickup);
+        tick(start + (recover ? 2.6 * t.rules.railStep : 0.08) - t.age);
         game.press('Space');
-        assert.ok(t.ordered !== null);
-        tick(1.1);
-        walk('x', t.pickup);
-        const early = visit > 1 && seed % 2 === 0;
-        tick((early ? 2 : 3.3) - CoffeeRush.brew(t));
-        game.press('Space');
+        if (recover) tick(t.rules.recovery + 0.05);
         assert.ok(t.cup);
-        assert.equal(!!t.caught, early);
-        walk('x', 12 - st.side);
-        walk('y', 9);
-        if (st.finale) game.advance(4);
-        assert.equal(s.hits, 1, [seed, visit, level].join(' '));
-        assert.ok(s.remaining >= 0.5);
+        assert.equal(!!t.caught, !recover);
+        sprint(sim);
+        assert.equal(s.hits, 1, [seed, visit, level, st.event, t.result, t.x, t.y, t.notice].join(' '));
         if (st.fill === 3) scored.add(st.event);
         assert.equal(s.cost, visit * 2);
         s.rush.wins = 12;
@@ -358,32 +395,22 @@ test('250 seeded shifts on each difficulty have a route at the 11-second floor t
       assert.equal(s.rush.blockStart, s.score);
     }
   }
+  assert.deepEqual(choices, new Set(['LAST SPOT', 'FRESH POT']));
   assert.deepEqual(events, new Set(['normal', 'riders', 'packed', 'bunched', 'short', 'last', 'van']));
   assert.deepEqual(scored, events);
 });
 
-test('both tills still allow a regular pickup and boarding through the third-visit crowd', () => {
-  for (let seed = 900000; seed < 900250; seed++) for (const i of [0, 1]) {
-    const { game, s, walk, tick, skip } = shift(seed);
+test('both tills still allow a moving catch and boarding through the third-visit crowd', () => {
+  for (let seed = 900000; seed < 900250; seed++) for (const line of [0, 1]) {
+    const sim = shift(seed), { game, s, tick, skip } = sim;
     skip();
     skip();
-    const t = s.task;
     tick(0.3);
-    walk('x', CoffeeRush.tills[i]);
-    while (t.line < 0 && !t.result) {
-      game.press('ArrowUp');
-      tick(0.18);
-    }
-    tick(t.lines[i].seconds + 0.3 - t.age);
+    const start = order(sim, line);
+    tick(start - s.task.age);
     game.press('Space');
-    tick(1.3);
-    walk('x', t.pickup);
-    tick(3.3 - CoffeeRush.brew(t));
-    game.press('Space');
-    walk('x', 12 - t.street.side);
-    walk('y', 9);
+    sprint(sim);
     assert.equal(s.hits, 1);
-    assert.ok(s.remaining > 0.5);
   }
 });
 
@@ -397,10 +424,11 @@ test('a van leaves a way around it, and last call appears before the first door 
   walk('y', 8);
   walk('x', 9);
   t.street.event = 'last';
-  t.age = 11;
+  t.age = t.duration - 4;
   assert.ok(KingStreet.stop(t).warning);
   assert.equal(KingStreet.stop(t).blocked, null);
-  t.age = 12;
+  t.age = t.duration - 3;
+  t.next = 0;
   assert.equal(KingStreet.stop(t).blocked, 3);
   walk('y', 9);
   assert.ok(t.boarded);

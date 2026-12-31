@@ -9,14 +9,6 @@ const CafeChatter = {
 };
 
 const RushLines = {
-  office: 'OFFICE RUN!',
-  phone: 'WAIT! THE WHOLE FLOOR WANTS ONE!',
-  switch: 'SWITCH LINES OR WAIT',
-  wave: 'THIS WAY!',
-  double: 'DOUBLE TAKE',
-  wrong: 'OTHER {NAME}!',
-  gone: 'THAT CUP IS GONE!',
-  match: 'MATCH THE LID',
   mats: 'WALK THROUGH A COFFEE MAT',
   doors: 'LINE UP WITH A DOOR',
   riders: 'LET US OFF!',
@@ -24,9 +16,7 @@ const RushLines = {
   short: 'SHORT TURN! WAIT FOR KING',
   wait: 'WAIT FOR THE 504',
   other: 'TRY THE OTHER DOOR',
-  spill: 'SORRY, SORRY!',
-  caught: 'NICE CATCH!',
+  spill: 'BUMP! COFFEE SPILLED',
   board: '↓ BOARD AT EITHER DOOR',
-  striped: 'CATCH IN THE STRIPES',
   steady: 'KEEP IT CENTRED',
 };

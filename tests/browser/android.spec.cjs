@@ -209,8 +209,8 @@ test('landscape pedals, glove box and branching replies work on a short screen',
   await expect(page.locator('#account')).toContainText('POLICE / +500 PTS');
 });
 
-test('café swipes and a held walk order, grab and catch the 504', async ({ page }) => {
-  const { start, tick, touch, tap } = await openGame(page);
+test('café swipes and a separate sprint finger order, catch, brake and board the 504', async ({ page }) => {
+  const { start, tick, touch, tap, point } = await openGame(page);
   await start('900006');
   await tick(200);
   async function swipe(dx, dy, held = 0) {
@@ -224,16 +224,25 @@ test('café swipes and a held walk order, grab and catch the 504', async ({ page
   expect(await page.evaluate(() => window.run.task.x)).toBe(3);
   await swipe(0, -60);
   await swipe(0, -60);
-  await tick(1000);
+  await swipe(0, -60);
   await tap('ORDER');
   await tick(200);
   await swipe(60, 0);
   await swipe(60, 0);
-  await tick(2600);
-  await tap('GRAB');
+  await swipe(0, -60);
+  await tick(800);
+  await tap('CATCH');
   await tick(200);
-  await swipe(-60, 0);
-  await swipe(0, 60, 2200);
+  const sprint = await point('SPRINT');
+  await touch('Start', sprint);
+  await touch('Start', sprint, { x: 230, y: 180, id: 2 });
+  await touch('Move', sprint, { x: 170, y: 180, id: 2 });
+  await tick(100);
+  expect(await page.evaluate(() => CoffeeRush.risky(window.run.task))).toBe(true);
+  await touch('End');
+  await tick(200);
+  expect(await page.evaluate(() => CoffeeRush.risky(window.run.task))).toBe(false);
+  await swipe(0, 60, 3300);
   expect(await page.evaluate(() => window.run.rush.wins)).toBe(1);
 });
 
