@@ -29,8 +29,10 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
   const steady = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pulse = steady ? 0 : Math.round(Math.sin(t.age * 9));
   const car = t.street && KingStreet.stop(t);
-  const slide = KingStreet.slide(t);
-  const decoy = CoffeeRush.decoy(t);
+  const rail = t.rail;
+  const cups = rail && !t.cup ? CoffeeLine.visible(t) : [];
+  const target = cups.find(c => c.mark === t.mark);
+  const linedUp = target && t.x === target.slot && t.y <= 1;
   function text(str, x, y, max, span, color = white) {
     const size = Math.min(max, span / (str.length * 6));
     letters(str, x, y - 3.5 * size, size, color, 0, size * 0.13);
@@ -57,7 +59,9 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
     for (const k of [-5, 0, 4]) box(x + k, y - (k ? 2 : 4), 2, 1, gold);
   }
   function lid(x, y, mark) {
-    if (mark === 'RING') {
+    if (mark === 'TRIANGLE') {
+      for (let i = 0; i < 13; i++) box(x - i / 2, y - 6 + i, i + 1, 1, mint);
+    } else if (mark === 'RING') {
       oval(x, y, 7, 7, white);
       oval(x, y, 4, 4, ink);
     } else {
@@ -115,9 +119,16 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
       box(-10, -26, staff ? 23 : 20, 3, ink);
       box(-8, -26, staff ? 21 : 17, 1, staff ? red : cream);
     }
-    const wave = staff && (t.switched && !paid && t.lines[index].seconds === 3 ||
-      paid && !t.cup && (ready ? decoy || index === Number(t.pickup === 7) :
-        !t.mark && brew >= 1 && index !== Number(t.pickup === 7)));
+    if (kind === 'toque') {
+      panel(-10, -33, 20, 10, cherry, ink, 1.5);
+      panel(-11, -29, 22, 6, red, ink, 1);
+      box(-8, -27, 16, 1, white);
+      oval(0, -35, 4, 4, ink);
+      oval(0, -35, 3, 3, white);
+    }
+    const wave = staff && (t.race ? !paid && CoffeeLine.pot(t, index) === 'LAST SPOT' :
+      paid && !t.cup && (ready ? index === Number(t.pickup === 7) :
+        brew >= 1 && index !== Number(t.pickup === 7)));
     const hand = wave ? -27 + pulse * 2 : -9 + stride;
     line(4, -13, 10, hand, ink, 5);
     line(5, -12, 11, hand + 1, coat, 3);
@@ -135,7 +146,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
         for (let i = 0; i < 3; i++) oval(16 + i * 3, -23 - i % 2 * 4, 1, 1, '#732a19');
       }
       // The hero's pointer would cover the lid while standing at the counter.
-      if (!ride && ((!t.mark && !slide) || t.cup || t.y > 0)) {
+      if (!ride && (!t.mark || t.cup || t.y > 1)) {
         for (let j = 0; j < 8; j++) box(j - 8, -44 + j + pulse, 17 - 2 * j, 1, ink);
         for (let j = 0; j < 5; j++) box(j - 5, -43 + j + pulse, 11 - 2 * j, 1, gold);
       }
@@ -228,24 +239,9 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
       const left = Math.max(0, q.seconds - t.age);
       const side = i ? 1 : -1;
       panel(x - 51, 12, 102, 18, ink, plum, 1);
-      const hint = t.rules.hint;
-      const fast = q.seconds < t.lines[1 - i].seconds;
-      let label = q.cue;
-      if (hint === 'explicit') label = (fast ? 'FAST ' : 'SLOW ') + left.toFixed(1) + 'S';
-      else if (hint === 'minimal' && !t.switched) label = i ? 'RIGHT' : 'LEFT';
-      else if (t.switched && hint !== 'minimal') label += ' ' + left.toFixed(1) + 'S';
-      const highlight = !n || (fast && (hint === 'explicit' || hint === 'subtle'));
-      text(n ? label : 'NEXT!', x, 19, 1.16, 94, highlight ? mint : white);
-      if (t.switched && n && q.seconds === 6) {
-        const phone = x - side * 31;
-        panel(phone - 7, 43, 15, 21, ink, white, 1);
-        box(phone - 5, 46, 11, 13, mint);
-        for (const edge of [-1, 1]) box(phone + edge * (10 + pulse), 49, 2, 8, gold);
-      }
-      if (hint !== 'minimal') {
-        for (let j = 0; j < q.seconds; j++)
-          box(x - 45 + j * 90 / q.seconds, 26, 90 / q.seconds - 2, 2, j < left ? gold : '#715164');
-      }
+      text(n ? q.cue : 'NEXT!', x, 19, 1.16, 94, n ? white : mint);
+      for (let j = 0; j < q.seconds; j++)
+        box(x - 45 + j * 90 / q.seconds, 26, 90 / q.seconds - 2, 2, j < left ? gold : '#715164');
       if (cue) {
         // Both queues are valid. Follow the real grid to each open tile.
         const row = Y(t.y) - 5;
@@ -256,7 +252,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
       if (t.line !== i) marker(x, Y(n), '');
       for (let j = 0; j < n; j++) {
         const y = Y(j);
-        const order = t.switched && q.seconds === 6 && !j ? '12' : q.drinks[q.drinks.length - n + j];
+        const order = q.drinks[q.drinks.length - n + j];
         person(x, y, 'queue', i * 3 + j + 1, false, side);
         const bx = x + side * 31;
         panel(bx - 15, y - 25, 30, 15, white, ink, 1);
@@ -274,23 +270,80 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
       }
     }
   }
-  function pickups() {
-    if (slide) {
-      const x = X(t.pickup), sign = t.pickup === 5 ? 1 : -1;
-      const pos = x + sign * slide.distance * 15;
-      panel(x - 17, 34, 34, 17, slide.inside ? mint : '#436e72', ink, 1);
-      for (let i = -15; i < 12; i += 6) line(x + i, 48, x + i + 5, 36, white, 1);
-      if (!steady) {
-        for (const y of [38, 43]) line(pos - sign * 10, y, pos - sign * 18, y, white, 2);
+  function race() {
+    for (const i of [0, 1]) {
+      const x = X(CoffeeRush.tills[i]), y = CoffeeLine.row(t, i);
+      const rival = t.race.rivals.find(r => r.line === i);
+      const left = rival ? Math.max(0, rival.at - t.age) : 0;
+      const pot = CoffeeLine.pot(t, i);
+      const label = pot + (left ? ' ' + left.toFixed(1) + 'S' : '');
+      panel(x - 54, 10, 108, 20, ink, plum, 1);
+      text(label, x, 19, 1.28, 101, pot === 'NEXT POT' ? '#ff9980' : left ? gold : mint);
+      if (left) box(x - 50, 26, 100 * left / rival.at, 2, gold);
+      if (y) {
+        const sign = i ? 1 : -1;
+        for (let j = 0; j < 2; j++) person(x, Y(j), 'queue', j + 2, false, sign);
+        const tray = x + sign * 39;
+        panel(tray - 22, 59, 44, 29, ink, cream, 1);
+        text('HOT', tray, 67, 1.3, 35, white);
+        for (let j = -1; j <= 1; j++) {
+          oval(tray + j * 12, 79, 4, 4, gold);
+          if (j === 1 && left) oval(tray + j * 12, 79, 2, 2, ink);
+        }
       }
-      cup(steady ? x : pos, 48);
-      marker(x, Y(1), '↑');
-      balloon(slide.inside ? 'NOW!' : playerName + '!', x, 24, slide.inside ? mint : cream);
-      return;
+      if (t.line !== i) {
+        if (left && t.rules.crowd === 'sparse') panel(x - 17, Y(y) - 12, 34, 21, gold);
+        marker(x, Y(y), '');
+      }
     }
+    panel(180, 27, 82, 27, ink, cream, 1.5);
+    lid(194, 40, t.mark);
+    text('HOT', 231, 40, 1.7, 45, cream);
+  }
+  function counter() {
+    if (t.cup) return;
+    const dir = rail.dir > 0 ? '→' : '←';
+    const locked = t.age < rail.locked;
+    panel(167, 30, 108, 29, '#573448', ink, 2);
+    for (const col of [5, 6, 7]) {
+      const x = X(col), selected = t.x === col && t.y <= 1;
+      panel(x - 15, 33, 30, 23, selected ? mint : '#795068', ink, 1);
+      text(dir, x, 44, 1.7, 20, selected ? ink : white);
+      if (!selected) marker(x, Y(1), String(col - 4));
+    }
+    for (const c of cups) {
+      const x = X(steady ? c.slot : c.x);
+      panel(x - 10, 36, 20, 21, red, ink, 1.5);
+      panel(x - 11, 33, 22, 5, white, ink, 1);
+      panel(x - 9, 38, 18, 17, ink, ink, 1);
+      lid(x, 46, c.mark);
+    }
+    const call = rail.lift ? 'LIFTING...' : locked ? 'WAIT!' : target?.end ? 'GRAB ' + (target.slot - 4) :
+      linedUp ? 'CATCH!' : dir + ' PICKUP ' + dir;
+    panel(174, 11, 94, 18, ink, plum, 1);
+    text(call, 221, 20, 1.4, 86, linedUp ? mint : gold);
+    if (CoffeeRush.donutAvailable(t)) marker(X(0), Y(2), '←');
+  }
+  function regulars() {
+    for (const rival of t.race.rivals) {
+      const pos = CoffeeLine.regular(t, rival, car);
+      if (!pos) continue;
+      const x = X(pos.x), y = Y(pos.y);
+      const face = pos.carrying ? Math.sign(pos.door - 6) : rival.line ? -1 : 1;
+      if (!paid && t.age < rival.at) {
+        const dest = X(CoffeeRush.tills[rival.line]), row = Y(CoffeeLine.row(t, rival.line));
+        for (let i = 1; i <= 4; i++) {
+          oval(x + (dest - x) * i / 5, y + (row - y) * i / 5, 2, 1.5, cherry);
+        }
+      }
+      person(x, y, 'toque', rival.line + 2, !pos.boarding, face);
+      if (pos.carrying) cup(x + face * 11, y - 9);
+    }
+  }
+  function pickups() {
     for (const col of CoffeeRush.mats) {
       const x = X(col), own = col === t.pickup;
-      const active = (own || decoy) && ready && !t.cup;
+      const active = own && ready && !t.cup;
       const chris = !t.mark && !own && brew >= 1 && brew < 2;
       panel(x - 21, 47, 42, 17, active ? mint : '#714055', ink, 1.5);
       if (active || chris) cup(x, 55, chris);
@@ -299,11 +352,6 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
         marker(x, Y(1), '↑');
         balloon(playerName + '!', x, 24 + pulse, white, 1.43);
       } else if (chris) balloon('CHRIS!', x, 24, cream);
-      if (t.mark && !t.cup && brew >= 1 && (own || !ready || decoy)) {
-        const mark = own ? t.mark : t.mark === 'STAR' ? 'RING' : 'STAR';
-        panel(x - 10, 35, 20, 19, ink, white, 1);
-        lid(x, 44, mark);
-      }
     }
     if (!ready && CoffeeRush.donutAvailable(t)) marker(X(0), Y(2), '←');
   }
@@ -334,7 +382,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
     }
   }
   function paintAside() {
-    if (!(t.age < t.until) || s.remaining <= 2 || car?.unloading || slide || t.switched && !paid || t.mark && !t.cup) return;
+    if (!(t.age < t.until) || s.remaining <= 2 || car?.unloading || t.mark && !t.cup) return;
     const speaker = people.find(p => p.kind === (t.speaker === 'bag' ? 'case' : t.speaker));
     const waiting = t.speaker === 'line' && t.line >= 0;
     if (!speaker && !waiting) return;
@@ -360,13 +408,24 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
   else {
     cafe();
     if (car) drawKingStreet(g, t, car, { X, Y, text, steady });
-    if (paid) pickups();
+    if (t.race) {
+      if (paid) counter();
+      else race();
+      regulars();
+    } else if (paid) pickups();
     else queues();
     if (paid) crowd();
-    const f = t.result || steady ? 0 : Math.max(0, 1 - (t.age - (t.moved ?? -1)) / 0.11);
+    const stepTime = t.strides ? 0.09 : 0.11;
+    const f = t.result || steady ? 0 : Math.max(0, 1 - (t.age - (t.moved ?? -1)) / stepTime);
     const x = X(t.x + ((t.fromX ?? t.x) - t.x) * f);
     const y = Y(t.y + ((t.fromY ?? t.y) - t.y) * f);
     person(x, y, 'you', 0, f > 0, t.direction === 0 ? -1 : 1);
+    if (!t.result && t.cup && CoffeeRush.risky(t)) {
+      const ax = Math.max(10, Math.min(432, x + [-24, 24, 0, 0][t.heading]));
+      const ay = y + [-12, -12, -49, 10][t.heading];
+      panel(ax - 9, ay - 8, 18, 16, gold, ink, 1);
+      text(['←', '→', '↑', '↓'][t.heading], ax, ay, 1.7, 15, ink);
+    }
     paintAside();
   }
   ui.restore();
@@ -393,6 +452,8 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
     title = t.street?.pair ? 'DOUBLE ORDER' : 'CATCH THE 504!';
     hint = 'RUN TO THE STREETCAR →';
     if (car) {
+      title = CoffeeRush.risky(t) ? 'RELEASE TO TURN' :
+        (t.street.pair ? 'X2 / ' : '') + 'HOLD ' + (input.touch ? 'SPRINT' : 'SPACE TO RUN');
       hint = RushLines.board;
       if (car.short) hint = RushLines.short;
       else if (car.warning) hint = car.first ? 'LAST CALL! NEXT 504 BEHIND' :
@@ -402,21 +463,24 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
         hint = (car.unloading ? 'LET THEM OFF' : car.closing ? 'LAST CALL!' : 'PACKED!') + ' / ' + side;
       } else if (t.street.event === 'van' && t.y <= KingStreet.shop) hint = RushLines.van;
       else if (!car.open) hint = '↓ HEAD FOR THE SIDEWALK';
+      else if (KingStreet.doors.some(col => KingStreet.occupied(t, car, col))) hint = 'WAIT FOR THE TOQUE OR SWITCH';
     }
-  } else if (slide && verb !== 'DONUT') {
-    title = slide.inside ? 'CATCH NOW!' : 'CATCH YOUR CUP!';
-    hint = (input.touch ? 'TAP' : 'SPACE') + ' / ' + RushLines.striped;
+  } else if (rail) {
+    const wait = rail.cups[0].start - t.age;
+    title = rail.lift ? 'LIFTING CUP...' : t.age < rail.locked ? 'HANDS FULL!' :
+      target?.end ? 'GRAB AT ' + (target.slot - 4) : linedUp ? 'CATCH NOW!' :
+      wait > 0 ? rail.choice + ' ' + wait.toFixed(1) + 'S' : 'MATCH YOUR LID';
+    hint = verb === 'DONUT' ? action : rail.lift ? 'HOLD STEADY' : t.age < rail.locked ? 'WAIT FOR YOUR NEXT GRAB' :
+      linedUp ? action + ' / ' + t.mark : 'MOVE UNDER YOUR ' + t.mark + ' / ' + (input.touch ? 'TAP' : 'SPACE');
+  } else if (t.race) {
+    title = verb ? CoffeeLine.pot(t, t.line) : 'BEAT THE RED TOQUE';
+    const lost = CoffeeLine.pot(t, t.race.batch) === 'NEXT POT';
+    hint = verb ? action + ' $2' : t.race.rivals.length > 1 ? 'BEAT A TOQUE TO THE FOOTPRINTS' :
+      lost ? 'BATCH FULL / FRESH POT IS FASTER' : 'LAST SPOT IS FASTEST / FRESH POT IS SAFE';
   } else if (paid) {
     title = ready ? 'DOUBLE DOUBLE READY!' : 'BREWING ' + (3 - brew).toFixed(1) + 'S';
     hint = ready ? (verb === 'GRAB' && t.x === t.pickup ? action + ' COFFEE' : 'GRAB THE STRIPED CUP') :
       verb === 'DONUT' ? action : 'WATCH FOR ' + playerName + (CoffeeRush.donutAvailable(t) ? ' / LAST DONUT +100' : '');
-    if (t.mark && verb !== 'DONUT') {
-      if (ready) title = RushLines.double;
-      hint = (verb === 'GRAB' && ready ? action : RushLines.match) + ' / ' + t.mark;
-    }
-  } else if (t.switched && t.age < 6 && !verb) {
-    title = RushLines.office;
-    hint = RushLines.switch;
   } else if (t.line >= 0) {
     title = verb ? 'YOUR TURN!' : 'IN LINE';
     hint = verb ? action + ' $2' : 'WAIT OR STEP SIDEWAYS TO SWITCH';
@@ -427,9 +491,9 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
   if (paid && !t.result && !ride) {
     const px = tx - w * 0.26;
     panel(px - 7, 3, 15, 22, cherry, white, 1.5);
-    const matching = t.mark && !t.cup && !slide;
+    const matching = t.mark && !t.cup;
     if (matching) {
-      const wrong = t.notice === RushLines.wrong && t.age < t.noticeUntil;
+      const wrong = t.age < rail.locked;
       panel(px - 9, 3, 19, 22, ink, wrong ? gold : white, wrong ? 2 + pulse : 1);
       lid(px, 14, t.mark);
     } else cup(px, 20);
@@ -454,7 +518,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
     text('STREAK X' + s.streak + '   /   ' + s.score + ' PTS   /   ' + Wallet.money(s.wallet.cash),
       center, height - 21, 1.18, width - 16, mint);
   }
-  if (!intro && !ride && !slide?.inside && t.age < t.noticeUntil && !t.result) hint = t.notice.replace('{NAME}', playerName);
+  if (!intro && !ride && t.age < t.noticeUntil && !t.result) hint = t.notice.replace('{NAME}', playerName);
   if (t.street && t.cup && !t.result && !ride) {
     const fill = t.street.fill;
     cup(width - 53, mid + 6);

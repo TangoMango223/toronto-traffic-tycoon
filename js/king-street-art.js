@@ -81,7 +81,19 @@ function drawKingStreet(g, t, car, { X, Y, text, steady }) {
   // Keep the car inside the stage during approach and departure. In reduced
   // motion the car simply appears when stopped.
   if (t.result && !t.boarded) return;
-  if (Math.abs(car.offset) >= 1 || (steady && car.offset !== 0)) return;
+  if (Math.abs(car.offset) >= 1 || (steady && car.offset !== 0)) {
+    // Give players choosing a catch position a look ahead at both stops.
+    panel(170, roof + 7, 102, 22, ink, teal, 2);
+    text(car.short ? 'SHORT TURN' : '504 KING', 221, roof + 18, 1.45, 94, gold);
+    for (const col of KingStreet.doors) {
+      const x = X(col), blocked = car.blocked === col;
+      const label = blocked ? car.full ? 'FULL' : '↑ RIDERS' :
+        t.street.side === col && car.cutoff < car.leaves ? 'CLOSES 1ST' : '↓ BOARD';
+      panel(x - 37, roof + 9, 74, 18, ink, teal, 1);
+      text(label, x, roof + 18, 1.25, 69, blocked ? '#ff9980' : mint);
+    }
+    return;
+  }
   ui.save();
   ui.translate(Math.round(442 * car.offset), roof);
   panel(2, 0, 438, 45, red, ink, 2);
@@ -112,9 +124,12 @@ function drawKingStreet(g, t, car, { X, Y, text, steady }) {
       }
     }
     if (!car.open) continue;
-    const label = !blocked ? '↓' : car.unloading ? '↑ ↑' : car.full ? 'FULL' : 'X';
-    panel(x - 17, -5, 34, 15, blocked ? '#ff8a83' : mint, ink, 1.5);
+    const busy = KingStreet.occupied(t, car, col);
+    const until = Math.min(car.leaves, col === t.street.side ? car.cutoff : Infinity);
+    const label = busy ? 'WAIT' : !blocked ? '↓' : car.unloading ? '↑ ↑' : car.full ? 'FULL' : 'X';
+    panel(x - 17, -5, 34, 15, blocked ? '#ff8a83' : busy ? gold : mint, ink, 1.5);
     text(label, x, 2, 1.45, 30, ink);
+    if (!blocked) text(Math.max(0, until - t.age).toFixed(1) + 'S', x, 22, 1.4, 56, white);
   }
   ui.restore();
   if (car.warning) {

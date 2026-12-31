@@ -39,10 +39,10 @@ const GameCards = [
     color: '#ffad62', inlineCue: true,
     ready(s, input) {
       const move = input.swipes ? 'SWIPE' : input.touch ? 'TAP ARROWS' : 'USE ARROWS';
-      return { title: CoffeeRush.name, action: move + ' TO FOOTPRINTS', goal: 'ORDER  →  GRAB CUP  →  CATCH 504' };
+      return { title: CoffeeRush.name, action: move + ' TO FOOTPRINTS', goal: 'ORDER  →  MATCH LID  →  SPRINT TO 504' };
     },
     goal: 'GRAB CUP. CATCH 504',
-    tip: 'Start in the fast left line. Walk down through a café door to catch the 504.',
+    tip: 'Race left for the last spot. Catch the star and hold Sprint or Space on straight runs.',
     gesture: { hold: true }, rush: true,
     help: input => input.swipes ? 'SWIPE AND HOLD TO WALK'
       : input.touch ? 'TAP ARROWS TO WALK' : 'ARROWS WALK / SPACE ACTS',
