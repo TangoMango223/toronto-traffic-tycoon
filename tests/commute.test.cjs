@@ -65,9 +65,10 @@ test('focused Daily always plays one 401, camera and café visit, even on repeat
     }
     assert.equal(s.event, CoffeeRush);
     assert.equal(s.phase, 'ready');
-    assert.equal(s.remaining, 15);
+    assert.equal(s.remaining, 10.5);
     assert.equal(s.rush, null);
-    assert.equal([s.task.office, s.task.mark, s.task.riders].filter(Boolean).length, 1);
+    assert.equal(s.task.race.rivals.length, 1);
+    assert.notEqual(s.task.mark, s.task.race.rivals[0].mark);
     assert.ok(s.task.street.finale);
     const minutes = s.minutes;
     catchStreetcar({ game, state: s }, false);
@@ -1401,15 +1402,14 @@ function walkCafe({game, state: s}, axis, target) {
 function catchStreetcar(sim, donut) {
   const {game, state: s} = sim, t = s.task;
   game.startNow();
-  if (t.office) game.advance(0.8);
-  const line = t.lines.findIndex(q => q.seconds <= 3);
+  const line = t.race ? t.race.batch : t.lines.findIndex(q => q.seconds <= 3);
   walkCafe(sim, 'x', CoffeeRush.tills[line]);
   while (t.line !== line && s.phase === 'active') {
     game.press('ArrowUp');
     game.advance(0.2);
   }
   assert.equal(t.line, line);
-  game.advance(t.lines[line].seconds - t.age);
+  if (!t.race) game.advance(t.lines[line].seconds - t.age);
   assert.equal(CoffeeRush.action(t), 'ORDER');
   const cost = s.cost, lines = s.wallet.lines.length;
   game.press('Space');
@@ -1422,8 +1422,14 @@ function catchStreetcar(sim, donut) {
     assert.ok(t.donut);
     walkCafe(sim, 'y', 0);
   }
-  walkCafe(sim, 'x', t.pickup);
-  if (!CoffeeRush.ready(t)) game.advance(3 - CoffeeRush.brew(t));
+  if (t.race) {
+    walkCafe(sim, 'x', t.rail.first);
+    walkCafe(sim, 'y', 1);
+    game.advance(t.rail.cups.find(c => c.mark === t.mark).start - t.age);
+  } else {
+    walkCafe(sim, 'x', t.pickup);
+    if (!CoffeeRush.ready(t)) game.advance(3 - CoffeeRush.brew(t));
+  }
   game.press('Space');
   assert.ok(t.cup);
   if (t.street) {

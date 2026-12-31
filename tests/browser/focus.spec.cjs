@@ -33,7 +33,7 @@ test('Game Modes and Cheat Codes offer only the active games', async ({ page, ha
   const select = locator => hasTouch ? locator.tap() : locator.press('Enter');
   const games = ['401 EXPRESS', 'SPEED CAMERA HELL', 'COFFEE RUSH'];
   const codes = ['500007', '500003', '900006'];
-  const tips = ['Markham Rd', 'same speed targets', 'fast left line'];
+  const tips = ['Markham Rd', 'same speed targets', 'Race left for the last spot'];
   await page.goto('/');
   for (const menu of ['GAME MODES', 'CHEAT CODES']) {
     const modes = menu === 'GAME MODES';

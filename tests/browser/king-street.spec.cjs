@@ -40,9 +40,9 @@ test('900006 survives two misses and boards with the donut via the clear 504 doo
   await choose('PLAY CODE');
   await tick(200);
   await choose('START NOW');
-  await tick(16900);
-  expect(await captions()).toContain('OFFICE RUN!');
-  await tick(14700);
+  await tick(12400);
+  expect(await captions()).toContain('NEXT POT');
+  await tick(10200);
   expect(await captions()).toEqual(expect.arrayContaining(['1 LIFE', 'RUSH 3']));
   async function walk(direction, count = 1) {
     const [pad, dx, dy] = { Left: ['←', -50, 0], Right: ['→', 50, 0],
@@ -65,16 +65,15 @@ test('900006 survives two misses and boards with the donut via the clear 504 doo
     await tick(200);
   }
   await walk('Left', 3);
-  await walk('Up', 4);
-  await tick(600);
+  await walk('Up', 3);
+  await tick(400);
   await action('ORDER');
   await walk('Left', 3);
-  await walk('Down');
   await action('DONUT');
   await walk('Up');
-  await walk('Right', 5);
-  await tick(950);
-  expect((await captions()).filter(label => label === 'JOHN!')).toHaveLength(2);
+  await walk('Right', 7);
+  await tick(1200);
+  expect(await captions()).toEqual(expect.arrayContaining(['JOHN / STAR', 'GRAB AT 3']));
   expect(await captions()).toContain('LET US OFF!');
   if (isMobile) {
     await page.setViewportSize({ width: 250, height: 568 });
@@ -92,8 +91,9 @@ test('900006 survives two misses and boards with the donut via the clear 504 doo
   await tick(100);
   expect(await captions()).toContain('JANE / STAR');
   await action('GRAB');
-  await walk('Right', 4);
-  await walk('Down', 9);
+  await tick(1000);
+  await walk('Right');
+  await walk('Down', 12);
   expect(await captions()).toContain('CAUGHT THE 504!');
   await tick(17000);
   await choose('RECEIPT');
@@ -156,11 +156,11 @@ test('early catch and fifth-visit balance use real controls and persist a separa
   await press('ArrowUp', 'UP', 5);
   await tick(400);
   await press('Space', 'ORDER');
-  await press('ArrowLeft', '←', 4);
-  await tick(1200);
+  await press('ArrowLeft', '←', 2);
+  await tick(2600);
   await press('Space', 'CATCH');
   expect(await page.evaluate(() => window.run.task.caught)).toBe(true);
-  await press('ArrowLeft', '←', 2);
+  await press('ArrowLeft', '←', 4);
   await press('ArrowDown', 'DOWN', 9);
   const before = await page.evaluate(() => window.run.task.ride);
   expect(before.checks).toBe(0);
@@ -169,7 +169,7 @@ test('early catch and fifth-visit balance use real controls and persist a separa
   expect(await page.evaluate(() => window.run.task.ride)).toEqual(before);
   await choose('RESUME');
   await tick(100);
-  await press('ArrowRight', '→', 2);
+  await press('ArrowLeft', '←', 2);
   await tick(500);
   expect(await page.evaluate(() => window.run.task.ride.points)).toBe(50);
   await tick(4200);
