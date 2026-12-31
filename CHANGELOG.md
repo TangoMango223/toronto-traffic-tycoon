@@ -4,7 +4,10 @@
 
 ## Unreleased
 
-No player-facing changes yet.
+### Changed
+
+- **Coffee Rush** — Race the regular in the red toque to the last batch spot, then match your lid as the cups slide by.
+- **King Street** — Hold Space or Sprint on straight runs and release before turns. Watch each door’s countdown. On Hard and 6ix Hell you need coffee left to board.
 
 ## 2026-12-30 · Coffee Rush on King Street
 

@@ -6,7 +6,7 @@ Can you survive the 401, dodge a $65 ticket and still catch the 504 with a doubl
 
 Play on a desktop, laptop or [Android device, iPhone or iPad in landscape](#mobile-controls). Touchscreen laptops keep their on-screen controls. Other phones and tablets show a [mobile pause notice](specs/008-mobile-availability/spec.md). This guide covers the `develop` build. The live game follows releases from `main`.
 
-Choose **Settings → Difficulty** on the title screen. **Medium** is the default. Try **Easy** for lighter traffic, wider speed targets and a sign pointing out the fast coffee line. **Hard** keeps the original pace. **6ix Hell** gives you two hearts, a packed café and the tightest catch window.
+Choose **Settings → Difficulty** on the title screen. **Medium** is the default. Try **Easy** for lighter traffic, wider speed targets and a highlighted batch spot. **Hard** runs at full speed. **6ix Hell** gives you two hearts, a packed café and the tightest catch window.
 
 | Level | Game speed | 401 hearts | Photos needed out of 12 | Café lives in standalone |
 | --- | --- | --- | --- | --- |
@@ -96,23 +96,31 @@ Earn **50 points** for finishing plus **150** for each successful part, up to **
 
 ### Coffee Rush
 
-1. **Pick a line.** Follow the footprints. Three identical orders can beat one office order. Press **Space** at the till to order a $2 double double.
-2. **Watch the counter.** Move under **JOHN** or **JANE**. Press **Space** or tap **Grab** when your drink is ready. If two people have the same name, match your star or ring to the lid. You can also wait a second for the other customer to leave.
-3. **Walk down through either café door.** The red mats mark the exits. Cross the sidewalk and step down into a door showing **↓**. Avoid rolling suitcases. You can switch doors on the sidewalk.
+1. **Beat the red toque.** Move to the footprints under **Last Spot** and press **Space** or tap **Order** before the countdown runs out. Your $2 double double goes into the current batch. If the regular is closer, try **Fresh Pot**. You can change lines until you pay. **Next Pot** has the longest wait.
+2. **Match the lid.** Find the shape beside your name. Stand under any of the three rail positions and press **Space** or tap **Catch** as your cup passes. The regular’s cup can come first. Grabbing the wrong lid or reaching too soon ties up your hands. Missed it? Follow the cup to the end and **Grab** it there. Lifting it takes time.
+3. **Make the 504.** Hold **Space** or **Sprint** on straight runs. Release it before turning or you’ll skid in the direction of the yellow arrow. Exit through either glass door. Watch the door clocks and step down at **↓**. The regular takes a moment to board. You can follow them or switch doors on the sidewalk.
 
-**Five visits on King Street** · The first visit teaches the route. From visit two, try to catch your cup on the slide. Visit three brings a crowd getting off the 504. Carry two drinks on four and balance on board on five. Misses still advance the visit count. Each new group of five mixes up the stops. Daily gives you a single visit with the slide and the ride.
+**Five visits on King Street** · Visit three brings riders getting off the 504. Carry two drinks on four and balance on board on five. Misses advance the visit count. Daily gives you one visit with the rail and ride.
 
 | Watch for | What to do |
 | --- | --- |
-| Sliding cup | Line up with the stripes. Press **Space** or tap **Catch** when the cup crosses them for **+100**. Missed it? Grab the drink normally three seconds after ordering. |
-| Last donut | Instead of catching early, head left and press **Space** or tap **Donut** while the coffee brews for **+100**. |
-| Office Run | The quick order just became an office order. Switch to the waving cashier or stay in line. Easy shows wait times. Medium highlights the faster line. |
-| Full cup | Keep all three bars for **+100** on delivery or **+200** with two cups. Bumps spill one bar, or two on a double order. You can always board, even with an empty cup. |
+| Sliding cup | Catch your drink in motion for **+100**. The first spot saves time. A later one can leave you closer to the clear door. |
+| Last donut | Head left and press **Space** or tap **Donut** while the coffee brews for **+100** instead of the catch bonus. |
+| Full cup | Avoid bumps and skids for **+100** or **+200** with two drinks. Your first spill drops the extra drink if you have one. Otherwise it costs one of three bars. On Hard and 6ix Hell you lose the delivery if the cup runs dry. |
 | Riders and deliveries | Wait for riders to clear the up arrows or try the other door. A delivery van can block part of the sidewalk. |
 | Destination sign | A short turn leaves without you. Wait for **504 KING**. When cars bunch up, board at the clear door or wait for the next car. At last call, one door shuts early. |
 | Sudden stops | Use **← / →**, horizontal swipes or arrow buttons to bring the pointer back into the stripes. Each second you finish inside earns **+50**, up to **+200**. Boarding time and ETA freeze during the ride. |
 
-Bonuses count only if you board. The ride cannot cost you a life. Standalone visits start at 15 seconds. Every three wins take a second off the clock, down to 11 seconds. The browser saves your longest streak and best complete five-visit score separately for each difficulty when storage is available.
+Bonuses count only if you board. The ride cannot cost you a life. The browser saves your longest streak and best complete five-visit score separately for each difficulty when storage is available.
+
+The visit clock shortens every three wins until you reach the minimum at 12 wins.
+
+| Level | First visit → minimum | Challenge |
+| --- | --- | --- |
+| Easy | 15 → 11 seconds | One slow cup. No skids. |
+| Medium | 13 → 11 seconds | Watch for a second lid and brake before long turns. |
+| Hard | 10.5 → 9.2 seconds | Doors close at different times. Walking with coffee slows you down. |
+| 6ix Hell | 9.75 → 9.15 seconds | Two regulars race you. Cup spacing varies and even a short sprint can skid. |
 
 ## Cheat Codes
 
@@ -122,11 +130,11 @@ Open **Cheat Codes**, choose a challenge or type its six digits, then select **P
 | --- | --- | --- |
 | `500007` | 401 Express | Find Markham Road, exit 383, in the same traffic. |
 | `500003` | Speed Camera Hell | Check the first sign. On Hard, aim for 83–97 km/h. Repeat all twelve targets, events and the same finale. |
-| `900006` | Coffee Rush | Start left. On Hard, switch right for the office call on visit two. Try the right streetcar door on visit three. |
+| `900006` | Coffee Rush | On Hard, race left for the batch and catch the star. Try the fresh pot on visit two and the right streetcar door on three. |
 
 ## Controls and settings
 
-The times in this guide follow the game clock. On Easy, a 15-second café visit lasts 20 real seconds. On Medium it lasts about 16.7 seconds. Instruction time always runs at normal speed.
+The times in this guide follow the game clock. On Easy, a 15-second café visit lasts 20 real seconds. On Medium the opening 13 seconds last about 14.4 real seconds. Instruction time always runs at normal speed.
 
 The browser remembers your difficulty. Restart, Replay and Next Drive keep it. Return to the title screen to change it. Check **Receipt** or **Copy Card** to compare scores at the same difficulty.
 
@@ -149,7 +157,7 @@ Turn your phone or tablet sideways. If your browser supports fullscreen, tap the
 | --- | --- |
 | 401 Express | Swipe left or right for one lane. Tap the road to honk. Hold the red Brake or green Gas pedal with your other thumb. |
 | Speed Camera Hell | Hold Brake on the left or Gas on the right. Lift to coast. At the roadside stop, hold Brake. Drag junk to the bottom left and requested items to the bottom right. Tap a reply to answer. |
-| Coffee Rush | Swipe one tile or swipe and hold to keep walking. Tap Order, Catch, Donut or Grab. Walk down to board. Lean left or right on the ride. |
+| Coffee Rush | Swipe one tile or swipe and hold to keep walking. Tap Order, Catch, Donut or Grab. Hold Sprint with a second finger and release before turning. Lean left or right on the ride. |
 
 Prefer arrows? Choose **Settings → Movement → Buttons** on the title or pause screen.
 
@@ -341,6 +349,7 @@ See [Spec 019](specs/019-mobile-motion/spec.md) for visual instructions, mobile 
 | [Speed Camera Hell](specs/013-speed-camera-hell/spec.md) and [round-three bonus](specs/013-speed-camera-hell/spec.md#police--round-three-boss) | [013](specs/013-speed-camera-hell/tasks.md) |
 | [Coffee Rush](specs/004-coffee-run/spec.md#coffee-rush-from-the-customer-side) | [004](specs/004-coffee-run/tasks.md) |
 | [Coffee Rush on King Street](specs/022-king-street/spec.md) | [022](specs/022-king-street/tasks.md) |
+| [Coffee Rush · Who’s next?](specs/023-next-in-line/spec.md) | [023](specs/023-next-in-line/tasks.md) |
 | [Difficulty](specs/018-difficulty/spec.md) | [018](specs/018-difficulty/tasks.md) |
 | [6ix Hell](specs/020-6ix-hell/spec.md) | [020](specs/020-6ix-hell/tasks.md) |
 | [Instruction timing](specs/009-instruction-timing/spec.md) and [device support](specs/008-mobile-availability/spec.md) | [009](specs/009-instruction-timing/tasks.md) · [008](specs/008-mobile-availability/tasks.md) |
