@@ -37,6 +37,17 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
     const size = Math.min(max, span / (str.length * 6));
     letters(str, x, y - 3.5 * size, size, color, 0, size * 0.13);
   }
+  // On short landscape screens the floor compresses vertically. Keep the
+  // seven pixel rows of each sign legible without widening the sign.
+  function signText(str, x, y, max, span, color = white) {
+    const size = Math.min(max, span / (str.length * 6));
+    if (size * scale >= 1) return text(str, x, y, max, span, color);
+    ui.save();
+    ui.translate(x, y);
+    ui.scale(1, Math.min(1.8, 1 / scale) / size);
+    letters(str, 0, -3.5 * size, size, color);
+    ui.restore();
+  }
   function balloon(str, x, y, color, size = 1.15) {
     const w = str.length * 6 * size + 10;
     const mid = Math.max(w / 2 + 2, Math.min(440 - w / 2, x));
@@ -278,7 +289,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
       const pot = CoffeeLine.pot(t, i);
       const label = pot + (left ? ' ' + left.toFixed(1) + 'S' : '');
       panel(x - 54, 10, 108, 20, ink, plum, 1);
-      text(label, x, 19, 1.28, 101, pot === 'NEXT POT' ? '#ff9980' : left ? gold : mint);
+      signText(label, x, 19, 1.28, 101, pot === 'NEXT POT' ? '#ff9980' : left ? gold : mint);
       if (left) box(x - 50, 26, 100 * left / rival.at, 2, gold);
       if (y) {
         const sign = i ? 1 : -1;
@@ -321,7 +332,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
     const call = rail.lift ? 'LIFTING...' : locked ? 'WAIT!' : target?.end ? 'GRAB ' + (target.slot - 4) :
       linedUp ? 'CATCH!' : dir + ' PICKUP ' + dir;
     panel(174, 11, 94, 18, ink, plum, 1);
-    text(call, 221, 20, 1.4, 86, linedUp ? mint : gold);
+    signText(call, 221, 20, 1.4, 86, linedUp ? mint : gold);
     if (CoffeeRush.donutAvailable(t)) marker(X(0), Y(2), '←');
   }
   function regulars() {
@@ -407,7 +418,7 @@ function drawRushHud(g, game, input, view, cornerButtons, touchPads, cue) {
   if (ride) drawKingRide(g, t, { text, person, steady });
   else {
     cafe();
-    if (car) drawKingStreet(g, t, car, { X, Y, text, steady });
+    if (car) drawKingStreet(g, t, car, { X, Y, text: signText, steady });
     if (t.race) {
       if (paid) counter();
       else race();
